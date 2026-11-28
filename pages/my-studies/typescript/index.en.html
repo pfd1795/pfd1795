@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TypeScript — Computer science studies</title>
+  <meta name="description" content="TypeScript: types, inference, interfaces, generics, unions and narrowing to catch errors before running JavaScript.">
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="stylesheet" href="../../../stylesheets/base.css">
+  <link rel="stylesheet" href="../mis-estudios.css">
+  <script src="../../../scripts/theme-init.js"></script>
+  <script src="../../../scripts/main.js" defer type="module"></script>
+  <script src="../js/copiar.js" defer></script>
+  <link rel="manifest" href="../../../manifest.json" />
+  <link rel="apple-touch-icon" href="../../../assets/icons/icon-192.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+</head>
+<body id="HomePage" class="body-container">
+  <a class="saltar" href="#contenido" data-lang="skipToContent">Skip to content</a>
+
+  <nav class="navbar">
+    <a href="../../../index.html" class="logo-link" title="home" data-i18n-title="homeTitle">
+      <span class="navbar-name">Pablo Diaz</span>
+      <h2 data-lang="web-developer">Web Developer</h2>
+    </a>
+
+    <button type="button" class="btn" title="open menu" aria-expanded="false" aria-controls="sidebar" data-i18n-title="openMenu">
+      <span data-lang="menu">Menu</span>
+      <img src="../../../assets/icons/menu.svg" alt="" />
+    </button>
+  </nav>
+
+  <div class="main-content">
+    <main id="contenido" class="contenedor lectura">
+      <p class="volver"><a href="../index.html">← Back to index</a> · <a href="index.html">Versión en español</a></p>
+
+      <article class="estudio">
+        <header class="estudio__cabecera">
+          <p class="estudio__categoria">Programming languages</p>
+          <h1>TypeScript</h1>
+          <p class="entrada">
+            TypeScript is JavaScript with a static type system: it describes the shape of values
+            before the program runs and the compiler warns when the code does not respect that
+            description. It is compiled to standard JavaScript, so it works in any browser and in
+            any environment where JavaScript works.
+          </p>
+        </header>
+
+        <aside class="tl-dr" aria-labelledby="tl-dr-titulo">
+          <h2 class="tl-dr__titulo" id="tl-dr-titulo">In 5 points</h2>
+          <ul>
+            <li>TypeScript adds type annotations to JavaScript and compiles to JavaScript: it needs no new engine and does not change the browser.</li>
+            <li>Inference works out most types; annotate public contracts and ambiguous cases, not every variable.</li>
+            <li><code>interface</code> describes the shape of an object and <code>type</code> also names unions and intersections of types.</li>
+            <li>Generics let you reuse functions and structures while preserving the specific input and output type.</li>
+            <li>The compiler narrows unions according to control flow (<em>narrowing</em>) and catches errors that in JavaScript would only appear in production.</li>
+          </ul>
+        </aside>
+
+        <nav class="tabla-contenido" aria-labelledby="toc-titulo">
+          <h2 id="toc-titulo">Contents</h2>
+          <ol>
+            <li><a href="#que-es">What is TypeScript?</a></li>
+            <li><a href="#tipos-e-inferencia">Primitive types and inference</a></li>
+            <li><a href="#objetos-y-tipos">Interfaces, types, unions and intersections</a></li>
+            <li><a href="#funciones-y-genericos">Functions and generics</a></li>
+            <li><a href="#narrowing">Narrowing and control flow</a></li>
+            <li><a href="#configuracion-y-migracion">Configuration and migration from JavaScript</a></li>
+            <li><a href="#errores-comunes">Common mistakes</a></li>
+            <li><a href="#referencia">Quick reference</a></li>
+            <li><a href="#ver-tambien">See also</a></li>
+          </ol>
+        </nav>
+
+        <section id="que-es" aria-labelledby="que-es-titulo">
+          <h2 id="que-es-titulo">What is TypeScript?</h2>
+          <p>
+            TypeScript is a <strong>superset of JavaScript</strong>: all valid JavaScript code is
+            valid TypeScript code, and type annotations can also be written. Those annotations
+            describe the program's intent; the compiler checks them and then removes them when
+            generating the final JavaScript.
+          </p>
+          <p>
+            The difference shows up in a simple function. In JavaScript, calling it with an
+            unexpected value produces no warning until the function tries to use it:
+          </p>
+          <pre><code>function saludar(nombre) {
+  return nombre.toUpperCase();
+}
+
+saludar(42);</code></pre>
+          <p>
+            With TypeScript, the contract is explicit and the error is caught before execution:
+          </p>
+          <pre><code>function saludar(nombre: string): string {
+  return nombre.toUpperCase();
+}
+
+saludar(42);</code></pre>
+          <p>
+            Nothing needs to be installed in the browser: checking happens in the development
+            environment. The compiler is usually run with <code>tsc --noEmit</code> when you only
+            want to check types, or with <code>tsc</code> when you also want to generate the output
+            JavaScript.
+          </p>
+          <p class="nota">
+            Types live in the source code, not in the resulting JavaScript. On their own they do
+            not validate data arriving from an API, a form or <code>localStorage</code>: that data
+            has to be checked at runtime.
+          </p>
+          <p>
+            The goal is not «writing more code», but making explicit the decisions that were
+            already being made: what a function accepts, what it returns and the shape of the
+            objects passing between modules. In large projects, that information avoids having to
+            reconstruct each function's contract by reading all of its calls.
+          </p>
+        </section>
+
+        <section id="tipos-e-inferencia" aria-labelledby="tipos-e-inferencia-titulo">
+          <h2 id="tipos-e-inferencia-titulo">Primitive types and inference</h2>
+          <p>
+            The basic types are <code>string</code>, <code>number</code>, <code>boolean</code>,
+            <code>bigint</code>, <code>symbol</code>, <code>null</code> and <code>undefined</code>.
+            Arrays (<code>number[]</code>), tuples, objects and functions are built from them.
+            TypeScript also has <code>unknown</code> (a value about which nothing is known and that
+            must be checked before use) and <code>never</code> (a type that cannot have values,
+            useful for unreachable branches).
+          </p>
+          <p>
+            <strong>Inference</strong> is the part that saves the most work: the compiler deduces
+            the type from the initial value or from usage, so not every declaration needs an
+            annotation.
+          </p>
+          <pre><code>let mensaje = 'Hola';
+let contador = 0;
+let activo = true;
+
+const numeros = [1, 2, 3];
+const persona = { nombre: 'Ana', edad: 34 };
+
+mensaje = 42;</code></pre>
+          <p>
+            In the example, <code>mensaje</code> is inferred as <code>string</code> and the last
+            line is an error. <code>numeros</code> is inferred as <code>number[]</code> and
+            <code>persona</code> as an object with properties <code>nombre: string</code> and
+            <code>edad: number</code>. Annotations provide new information when the initial value
+            does not have it, when you want a more general shape or when you define a contract:
+          </p>
+          <pre><code>let resultado: string | null = null;
+const etiquetas: string[] = [];
+
+function duplicar(valor: number): number {
+  return valor * 2;
+}</code></pre>
+          <p class="aviso">
+            <code>any</code> disables checking and spreads to everything it touches. If the type
+            is not known yet, <code>unknown</code> is the safe alternative: it forces you to
+            narrow the value before accessing its properties.
+          </p>
+          <p>
+            With <code>strictNullChecks</code> enabled, <code>null</code> and <code>undefined</code>
+            are not automatically assignable to every type. That distinction forces you to state
+            explicitly when a value may be missing, and it is one of the checks that prevents the
+            most real errors.
+          </p>
+        </section>
+
+        <section id="objetos-y-tipos" aria-labelledby="objetos-y-tipos-titulo">
+          <h2 id="objetos-y-tipos-titulo">Interfaces, types, unions and intersections</h2>
+          <p>
+            An <strong>interface</strong> describes the shape of an object: which properties it has
+            and what types they are. It can be extended from another interface, so it fits data
+            models that grow in layers.
+          </p>
+          <pre><code>interface Usuario {
+  readonly id: number;
+  nombre: string;
+  correo?: string;
+}
+
+function mostrar(usuario: Usuario): string {
+  return usuario.correo ?? usuario.nombre;
+}</code></pre>
+          <p>
+            The <code>?</code> sign marks an optional property and <code>readonly</code> prevents
+            reassigning it after the object is created. The <code>??</code> operator picks the
+            left-hand value only when it is neither <code>null</code> nor <code>undefined</code>.
+          </p>
+          <p>
+            A <strong>type alias</strong> (<code>type</code>) names any type, not just objects: it
+            can represent a union, an intersection, a tuple or a function signature. A
+            <strong>union</strong> means the value can be one of several alternatives; an
+            <strong>intersection</strong> combines requirements from several types.
+          </p>
+          <pre><code>type Identificador = string | number;
+type Punto = { x: number; y: number };
+type Empleado = Usuario &amp; { departamento: string };
+
+function buscar(id: Identificador): Punto | null {
+  return null;
+}</code></pre>
+          <p>
+            Here <code>Identificador</code> accepts text or a number, and <code>Empleado</code>
+            must both satisfy what <code>Usuario</code> requires and have
+            <code>departamento</code>. Unions are the usual tool for modelling states: a result
+            can be successful or failed, but not both at once.
+          </p>
+          <p class="nota">
+            As a practical rule, use <code>interface</code> for objects that may be extended and
+            <code>type</code> for unions, intersections, tuples or function aliases. For concrete
+            objects that will not be extended, both options are valid; pick one and keep it
+            consistent in the project.
+          </p>
+        </section>
+
+        <section id="funciones-y-genericos" aria-labelledby="funciones-y-genericos-titulo">
+          <h2 id="funciones-y-genericos-titulo">Functions and generics</h2>
+          <p>
+            A function's annotations describe its parameters and return value. Optional parameters
+            are marked with <code>?</code> and must come after the required ones; default values
+            also make a parameter optional.
+          </p>
+          <pre><code>interface Opciones {
+  idiom: string;
+  mayusculas?: boolean;
+}
+
+function saludar(nombre: string, opciones?: Opciones): string {
+  const texto = `Hola, ${nombre}`;
+  return opciones?.mayusculas ? texto.toUpperCase() : texto;
+}</code></pre>
+          <p>
+            A <strong>generic</strong> is a type parameter: it lets you write a function once
+            without losing the specific type it is called with. Without generics, the
+            <code>identidad</code> function would have to accept <code>any</code> and return
+            <code>any</code>, losing information as a result.
+          </p>
+          <pre><code>function identidad&lt;T&gt;(valor: T): T {
+  return valor;
+}
+
+const numero = identidad(7);
+const texto = identidad('abc');
+
+interface Respuesta&lt;T&gt; {
+  datos: T;
+  total: number;
+}</code></pre>
+          <p>
+            <code>numero</code> is inferred as <code>number</code> and <code>texto</code> as
+            <code>string</code>. Standard library structures use the same mechanism:
+            <code>Array&lt;T&gt;</code>, <code>Promise&lt;T&gt;</code> or <code>Map&lt;K, V&gt;</code>.
+          </p>
+          <p>
+            When the function needs some capability of the type, the generic can be constrained
+            with <code>extends</code>. That is how you require, for example, that the value has a
+            <code>length</code> property:
+          </p>
+          <pre><code>function longitud&lt;T extends { length: number }&gt;(valor: T): number {
+  return valor.length;
+}
+
+longitud('hola');
+longitud([1, 2, 3]);</code></pre>
+        </section>
+
+        <section id="narrowing" aria-labelledby="narrowing-titulo">
+          <h2 id="narrowing-titulo">Narrowing and control flow</h2>
+          <p>
+            <strong>Narrowing</strong> is the process by which TypeScript reduces a union to one
+            of its alternatives after a check. It is the main reason the compiler catches early
+            many failures that in JavaScript would only appear when a particular branch runs.
+          </p>
+          <pre><code>function describir(valor: string | number): string {
+  if (typeof valor === 'string') {
+    return valor.toUpperCase();
+  }
+
+  return valor.toFixed(2);
+}</code></pre>
+          <p>
+            Inside the <code>if</code>, <code>valor</code> is <code>string</code> and can use
+            <code>toUpperCase()</code>; afterwards it is <code>number</code> and can use
+            <code>toFixed()</code>. There is no need to convert or assert the type by hand: the
+            check has already provided that information.
+          </p>
+          <p>
+            The most useful pattern is the <strong>discriminated union</strong>: every variant
+            shares a property with a different literal value. By checking that property, the
+            compiler knows which fields exist in each branch.
+          </p>
+          <pre><code>type Resultado =
+  | { estado: 'ok'; datos: string[] }
+  | { estado: 'error'; mensaje: string };
+
+function resumir(resultado: Resultado): string {
+  if (resultado.estado === 'ok') {
+    return `${resultado.datos.length} elementos`;
+  }
+
+  return resultado.mensaje;
+}</code></pre>
+          <p>
+            Other checks that narrow types are <code>Array.isArray()</code>, the <code>in</code>
+            operator to ask about a property, comparisons with <code>null</code> and type
+            predicate functions. Prefer them over <code>as</code> assertions: an assertion tells
+            the compiler to trust you, while a check actually verifies the value.
+          </p>
+          <p class="aviso">
+            If a possible value remains after covering all variants, the compiler can warn by
+            assigning the final branch to <code>never</code>. That warning usually means a new
+            alternative was added to the union and some function does not handle it yet.
+          </p>
+        </section>
+
+        <section id="configuracion-y-migracion" aria-labelledby="configuracion-y-migracion-titulo">
+          <h2 id="configuracion-y-migracion-titulo">Configuration and migration from JavaScript</h2>
+          <p>
+            The compiler's decisions are stored in <code>tsconfig.json</code> at the project root.
+            Three options shape the result in particular: <code>target</code> (the output
+            JavaScript version), <code>module</code> (the module system) and <code>strict</code>
+            (the set of strict checks, which includes <code>strictNullChecks</code> and
+            <code>noImplicitAny</code>).
+          </p>
+          <pre><code>{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noEmit": true,
+    "lib": ["ES2022", "DOM"]
+  },
+  "include": ["src"]
+}</code></pre>
+          <p>
+            With <code>noEmit</code>, <code>tsc</code> acts only as a type checker and the existing
+            bundler still generates the files. In projects without a bundler, that option can be
+            removed and the compiler can produce the JavaScript files.
+          </p>
+          <p>
+            Migrating a large project does not require renaming every file at once. A gradual
+            path is:
+          </p>
+          <ul>
+            <li>Enable <code>allowJs</code> so the compiler accepts <code>.js</code> files alongside <code>.ts</code> files.</li>
+            <li>Rename small, well-delimited modules first; then the most widely used ones.</li>
+            <li>Start with <code>strict</code> set to <code>false</code> if needed and enable one option at a time, beginning with <code>strictNullChecks</code>.</li>
+            <li>Use <code>unknown</code> at system boundaries (HTTP responses, local storage) and validate data there before trusting it.</li>
+            <li>Add type checking to continuous integration so a type error never reaches the main branch.</li>
+          </ul>
+          <p>
+            What matters is that each step leaves the code in a better state: more explicit
+            contracts and fewer implicit decisions. A partially typed project still benefits from
+            checking in the areas already migrated.
+          </p>
+        </section>
+
+        <section id="errores-comunes" aria-labelledby="errores-comunes-titulo">
+          <h2 id="errores-comunes-titulo">Common mistakes</h2>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Error</th>
+                <th scope="col">Why it is wrong</th>
+                <th scope="col">What to do</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Using <code>any</code> to silence errors.</td>
+                <td>It disables checking and spreads through calls.</td>
+                <td>Use <code>unknown</code> and narrow the value, or write the correct type.</td>
+              </tr>
+              <tr>
+                <td>Believing that types validate external data.</td>
+                <td>Annotations disappear when compiled.</td>
+                <td>Check API, form and storage data at runtime.</td>
+              </tr>
+              <tr>
+                <td>Annotating variables whose type is already inferred.</td>
+                <td>It adds noise and can become outdated when the value changes.</td>
+                <td>Reserve annotations for contracts and ambiguous values.</td>
+              </tr>
+              <tr>
+                <td>Overusing <code>as</code> to force a type.</td>
+                <td>An assertion checks nothing: it only silences the compiler.</td>
+                <td>Prefer real checks with <code>typeof</code>, <code>in</code> or discriminated unions.</td>
+              </tr>
+              <tr>
+                <td>Forgetting <code>null</code> in a return type.</td>
+                <td>A search may find no result and return <code>null</code>.</td>
+                <td>Declare <code>T | null</code> and force that case to be handled.</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="referencia" aria-labelledby="referencia-titulo">
+          <h2 id="referencia-titulo">Quick reference</h2>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">JavaScript</th>
+                <th scope="col">TypeScript</th>
+                <th scope="col">What it is for</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>let x = 1</code></td><td><code>let x: number = 1</code></td><td>Declare the type of a variable.</td></tr>
+              <tr><td><code>function f(a, b)</code></td><td><code>function f(a: number, b: number): number</code></td><td>Define parameters and return value.</td></tr>
+              <tr><td><code>[1, 2, 3]</code></td><td><code>number[]</code> / <code>Array&lt;number&gt;</code></td><td>Specify the type of the elements.</td></tr>
+              <tr><td>Object literal</td><td><code>interface Usuario { ... }</code></td><td>Describe the expected properties.</td></tr>
+              <tr><td>Value that may be missing</td><td><code>string | null</code></td><td>Make the absence of a value explicit.</td></tr>
+              <tr><td><code>(x) =&gt; x</code></td><td><code>(x: number) =&gt; number</code></td><td>Type a function or a callback.</td></tr>
+              <tr><td><code>Promise</code></td><td><code>Promise&lt;Usuario&gt;</code></td><td>State what a promise resolves to.</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="ver-tambien" aria-labelledby="ver-tambien-titulo">
+          <h2 id="ver-tambien-titulo">See also</h2>
+          <ul class="ver-tambien">
+            <li><a href="../javascript/index.en.html">JavaScript</a>: the language TypeScript compiles to and the basis of its syntax.</li>
+            <li><a href="../paradigmas/index.en.html">Programming paradigms</a>: how imperative, object-oriented and functional styles are reflected in the type system.</li>
+            <li><a href="../html/index.en.html">HTML</a>: the markup consumed by typed browser applications.</li>
+            <li><a href="../frameworks-frontend/index.en.html">Front-end frameworks</a>: why large projects usually combine a framework with type checking.</li>
+          </ul>
+        </section>
+      </article>
+
+      <p class="volver"><a href="../index.html">← Back to index</a> · <a href="index.html">Versión en español</a></p>
+    </main>
+  </div>
+
+  <div class="sidebar-overlay"></div>
+
+  <aside class="sidebar" id="sidebar" aria-label="Navigation menu">
+    <header class="sidebar-header">
+      <h2 data-lang="menu">Menu</h2>
+
+      <button type="button" class="btn btn-close" title="close menu" data-i18n-title="closeMenu">
+        <span data-lang="close">Close</span>
+        <img src="../../../assets/icons/close.svg" alt="" />
+      </button>
+    </header>
+
+    <nav class="sidebar-menu">
+      <div class="sidebar-item--group">
+        <a class="sidebar-item" href="../../../index.html#inicio">
+          <img src="../../../assets/icons/home.svg" alt="" />
+          <span data-lang="home">Home</span>
+        </a>
+
+        <button class="sidebar-expand" type="button" aria-expanded="false" aria-controls="sidebar-secciones"
+          title="show sections" aria-label="show sections" data-i18n-title="showSections" data-i18n-aria-label="showSections">
+          <img class="sidebar-chevron" src="../../../assets/icons/chevron_down.svg" alt="" />
+        </button>
+      </div>
+
+      <div class="sidebar-submenu" id="sidebar-secciones">
+        <a class="sidebar-item sidebar-subitem" href="../../../index.html#experiencia">
+          <img src="../../../assets/icons/docs.svg" alt="" />
+          <span data-lang="experienceTitle">Work Experience</span>
+        </a>
+
+        <a class="sidebar-item sidebar-subitem" href="../../../index.html#estudios">
+          <img src="../../../assets/icons/school.svg" alt="" />
+          <span data-lang="studiesTitle">Studies | Courses</span>
+        </a>
+
+        <a class="sidebar-item sidebar-subitem" href="../../../index.html#proyectos">
+          <img src="../../../assets/icons/code.svg" alt="" />
+          <span data-lang="projects">Projects</span>
+        </a>
+      </div>
+
+      <a class="sidebar-item active" href="../index.html" aria-current="page">
+        <img src="../../../assets/icons/menu_book.svg" alt="" />
+        <span data-lang="my-studies">My studies</span>
+      </a>
+
+      <a class="sidebar-item" href="../../my-games/index.html">
+        <img src="../../../assets/icons/gamepad.svg" alt="" />
+        <span data-lang="games">Games</span>
+      </a>
+
+      <a class="sidebar-item" href="../../my-programs/index.html">
+        <img src="../../../assets/icons/build.svg" alt="" />
+        <span data-lang="programs">Programs</span>
+      </a>
+    </nav>
+
+    <footer class="sidebar-footer">
+      <button type="button" class="btn btn-settings" title="Open settings" data-i18n-title="openSettings">
+        <span data-lang="settings">Settings</span>
+        <img src="../../../assets/icons/setting.svg" alt="" />
+      </button>
+    </footer>
+  </aside>
+
+  <dialog class="modal-dialog" aria-modal="true" aria-labelledby="modal-title">
+    <button type="button" class="btn modal-close" title="Close window (Esc)" aria-label="Close window" data-i18n-title="closeWindowHint" data-i18n-aria-label="closeWindow">&times;</button>
+    <div class="modal-dialog-body"></div>
+  </dialog>
+</body>
+
+</html>

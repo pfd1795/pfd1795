@@ -2,7 +2,7 @@
 // Precachea todo el sitio (lista generada con las mismas exclusiones del
 // workflow de despliegue: sin documentación, CV ni plantilla de juegos).
 // Bump CACHE_NAME (v2, v3, ...) al actualizar el sitio para forzar refresco.
-const CACHE_NAME = 'pwa-cache-v58';
+const CACHE_NAME = 'pwa-cache-v59';
 const PRECACHE_URLS = [
   "./assets/icons/arrow_right.svg",
   "./assets/icons/build.svg",
@@ -114,11 +114,13 @@ const PRECACHE_URLS = [
   "./pages/my-studies/c-memoria/index.html",
   "./pages/my-studies/c-memoria/index.en.html",
   "./pages/my-studies/ci-cd/index.html",
+  "./pages/my-studies/ci-cd/index.en.html",
   "./pages/my-studies/criptografia/index.html",
   "./pages/my-studies/criptografia/index.en.html",
   "./pages/my-studies/css/index.html",
   "./pages/my-studies/css/index.en.html",
   "./pages/my-studies/docker/index.html",
+  "./pages/my-studies/docker/index.en.html",
   "./pages/my-studies/empaquetado-despliegue/index.html",
   "./pages/my-studies/empaquetado-despliegue/index.en.html",
   "./pages/my-studies/editores-ides-depuracion/index.html",
@@ -138,6 +140,7 @@ const PRECACHE_URLS = [
   "./pages/my-studies/javascript/index.html",
   "./pages/my-studies/javascript/index.en.html",
   "./pages/my-studies/linux-servidores/index.html",
+  "./pages/my-studies/linux-servidores/index.en.html",
   "./pages/my-studies/logica-booleana/index.html",
   "./pages/my-studies/logica-booleana/index.en.html",
   "./pages/my-studies/modelado-datos/index.html",
@@ -153,6 +156,7 @@ const PRECACHE_URLS = [
   "./pages/my-studies/redes/index.html",
   "./pages/my-studies/redes/index.en.html",
   "./pages/my-studies/regex/index.html",
+  "./pages/my-studies/regex/index.en.html",
   "./pages/my-studies/seguridad-web/index.html",
   "./pages/my-studies/seguridad-web/index.en.html",
   "./pages/my-studies/sistemas-numericos/index.html",
@@ -170,13 +174,19 @@ const PRECACHE_URLS = [
   "./pages/my-studies/tls/index.html",
   "./pages/my-studies/tls/index.en.html",
   "./pages/my-studies/typescript/index.html",
+  "./pages/my-studies/typescript/index.en.html",
   "./pages/my-studies/accesibilidad/index.html",
+  "./pages/my-studies/accesibilidad/index.en.html",
   "./pages/my-studies/nosql/index.html",
+  "./pages/my-studies/nosql/index.en.html",
   "./pages/my-studies/fundamentos-ciberseguridad/index.html",
   "./pages/my-studies/fundamentos-ciberseguridad/index.en.html",
   "./pages/my-studies/phishing-ingenieria-social/index.html",
+  "./pages/my-studies/phishing-ingenieria-social/index.en.html",
   "./pages/my-studies/malware-ransomware/index.html",
+  "./pages/my-studies/malware-ransomware/index.en.html",
   "./pages/my-studies/identidad-y-mfa/index.html",
+  "./pages/my-studies/identidad-y-mfa/index.en.html",
   "./pages/my-studies/antivirus-edr/index.html",
   "./pages/my-studies/antivirus-edr/index.en.html",
   "./pages/my-studies/respuesta-incidentes/index.html",

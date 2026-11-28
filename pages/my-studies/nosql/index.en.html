@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NoSQL databases — Computer science studies</title>
+  <meta name="description"
+    content="NoSQL databases: key-value, documents, columns and graphs, consistency and CAP, modelling, indexes and when to choose them over SQL.">
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="stylesheet" href="../../../stylesheets/base.css">
+  <link rel="stylesheet" href="../mis-estudios.css">
+  <script src="../../../scripts/theme-init.js"></script>
+  <script src="../../../scripts/main.js" defer type="module"></script>
+  <script src="../js/copiar.js" defer></script>
+  <link rel="manifest" href="../../../manifest.json" />
+  <link rel="apple-touch-icon" href="../../../assets/icons/icon-192.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+</head>
+
+<body id="HomePage" class="body-container">
+  <a class="saltar" href="#contenido" data-lang="skipToContent">Skip to content</a>
+
+  <nav class="navbar">
+    <a href="../../../index.html" class="logo-link" title="home" data-i18n-title="homeTitle">
+      <span class="navbar-name">Pablo Diaz</span>
+      <h2 data-lang="web-developer">Web Developer</h2>
+    </a>
+
+    <button type="button" class="btn" title="open menu" aria-expanded="false" aria-controls="sidebar" data-i18n-title="openMenu">
+      <span data-lang="menu">Menu</span>
+      <img src="../../../assets/icons/menu.svg" alt="" />
+    </button>
+  </nav>
+
+  <div class="main-content">
+    <main id="contenido" class="contenedor lectura">
+      <p class="volver"><a href="../index.html">← Back to index</a> · <a href="index.html">Versión en español</a></p>
+
+      <article class="estudio">
+        <header class="estudio__cabecera">
+          <p class="estudio__categoria">Databases</p>
+          <h1>NoSQL databases</h1>
+          <p class="entrada">
+            A NoSQL database does not organise data into tables, rows and columns: it stores them as
+            key-value pairs, documents, column families or graphs. Each model makes a different
+            trade-off between flexibility, scaling and consistency. It is not a universal
+            replacement for SQL, but another tool with its own advantages and costs.
+          </p>
+        </header>
+
+        <aside class="tl-dr" aria-labelledby="tl-dr-titulo">
+          <h2 class="tl-dr__titulo" id="tl-dr-titulo">In 5 points</h2>
+          <ul>
+            <li>NoSQL groups very different models: key-value, documents, wide columns and graphs, each with its own way of querying.</li>
+            <li>The document model stores nested structures and lets you read a whole object with a single query, without joining tables.</li>
+            <li>CAP forces a decision about what happens when the network partitions: consistency or availability, not both at that instant.</li>
+            <li>In document databases you model around the queries: a controlled amount of duplication is usually preferable to many joins.</li>
+            <li>Indexes and the shape of queries matter more than the “SQL” or “NoSQL” label of the engine you choose.</li>
+          </ul>
+        </aside>
+
+        <nav class="tabla-contenido" aria-labelledby="toc-titulo">
+          <h2 id="toc-titulo">Contents</h2>
+          <ol>
+            <li><a href="#que-es">What is NoSQL?</a></li>
+            <li><a href="#origen">Why they appeared</a></li>
+            <li><a href="#clave-valor">Key-value</a></li>
+            <li><a href="#documentos">Documents</a></li>
+            <li><a href="#columnas">Wide columns</a></li>
+            <li><a href="#grafos">Graphs</a></li>
+            <li><a href="#consistencia">Consistency and CAP</a></li>
+            <li><a href="#modelado">Modelling and denormalisation</a></li>
+            <li><a href="#consultas">Queries and indexes</a></li>
+            <li><a href="#sql-vs-nosql">When to use NoSQL and when SQL</a></li>
+            <li><a href="#migraciones">Migrations and schema evolution</a></li>
+            <li><a href="#errores-comunes">Common mistakes</a></li>
+            <li><a href="#referencia">Quick reference</a></li>
+            <li><a href="#ver-tambien">See also</a></li>
+          </ol>
+        </nav>
+
+        <section id="que-es" aria-labelledby="que-es-titulo">
+          <h2 id="que-es-titulo">What is NoSQL?</h2>
+          <p>
+            NoSQL stands for <em>not only SQL</em>. It describes neither a product nor a single query
+            language, but a family of databases that do not require the relational model of tables
+            with a fixed schema. Some use a SQL-like language and others query through APIs or graph
+            traversals.
+          </p>
+          <p>
+            What they have in common is that the structure is decided by whoever writes the data and
+            that many are designed to be spread across several servers. The four main families solve
+            different problems:
+          </p>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Model</th>
+                <th scope="col">Unit of data</th>
+                <th scope="col">Typical query</th>
+                <th scope="col">Use case</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Key-value</td><td>An opaque key-value pair.</td><td>Read by key.</td><td>Caches, sessions, counters.</td></tr>
+              <tr><td>Documents</td><td>Document with nested fields.</td><td>Filter by fields and aggregate.</td><td>Catalogues, profiles, content.</td></tr>
+              <tr><td>Wide columns</td><td>Column families per row.</td><td>Read by partition key.</td><td>Time series, high write volumes.</td></tr>
+              <tr><td>Graphs</td><td>Nodes, edges and properties.</td><td>Traverse relationships.</td><td>Recommendations, networks, fraud.</td></tr>
+            </tbody>
+          </table>
+          <p class="nota">
+            “NoSQL” does not mean “schemaless”. The schema still exists, but it usually lives in the
+            application code or in engine validations rather than being imposed by a previous
+            <code>CREATE TABLE</code>.
+          </p>
+        </section>
+
+        <section id="origen" aria-labelledby="origen-titulo">
+          <h2 id="origen-titulo">Why they appeared</h2>
+          <p>
+            Relational engines excel at joins, ACID transactions and a powerful query language. For
+            years they were the default choice. As web services grew, workloads appeared that fitted
+            less well: millions of distributed writes, data that changed shape every week and in-memory
+            objects that had to be turned into rows before being stored.
+          </p>
+          <p>
+            Many NoSQL databases answered by scaling horizontally: adding cheap servers instead of
+            buying a bigger one. Others simplified writes or allowed an entire aggregate —for example,
+            an order with its line items— to be stored as a single unit. The price was giving up some
+            guarantees or the flexibility of arbitrary queries.
+          </p>
+          <p>
+            Today the boundary is less rigid. Relational engines support JSON and scale better, while
+            document engines offer transactions and limited joins. Choosing well starts with real
+            needs, not with fashion.
+          </p>
+        </section>
+
+        <section id="clave-valor" aria-labelledby="clave-valor-titulo">
+          <h2 id="clave-valor-titulo">Key-value</h2>
+          <p>
+            It is the simplest model: a key identifies a value and the engine only knows how to read,
+            write and delete by that key. The value can be text, a number or an object opaque to the
+            database. Redis is the best-known example and usually works in memory, with persistence
+            options.
+          </p>
+          <pre><code>SET sesion:abc123 '{"usuario": 42, "inicio": 1763970000}' EX 3600
+GET sesion:abc123
+
+HSET usuario:42 nombre Ana ciudad Sevilla
+HGETALL usuario:42
+
+INCR contador:visitas
+EXPIRE contador:visitas 86400</code></pre>
+          <p>
+            Each operation is very fast and has a predictable cost. That is why this model shines in
+            caches, sessions, simple queues and counters. The limitation is obvious: you cannot ask
+            “give me all sessions from Seville” without maintaining your own index, because the
+            engine does not interpret the contents of the value.
+          </p>
+          <p class="aviso">
+            Working in memory means losing data if persistence is not configured. A cache can be
+            rebuilt, but a session or a business counter should not depend on a replica nobody set up.
+          </p>
+        </section>
+
+        <section id="documentos" aria-labelledby="documentos-titulo">
+          <h2 id="documentos-titulo">Documents</h2>
+          <p>
+            A document database stores JSON-like records —BSON in MongoDB— inside collections. Each
+            document can have different fields and nest objects and lists, so a complete aggregate
+            fits in a single storage unit.
+          </p>
+          <pre><code>db.usuarios.insertOne({
+  nombre: 'Ana',
+  correo: 'ana@example.com',
+  direccion: { ciudad: 'Sevilla', pais: 'ES' },
+  etiquetas: ['cliente', 'premium']
+});
+
+db.usuarios.find({ 'direccion.ciudad': 'Sevilla' });</code></pre>
+          <p>
+            Dot notation lets you filter by a nested field without declaring columns. To summarise
+            data you use an aggregation pipeline: each stage transforms the stream of documents and
+            passes the result to the next one.
+          </p>
+          <pre><code>db.pedidos.aggregate([
+  { $match: { estado: 'pagado' } },
+  { $group: { _id: '$clienteId', total: { $sum: '$importe' } } },
+  { $sort: { total: -1 } },
+  { $limit: 10 }
+]);</code></pre>
+          <p>
+            The drawback appears when the same data is needed in very different shapes. If the
+            document stores the products of each order, answering “how many times was this keyboard
+            sold?” requires scanning every order or keeping another calculated collection.
+          </p>
+        </section>
+
+        <section id="columnas" aria-labelledby="columnas-titulo">
+          <h2 id="columnas-titulo">Wide columns</h2>
+          <p>
+            Wide-column stores —Cassandra or HBase— group columns into families and organise rows
+            around a <strong>partition key</strong>. The design is made with the queries in mind: the
+            key determines where the data lives and, therefore, which questions can be answered
+            quickly.
+          </p>
+          <pre><code>CREATE TABLE lecturas (
+  sensor_id uuid,
+  fecha date,
+  hora time,
+  valor double,
+  PRIMARY KEY ((sensor_id, fecha), hora)
+) WITH CLUSTERING ORDER BY (hora DESC);
+
+SELECT hora, valor FROM lecturas
+WHERE sensor_id = 11111111-1111-1111-1111-111111111111
+  AND fecha = '2026-11-24';</code></pre>
+          <p>
+            This table answers “give me a sensor's readings for one day” very well, because that
+            query touches a single partition. Changing the question to “give me all readings for a
+            day” would require scanning every sensor: in this model that cost is paid at design time,
+            not at query time.
+          </p>
+          <p>
+            These engines suit massive writes, time series and endlessly growing histories. In
+            exchange, joins between tables do not exist and consistency is adjusted per operation.
+          </p>
+        </section>
+
+        <section id="grafos" aria-labelledby="grafos-titulo">
+          <h2 id="grafos-titulo">Graphs</h2>
+          <p>
+            A graph database stores <strong>nodes</strong> (entities), <strong>edges</strong>
+            (relationships) and properties on both. Relationships are first-class data: they are
+            traversed without computing joins between tables, even when the path has several hops.
+          </p>
+          <pre><code>CREATE (ana:Persona {nombre: 'Ana'})-[:AMIGA_DE]-&gt;(luis:Persona {nombre: 'Luis'});
+
+MATCH (ana:Persona {nombre: 'Ana'})-[:AMIGA_DE*1..2]-(otra:Persona)
+RETURN DISTINCT otra.nombre;</code></pre>
+          <p>
+            The query finds Ana's friends and friends of friends. In SQL that operation would require
+            joining the people table with itself once per hop, and each hop would make the query more
+            expensive. Here the cost grows mainly with the number of nodes visited.
+          </p>
+          <p>
+            Graphs fit recommendations, social networks, organisational hierarchies, routes and
+            fraud detection well. If relationships are scarce and simple, a relational model is
+            usually easier to maintain.
+          </p>
+        </section>
+
+        <section id="consistencia" aria-labelledby="consistencia-titulo">
+          <h2 id="consistencia-titulo">Consistency and CAP</h2>
+          <p>
+            In a distributed system, every write is replicated to several nodes. The CAP theorem
+            describes the trade-off when the network partitions and nodes cannot communicate: at
+            that moment you must choose between returning a <strong>consistent</strong> response
+            —everyone sees the same value— or being <strong>available</strong> —responding even with
+            stale data—.
+          </p>
+          <p>
+            A network partition is not chosen: it is a circumstance that can occur. That is why we
+            speak of CP systems, which reject writes rather than return divergent data, and AP
+            systems, which accept writes and converge later. Many engines also let you adjust
+            consistency per query: reading from a single node is fast, reading from a majority is
+            slower but more reliable.
+          </p>
+          <p>
+            <strong>Eventual consistency</strong> means that, if writes stop arriving, all replicas
+            will eventually converge. It does not mean “the data is wrong”, but that for a while an
+            old value may be read. An interface has to decide how to show that state: pending
+            confirmation, retry or reading from the primary replica.
+          </p>
+          <p class="aviso">
+            CAP does not say a system must permanently give up two of the three properties. It only
+            describes what it prioritises when the network fails; outside that scenario, an engine
+            can be consistent and available at the same time.
+          </p>
+          <p>
+            Transactions are not exclusive to SQL either. Several document databases offer ACID
+            transactions across multiple documents; the cost is higher than a single write. As
+            always, they should be used where the business requires them —for example, moving
+            balance between accounts— and not out of habit.
+          </p>
+        </section>
+
+        <section id="modelado" aria-labelledby="modelado-titulo">
+          <h2 id="modelado-titulo">Modelling and denormalisation</h2>
+          <p>
+            In a relational model you normalise to avoid duplicates: a customer's name is stored once
+            and referenced by its identifier. In a document model you decide for each relationship
+            whether to <strong>embed</strong> the data inside the document or store a
+            <strong>reference</strong> to another document.
+          </p>
+          <p>
+            As a starting rule, embed “one-to-few” relationships that are nearly always read
+            together; reference “one-to-many” relationships that grow without limit and data shared
+            by many entities. An order embeds its line items; a customer references their orders.
+          </p>
+          <figure class="diagrama" aria-labelledby="nosql-figura-titulo">
+            <figcaption id="nosql-figura-titulo">The same data nested in a document and split across two related tables.</figcaption>
+            <svg viewBox="0 0 680 170" role="img" aria-labelledby="nosql-svg-titulo nosql-svg-desc">
+              <title id="nosql-svg-titulo">Nested document versus relational model</title>
+              <desc id="nosql-svg-desc">On the left, a document with a name and nested address. On the right, a users table and an addresses table joined by usuario_id.</desc>
+              <rect class="caja-destacada" x="10" y="20" width="300" height="130" rx="8" />
+              <text class="texto-acentuado" x="160" y="44" text-anchor="middle">Document</text>
+              <text class="texto" x="30" y="70">nombre: 'Ana'</text>
+              <text class="texto" x="30" y="94">direccion: {</text>
+              <text class="texto" x="46" y="116">ciudad: 'Sevilla'</text>
+              <text class="texto" x="30" y="138">}</text>
+              <line class="flecha-acentuada" x1="316" y1="85" x2="360" y2="85" />
+              <polygon class="flecha-acentuada" points="360,80 370,85 360,90" />
+              <rect class="caja" x="374" y="20" width="296" height="130" rx="8" />
+              <text class="texto-acentuado" x="522" y="44" text-anchor="middle">Related tables</text>
+              <text class="texto" x="394" y="72">usuarios(id, nombre)</text>
+              <text class="texto" x="394" y="98">direcciones(usuario_id,</text>
+              <text class="texto" x="410" y="118">ciudad)</text>
+              <text class="texto-secundario" x="394" y="140">usuario_id references id</text>
+            </svg>
+          </figure>
+          <pre><code>db.pedidos.insertOne({
+  cliente: { id: 42, nombre: 'Ana' },
+  lineas: [
+    { productoId: 7, nombre: 'Teclado', cantidad: 2 }
+  ],
+  total: 58.00
+});</code></pre>
+          <p>
+            Here the customer's and products' names are deliberately copied: they are the state at
+            the time of purchase. If the customer changes name tomorrow, the old order must keep
+            showing the name it had then. That copy is not a normalisation error but a business
+            decision.
+          </p>
+          <p class="nota">
+            Denormalising does not mean duplicating without control. Every copy needs a clear answer
+            to the question “what happens if this changes?”: it is updated, ignored because it is a
+            snapshot, or recalculated from a single source.
+          </p>
+        </section>
+
+        <section id="consultas" aria-labelledby="consultas-titulo">
+          <h2 id="consultas-titulo">Queries and indexes</h2>
+          <p>
+            An index is an auxiliary structure that avoids scanning the whole collection. Without
+            it, a field search reads every document; with it, the engine jumps straight to the
+            candidate entries. The order of fields in a compound index matters: first equality
+            fields, then sort fields and finally range fields.
+          </p>
+          <pre><code>db.usuarios.createIndex({ 'direccion.ciudad': 1, edad: -1 });
+
+db.usuarios.find(
+  { 'direccion.ciudad': 'Sevilla', edad: { $gte: 18 } },
+  { nombre: 1, correo: 1, _id: 0 }
+).sort({ edad: -1 }).limit(20);</code></pre>
+          <p>
+            The projection in the example returns only two fields, so the index can cover part of the
+            answer. To confirm that the planned index is being used, engines provide a query plan
+            explanation command —<code>explain()</code> in MongoDB— that shows whether an index was
+            used or the whole collection was scanned.
+          </p>
+          <p>
+            Pagination with a large <code>skip</code> is another common trap: the engine has to
+            discard preceding documents one by one. For long lists, paginate by key, storing the last
+            value seen and searching after it.
+          </p>
+          <pre><code>db.usuarios.find({ _id: { $gt: ultimoIdVisto } })
+  .sort({ _id: 1 })
+  .limit(20);</code></pre>
+          <p class="aviso">
+            Every index speeds up queries but makes writes more expensive and uses memory. Creating
+            indexes “just in case” without measuring real queries usually makes things worse.
+          </p>
+        </section>
+
+        <section id="sql-vs-nosql" aria-labelledby="sql-vs-nosql-titulo">
+          <h2 id="sql-vs-nosql-titulo">When to use NoSQL and when SQL</h2>
+          <p>
+            The decision depends on the shape of the data and, above all, on the questions that will
+            be asked of it. Some practical criteria:
+          </p>
+          <ul>
+            <li><strong>Data with many-to-many relationships and varied queries:</strong> a relational model with SQL and joins is usually clearer and more flexible.</li>
+            <li><strong>Transactions spanning several entities:</strong> favour an engine with solid ACID guarantees, relational or documental.</li>
+            <li><strong>Aggregates read and written together, with changing fields:</strong> a document model reduces joins and migrations.</li>
+            <li><strong>Massive writes and queries known in advance:</strong> a wide-column database scales well if the design respects its partition keys.</li>
+            <li><strong>Deep relationship traversals:</strong> a graph avoids repeating joins.</li>
+            <li><strong>Key access with minimal latency:</strong> a key-value database, often placed in front of another database as a cache.</li>
+          </ul>
+          <p>
+            In real applications it is normal to combine them: PostgreSQL for business data, Redis
+            for the cache and a search engine for text queries. Each engine solves one part and the
+            code decides where each responsibility lives.
+          </p>
+          <p class="nota">
+            The question is never “SQL or NoSQL?”, but “what guarantees do I need and which queries
+            will I repeat?”. Changing model later usually costs more than choosing calmly.
+          </p>
+        </section>
+
+        <section id="migraciones" aria-labelledby="migraciones-titulo">
+          <h2 id="migraciones-titulo">Migrations and schema evolution</h2>
+          <p>
+            Without a fixed schema there is no <code>ALTER TABLE</code>, but data still changes shape.
+            A safe practice is to treat every change as additive: add a new field, let old code ignore
+            it and fill it with a background task. Only later do you start requiring it and, much
+            later still, remove the previous field.
+          </p>
+          <pre><code>db.usuarios.updateMany(
+  { version: { $exists: false } },
+  { $set: { version: 1 } }
+);
+
+db.usuarios.updateMany(
+  { nombreCompleto: { $exists: false }, nombre: { $exists: true } },
+  [
+    { $set: { nombreCompleto: '$nombre' } }
+  ]
+);</code></pre>
+          <p>
+            A <code>version</code> field lets two versions of the service coexist during a gradual
+            deployment: the new one reads both formats and the old one keeps working. When all
+            instances are updated, temporary fields are cleaned up.
+          </p>
+          <p>
+            In engines with document validation it is worth defining the rules in the engine itself
+            to detect malformed writes. And before deleting any field, use count queries to check
+            that no document still uses it.
+          </p>
+          <p class="aviso">
+            Migrating a large collection “hot” can block writes or saturate the engine. It is
+            usually done in batches, with pauses and latency monitoring, not with a single massive
+            command.
+          </p>
+        </section>
+
+        <section id="errores-comunes" aria-labelledby="errores-comunes-titulo">
+          <h2 id="errores-comunes-titulo">Common mistakes</h2>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Mistake</th>
+                <th scope="col">Why it is wrong</th>
+                <th scope="col">What to do</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Choosing NoSQL “because it scales” without looking at the queries.</td>
+                <td>Each model scales well only for certain access patterns.</td>
+                <td>List the critical queries and check which keys and indexes serve them.</td>
+              </tr>
+              <tr>
+                <td>Duplicating data without deciding how it is updated.</td>
+                <td>Copies fall out of sync and contradictory answers appear.</td>
+                <td>Document each copy as a snapshot or include it in the same transaction.</td>
+              </tr>
+              <tr>
+                <td>Querying a field with no index.</td>
+                <td>The engine scans the whole collection and latency grows with the data.</td>
+                <td>Create indexes based on real queries and check the plan with <code>explain()</code>.</td>
+              </tr>
+              <tr>
+                <td>Relying on eventual consistency without showing it.</td>
+                <td>The user sees old data or doubtful confirmations.</td>
+                <td>Design pending states, retries or reads from the primary replica.</td>
+              </tr>
+              <tr>
+                <td>Paginating with a very large <code>skip</code>.</td>
+                <td>Every preceding document has to be discarded on each page.</td>
+                <td>Paginate by key using the last value seen.</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="referencia" aria-labelledby="referencia-titulo">
+          <h2 id="referencia-titulo">Quick reference</h2>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Concept</th>
+                <th scope="col">What it is for</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Key-value</td><td>Read and write by identifier with minimal latency.</td></tr>
+              <tr><td>Document</td><td>Store a complete aggregate with nested fields.</td></tr>
+              <tr><td>Partition key</td><td>Decide where a row is stored in a wide-column database.</td></tr>
+              <tr><td>Edge</td><td>Relationship between nodes in a graph database.</td></tr>
+              <tr><td>CAP</td><td>Trade-off between consistency and availability when the network partitions.</td></tr>
+              <tr><td>Eventual consistency</td><td>Replicas converge if no new writes arrive.</td></tr>
+              <tr><td>Embed</td><td>Put related data inside the same document.</td></tr>
+              <tr><td>Compound index</td><td>Speed up filters and sorts over several fields.</td></tr>
+              <tr><td><code>explain()</code></td><td>Show a query plan to detect full scans.</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="ver-tambien" aria-labelledby="ver-tambien-titulo">
+          <h2 id="ver-tambien-titulo">See also</h2>
+          <ul class="ver-tambien">
+            <li><a href="../sql/index.en.html">SQL and relational databases</a>: tables, joins and ACID transactions as a point of comparison.</li>
+            <li><a href="../modelado-datos/index.en.html">Data modelling and normalisation</a>: how to decide which data is stored once and which is repeated.</li>
+          </ul>
+        </section>
+      </article>
+
+      <p class="volver"><a href="../index.html">← Back to index</a> · <a href="index.html">Versión en español</a></p>
+    </main>
+  </div>
+
+  <div class="sidebar-overlay"></div>
+
+  <aside class="sidebar" id="sidebar" aria-label="Navigation menu">
+    <header class="sidebar-header">
+      <h2 data-lang="menu">Menu</h2>
+
+      <button type="button" class="btn btn-close" title="close menu" data-i18n-title="closeMenu">
+        <span data-lang="close">Close</span>
+        <img src="../../../assets/icons/close.svg" alt="" />
+      </button>
+    </header>
+
+    <nav class="sidebar-menu">
+      <div class="sidebar-item--group">
+        <a class="sidebar-item" href="../../../index.html#inicio">
+          <img src="../../../assets/icons/home.svg" alt="" />
+          <span data-lang="home">Home</span>
+        </a>
+
+        <button class="sidebar-expand" type="button" aria-expanded="false" aria-controls="sidebar-secciones"
+          title="show sections" aria-label="show sections" data-i18n-title="showSections" data-i18n-aria-label="showSections">
+          <img class="sidebar-chevron" src="../../../assets/icons/chevron_down.svg" alt="" />
+        </button>
+      </div>
+
+      <div class="sidebar-submenu" id="sidebar-secciones">
+        <a class="sidebar-item sidebar-subitem" href="../../../index.html#experiencia">
+          <img src="../../../assets/icons/docs.svg" alt="" />
+          <span data-lang="experienceTitle">Work Experience</span>
+        </a>
+
+        <a class="sidebar-item sidebar-subitem" href="../../../index.html#estudios">
+          <img src="../../../assets/icons/school.svg" alt="" />
+          <span data-lang="studiesTitle">Studies | Courses</span>
+        </a>
+
+        <a class="sidebar-item sidebar-subitem" href="../../../index.html#proyectos">
+          <img src="../../../assets/icons/code.svg" alt="" />
+          <span data-lang="projects">Projects</span>
+        </a>
+      </div>
+
+      <a class="sidebar-item active" href="../index.html" aria-current="page">
+        <img src="../../../assets/icons/menu_book.svg" alt="" />
+        <span data-lang="my-studies">My studies</span>
+      </a>
+
+      <a class="sidebar-item" href="../../my-games/index.html">
+        <img src="../../../assets/icons/gamepad.svg" alt="" />
+        <span data-lang="games">Games</span>
+      </a>
+
+      <a class="sidebar-item" href="../../my-programs/index.html">
+        <img src="../../../assets/icons/build.svg" alt="" />
+        <span data-lang="programs">Programs</span>
+      </a>
+    </nav>
+
+    <footer class="sidebar-footer">
+      <button type="button" class="btn btn-settings" title="Open settings" data-i18n-title="openSettings">
+        <span data-lang="settings">Settings</span>
+        <img src="../../../assets/icons/setting.svg" alt="" />
+      </button>
+    </footer>
+  </aside>
+
+  <dialog class="modal-dialog" aria-modal="true" aria-labelledby="modal-title">
+    <button type="button" class="btn modal-close" title="Close window (Esc)" aria-label="Close window" data-i18n-title="closeWindowHint" data-i18n-aria-label="closeWindow">&times;</button>
+    <div class="modal-dialog-body"></div>
+  </dialog>
+</body>
+
+</html>

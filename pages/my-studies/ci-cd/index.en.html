@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GitHub Actions and CI/CD — Computer science studies</title>
+  <meta name="description"
+    content="Continuous integration and delivery with GitHub Actions: workflows, events, jobs, steps, caching, artifacts, secrets, permissions, environments and branch protection.">
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="stylesheet" href="../../../stylesheets/base.css">
+  <link rel="stylesheet" href="../mis-estudios.css">
+  <script src="../../../scripts/theme-init.js"></script>
+  <script src="../../../scripts/main.js" defer type="module"></script>
+  <script src="../js/copiar.js" defer></script>
+  <link rel="manifest" href="../../../manifest.json" />
+  <link rel="apple-touch-icon" href="../../../assets/icons/icon-192.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+</head>
+
+<body id="HomePage" class="body-container">
+  <a class="saltar" href="#contenido" data-lang="skipToContent">Skip to content</a>
+
+  <nav class="navbar">
+    <a href="../../../index.html" class="logo-link" title="home" data-i18n-title="homeTitle">
+      <span class="navbar-name">Pablo Diaz</span>
+      <h2 data-lang="web-developer">Web Developer</h2>
+    </a>
+
+    <button type="button" class="btn" title="open menu" aria-expanded="false" aria-controls="sidebar" data-i18n-title="openMenu">
+      <span data-lang="menu">Menu</span>
+      <img src="../../../assets/icons/menu.svg" alt="" />
+    </button>
+  </nav>
+
+  <div class="main-content">
+    <main id="contenido" class="contenedor lectura">
+      <p class="volver"><a href="../index.html">← Back to index</a> · <a href="index.html">Versión en español</a></p>
+
+      <article class="estudio">
+        <header class="estudio__cabecera">
+          <p class="estudio__categoria">Tools</p>
+          <h1>GitHub Actions and CI/CD</h1>
+          <p class="entrada">
+            Continuous integration means running the same checks on every change; continuous
+            delivery means taking the verified result to an environment without manual steps. GitHub
+            Actions describes these processes in YAML files inside the repository, so automation is
+            reviewed, versioned and improved just like code.
+          </p>
+        </header>
+
+        <aside class="tl-dr" aria-labelledby="tl-dr-titulo">
+          <h2 class="tl-dr__titulo" id="tl-dr-titulo">In 5 points</h2>
+          <ul>
+            <li>CI verifies every change automatically; CD publishes an already verified artifact.</li>
+            <li>A GitHub Actions workflow is defined in <code>.github/workflows/</code> and consists of events, permissions, jobs and steps.</li>
+            <li>Tests and builds should run with strict dependency installation and fixed environment versions.</li>
+            <li>Artifacts connect jobs: they are built once and promoted between environments without recompiling.</li>
+            <li>Secrets, least privilege and branch protection turn automation into a safety net, not a button anyone can press.</li>
+          </ul>
+        </aside>
+
+        <nav class="tabla-contenido" aria-labelledby="toc-titulo">
+          <h2 id="toc-titulo">Contents</h2>
+          <ol>
+            <li><a href="#que-es">What CI and CD mean</a></li>
+            <li><a href="#workflow">Anatomy of a workflow</a></li>
+            <li><a href="#github">GitHub Actions in practice</a></li>
+            <li><a href="#pruebas">Testing and quality in CI</a></li>
+            <li><a href="#artefactos">Caching and artifacts</a></li>
+            <li><a href="#secretos">Secrets and permissions</a></li>
+            <li><a href="#entornos">Environments and branch protection</a></li>
+            <li><a href="#matrices">Matrices and reusable workflows</a></li>
+            <li><a href="#buenas-practicas">Best practices</a></li>
+            <li><a href="#errores-comunes">Common mistakes</a></li>
+            <li><a href="#referencia">Quick reference</a></li>
+            <li><a href="#ver-tambien">See also</a></li>
+          </ol>
+        </nav>
+
+        <section id="que-es" aria-labelledby="que-es-titulo">
+          <h2 id="que-es-titulo">What CI and CD mean</h2>
+          <p>
+            <strong>Continuous integration</strong> (CI) is the practice of merging changes into a
+            shared branch and verifying them automatically: formatting, static analysis, tests and
+            build. The goal is not to pile up processes, but to shorten the time between writing a
+            change and knowing whether it works.
+          </p>
+          <p>
+            <strong>Continuous delivery</strong> (CD) takes that verified artifact to a testing or
+            staging environment. When publishing to production is also automatic, we speak of
+            <strong>continuous deployment</strong>. In both cases the idea is the same: the same
+            package that passed the checks is the one that gets promoted.
+          </p>
+          <p class="nota">
+            CI/CD does not replace tests: it runs them. If a test suite is incomplete or flaky, the
+            pipeline only automates uncertainty.
+          </p>
+        </section>
+
+        <section id="workflow" aria-labelledby="workflow-titulo">
+          <h2 id="workflow-titulo">Anatomy of a workflow</h2>
+          <p>
+            A <em>workflow</em> is a YAML file in <code>.github/workflows/</code>. It defines when
+            it is triggered, what permissions it has and which jobs it runs. A <strong>job</strong>
+            (<em>task</em>) runs on its own machine, called a <strong>runner</strong>
+            (<em>executor</em>), and contains sequential <strong>steps</strong>. Steps can run
+            commands with <code>run</code> or reuse an action with <code>uses</code>.
+          </p>
+          <pre><code>name: tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm test</code></pre>
+          <p>
+            The most common events are <code>push</code>, <code>pull_request</code> and
+            <code>workflow_dispatch</code>, which lets you start it manually from the Actions tab.
+            Each event can be filtered by branch, path or tags so as not to spend runs on changes
+            that do not affect anything.
+          </p>
+          <p>
+            By default, the jobs in a workflow are independent and run in parallel. If one needs the
+            result of another, it is declared with <code>needs</code>. Runners can be hosted by
+            GitHub or self-hosted; the latter allow access to internal resources, but have to be
+            maintained.
+          </p>
+        </section>
+
+        <section id="github" aria-labelledby="github-titulo">
+          <h2 id="github-titulo">GitHub Actions in practice</h2>
+          <p>
+            The deployment of this portfolio is a real example: <code>.github/workflows/static.yml</code>
+            publishes the site to GitHub Pages on a push to <code>main</code>. The file declares
+            specific permissions, avoids concurrent deployments and builds a filtered artifact.
+          </p>
+          <pre><code>on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false</code></pre>
+          <p>
+            The <code>permissions</code> section applies the principle of least privilege: the token
+            can only read the repository, write to Pages and request an identity token. Without that
+            declaration, the token would have more permissions than necessary.
+          </p>
+          <p>
+            <code>concurrency</code> groups runs under the name <code>pages</code>. With
+            <code>cancel-in-progress: false</code>, new runs wait for the current one to finish
+            instead of interrupting a half-finished deployment. For test jobs, <code>true</code> is
+            usually preferable, because cancelling an outdated run saves time.
+          </p>
+          <p>
+            Another detail of the real workflow is artifact preparation: the repository is copied
+            with <code>rsync</code>, excluding documentation, templates and internal material. What
+            is uploaded to Pages is exactly the public site, not the whole repository.
+          </p>
+          <p class="aviso">
+            In this repository, actions are pinned by SHA rather than by tag
+            (<code>actions/checkout@11d5960…</code>). A tag such as <code>v4</code> can be
+            reassigned; pinning the hash prevents an external update from changing deployment
+            behaviour without review.
+          </p>
+        </section>
+
+        <section id="pruebas" aria-labelledby="pruebas-titulo">
+          <h2 id="pruebas-titulo">Testing and quality in CI</h2>
+          <p>
+            A useful pipeline fails early and with a clear message. Fast checks come first:
+            formatting, static analysis and unit tests. Then come integration tests, the build and,
+            only for critical paths, browser tests.
+          </p>
+          <pre><code>jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm test
+      - run: npm run build</code></pre>
+          <p>
+            <code>npm ci</code> installs exactly what the lockfile describes and fails if it has
+            changed. Using <code>npm install</code> in automation can resolve different versions on
+            each run and make a failure appear without any code change.
+          </p>
+          <p>
+            Tests must be deterministic on the runner: fix the time zone and language, avoid network
+            dependencies and prepare their own data. A flaky test that is retried "to see if it
+            passes" destroys trust in the whole pipeline.
+          </p>
+          <p class="nota">
+            CI checks are mandatory only if the branch is protected and requires them to pass before
+            merging. Without that rule, a failure in Actions is just a notification that can be
+            ignored.
+          </p>
+        </section>
+
+        <section id="artefactos" aria-labelledby="artefactos-titulo">
+          <h2 id="artefactos-titulo">Caching and artifacts</h2>
+          <p>
+            The <strong>cache</strong> stores expensive-to-recreate inputs, such as downloaded
+            dependencies. The example with <code>actions/setup-node</code> and <code>cache: npm</code>
+            already uses the lockfile as its key: if it does not change, the cache is reused.
+          </p>
+          <p>
+            An <strong>artifact</strong> is the result of a job: the compiled directory, a coverage
+            report or the site ready for publishing. It is uploaded with an action and other jobs can
+            download it. This way the build happens once and deployment does not compile again.
+          </p>
+          <pre><code>- name: Upload artifact
+  uses: actions/upload-artifact@v4
+  with:
+    name: sitio
+    path: _site/</code></pre>
+          <p>
+            The cache is an optimization: if it is missing, the job still works. The artifact is part
+            of the result: if it is missing, the chain breaks. It is worth giving it a stable name
+            and checking that it contains what is expected before promoting it.
+          </p>
+        </section>
+
+        <section id="secretos" aria-labelledby="secretos-titulo">
+          <h2 id="secretos-titulo">Secrets and permissions</h2>
+          <p>
+            Sensitive values are stored in repository or organization secrets and injected as
+            environment variables. They are never written into the YAML or the code.
+          </p>
+          <pre><code>- name: Publicar
+  run: npm run deploy
+  env:
+    DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}</code></pre>
+          <p>
+            GitHub masks the value in logs, but does not prevent a malicious step from reading it.
+            That is why it matters to review third-party actions that run alongside secrets and pin
+            them by hash, as is done in this site's workflow.
+          </p>
+          <ul>
+            <li>Use least-privilege permissions: <code>contents: read</code> to read, <code>write</code> only where needed.</li>
+            <li>Do not expose secrets in jobs that run code contributed by outsiders, such as fork pull requests.</li>
+            <li>Rotate tokens and review which ones are still in use.</li>
+            <li>Distinguish between repository, environment and organization secrets according to who should be able to use them.</li>
+          </ul>
+        </section>
+
+        <section id="entornos" aria-labelledby="entornos-titulo">
+          <h2 id="entornos-titulo">Environments and branch protection</h2>
+          <p>
+            An <strong>environment</strong> groups secrets and approval rules for a specific
+            destination, for example <code>produccion</code>. You can require a person to approve the
+            job before it accesses that environment, useful when publishing has a cost or a risk.
+          </p>
+          <p>
+            Branch protection complements this from the Git side: it requires a pull request,
+            reviews and mandatory checks to be green. With both pieces in place, nobody merges a
+            change without verification and nobody publishes to production by accident.
+          </p>
+          <pre><code>jobs:
+  publicar:
+    needs: verificar
+    if: github.ref == 'refs/heads/main'
+    environment:
+      name: produccion
+      url: ${{ steps.deploy.outputs.url }}
+    runs-on: ubuntu-latest</code></pre>
+          <p>
+            <code>needs</code> chains jobs, <code>if</code> limits publishing to the main branch and
+            <code>environment</code> applies the destination's rules. The environment URL then
+            appears in the GitHub Actions interface and makes it easier to find the result.
+          </p>
+        </section>
+
+        <section id="matrices" aria-labelledby="matrices-titulo">
+          <h2 id="matrices-titulo">Matrices and reusable workflows</h2>
+          <p>
+            A <strong>matrix</strong> generates several jobs from a list of values, for example Node
+            versions or operating systems. It is a compact way to check compatibility without
+            duplicating YAML.
+          </p>
+          <pre><code>strategy:
+  matrix:
+    node: [18, 20, 22]
+    os: [ubuntu-latest, windows-latest]
+runs-on: ${{ matrix.os }}
+steps:
+  - uses: actions/setup-node@v4
+    with:
+      node-version: ${{ matrix.node }}</code></pre>
+          <p>
+            Matrices should be used with judgement: every combination consumes run minutes. If all
+            versions share the same behaviour, testing the extremes is enough.
+          </p>
+          <p>
+            When several repositories repeat the same process, a <em>reusable workflow</em> lets you
+            centralize it. It is defined with <code>on: workflow_call</code> and invoked from another
+            workflow with <code>uses</code>.
+          </p>
+          <pre><code>jobs:
+  desplegar:
+    uses: mi-organizacion/repo-compartido/.github/workflows/deploy.yml@main
+    secrets: inherit</code></pre>
+          <p class="aviso">
+            A reusable workflow referenced by <code>@main</code> changes when that branch changes. If
+            many pipelines depend on it, pin a version tag or a SHA and document who can modify it.
+          </p>
+        </section>
+
+        <section id="buenas-practicas" aria-labelledby="buenas-practicas-titulo">
+          <h2 id="buenas-practicas-titulo">Best practices</h2>
+          <ul>
+            <li>Pin runtime and action versions; do not depend on <code>latest</code>.</li>
+            <li>Install dependencies strictly from the lockfile.</li>
+            <li>Build once and promote the same artifact between environments.</li>
+            <li>Put fast checks first to give feedback early.</li>
+            <li>Declare least-privilege permissions and keep secrets in the right place.</li>
+            <li>Use branch protection so that checks are mandatory.</li>
+            <li>Cancel outdated runs in tests, but do not interrupt deployments in progress.</li>
+            <li>Read run logs when something fails: they usually explain the environment, not only the error.</li>
+          </ul>
+        </section>
+
+        <section id="errores-comunes" aria-labelledby="errores-comunes-titulo">
+          <h2 id="errores-comunes-titulo">Common mistakes</h2>
+          <ul>
+            <li>Using <code>npm install</code> instead of <code>npm ci</code> and losing reproducibility.</li>
+            <li>Leaving default permissions when only read access is needed.</li>
+            <li>Writing tokens into the YAML or a <code>run</code> step instead of using secrets.</li>
+            <li>Recompiling in every environment and publishing something different from what was tested.</li>
+            <li>Referencing actions by movable tags without reviewing what they contain.</li>
+            <li>Running browser tests on every pull request even when they are slow and redundant.</li>
+            <li>Ignoring failed runs or retrying them without investigating the cause.</li>
+            <li>Protecting the main branch but letting anyone modify the workflow that protects it.</li>
+          </ul>
+          <p class="aviso">
+            If a check passes locally but fails in Actions, first compare the environment version,
+            variables, time zone and generated files. Almost always the difference is in the
+            environment, not the code.
+          </p>
+        </section>
+
+        <section id="referencia" aria-labelledby="referencia-titulo">
+          <h2 id="referencia-titulo">Quick reference</h2>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Concept</th>
+                <th scope="col">What it is for</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Workflow</td>
+                <td>YAML file that describes an automation.</td>
+              </tr>
+              <tr>
+                <td>Event</td>
+                <td>When the workflow is triggered.</td>
+              </tr>
+              <tr>
+                <td>Job</td>
+                <td>Set of steps on a runner.</td>
+              </tr>
+              <tr>
+                <td>Step</td>
+                <td>A command or an action inside a job.</td>
+              </tr>
+              <tr>
+                <td>Artifact</td>
+                <td>Result of a job that another job can use.</td>
+              </tr>
+              <tr>
+                <td>Secret</td>
+                <td>Sensitive value injected as an environment variable.</td>
+              </tr>
+              <tr>
+                <td>Environment</td>
+                <td>Destination with its own secrets and approval rules.</td>
+              </tr>
+              <tr>
+                <td>Matrix</td>
+                <td>Generating jobs for several combinations of values.</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="ver-tambien" aria-labelledby="ver-tambien-titulo">
+          <h2 id="ver-tambien-titulo">See also</h2>
+          <ul class="ver-tambien">
+            <li><a href="../testing/index.en.html">Automated testing</a>: the tests a CI pipeline should run.</li>
+            <li><a href="../empaquetado-despliegue/index.en.html">Packaging and deployment</a>: builds, artifacts and publishing strategies.</li>
+            <li><a href="../docker/index.en.html">Docker and containers</a>: building and publishing images from the pipeline.</li>
+            <li><a href="../git/index.en.html">Git</a>: branches, pull requests and commits that trigger workflows.</li>
+            <li><a href="../terminal/index.en.html">Terminal</a>: the commands run in each step.</li>
+            <li><a href="../editores-ides-depuracion/index.en.html">Editors, IDEs and debugging</a>: reproducing a pipeline failure locally.</li>
+          </ul>
+        </section>
+      </article>
+
+      <p class="volver"><a href="../index.html">← Back to index</a> · <a href="index.html">Versión en español</a></p>
+    </main>
+  </div>
+
+  <div class="sidebar-overlay"></div>
+
+  <aside class="sidebar" id="sidebar" aria-label="Navigation menu">
+    <header class="sidebar-header">
+      <h2 data-lang="menu">Menu</h2>
+
+      <button type="button" class="btn btn-close" title="close menu" data-i18n-title="closeMenu">
+        <span data-lang="close">Close</span>
+        <img src="../../../assets/icons/close.svg" alt="" />
+      </button>
+    </header>
+
+    <nav class="sidebar-menu">
+      <div class="sidebar-item--group">
+        <a class="sidebar-item" href="../../../index.html#inicio">
+          <img src="../../../assets/icons/home.svg" alt="" />
+          <span data-lang="home">Home</span>
+        </a>
+
+        <button class="sidebar-expand" type="button" aria-expanded="false" aria-controls="sidebar-secciones"
+          title="show sections" aria-label="show sections" data-i18n-title="showSections" data-i18n-aria-label="showSections">
+          <img class="sidebar-chevron" src="../../../assets/icons/chevron_down.svg" alt="" />
+        </button>
+      </div>
+
+      <div class="sidebar-submenu" id="sidebar-secciones">
+        <a class="sidebar-item sidebar-subitem" href="../../../index.html#experiencia">
+          <img src="../../../assets/icons/docs.svg" alt="" />
+          <span data-lang="experienceTitle">Work Experience</span>
+        </a>
+
+        <a class="sidebar-item sidebar-subitem" href="../../../index.html#estudios">
+          <img src="../../../assets/icons/school.svg" alt="" />
+          <span data-lang="studiesTitle">Studies | Courses</span>
+        </a>
+
+        <a class="sidebar-item sidebar-subitem" href="../../../index.html#proyectos">
+          <img src="../../../assets/icons/code.svg" alt="" />
+          <span data-lang="projects">Projects</span>
+        </a>
+      </div>
+
+      <a class="sidebar-item active" href="../index.html" aria-current="page">
+        <img src="../../../assets/icons/menu_book.svg" alt="" />
+        <span data-lang="my-studies">My studies</span>
+      </a>
+
+      <a class="sidebar-item" href="../../my-games/index.html">
+        <img src="../../../assets/icons/gamepad.svg" alt="" />
+        <span data-lang="games">Games</span>
+      </a>
+      <a class="sidebar-item" href="../../my-programs/index.html">
+        <img src="../../../assets/icons/build.svg" alt="" />
+        <span data-lang="programs">Programs</span>
+      </a>
+    </nav>
+
+    <footer class="sidebar-footer">
+      <button type="button" class="btn btn-settings" title="Open settings" data-i18n-title="openSettings">
+        <span data-lang="settings">Settings</span>
+        <img src="../../../assets/icons/setting.svg" alt="" />
+      </button>
+    </footer>
+  </aside>
+
+  <dialog class="modal-dialog" aria-modal="true" aria-labelledby="modal-title">
+    <button type="button" class="btn modal-close" title="Close window (Esc)" aria-label="Close window" data-i18n-title="closeWindowHint" data-i18n-aria-label="closeWindow">&times;</button>
+    <div class="modal-dialog-body"></div>
+  </dialog>
+</body>
+
+</html>

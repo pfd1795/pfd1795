@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Web accessibility — Computer science studies</title>
+  <meta name="description"
+    content="Web accessibility: semantics, focus, keyboard, contrast, alternative text, ARIA, forms and screen reader testing.">
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="stylesheet" href="../../../stylesheets/base.css">
+  <link rel="stylesheet" href="../mis-estudios.css">
+  <script src="../../../scripts/theme-init.js"></script>
+  <script src="../../../scripts/main.js" defer type="module"></script>
+  <script src="../js/copiar.js" defer></script>
+  <link rel="manifest" href="../../../manifest.json" />
+  <link rel="apple-touch-icon" href="../../../assets/icons/icon-192.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+</head>
+
+<body id="HomePage" class="body-container">
+  <a class="saltar" href="#contenido" data-lang="skipToContent">Skip to content</a>
+
+  <nav class="navbar">
+    <a href="../../../index.html" class="logo-link" title="home" data-i18n-title="homeTitle">
+      <span class="navbar-name">Pablo Diaz</span>
+      <h2 data-lang="web-developer">Web Developer</h2>
+    </a>
+
+    <button type="button" class="btn" title="open menu" aria-expanded="false" aria-controls="sidebar" data-i18n-title="openMenu">
+      <span data-lang="menu">Menu</span>
+      <img src="../../../assets/icons/menu.svg" alt="" />
+    </button>
+  </nav>
+
+  <div class="main-content">
+    <main id="contenido" class="contenedor lectura">
+      <p class="volver"><a href="../index.html">← Back to index</a> · <a href="index.html">Versión en español</a></p>
+
+      <article class="estudio">
+        <header class="estudio__cabecera">
+          <p class="estudio__categoria">Web (HTML, CSS and JavaScript)</p>
+          <h1>Web accessibility</h1>
+          <p class="entrada">
+            An accessible page can be used by anyone, whether with a mouse and keyboard, a screen
+            reader or reduced contrast. It is not a layer added at the end: it is the result of
+            choosing the right HTML, managing focus and testing the interface with real tools. The
+            browser already exposes roles, names and states when the markup is correct.
+          </p>
+        </header>
+
+        <aside class="tl-dr" aria-labelledby="tl-dr-titulo">
+          <h2 class="tl-dr__titulo" id="tl-dr-titulo">In 5 points</h2>
+          <ul>
+            <li>The four WCAG principles —perceivable, operable, understandable and robust— summarise what an accessible interface must meet.</li>
+            <li>The browser builds an accessibility tree from semantic HTML: a <code>div</code> with a click handler is not announced as a button.</li>
+            <li>Focus order follows the DOM; using native controls and <code>tabindex</code> carefully avoids keyboard traps.</li>
+            <li>Descriptive alternative text, an associated label and ARIA used sparingly solve most of the usual failures.</li>
+            <li>Automated auditing detects only part of the problems: you need to test with a keyboard and screen reader before considering a page good.</li>
+          </ul>
+        </aside>
+
+        <nav class="tabla-contenido" aria-labelledby="toc-titulo">
+          <h2 id="toc-titulo">Contents</h2>
+          <ol>
+            <li><a href="#que-es">What it is and who it is for</a></li>
+            <li><a href="#modelo">The browser's accessibility model</a></li>
+            <li><a href="#semantica">Semantics and HTML</a></li>
+            <li><a href="#foco">Focus and tab order</a></li>
+            <li><a href="#teclado">Keyboard navigation</a></li>
+            <li><a href="#contraste">Contrast and colour</a></li>
+            <li><a href="#textos-alternativos">Alternative text</a></li>
+            <li><a href="#aria">ARIA roles and attributes</a></li>
+            <li><a href="#formularios">Accessible forms</a></li>
+            <li><a href="#movimiento">Reducing motion and animation</a></li>
+            <li><a href="#pruebas">Testing and auditing</a></li>
+            <li><a href="#errores-comunes">Common mistakes</a></li>
+            <li><a href="#referencia">Quick reference</a></li>
+            <li><a href="#ver-tambien">See also</a></li>
+          </ol>
+        </nav>
+
+        <section id="que-es" aria-labelledby="que-es-titulo">
+          <h2 id="que-es-titulo">What it is and who it is for</h2>
+          <p>
+            Web accessibility ensures that a page's information and actions are available to
+            everyone. The WCAG guidelines organise that goal into four principles:
+          </p>
+          <ul>
+            <li><strong>Perceivable:</strong> content must be perceivable, for example with alternative text for images or sufficient contrast.</li>
+            <li><strong>Operable:</strong> the interface and navigation must work with a keyboard and allow enough time to read and act.</li>
+            <li><strong>Understandable:</strong> text, names and instructions must be clear, and the page must behave predictably.</li>
+            <li><strong>Robust:</strong> markup must be valid and compatible with current and future assistive technologies.</li>
+          </ul>
+          <p>
+            Screen reader users are the most frequently mentioned, but the benefits go much further.
+            Anyone navigating only with a keyboard, with a temporary wrist injury, with a phone
+            whose screen is broken or reading in bright light depends on the same decisions: good
+            contrast, visible focus, native controls and clear names.
+          </p>
+          <p class="nota">
+            Accessibility is not a checklist reviewed at publication time. Every element added to
+            the DOM can help or get in the way, so it is worth deciding carefully from the start.
+          </p>
+        </section>
+
+        <section id="modelo" aria-labelledby="modelo-titulo">
+          <h2 id="modelo-titulo">The browser's accessibility model</h2>
+          <p>
+            The browser does not hand the HTML directly to a screen reader. From the DOM it builds
+            an <strong>accessibility tree</strong>: a representation of the interactive elements and
+            content, with four important pieces of data per node —its role, its name, its state and
+            its description—. Assistive technology queries that tree and can, for example, ask for
+            the “next button” or announce whether a checkbox is checked.
+          </p>
+          <p>
+            Native HTML already provides that data. A button is announced as a button, gets its name
+            from its text and exposes whether it is disabled. A link is announced as a link and lets
+            you jump to its destination. A container with a click handler, on the other hand, has no
+            role and no keyboard response: it exists visually but is invisible to the tree.
+          </p>
+          <pre><code>&lt;button type="button" aria-pressed="false"&gt;Guardar&lt;/button&gt;</code></pre>
+          <p>
+            That button exposes the <code>button</code> role, the name “Guardar” and the state
+            <code>aria-pressed="false"</code>. If it changes to “true” tomorrow, the screen reader
+            can announce the change. Browser developer tools include an accessibility panel where
+            each node of that tree can be inspected; it is the quickest place to check what is
+            actually being announced.
+          </p>
+          <p class="nota">
+            Semantic HTML first, ARIA second. ARIA only modifies the accessibility tree: it does not
+            add behaviour, focus or events.
+          </p>
+        </section>
+
+        <section id="semantica" aria-labelledby="semantica-titulo">
+          <h2 id="semantica-titulo">Semantics and HTML</h2>
+          <p>
+            Semantics is the most profitable decision in accessibility. Reserving an element for its
+            real function —<code>nav</code> for navigation, <code>main</code> for the main content,
+            <code>ul</code> for lists, <code>table</code> for tabular data— gives the document
+            structure without writing a single line of JavaScript. These regions, called
+            <em>landmarks</em>, let users jump straight to the section they need.
+          </p>
+          <p>
+            Headings form the skeleton that a screen reader follows when moving through the page.
+            They must nest by level, not by visual size:
+          </p>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Level</th>
+                <th scope="col">When to use it</th>
+                <th scope="col">Common mistake</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>h1</code></td><td>The main title of the page.</td><td>Repeating it for every card.</td></tr>
+              <tr><td><code>h2</code></td><td>Each first-level section.</td><td>Jumping from <code>h1</code> to <code>h3</code>.</td></tr>
+              <tr><td><code>h3</code></td><td>A subsection inside an <code>h2</code>.</td><td>Choosing it for its size rather than its hierarchy.</td></tr>
+              <tr><td><code>h4</code> to <code>h6</code></td><td>Deeper levels, if the content needs them.</td><td>Using them without a structure behind them.</td></tr>
+            </tbody>
+          </table>
+          <p>
+            The same idea applies to controls. Compare these two ways of offering an action:
+          </p>
+          <pre><code>&lt;div class="tarjeta" onclick="abrirDetalles()"&gt;Ver detalles&lt;/div&gt;</code></pre>
+          <pre><code>&lt;button type="button" class="tarjeta" id="ver-detalles"&gt;Ver detalles&lt;/button&gt;</code></pre>
+          <p>
+            The first only responds to the mouse: it does not receive focus, does not react to Enter
+            or Space and is not announced as something clickable. The second gets all of that for
+            free. The behaviour is connected afterwards from JavaScript:
+          </p>
+          <pre><code>document.querySelector('#ver-detalles')
+  .addEventListener('click', abrirDetalles);</code></pre>
+          <p>
+            It is also worth distinguishing links from buttons. A link (<code>a href</code>) leads to
+            another page or another part of the same page; a button (<code>button</code>) performs an
+            action within the page. Using a link to open a modal breaks the expectations of anyone
+            navigating with a keyboard.
+          </p>
+        </section>
+
+        <section id="foco" aria-labelledby="foco-titulo">
+          <h2 id="foco-titulo">Focus and tab order</h2>
+          <p>
+            The <strong>focus</strong> is the element that receives keystrokes. Tab order usually
+            follows DOM order, so rearranging elements visually with CSS is not enough: if the visual
+            order and the DOM order diverge, Tab will jump unpredictably from one place to another.
+          </p>
+          <p>
+            Only interactive elements receive focus by default. With <code>tabindex="0"</code> an
+            element is included in that order; with <code>tabindex="-1"</code> it is left out of the
+            order but can be focused from JavaScript. Positive values alter the global order and are
+            almost always a mistake.
+          </p>
+          <figure class="diagrama" aria-labelledby="foco-figura-titulo">
+            <figcaption id="foco-figura-titulo">Typical focus order: skip link, navigation and main content.</figcaption>
+            <svg viewBox="0 0 640 120" role="img" aria-labelledby="foco-svg-titulo foco-svg-desc">
+              <title id="foco-svg-titulo">Focus order diagram</title>
+              <desc id="foco-svg-desc">Three boxes joined by arrows: skip link, main navigation and main content.</desc>
+              <rect class="caja" x="8" y="30" width="170" height="56" rx="8" />
+              <text class="texto" x="93" y="54" text-anchor="middle">Skip link</text>
+              <text class="texto-secundario" x="93" y="72" text-anchor="middle">first Tab</text>
+              <line class="flecha" x1="182" y1="58" x2="232" y2="58" />
+              <polygon class="flecha" points="232,53 242,58 232,63" />
+              <rect class="caja" x="246" y="30" width="160" height="56" rx="8" />
+              <text class="texto" x="326" y="54" text-anchor="middle">Navigation</text>
+              <text class="texto-secundario" x="326" y="72" text-anchor="middle">menu links</text>
+              <line class="flecha" x1="410" y1="58" x2="460" y2="58" />
+              <polygon class="flecha" points="460,53 470,58 460,63" />
+              <rect class="caja-destacada" x="474" y="30" width="158" height="56" rx="8" />
+              <text class="texto-acentuado" x="553" y="54" text-anchor="middle">Content</text>
+              <text class="texto-secundario" x="553" y="72" text-anchor="middle">forms and controls</text>
+            </svg>
+          </figure>
+          <p>
+            The focus indicator is the visual signal of where the keyboard is. Removing the outline
+            with <code>outline: none</code> without providing a replacement leaves keyboard users
+            without a reference. The <code>:focus-visible</code> pseudo-class lets you show it only
+            when focus arrived from the keyboard:
+          </p>
+          <pre><code>boton:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
+}</code></pre>
+          <p class="aviso">
+            When a modal or menu opens, focus must be moved inside it and returned to the control
+            that opened it when it closes. If focus stays in the background, the keyboard will keep
+            moving through an interface the user can no longer see.
+          </p>
+        </section>
+
+        <section id="teclado" aria-labelledby="teclado-titulo">
+          <h2 id="teclado-titulo">Keyboard navigation</h2>
+          <p>
+            Testing a page without a mouse is the simplest check and the one that reveals the most
+            problems. These are the keys a web interface must respect:
+          </p>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Key</th>
+                <th scope="col">Expected action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Tab / Shift + Tab</td><td>Move forward or backward between focusable elements.</td></tr>
+              <tr><td>Enter</td><td>Activate links and buttons.</td></tr>
+              <tr><td>Space</td><td>Activate buttons and check checkboxes.</td></tr>
+              <tr><td>Arrow keys</td><td>Move within groups, menus and composite controls.</td></tr>
+              <tr><td>Home / End</td><td>Go to the first or last element of the group.</td></tr>
+              <tr><td>Esc</td><td>Close menus, dialogs or temporary windows.</td></tr>
+            </tbody>
+          </table>
+          <p>
+            In a menu with several items, Tab should not walk through every option: the expected
+            behaviour is to enter once, navigate with the arrow keys and leave with Esc. This pattern
+            is known as a <em>roving tabindex</em>: only the active option has <code>tabindex="0"</code>
+            and the others have <code>-1</code>.
+          </p>
+          <pre><code>&lt;button type="button" id="abrir-menu" aria-haspopup="menu" aria-expanded="true"&gt;Opciones&lt;/button&gt;
+&lt;ul role="menu" aria-label="Opciones"&gt;
+  &lt;li role="none"&gt;&lt;button type="button" role="menuitem" tabindex="0"&gt;Nuevo&lt;/button&gt;&lt;/li&gt;
+  &lt;li role="none"&gt;&lt;button type="button" role="menuitem" tabindex="-1"&gt;Guardar&lt;/button&gt;&lt;/li&gt;
+  &lt;li role="none"&gt;&lt;button type="button" role="menuitem" tabindex="-1"&gt;Cerrar&lt;/button&gt;&lt;/li&gt;
+&lt;/ul&gt;</code></pre>
+          <p>Managing focus comes down to moving the index and updating the attributes:</p>
+          <pre><code>const botonAbrir = document.querySelector('#abrir-menu');
+const menu = document.querySelector('[role="menu"]');
+const opciones = Array.from(menu.querySelectorAll('[role="menuitem"]'));
+let indice = 0;
+
+function enfocar(posicion) {
+  indice = (posicion + opciones.length) % opciones.length;
+  opciones.forEach((opcion, i) =&gt; {
+    opcion.tabIndex = i === indice ? 0 : -1;
+  });
+  opciones[indice].focus();
+}
+
+menu.addEventListener('keydown', (evento) =&gt; {
+  if (evento.key === 'ArrowDown') {
+    evento.preventDefault();
+    enfocar(indice + 1);
+  } else if (evento.key === 'ArrowUp') {
+    evento.preventDefault();
+    enfocar(indice - 1);
+  } else if (evento.key === 'Home') {
+    evento.preventDefault();
+    enfocar(0);
+  } else if (evento.key === 'End') {
+    evento.preventDefault();
+    enfocar(opciones.length - 1);
+  } else if (evento.key === 'Escape') {
+    botonAbrir.focus();
+  }
+});</code></pre>
+          <p>
+            <code>preventDefault()</code> stops the page from scrolling when the arrow keys are used.
+            Esc returns focus to the button that opened the menu, which is the expected behaviour.
+          </p>
+        </section>
+
+        <section id="contraste" aria-labelledby="contraste-titulo">
+          <h2 id="contraste-titulo">Contrast and colour</h2>
+          <p>
+            Text must stand out from the background. WCAG requires a contrast ratio of at least
+            <strong>4.5 to 1</strong> for normal text and <strong>3 to 1</strong> for large text and
+            for control borders and meaningful icons. That ratio is calculated from the final
+            colours, taking transparency and hover states into account.
+          </p>
+          <p>
+            Colour cannot be the only channel of information either. An invalid field must not be
+            indicated solely by a red border: it needs a text message. A chart must not distinguish
+            its series by colour alone: patterns, labels or a table should be added.
+          </p>
+          <pre><code>&lt;p class="estado"&gt;
+  &lt;span aria-hidden="true"&gt;✕&lt;/span&gt;
+  Error: la contraseña debe tener al menos 8 caracteres.
+&lt;/p&gt;</code></pre>
+          <p>
+            The same pairs are reviewed in light and dark themes. An accent that works on white may
+            lose contrast on a dark surface, and vice versa. That is why components should consume
+            semantic variables —text, surface, border— rather than hard-coded colours.
+          </p>
+          <p class="aviso">
+            The system's high-contrast mode may force its own colours. If a component disappears in
+            that mode, it is almost always because its information depended on a background image
+            or a hand-written colour.
+          </p>
+        </section>
+
+        <section id="textos-alternativos" aria-labelledby="textos-alternativos-titulo">
+          <h2 id="textos-alternativos-titulo">Alternative text</h2>
+          <p>
+            The <code>alt</code> attribute describes the information in an image that cannot be
+            seen. It should convey the purpose of the image in that context, not repeat “image of”
+            or transcribe every detail. If the image is decorative, leave it empty so the screen
+            reader ignores it:
+          </p>
+          <pre><code>&lt;img src="ventas.svg"
+     alt="Las ventas subieron de 100 a 140 unidades entre enero y marzo." /&gt;
+
+&lt;img src="adorno.svg" alt="" /&gt;</code></pre>
+          <p>
+            For complex charts, the alternative text can be brief and point to a nearby table or
+            paragraph with the data. Icons inside a named button get <code>alt=""</code> when the
+            button already has visible text; if the icon is all there is, the accessible name goes
+            in the button's <code>aria-label</code>.
+          </p>
+          <p class="nota">
+            The <code>title</code> attribute does not replace alternative text: many screen readers
+            do not announce it and it does not appear when navigating without a mouse.
+          </p>
+        </section>
+
+        <section id="aria" aria-labelledby="aria-titulo">
+          <h2 id="aria-titulo">ARIA roles and attributes</h2>
+          <p>
+            ARIA (Accessible Rich Internet Applications) is a set of attributes that complete the
+            accessibility tree when native HTML is not enough. Its first rule is not to use ARIA if
+            a native element does the same job: a <code>button</code> is always better than a
+            <code>div role="button"</code>.
+          </p>
+          <p>
+            The most common uses are giving a name (<code>aria-label</code> or
+            <code>aria-labelledby</code>), associating a description or an error
+            (<code>aria-describedby</code>), announcing states (<code>aria-expanded</code>,
+            <code>aria-pressed</code>, <code>aria-invalid</code>) and reporting live changes
+            (<code>aria-live</code>). For a dialog, the name of the box must come from a visible
+            heading:
+          </p>
+          <pre><code>&lt;button type="button" aria-haspopup="dialog" aria-controls="panel"&gt;Configuración&lt;/button&gt;
+
+&lt;section id="panel" role="dialog" aria-modal="true" aria-labelledby="panel-titulo"&gt;
+  &lt;h2 id="panel-titulo"&gt;Configuración&lt;/h2&gt;
+  &lt;p&gt;Opciones de la página.&lt;/p&gt;
+&lt;/section&gt;</code></pre>
+          <p>
+            Two very useful attributes are <code>hidden</code> and <code>inert</code>: the first
+            removes an element from the tree and from view; the second keeps the content visible but
+            prevents it from receiving focus or interactions. <code>inert</code> is the right tool
+            for making the background inactive while a modal is open.
+          </p>
+          <p class="aviso">
+            ARIA does not check anything on its own. Adding <code>role="button"</code> to a container
+            does not give it focus or an Enter response: those behaviours must be added. An
+            incorrect attribute can do more harm than none at all, because it announces something
+            that never happens.
+          </p>
+        </section>
+
+        <section id="formularios" aria-labelledby="formularios-titulo">
+          <h2 id="formularios-titulo">Accessible forms</h2>
+          <p>
+            Every field must have a visible label associated through <code>for</code> and
+            <code>id</code>. The <code>placeholder</code> does not replace it: it disappears as you
+            type and usually has little contrast. Help text and errors are associated with
+            <code>aria-describedby</code>, and <code>aria-invalid</code> indicates the invalid state:
+          </p>
+          <pre><code>&lt;label for="correo"&gt;Correo electrónico&lt;/label&gt;
+&lt;input id="correo" name="correo" type="email" autocomplete="email"
+       required aria-describedby="correo-ayuda correo-error" aria-invalid="true" /&gt;
+&lt;p id="correo-ayuda"&gt;Lo usaremos solo para responderte.&lt;/p&gt;
+&lt;p id="correo-error"&gt;Escribe una dirección con el formato nombre@dominio.com.&lt;/p&gt;</code></pre>
+          <p>
+            Option groups go inside a <code>fieldset</code> with a <code>legend</code> naming the
+            set, for example “Prefiero recibir” for several checkboxes. <code>autocomplete</code>
+            values help people who find typing difficult and password managers alike.
+          </p>
+          <p>
+            When submission fails, the message must be near the field and also in a summary at the
+            start of the form. That summary must receive focus so the change does not go unnoticed,
+            and each link in the summary must lead to the corresponding field.
+          </p>
+          <p class="nota">
+            A field with an error message is not cleared until it is corrected: the screen reader
+            needs the error to stay associated while the value is invalid.
+          </p>
+        </section>
+
+        <section id="movimiento" aria-labelledby="movimiento-titulo">
+          <h2 id="movimiento-titulo">Reducing motion and animation</h2>
+          <p>
+            Animations help explain state changes, but they can also cause dizziness or make reading
+            harder. The <code>prefers-reduced-motion</code> media query lets you respect the system
+            preference without asking for any extra control:
+          </p>
+          <pre><code>@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+    transition-duration: 0.01ms;
+    scroll-behavior: auto;
+  }
+}</code></pre>
+          <p>
+            Besides respecting that preference, it is worth avoiding automatic motion that cannot
+            be stopped. A carousel needs a pause button; an animated gradient should not repeat
+            quickly; no element should flash more than three times per second. Transitions must not
+            move focus or hide the indicator while they run either.
+          </p>
+          <p class="aviso">
+            Reducing motion does not mean removing all information: if an animation explained a
+            change, replace it with text or with a visible state change at the end.
+          </p>
+        </section>
+
+        <section id="pruebas" aria-labelledby="pruebas-titulo">
+          <h2 id="pruebas-titulo">Testing and auditing</h2>
+          <p>
+            No review replaces the others. An automated audit finds concrete problems —images
+            without <code>alt</code>, fields without labels, insufficient contrast— but it cannot
+            tell whether alternative text describes the image well or whether focus order makes
+            sense.
+          </p>
+          <ul>
+            <li><strong>Keyboard:</strong> move through the page with Tab, Shift + Tab, Enter, Space and Esc, checking that focus is always visible.</li>
+            <li><strong>Accessibility tree:</strong> inspect the nodes in developer tools and verify roles, names and states.</li>
+            <li><strong>Screen reader:</strong> test with the system reader —VoiceOver, NVDA or Orca— at least once on the important flows.</li>
+            <li><strong>Zoom and mobile:</strong> zoom to 200% and check that no content is lost and no horizontal scrolling appears.</li>
+            <li><strong>Automation:</strong> integrate an auditing tool into the development process to catch known regressions.</li>
+          </ul>
+          <p>
+            Order matters: first what can be tested in seconds —keyboard and audit—, then the screen
+            reader review of critical flows. Recording the problems found and testing them again
+            turns accessibility into a maintainable property rather than a one-off review.
+          </p>
+        </section>
+
+        <section id="errores-comunes" aria-labelledby="errores-comunes-titulo">
+          <h2 id="errores-comunes-titulo">Common mistakes</h2>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Mistake</th>
+                <th scope="col">Why it is wrong</th>
+                <th scope="col">What to do</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Removing the focus outline.</td>
+                <td>Keyboard users lose their only visual reference.</td>
+                <td>Use <code>:focus-visible</code> with a visible outline.</td>
+              </tr>
+              <tr>
+                <td>Using <code>div</code> elements with events instead of buttons.</td>
+                <td>It gets no focus, does not respond to Enter and is not announced as a control.</td>
+                <td>Use <code>button</code> and let the browser provide the behaviour.</td>
+              </tr>
+              <tr>
+                <td>Writing <code>alt</code> as “image of…” or leaving it empty on useful images.</td>
+                <td>It adds noise or loses information for people who cannot see the image.</td>
+                <td>Describe the purpose; leave it empty only on decorative images.</td>
+              </tr>
+              <tr>
+                <td>Relying on colour alone.</td>
+                <td>Contrast may be low and colour is not perceived the same way in every case.</td>
+                <td>Add text, icons or patterns and check the contrast ratio.</td>
+              </tr>
+              <tr>
+                <td>Overusing <code>aria-*</code> on native elements.</td>
+                <td>It can announce false states and break expected behaviour.</td>
+                <td>Start with semantic HTML and use ARIA only when it adds something new.</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="referencia" aria-labelledby="referencia-titulo">
+          <h2 id="referencia-titulo">Quick reference</h2>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Element or attribute</th>
+                <th scope="col">What it is for</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>button</code></td><td>Action with focus and a response to Enter and Space.</td></tr>
+              <tr><td><code>a href</code></td><td>Navigation to another destination or within the page.</td></tr>
+              <tr><td><code>label for</code></td><td>Visible name associated with a field.</td></tr>
+              <tr><td><code>alt</code></td><td>Alternative text for an image; empty if it is decorative.</td></tr>
+              <tr><td><code>aria-labelledby</code></td><td>Accessible name taken from another visible element.</td></tr>
+              <tr><td><code>aria-describedby</code></td><td>Associated description or error message.</td></tr>
+              <tr><td><code>aria-expanded</code></td><td>Open or closed state of a disclosure control.</td></tr>
+              <tr><td><code>tabindex="-1"</code></td><td>Element focusable from JavaScript, outside the Tab order.</td></tr>
+              <tr><td><code>inert</code></td><td>Blocks interaction and focus without hiding the content.</td></tr>
+              <tr><td><code>prefers-reduced-motion</code></td><td>Respects the system preference about animations.</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="ver-tambien" aria-labelledby="ver-tambien-titulo">
+          <h2 id="ver-tambien-titulo">See also</h2>
+          <ul class="ver-tambien">
+            <li><a href="../html/index.en.html">HTML</a>: the semantics and forms that accessibility builds on.</li>
+            <li><a href="../css/index.en.html">CSS</a>: contrast, visible focus and motion preferences.</li>
+            <li><a href="../javascript/index.en.html">JavaScript</a>: keyboard events, focus management and dynamic content.</li>
+          </ul>
+        </section>
+      </article>
+
+      <p class="volver"><a href="../index.html">← Back to index</a> · <a href="index.html">Versión en español</a></p>
+    </main>
+  </div>
+
+  <div class="sidebar-overlay"></div>
+
+  <aside class="sidebar" id="sidebar" aria-label="Navigation menu">
+    <header class="sidebar-header">
+      <h2 data-lang="menu">Menu</h2>
+
+      <button type="button" class="btn btn-close" title="close menu" data-i18n-title="closeMenu">
+        <span data-lang="close">Close</span>
+        <img src="../../../assets/icons/close.svg" alt="" />
+      </button>
+    </header>
+
+    <nav class="sidebar-menu">
+      <div class="sidebar-item--group">
+        <a class="sidebar-item" href="../../../index.html#inicio">
+          <img src="../../../assets/icons/home.svg" alt="" />
+          <span data-lang="home">Home</span>
+        </a>
+
+        <button class="sidebar-expand" type="button" aria-expanded="false" aria-controls="sidebar-secciones"
+          title="show sections" aria-label="show sections" data-i18n-title="showSections" data-i18n-aria-label="showSections">
+          <img class="sidebar-chevron" src="../../../assets/icons/chevron_down.svg" alt="" />
+        </button>
+      </div>
+
+      <div class="sidebar-submenu" id="sidebar-secciones">
+        <a class="sidebar-item sidebar-subitem" href="../../../index.html#experiencia">
+          <img src="../../../assets/icons/docs.svg" alt="" />
+          <span data-lang="experienceTitle">Work Experience</span>
+        </a>
+
+        <a class="sidebar-item sidebar-subitem" href="../../../index.html#estudios">
+          <img src="../../../assets/icons/school.svg" alt="" />
+          <span data-lang="studiesTitle">Studies | Courses</span>
+        </a>
+
+        <a class="sidebar-item sidebar-subitem" href="../../../index.html#proyectos">
+          <img src="../../../assets/icons/code.svg" alt="" />
+          <span data-lang="projects">Projects</span>
+        </a>
+      </div>
+
+      <a class="sidebar-item active" href="../index.html" aria-current="page">
+        <img src="../../../assets/icons/menu_book.svg" alt="" />
+        <span data-lang="my-studies">My studies</span>
+      </a>
+
+      <a class="sidebar-item" href="../../my-games/index.html">
+        <img src="../../../assets/icons/gamepad.svg" alt="" />
+        <span data-lang="games">Games</span>
+      </a>
+
+      <a class="sidebar-item" href="../../my-programs/index.html">
+        <img src="../../../assets/icons/build.svg" alt="" />
+        <span data-lang="programs">Programs</span>
+      </a>
+    </nav>
+
+    <footer class="sidebar-footer">
+      <button type="button" class="btn btn-settings" title="Open settings" data-i18n-title="openSettings">
+        <span data-lang="settings">Settings</span>
+        <img src="../../../assets/icons/setting.svg" alt="" />
+      </button>
+    </footer>
+  </aside>
+
+  <dialog class="modal-dialog" aria-modal="true" aria-labelledby="modal-title">
+    <button type="button" class="btn modal-close" title="Close window (Esc)" aria-label="Close window" data-i18n-title="closeWindowHint" data-i18n-aria-label="closeWindow">&times;</button>
+    <div class="modal-dialog-body"></div>
+  </dialog>
+</body>
+
+</html>

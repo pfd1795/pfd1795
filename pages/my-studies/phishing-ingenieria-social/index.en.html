@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Phishing and social engineering — Computer science studies</title>
+  <meta name="description" content="Phishing and social engineering: signs in an email, impersonation, smishing and quishing, SPF, DKIM and DMARC, link verification and how to respond to an incident.">
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="stylesheet" href="../../../stylesheets/base.css">
+  <link rel="stylesheet" href="../mis-estudios.css">
+  <script src="../../../scripts/theme-init.js"></script>
+  <script src="../../../scripts/main.js" defer type="module"></script>
+  <script src="../js/copiar.js" defer></script>
+  <link rel="manifest" href="../../../manifest.json" />
+  <link rel="apple-touch-icon" href="../../../assets/icons/icon-192.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+</head>
+<body id="HomePage" class="body-container">
+  <a class="saltar" href="#contenido" data-lang="skipToContent">Skip to content</a>
+
+  <nav class="navbar">
+    <a href="../../../index.html" class="logo-link" title="home" data-i18n-title="homeTitle">
+      <span class="navbar-name">Pablo Diaz</span>
+      <h2 data-lang="web-developer">Web Developer</h2>
+    </a>
+
+    <button type="button" class="btn" title="open menu" aria-expanded="false" aria-controls="sidebar" data-i18n-title="openMenu">
+      <span data-lang="menu">Menu</span>
+      <img src="../../../assets/icons/menu.svg" alt="" />
+    </button>
+  </nav>
+
+  <div class="main-content">
+    <main id="contenido" class="contenedor lectura">
+      <p class="volver"><a href="../index.html">← Back to index</a> · <a href="index.html">Versión en español</a></p>
+
+      <article class="estudio">
+        <header class="estudio__cabecera">
+          <p class="estudio__categoria">Security and cybersecurity</p>
+          <h1>Phishing and social engineering</h1>
+          <p class="entrada">
+            The cheapest attack is still convincing someone to click. It does not need to exploit
+            a buffer or get past a firewall: an urgent email, a reasonable copy of the logo and a
+            page asking for credentials are enough. Understanding the mechanism lets you spot it
+            before typing the password.
+          </p>
+        </header>
+
+        <aside class="tl-dr" aria-labelledby="tl-dr-titulo">
+          <h2 class="tl-dr__titulo" id="tl-dr-titulo">In 5 points</h2>
+          <ul>
+            <li>The hook is usually <strong>urgency, curiosity or authority</strong>, not a technical flaw.</li>
+            <li>The visible sender can be forged; check the full address and the real domain of the link.</li>
+            <li>SPF, DKIM and DMARC verify email, but they <strong>do not guarantee</strong> that the sender is trustworthy.</li>
+            <li>SMS, QR codes and calls (smishing, quishing, vishing) use the same script outside email.</li>
+            <li>If you already typed the password: changing it and enabling MFA matters more than deleting the email.</li>
+          </ul>
+        </aside>
+
+        <nav class="tabla-contenido" aria-labelledby="toc-titulo">
+          <h2 id="toc-titulo">Contents</h2>
+          <ol>
+            <li><a href="#como-funciona">How phishing works</a></li>
+            <li><a href="#senales">Signs that give the email away</a></li>
+            <li><a href="#vectores">Beyond email: SMS, QR codes and voice</a></li>
+            <li><a href="#suplantacion">Domain and brand impersonation</a></li>
+            <li><a href="#autenticacion-correo">SPF, DKIM and DMARC</a></li>
+            <li><a href="#verificar-enlaces">Verifying a link without opening it</a></li>
+            <li><a href="#respuesta">What to do if you fell for it</a></li>
+            <li><a href="#prevencion">Prevention and training</a></li>
+            <li><a href="#ver-tambien">See also</a></li>
+          </ol>
+        </nav>
+
+        <section id="como-funciona" aria-labelledby="como-funciona-titulo">
+          <h2 id="como-funciona-titulo">How phishing works</h2>
+          <p>
+            A social engineering attack almost always follows the same sequence: choose a target,
+            invent a reason to act, lead them to a page or conversation, and obtain a credential,
+            a payment or an installation. The technique changes; the script does not.
+          </p>
+          <figure class="diagrama" aria-labelledby="diagrama-phishing-titulo">
+            <figcaption id="diagrama-phishing-titulo">From the message to the credential and the response.</figcaption>
+            <svg viewBox="0 0 640 130" role="img" aria-labelledby="diagrama-phishing-titulo">
+              <rect class="caja-destacada" x="14" y="42" width="118" height="52" rx="8"></rect>
+              <text class="texto" x="73" y="66" text-anchor="middle">Message</text>
+              <text class="texto-secundario" x="73" y="83" text-anchor="middle">urgency</text>
+              <path class="flecha" d="M136 68 L180 68"></path>
+              <polygon class="flecha" points="180,68 170,62 170,74"></polygon>
+              <rect class="caja" x="184" y="42" width="118" height="52" rx="8"></rect>
+              <text class="texto" x="243" y="66" text-anchor="middle">Link</text>
+              <text class="texto-secundario" x="243" y="83" text-anchor="middle">fake domain</text>
+              <path class="flecha" d="M306 68 L350 68"></path>
+              <polygon class="flecha" points="350,68 340,62 340,74"></polygon>
+              <rect class="caja" x="354" y="42" width="118" height="52" rx="8"></rect>
+              <text class="texto" x="413" y="66" text-anchor="middle">Form</text>
+              <text class="texto-secundario" x="413" y="83" text-anchor="middle">credential</text>
+              <path class="flecha-acentuada" d="M476 68 L520 68"></path>
+              <polygon class="flecha-acentuada" points="520,68 510,62 510,74"></polygon>
+              <rect class="caja-destacada" x="524" y="42" width="102" height="52" rx="8"></rect>
+              <text class="texto" x="575" y="66" text-anchor="middle">Impact</text>
+              <text class="texto-secundario" x="575" y="83" text-anchor="middle">access</text>
+            </svg>
+          </figure>
+          <p>
+            The email appeals to an emotion: «your account will be closed in 24 hours», «invoice
+            attached», «the boss needs a transfer right now». The link points to a page that
+            imitates the real service and collects whatever you type. With MFA enabled, many
+            attacks change their goal: they ask for the second-factor code or approve a push
+            notification (MFA fatigue).
+          </p>
+        </section>
+
+        <section id="senales" aria-labelledby="senales-titulo">
+          <h2 id="senales-titulo">Signs that give the email away</h2>
+          <ul>
+            <li>Urgency or a threat of immediate consequences.</li>
+            <li>A sender with a similar but not identical domain, or an odd full address.</li>
+            <li>Generic greetings and spelling mistakes, though there are fewer of these every year.</li>
+            <li>Links with <strong>friendly text and a different destination</strong>; hover before clicking.</li>
+            <li>Unexpected attachments, especially ZIP files, HTML or documents with macros.</li>
+            <li>Requests for a password, an MFA code, bank details or the purchase of gift cards.</li>
+          </ul>
+          <p class="aviso">
+            No single sign is definitive: a legitimate email may be urgent and a fake one may be
+            well written. The reliable check is to leave the message and open the service through
+            your own link or app.
+          </p>
+        </section>
+
+        <section id="vectores" aria-labelledby="vectores-titulo">
+          <h2 id="vectores-titulo">Beyond email: SMS, QR codes and voice</h2>
+          <p>
+            The same scripts adapt to the channel. Security vendors' reports show more variants
+            outside the inbox every year; the name changes, the intent does not.
+          </p>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Variant</th>
+                <th scope="col">Channel</th>
+                <th scope="col">How to react</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Phishing</td><td>Email</td><td>Check the domain and open the service from your bookmark.</td></tr>
+              <tr><td>Smishing</td><td>SMS or WhatsApp</td><td>Do not tap the link; use the bank's or courier's official app.</td></tr>
+              <tr><td>Quishing</td><td>QR code</td><td>Be wary of stickers and posters; type the URL you know.</td></tr>
+              <tr><td>Vishing</td><td>Voice call</td><td>Hang up and call the official number; no one serious asks for an MFA code by phone.</td></tr>
+              <tr><td>BEC</td><td>Corporate email</td><td>Verify transfers through another channel, without replying to the thread.</td></tr>
+            </tbody>
+          </table>
+          <p>
+            Executive impersonation (Business Email Compromise) usually carries no malware: just
+            a well-written email asking for a payment. That is why a second-channel verification
+            procedure matters, not one more filter.
+          </p>
+        </section>
+
+        <section id="suplantacion" aria-labelledby="suplantacion-titulo">
+          <h2 id="suplantacion-titulo">Domain and brand impersonation</h2>
+          <p>
+            A fake domain can look legitimate in several ways. It helps to know how to read the
+            real address in the browser bar and to understand what the <code>xn--</code> prefix
+            means in some internationalised domains.
+          </p>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Trick</th>
+                <th scope="col">Conceptual example</th>
+                <th scope="col">How to spot it</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Misleading suffix</td><td><code>micuenta-ejemplo.com</code> versus <code>ejemplo.com</code></td><td>The domain ends in another name; read from the right.</td></tr>
+              <tr><td>Confusing subdomain</td><td><code>ejemplo.com.otroDominio.net</code></td><td>The real domain is the one before the public suffix.</td></tr>
+              <tr><td>Lookalike characters</td><td>an «o» instead of a zero, an «l» instead of an «i»</td><td>Copy the text and compare it slowly; use punycode.</td></tr>
+              <tr><td>Shortened link</td><td>A short link that hides its destination</td><td>Expand the shortener before opening, or do not open it.</td></tr>
+            </tbody>
+          </table>
+          <pre><code>python3 -c "import idna; print(idna.decode('xn--ejmplo-9ua.com'))"
+printf '%s\n' 'https://ejemplo.com.otroDominio.net' | awk -F/ '{print $3}'</code></pre>
+          <p>
+            The first command translates a punycode domain into Unicode to make lookalike
+            characters visible; the second only shows the part of the URL containing the server.
+            These are local, safe checks on text, not on a malicious page.
+          </p>
+        </section>
+
+        <section id="autenticacion-correo" aria-labelledby="autenticacion-correo-titulo">
+          <h2 id="autenticacion-correo-titulo">SPF, DKIM and DMARC</h2>
+          <p>
+            Email was born without sender verification. These three headers fill part of the gap
+            and explain why a message lands in the spam folder — or why it arrives even though it
+            looks legitimate:
+          </p>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Mechanism</th>
+                <th scope="col">What it checks</th>
+                <th scope="col">Limit</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>SPF</strong></td><td>That the sending server is authorised by the domain.</td><td>It breaks on forwarding; it does not validate the user.</td></tr>
+              <tr><td><strong>DKIM</strong></td><td>A cryptographic signature of the message and part of its headers.</td><td>The signing domain may not be the one you see in «From».</td></tr>
+              <tr><td><strong>DMARC</strong></td><td>Alignment between SPF/DKIM and the visible domain, plus the policy to apply.</td><td>It depends on the receiver applying it and on the domain publishing the policy.</td></tr>
+            </tbody>
+          </table>
+          <p>
+            DMARC tells the receiver what to do with a message that fails the checks:
+            <code>p=none</code> only observes, <code>p=quarantine</code> sets it aside and
+            <code>p=reject</code> rejects it. The usual path is to start in observation mode,
+            review the reports and raise the policy gradually. More cryptography behind the
+            signature in <a href="../criptografia/index.en.html">Basic cryptography</a>.
+          </p>
+          <pre><code>dig +short TXT _dmarc.ejemplo.com
+dig +short TXT ejemplo.com</code></pre>
+        </section>
+
+        <section id="verificar-enlaces" aria-labelledby="verificar-enlaces-titulo">
+          <h2 id="verificar-enlaces-titulo">Verifying a link without opening it</h2>
+          <p>
+            If you have doubts, you can inspect the URL as text before visiting it. These checks
+            work on the string and do not run the page:
+          </p>
+          <ol>
+            <li>Copy the link and paste it into a text editor; read the domain from the right.</li>
+            <li>Use <code>urlscan</code>, <code>dig</code> or an expanded shortener to see the destination and its age.</li>
+            <li>Download only the headers with <code>curl -I</code> if you need to check a redirect; do not download or run files.</li>
+            <li>Compare the domain with the one in your official bookmark. If they do not match, do not enter anything.</li>
+          </ol>
+          <pre><code>url='https://ejemplo.com.otroDominio.net'
+printf '%s\n' "$url" | sed -E 's#^https?://([^/]+).*#\1#'
+curl -sSI --max-time 5 "$url" | head -n 12</code></pre>
+          <p class="nota">
+            URL analysis tools are useful, but they do not replace judgement: a newly created page
+            may be legitimate and an old one may have been compromised. See
+            <a href="../http/index.en.html">HTTP and the web browser</a> to understand headers and
+            redirects.
+          </p>
+        </section>
+
+        <section id="respuesta" aria-labelledby="respuesta-titulo">
+          <h2 id="respuesta-titulo">What to do if you fell for it</h2>
+          <p>
+            The order matters: first cut off the attacker's access, then document what happened
+            and finally analyse how it happened. Deleting the email does not revoke a password.
+          </p>
+          <ol>
+            <li>Change the password from a safe device and close active sessions.</li>
+            <li>Enable or reconfigure MFA; review recovery factors and devices.</li>
+            <li>If you shared bank details, contact the institution through its official channel.</li>
+            <li>If it was a work account, alert the security team with the original email.</li>
+            <li>Keep the message and the URL as evidence; do not forward them to colleagues «to warn them».</li>
+          </ol>
+          <p>
+            Step 1 works because a changed password invalidates the one the attacker typed. If the
+            service lets you see sessions, revoke them all. The full procedure is in
+            <a href="../respuesta-incidentes/index.en.html">Incident response</a>.
+          </p>
+        </section>
+
+        <section id="prevencion" aria-labelledby="prevencion-titulo">
+          <h2 id="prevencion-titulo">Prevention and training</h2>
+          <ul>
+            <li>Use a password manager: it makes unique passwords easy and detects fake domains because they do not match the saved entry.</li>
+            <li>Enable phishing-resistant MFA (passkeys or security keys) wherever available; details in <a href="../identidad-y-mfa/index.en.html">Identity, passwords and MFA</a>.</li>
+            <li>Turn off automatic loading of remote images in email: they confirm reading without you knowing.</li>
+            <li>Keep personal and work email separate and do not reuse passwords between them.</li>
+            <li>On teams, run internal simulations and provide a clear, blame-free channel for reporting.</li>
+          </ul>
+          <p class="aviso">
+            Training works when reporting is easy and does not punish the person who fell for it.
+            A clearly visible «report phishing» button is usually more effective than a long
+            awareness policy.
+          </p>
+        </section>
+
+        <section id="ver-tambien" aria-labelledby="ver-tambien-titulo">
+          <h2 id="ver-tambien-titulo">See also</h2>
+          <ul class="ver-tambien">
+            <li><a href="../fundamentos-ciberseguridad/index.en.html">Fundamentals of cybersecurity</a>: where the human factor fits in.</li>
+            <li><a href="../identidad-y-mfa/index.en.html">Identity, passwords and MFA</a>: the second factor and passkeys.</li>
+            <li><a href="../malware-ransomware/index.en.html">Malware and ransomware</a>: what happens if the attachment runs.</li>
+            <li><a href="../criptografia/index.en.html">Basic cryptography</a>: signatures and message verification.</li>
+            <li><a href="../tls/index.en.html">Network security and TLS</a>: the browser padlock and what it means.</li>
+            <li><a href="../respuesta-incidentes/index.en.html">Incident response and basic forensics</a>: how to act after the click.</li>
+          </ul>
+        </section>
+      </article>
+
+      <p class="volver"><a href="../index.html">← Back to index</a> · <a href="index.html">Versión en español</a></p>
+    </main>
+
+      </div>
+
+  <div class="sidebar-overlay"></div>
+
+  <aside class="sidebar" id="sidebar" aria-label="Navigation menu">
+    <header class="sidebar-header">
+      <h2 data-lang="menu">Menu</h2>
+
+      <button type="button" class="btn btn-close" title="close menu" data-i18n-title="closeMenu">
+        <span data-lang="close">Close</span>
+        <img src="../../../assets/icons/close.svg" alt="" />
+      </button>
+    </header>
+
+    <nav class="sidebar-menu">
+      <div class="sidebar-item--group">
+        <a class="sidebar-item" href="../../../index.html#inicio">
+          <img src="../../../assets/icons/home.svg" alt="" />
+          <span data-lang="home">Home</span>
+        </a>
+
+        <button class="sidebar-expand" type="button" aria-expanded="false" aria-controls="sidebar-secciones"
+          title="show sections" aria-label="show sections" data-i18n-title="showSections" data-i18n-aria-label="showSections">
+          <img class="sidebar-chevron" src="../../../assets/icons/chevron_down.svg" alt="" />
+        </button>
+      </div>
+
+      <div class="sidebar-submenu" id="sidebar-secciones">
+        <a class="sidebar-item sidebar-subitem" href="../../../index.html#experiencia">
+          <img src="../../../assets/icons/docs.svg" alt="" />
+          <span data-lang="experienceTitle">Work Experience</span>
+        </a>
+
+        <a class="sidebar-item sidebar-subitem" href="../../../index.html#estudios">
+          <img src="../../../assets/icons/school.svg" alt="" />
+          <span data-lang="studiesTitle">Studies | Courses</span>
+        </a>
+
+        <a class="sidebar-item sidebar-subitem" href="../../../index.html#proyectos">
+          <img src="../../../assets/icons/code.svg" alt="" />
+          <span data-lang="projects">Projects</span>
+        </a>
+      </div>
+
+      <a class="sidebar-item active" href="../index.html" aria-current="page">
+        <img src="../../../assets/icons/menu_book.svg" alt="" />
+        <span data-lang="my-studies">My studies</span>
+      </a>
+
+      <a class="sidebar-item" href="../../my-games/index.html">
+        <img src="../../../assets/icons/gamepad.svg" alt="" />
+        <span data-lang="games">Games</span>
+      </a>
+      <a class="sidebar-item" href="../../my-programs/index.html">
+        <img src="../../../assets/icons/build.svg" alt="" />
+        <span data-lang="programs">Programs</span>
+      </a>
+    </nav>
+
+    <footer class="sidebar-footer">
+      <button type="button" class="btn btn-settings" title="Open settings" data-i18n-title="openSettings">
+        <span data-lang="settings">Settings</span>
+        <img src="../../../assets/icons/setting.svg" alt="" />
+      </button>
+    </footer>
+  </aside>
+
+  <dialog class="modal-dialog" aria-modal="true" aria-labelledby="modal-title">
+    <button type="button" class="btn modal-close" title="Close window (Esc)" aria-label="Close window" data-i18n-title="closeWindowHint" data-i18n-aria-label="closeWindow">&times;</button>
+    <div class="modal-dialog-body"></div>
+  </dialog>
+</body>
+
+</html>

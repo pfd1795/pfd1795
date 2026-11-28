@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Docker and containers — Computer science studies</title>
+  <meta name="description"
+    content="Containers, images and layers with Docker: multi-stage Dockerfile, volumes, networks, Docker Compose, secrets, image optimization and use in continuous integration.">
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="stylesheet" href="../../../stylesheets/base.css">
+  <link rel="stylesheet" href="../mis-estudios.css">
+  <script src="../../../scripts/theme-init.js"></script>
+  <script src="../../../scripts/main.js" defer type="module"></script>
+  <script src="../js/copiar.js" defer></script>
+  <link rel="manifest" href="../../../manifest.json" />
+  <link rel="apple-touch-icon" href="../../../assets/icons/icon-192.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+</head>
+
+<body id="HomePage" class="body-container">
+  <a class="saltar" href="#contenido" data-lang="skipToContent">Skip to content</a>
+
+  <nav class="navbar">
+    <a href="../../../index.html" class="logo-link" title="home" data-i18n-title="homeTitle">
+      <span class="navbar-name">Pablo Diaz</span>
+      <h2 data-lang="web-developer">Web Developer</h2>
+    </a>
+
+    <button type="button" class="btn" title="open menu" aria-expanded="false" aria-controls="sidebar" data-i18n-title="openMenu">
+      <span data-lang="menu">Menu</span>
+      <img src="../../../assets/icons/menu.svg" alt="" />
+    </button>
+  </nav>
+
+  <div class="main-content">
+    <main id="contenido" class="contenedor lectura">
+      <p class="volver"><a href="../index.html">← Back to index</a> · <a href="index.html">Versión en español</a></p>
+
+      <article class="estudio">
+        <header class="estudio__cabecera">
+          <p class="estudio__categoria">Tools</p>
+          <h1>Docker and containers</h1>
+          <p class="entrada">
+            A container bundles an application with everything it needs to run and separates it from
+            the system it runs on. Docker popularized this model and turned it into a concrete tool:
+            describe the environment in a text file, build a repeatable image and start as many
+            instances as needed, the same on a laptop as on a server.
+          </p>
+        </header>
+
+        <aside class="tl-dr" aria-labelledby="tl-dr-titulo">
+          <h2 class="tl-dr__titulo" id="tl-dr-titulo">In 5 points</h2>
+          <ul>
+            <li>A container isolates processes that share the system kernel; it is not a virtual machine with a full operating system.</li>
+            <li>An image is an immutable template made of layers; a container is a running instance of that image.</li>
+            <li>A good <code>Dockerfile</code> takes advantage of layer caching, uses a multi-stage build and does not run the application as root.</li>
+            <li>Data that must survive the container goes into volumes or bind mounts, never into the writable layer.</li>
+            <li>Docker Compose describes several services in a single file; in CI it is worth tagging the image by commit and publishing it to a registry.</li>
+          </ul>
+        </aside>
+
+        <nav class="tabla-contenido" aria-labelledby="toc-titulo">
+          <h2 id="toc-titulo">Contents</h2>
+          <ol>
+            <li><a href="#que-es">What a container is</a></li>
+            <li><a href="#imagenes">Images and layers</a></li>
+            <li><a href="#dockerfile">Writing a Dockerfile</a></li>
+            <li><a href="#comandos">Essential commands</a></li>
+            <li><a href="#datos">Volumes and persistent data</a></li>
+            <li><a href="#redes">Networks and ports</a></li>
+            <li><a href="#compose">Several services with Docker Compose</a></li>
+            <li><a href="#secretos">Environment variables and secrets</a></li>
+            <li><a href="#optimizacion">Optimizing image size</a></li>
+            <li><a href="#ci">Docker in continuous integration</a></li>
+            <li><a href="#errores-comunes">Common mistakes</a></li>
+            <li><a href="#referencia">Quick reference</a></li>
+            <li><a href="#ver-tambien">See also</a></li>
+          </ol>
+        </nav>
+
+        <section id="que-es" aria-labelledby="que-es-titulo">
+          <h2 id="que-es-titulo">What a container is</h2>
+          <p>
+            A container is a process, or a group of processes, with its own file system, environment
+            variables and resource limits. The container engine uses system-kernel isolation so that
+            each group believes it has its own machine, without starting a full guest operating
+            system.
+          </p>
+          <p>
+            That difference explains why containers start in seconds and why they are lightweight. A
+            <strong>virtual machine</strong> virtualizes hardware and needs one operating system per
+            guest; a <strong>container</strong> virtualizes the runtime environment and shares the
+            kernel with the host. On Linux, isolation relies on namespaces and control groups;
+            Docker presents them through a simple interface.
+          </p>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Feature</th>
+                <th scope="col">Virtual machine</th>
+                <th scope="col">Container</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Operating system</td>
+                <td>One full system per guest.</td>
+                <td>Shares the host kernel.</td>
+              </tr>
+              <tr>
+                <td>Startup</td>
+                <td>Seconds or minutes.</td>
+                <td>Milliseconds or seconds.</td>
+              </tr>
+              <tr>
+                <td>Size</td>
+                <td>Gigabytes.</td>
+                <td>Megabytes, depending on the base image.</td>
+              </tr>
+              <tr>
+                <td>Isolation</td>
+                <td>Stronger, at hardware level.</td>
+                <td>Lighter, at process level.</td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="nota">
+            Containers are not perfect security on their own. For workloads with strict isolation
+            requirements they are combined with other layers: unprivileged users, seccomp, capability
+            restrictions or lightweight virtual machines.
+          </p>
+        </section>
+
+        <section id="imagenes" aria-labelledby="imagenes-titulo">
+          <h2 id="imagenes-titulo">Images and layers</h2>
+          <p>
+            An <strong>image</strong> is a read-only template. It contains the base system,
+            dependencies, code and configuration needed to start a process. A <strong>container</strong>
+            is that image running, with a writable layer on top where temporary changes are written.
+          </p>
+          <p>
+            Images are built from <strong>layers</strong>. Each instruction in the
+            <code>Dockerfile</code> creates a layer that is cached. If only the last instruction
+            changes, Docker reuses all the previous ones. That is why it is better to copy the files
+            that change less often first, such as dependency manifests.
+          </p>
+          <pre><code>FROM node:20-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npm run build</code></pre>
+          <p>
+            In this example, if the code changes but <code>package.json</code> does not, the
+            <code>npm ci</code> layer is reused. If everything were copied before installing, any
+            change in a file would force dependencies to be installed again.
+          </p>
+          <p>
+            Images are identified by name and tag, for example <code>mi-app:1.4.0</code>. The
+            <code>latest</code> tag is only a default name: it guarantees neither that it is the most
+            recent version nor that it is the same on two machines. Automation prefers concrete
+            tags, such as the version number or the commit hash.
+          </p>
+        </section>
+
+        <section id="dockerfile" aria-labelledby="dockerfile-titulo">
+          <h2 id="dockerfile-titulo">Writing a Dockerfile</h2>
+          <p>
+            A <code>Dockerfile</code> is the recipe for the image. A <strong>multi-stage</strong> build
+            lets you use one stage with build tools and another, much smaller one with only the
+            result. That way the compiler does not travel to production.
+          </p>
+          <pre><code>FROM node:20-alpine AS build
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
+FROM node:20-alpine AS runtime
+WORKDIR /app
+ENV NODE_ENV=production
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY --from=build /app/dist ./dist
+USER node
+EXPOSE 3000
+CMD ["node", "dist/server.js"]</code></pre>
+          <p>
+            The first stage, <code>build</code>, installs development dependencies and generates
+            <code>dist/</code>. The second copies only that result and the production dependencies.
+            The <code>USER node</code> instruction keeps the main process from running as root inside
+            the container, one of the most worthwhile precautions.
+          </p>
+          <p>
+            It is worth pinning concrete base image versions, for example
+            <code>node:20.11-alpine</code> instead of <code>node:latest</code>. A mutable base image
+            can change the application's behaviour without the <code>Dockerfile</code> changing. A
+            <code>.dockerignore</code> file also helps avoid copying <code>node_modules</code>,
+            <code>.git</code> or local secrets into the build context.
+          </p>
+          <pre><code>node_modules
+.git
+.env
+dist
+README.md</code></pre>
+          <p class="aviso">
+            The build context is everything Docker sends to the engine before running the
+            <code>Dockerfile</code>. A directory full of large files or private data becomes an
+            unnecessarily large image and an opportunity to leak information.
+          </p>
+        </section>
+
+        <section id="comandos" aria-labelledby="comandos-titulo">
+          <h2 id="comandos-titulo">Essential commands</h2>
+          <p>
+            The basic flow is to build an image, start a container from it and watch what it does.
+            These commands cover most day-to-day work:
+          </p>
+          <pre><code>docker build -t mi-app:1.4.0 .
+docker run --rm -p 3000:3000 --name mi-app mi-app:1.4.0
+docker ps
+docker logs -f mi-app
+docker exec -it mi-app sh
+docker stop mi-app
+docker rm mi-app</code></pre>
+          <ul>
+            <li><code>build</code> creates the image from the <code>Dockerfile</code> in the current directory.</li>
+            <li><code>run</code> creates and starts a container; <code>--rm</code> deletes it when it finishes.</li>
+            <li><code>ps</code> lists running containers; <code>ps -a</code> includes stopped ones.</li>
+            <li><code>logs -f</code> follows the main process output in real time.</li>
+            <li><code>exec -it</code> opens an interactive session inside a running container.</li>
+            <li><code>stop</code> sends the stop signal; <code>rm</code> removes the already stopped container.</li>
+          </ul>
+          <p>
+            A container lives as long as its main process does. If <code>CMD</code> is a process that
+            ends immediately, the container stops even if other processes are still running. That is
+            why long-running services must start their server process as the main command.
+          </p>
+        </section>
+
+        <section id="datos" aria-labelledby="datos-titulo">
+          <h2 id="datos-titulo">Volumes and persistent data</h2>
+          <p>
+            Deleting a container also deletes its writable layer. Any data that must survive, such as
+            a database or files uploaded by users, has to live outside that layer. Docker offers
+            three main options:
+          </p>
+          <ul>
+            <li><strong>Named volumes</strong>: managed by Docker, the recommended option for application data.</li>
+            <li><strong>Bind mounts</strong>: link a host directory; handy in development, but they tie the container to a specific path.</li>
+            <li><strong>Tmpfs mounts</strong>: live in memory and are meant for data that should not be written to disk.</li>
+          </ul>
+          <pre><code>docker volume create datos-app
+docker run --rm -v datos-app:/var/lib/app mi-app:1.4.0
+docker volume ls</code></pre>
+          <p>
+            With Docker Compose they are declared in the file's <code>volumes</code> section. Be
+            careful with <code>docker compose down -v</code>: the <code>-v</code> flag also removes
+            the declared volumes, including the data they contained.
+          </p>
+          <p class="nota">
+            Images must be able to start from scratch. If an application only works after manually
+            editing files inside the container, the image is not reproducing its environment and the
+            next rebuild will fail again.
+          </p>
+        </section>
+
+        <section id="redes" aria-labelledby="redes-titulo">
+          <h2 id="redes-titulo">Networks and ports</h2>
+          <p>
+            Each container has its own network stack. Publishing a port with
+            <code>-p 3000:3000</code> exposes container port 3000 on host port 3000. Without that
+            option, the service is still reachable from other containers on the same network, but not
+            from outside.
+          </p>
+          <pre><code>docker network create mi-red
+docker run --rm --network mi-red --name api mi-app:1.4.0
+docker run --rm --network mi-red --name db postgres:16-alpine</code></pre>
+          <p>
+            Inside a user-defined network, containers resolve each other by name:
+            <code>api</code> can connect to <code>db</code> without knowing its IP address. Docker's
+            default network does not offer that resolution and is best avoided in projects with
+            several services.
+          </p>
+          <p>
+            Another common mistake is using <code>localhost</code> from inside a container to talk to
+            a service on the host. For the container, <code>localhost</code> is itself. Instead, use
+            the service name inside the network, or the <code>host.docker.internal</code> address
+            when the engine provides it.
+          </p>
+        </section>
+
+        <section id="compose" aria-labelledby="compose-titulo">
+          <h2 id="compose-titulo">Several services with Docker Compose</h2>
+          <p>
+            A real application usually has several processes: API, database, cache or queue.
+            <strong>Docker Compose</strong> describes them all in a <code>compose.yaml</code> file
+            and starts them as a set with a single command.
+          </p>
+          <pre><code>services:
+  api:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    volumes:
+      - datos:/var/lib/postgresql/data
+    secrets:
+      - db_password
+
+volumes:
+  datos:
+
+secrets:
+  db_password:
+    file: ./secrets/db_password.txt</code></pre>
+          <pre><code>docker compose up --build
+docker compose logs -f api
+docker compose down</code></pre>
+          <p>
+            <code>depends_on</code> controls startup order, but does not wait for the service to be
+            ready to accept connections. A health condition
+            (<code>condition: service_healthy</code>) is used for that, or better still, the
+            application retrying the connection on startup. A database can be "started" and still
+            not accept queries for a few seconds.
+          </p>
+          <p>
+            The same file works in development and in production if configuration is separated with
+            override files or environment variables. What must not change between environments is
+            the image: it is built once and promoted.
+          </p>
+        </section>
+
+        <section id="secretos" aria-labelledby="secretos-titulo">
+          <h2 id="secretos-titulo">Environment variables and secrets</h2>
+          <p>
+            Environment variables are the usual way to pass configuration to a container: database
+            address, port, time zone or log level. A <code>.env</code> file lets you group them in
+            development, but it must be in <code>.gitignore</code> and never inside the image.
+          </p>
+          <pre><code>docker run --rm --env-file .env mi-app:1.4.0</code></pre>
+          <p>
+            Secrets such as passwords or tokens deserve more care. Docker Compose lets you declare
+            them as files mounted at <code>/run/secrets/</code>, so they do not appear in environment
+            variables or in the image history. In an orchestrator, use its equivalent secrets
+            mechanism.
+          </p>
+          <ul>
+            <li>Do not copy secrets with <code>COPY</code>: they become part of the image and anyone with access to it can read them.</li>
+            <li>Do not print environment variables in startup logs.</li>
+            <li>Give the process a non-root user and read permissions only on the file it needs.</li>
+            <li>Rotate credentials and review which old images are still published in the registry.</li>
+          </ul>
+          <p class="aviso">
+            Environment variables can be seen with <code>docker inspect</code>. They are suitable for
+            non-sensitive configuration; for credentials, use secrets or an external manager.
+          </p>
+        </section>
+
+        <section id="optimizacion" aria-labelledby="optimizacion-titulo">
+          <h2 id="optimizacion-titulo">Optimizing image size</h2>
+          <p>
+            A smaller image downloads faster, takes up less space in the registry and reduces the
+            attack surface. Three decisions are usually enough to improve the result substantially:
+          </p>
+          <ul>
+            <li><strong>Choose a lightweight base</strong>: an <code>alpine</code> or <code>slim</code> variant can drastically reduce size, though compatibility should be checked.</li>
+            <li><strong>Use a multi-stage build</strong>: keep compilers and test tools out of the final image.</li>
+            <li><strong>Group and clean in the same layer</strong>: install and delete the package manager cache in a single <code>RUN</code>, because deleting it in a later layer does not reduce total size.</li>
+          </ul>
+          <pre><code>RUN apk add --no-cache curl \
+ &amp;&amp; npm ci --omit=dev \
+ &amp;&amp; npm cache clean --force</code></pre>
+          <p>
+            It also helps to review what is being copied. A <code>COPY . .</code> without
+            <code>.dockerignore</code> can include tests, documentation and temporary files that are
+            never used at runtime. To diagnose size, you can inspect the layer history with
+            <code>docker history mi-app:1.4.0</code>.
+          </p>
+        </section>
+
+        <section id="ci" aria-labelledby="ci-titulo">
+          <h2 id="ci-titulo">Docker in continuous integration</h2>
+          <p>
+            An image built in an automated process must be identifiable without ambiguity. The usual
+            practice is to tag it with the commit hash and push it to a registry; this way each
+            deployment points to a specific image, not to a tag that changes.
+          </p>
+          <pre><code>- name: Construir imagen
+  run: docker build -t registro/mi-app:${{ github.sha }} .
+- name: Publicar imagen
+  run: docker push registro/mi-app:${{ github.sha }}</code></pre>
+          <p>
+            With <code>docker buildx</code> you can build images for several architectures and use
+            the registry cache to speed up later runs. If the pipeline already produces an artifact
+            with the compiled code, the image can copy that artifact instead of repeating the build
+            inside the <code>Dockerfile</code>.
+          </p>
+          <p>
+            Before publishing, it is worth running tests against the final image, not only against
+            the source code. That also verifies that production dependencies, permissions and the
+            startup command are correct. Scanning the base image for vulnerabilities is added as
+            another check, not as a replacement for those tests.
+          </p>
+          <p class="nota">
+            The automation that runs these steps is described in a workflow, such as those for
+            <a href="../ci-cd/index.en.html">GitHub Actions and CI/CD</a>. The decision of what to publish and when
+            is the same: build once, verify and promote the same artifact.
+          </p>
+        </section>
+
+        <section id="errores-comunes" aria-labelledby="errores-comunes-titulo">
+          <h2 id="errores-comunes-titulo">Common mistakes</h2>
+          <ul>
+            <li>Trusting <code>latest</code> instead of pinning a version or hash: the same tag can point to different images over time.</li>
+            <li>Installing development dependencies in the final image by not using a multi-stage build.</li>
+            <li>Writing data inside the container and losing it when it is recreated.</li>
+            <li>Using <code>localhost</code> to communicate between containers instead of the service name.</li>
+            <li>Copying a <code>.env</code> file into the build context and leaving secrets inside the image.</li>
+            <li>Running the main process as root without a specific reason.</li>
+            <li>Creating a new layer to clear caches without actually saving space in the image.</li>
+            <li>Assuming <code>depends_on</code> waits for a service to be ready to accept connections.</li>
+            <li>Rebuilding the image in every environment and ending up deploying different artifacts.</li>
+          </ul>
+          <p class="aviso">
+            If a container stops on startup, look at <code>docker logs</code> first. Almost always the
+            main process ended because of a configuration error, an occupied port or a path that does
+            not exist inside the image.
+          </p>
+        </section>
+
+        <section id="referencia" aria-labelledby="referencia-titulo">
+          <h2 id="referencia-titulo">Quick reference</h2>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Concept</th>
+                <th scope="col">What it is for</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Image</td>
+                <td>Immutable template built from layers.</td>
+              </tr>
+              <tr>
+                <td>Container</td>
+                <td>Running instance of an image.</td>
+              </tr>
+              <tr>
+                <td>Layer</td>
+                <td>Result of a Dockerfile instruction; stored in the cache.</td>
+              </tr>
+              <tr>
+                <td>Volume</td>
+                <td>Storage that survives the container.</td>
+              </tr>
+              <tr>
+                <td>Network</td>
+                <td>Communication scope where containers resolve each other by name.</td>
+              </tr>
+              <tr>
+                <td>Compose</td>
+                <td>File that describes and starts several services at once.</td>
+              </tr>
+              <tr>
+                <td>Secret</td>
+                <td>Sensitive file mounted into the container without being copied to the image.</td>
+              </tr>
+              <tr>
+                <td>Registry</td>
+                <td>Service where images are stored and downloaded.</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="ver-tambien" aria-labelledby="ver-tambien-titulo">
+          <h2 id="ver-tambien-titulo">See also</h2>
+          <ul class="ver-tambien">
+            <li><a href="../empaquetado-despliegue/index.en.html">Packaging and deployment</a>: where the image fits in the release cycle.</li>
+            <li><a href="../ci-cd/index.en.html">GitHub Actions and CI/CD</a>: the automation that builds and publishes images.</li>
+            <li><a href="../sistemas-operativos/index.en.html">Operating systems</a>: processes, permissions and resources that the container isolates.</li>
+            <li><a href="../terminal/index.en.html">Terminal</a>: the commands used to inspect containers.</li>
+            <li><a href="../redes/index.en.html">Networks</a>: ports, names and communication between services.</li>
+            <li><a href="../linux-servidores/index.en.html">Linux and servers</a>: the host system where containers run.</li>
+          </ul>
+        </section>
+      </article>
+
+      <p class="volver"><a href="../index.html">← Back to index</a> · <a href="index.html">Versión en español</a></p>
+    </main>
+  </div>
+
+  <div class="sidebar-overlay"></div>
+
+  <aside class="sidebar" id="sidebar" aria-label="Navigation menu">
+    <header class="sidebar-header">
+      <h2 data-lang="menu">Menu</h2>
+
+      <button type="button" class="btn btn-close" title="close menu" data-i18n-title="closeMenu">
+        <span data-lang="close">Close</span>
+        <img src="../../../assets/icons/close.svg" alt="" />
+      </button>
+    </header>
+
+    <nav class="sidebar-menu">
+      <div class="sidebar-item--group">
+        <a class="sidebar-item" href="../../../index.html#inicio">
+          <img src="../../../assets/icons/home.svg" alt="" />
+          <span data-lang="home">Home</span>
+        </a>
+
+        <button class="sidebar-expand" type="button" aria-expanded="false" aria-controls="sidebar-secciones"
+          title="show sections" aria-label="show sections" data-i18n-title="showSections" data-i18n-aria-label="showSections">
+          <img class="sidebar-chevron" src="../../../assets/icons/chevron_down.svg" alt="" />
+        </button>
+      </div>
+
+      <div class="sidebar-submenu" id="sidebar-secciones">
+        <a class="sidebar-item sidebar-subitem" href="../../../index.html#experiencia">
+          <img src="../../../assets/icons/docs.svg" alt="" />
+          <span data-lang="experienceTitle">Work Experience</span>
+        </a>
+
+        <a class="sidebar-item sidebar-subitem" href="../../../index.html#estudios">
+          <img src="../../../assets/icons/school.svg" alt="" />
+          <span data-lang="studiesTitle">Studies | Courses</span>
+        </a>
+
+        <a class="sidebar-item sidebar-subitem" href="../../../index.html#proyectos">
+          <img src="../../../assets/icons/code.svg" alt="" />
+          <span data-lang="projects">Projects</span>
+        </a>
+      </div>
+
+      <a class="sidebar-item active" href="../index.html" aria-current="page">
+        <img src="../../../assets/icons/menu_book.svg" alt="" />
+        <span data-lang="my-studies">My studies</span>
+      </a>
+
+      <a class="sidebar-item" href="../../my-games/index.html">
+        <img src="../../../assets/icons/gamepad.svg" alt="" />
+        <span data-lang="games">Games</span>
+      </a>
+      <a class="sidebar-item" href="../../my-programs/index.html">
+        <img src="../../../assets/icons/build.svg" alt="" />
+        <span data-lang="programs">Programs</span>
+      </a>
+    </nav>
+
+    <footer class="sidebar-footer">
+      <button type="button" class="btn btn-settings" title="Open settings" data-i18n-title="openSettings">
+        <span data-lang="settings">Settings</span>
+        <img src="../../../assets/icons/setting.svg" alt="" />
+      </button>
+    </footer>
+  </aside>
+
+  <dialog class="modal-dialog" aria-modal="true" aria-labelledby="modal-title">
+    <button type="button" class="btn modal-close" title="Close window (Esc)" aria-label="Close window" data-i18n-title="closeWindowHint" data-i18n-aria-label="closeWindow">&times;</button>
+    <div class="modal-dialog-body"></div>
+  </dialog>
+</body>
+
+</html>

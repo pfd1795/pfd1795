@@ -47,7 +47,6 @@
 
 - Cada juego tiene una sola portada (`cover.jpg`) indicada en el campo `cover` del manifiesto; no hay carrusel ni campo `covers` en el código.
 - Ningún juego tiene fecha registrada en `updatedAt`: las 20 entradas del manifiesto usan `null`.
-- Faltan 10 artículos de la enciclopedia con versión en inglés (`ci-cd`, `docker`, `linux-servidores`, `typescript`, `accesibilidad`, `nosql`, `regex`, `phishing-ingenieria-social`, `malware-ransomware` e `identidad-y-mfa`); los otros 32 tienen su archivo `index.en.html`.
 
 ## Rendimiento y mantenimiento
 

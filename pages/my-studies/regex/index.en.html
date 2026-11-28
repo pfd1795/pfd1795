@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Regular expressions — Computer science studies</title>
+  <meta name="description" content="Regular expressions: syntax, groups, quantifiers, validation, performance and use in the terminal, JavaScript and Python.">
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="stylesheet" href="../../../stylesheets/base.css">
+  <link rel="stylesheet" href="../mis-estudios.css">
+  <script src="../../../scripts/theme-init.js"></script>
+  <script src="../../../scripts/main.js" defer type="module"></script>
+  <script src="../js/copiar.js" defer></script>
+  <link rel="manifest" href="../../../manifest.json" />
+  <link rel="apple-touch-icon" href="../../../assets/icons/icon-192.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+</head>
+<body id="HomePage" class="body-container">
+  <a class="saltar" href="#contenido" data-lang="skipToContent">Skip to content</a>
+
+  <nav class="navbar">
+    <a href="../../../index.html" class="logo-link" title="home" data-i18n-title="homeTitle">
+      <span class="navbar-name">Pablo Diaz</span>
+      <h2 data-lang="web-developer">Web Developer</h2>
+    </a>
+
+    <button type="button" class="btn" title="open menu" aria-expanded="false" aria-controls="sidebar" data-i18n-title="openMenu">
+      <span data-lang="menu">Menu</span>
+      <img src="../../../assets/icons/menu.svg" alt="" />
+    </button>
+  </nav>
+
+  <div class="main-content">
+    <main id="contenido" class="contenedor lectura">
+      <p class="volver"><a href="../index.html">← Back to index</a> · <a href="index.html">Versión en español</a></p>
+
+      <article class="estudio">
+        <header class="estudio__cabecera">
+          <p class="estudio__categoria">Tools</p>
+          <h1>Regular expressions</h1>
+          <p class="entrada">
+            A regular expression is a compact way of describing a text pattern. It is used to
+            search for, validate, extract and replace fragments, and it turns up in almost every
+            tool: from the shell to the editor, through JavaScript, Python and server logs. Its
+            power comes at a cost: an unclear pattern is hard to read and, with untrusted text,
+            it can even become slow.
+          </p>
+        </header>
+
+        <aside class="tl-dr" aria-labelledby="tl-dr-titulo">
+          <h2 class="tl-dr__titulo" id="tl-dr-titulo">In 5 points</h2>
+          <ul>
+            <li>A regex is a small language interpreted by an engine; the syntax changes slightly between grep, JavaScript and Python.</li>
+            <li>Anchor the pattern with <code>^</code> and <code>$</code> before complicating it: many failures are about scope, not syntax.</li>
+            <li><code>*</code> and <code>+</code> are greedy; add <code>?</code> when you need the shortest match.</li>
+            <li>Groups capture text, but <code>(?:...)</code> groups without capturing and assertions do not consume characters.</li>
+            <li>With untrusted input avoid nested quantifiers: they can cause exponential backtracking (ReDoS).</li>
+          </ul>
+        </aside>
+
+        <nav class="tabla-contenido" aria-labelledby="toc-titulo">
+          <h2 id="toc-titulo">Contents</h2>
+          <ol>
+            <li><a href="#que-es">What a regular expression is</a></li>
+            <li><a href="#sintaxis">Basic syntax</a></li>
+            <li><a href="#grupos">Groups, alternation and captures</a></li>
+            <li><a href="#modificadores">Flags</a></li>
+            <li><a href="#validacion">Validating with patterns</a></li>
+            <li><a href="#rendimiento">Performance and ReDoS</a></li>
+            <li><a href="#herramientas">Regex in practice</a></li>
+            <li><a href="#errores-comunes">Common mistakes</a></li>
+            <li><a href="#referencia">Quick reference</a></li>
+            <li><a href="#ver-tambien">See also</a></li>
+          </ol>
+        </nav>
+
+        <section id="que-es" aria-labelledby="que-es-titulo">
+          <h2 id="que-es-titulo">What a regular expression is</h2>
+          <p>
+            A regular expression, or <em>regex</em>, describes a set of text strings using its own
+            language: <code>\d{3}</code> means «three consecutive digits» and <code>^hola$</code>
+            describes a line containing only <code>hola</code>. An <strong>engine</strong> reads
+            that pattern and decides which fragments of the text match.
+          </p>
+          <p>
+            It is not a programming language: it has no variables or loops, although its
+            quantifiers may look like them. Nor is it the same everywhere. POSIX tools (such as
+            <code>grep -E</code>), PCRE, JavaScript and Python share the basic ideas but differ in
+            details: group names, assertions, flags or escapes. Before copying a pattern from one
+            tool to another, check that variant.
+          </p>
+          <p>
+            Its usual uses are searching for text, checking a format, extracting a fragment and
+            replacing it. To find a fixed string, a direct comparison or <code>includes</code> is
+            clearer and faster. To parse HTML or XML, use a real parser: there are nested
+            structures that a pattern cannot reliably describe (see <a href="../html/index.en.html">HTML</a>).
+          </p>
+          <p class="nota">
+            In this article patterns are shown exactly as they are written in code. Remember
+            that when you build a regex from a text string, the backslash may need an extra
+            escape depending on the language.
+          </p>
+        </section>
+
+        <section id="sintaxis" aria-labelledby="sintaxis-titulo">
+          <h2 id="sintaxis-titulo">Basic syntax</h2>
+          <p>
+            Most patterns are built from four pieces: literal characters, character classes,
+            anchors and quantifiers. A literal matches itself; classes let you choose between
+            several options; anchors fix the position; quantifiers repeat the preceding element.
+          </p>
+          <pre><code>^hola$        only the line "hola"
+[abc]         one of a, b or c
+[^0-9]        any character that is not a digit
+\d{3}         three consecutive digits
+colou?r       color or colour
+a{2,4}        from two to four a's</code></pre>
+          <p>
+            The dot <code>.</code> matches any character except a line break, unless <em>dot all</em>
+            mode is enabled. To search for a literal dot you must escape it: <code>\.</code> Inside
+            a class, however, many characters lose their special meaning: <code>[.]</code> is also
+            a literal dot.
+          </p>
+          <p>
+            The quantifiers <code>*</code> (zero or more), <code>+</code> (one or more),
+            <code>?</code> (zero or one) and <code>{m,n}</code> (between m and n) are
+            <strong>greedy</strong>: they take as much as they can and then backtrack if needed
+            so that the rest of the pattern fits. Adding <code>?</code> after them makes them
+            <strong>lazy</strong>, that is, they look for the shortest possible match.
+          </p>
+          <pre><code>&lt;.*&gt;       from the first &lt; to the last &gt; on the line
+&lt;.*?&gt;      each tag separately
+\d+           all consecutive digits
+\d+?          one digit at a time</code></pre>
+          <p>
+            Backtracking is the mechanism that tries alternatives when a match does not succeed.
+            It is useful and necessary, but it also explains why some patterns become slow, as
+            shown in <a href="#rendimiento">Performance and ReDoS</a>.
+          </p>
+        </section>
+
+        <section id="grupos" aria-labelledby="grupos-titulo">
+          <h2 id="grupos-titulo">Groups, alternation and captures</h2>
+          <p>
+            Parentheses are used both to group and to capture. A capture stores the matched
+            fragment for later reuse, for example when building a replacement. If you only need
+            to group in order to apply a quantifier, use a non-capturing group <code>(?:...)</code>
+            and avoid storing what you will not use.
+          </p>
+          <pre><code>(abc)               capturing group
+(?:abc)             groups without capturing
+(?&lt;anio&gt;\d{4})     named capture "anio"
+(?:rojo|verde|azul)  grouped alternation
+\1                  reference to the first capture</code></pre>
+          <p>
+            The vertical bar <code>|</code> expresses alternation: <code>gato|perro</code> searches
+            for one of the two words. It has low precedence, so to limit its scope you must group:
+            <code>^(?:gato|perro)$</code> requires the whole string to be one of the two options,
+            while <code>^gato|perro$</code> does not do what it seems to at first glance.
+          </p>
+          <p>
+            <strong>Assertions</strong> check a condition without consuming characters.
+            <code>(?=...)</code> looks ahead, <code>(?!...)</code> negates that lookahead and
+            <code>(?&lt;=...)</code> looks behind. They are useful for requiring context without
+            including it in the result, for example «a digit followed by a hyphen» without
+            capturing the hyphen. Variable-length lookbehind is not available in every engine.
+          </p>
+          <p class="aviso">
+            Capturing is worthwhile when the fragment is reused; doing it out of habit adds noise
+            and, in some engines, cost. Start with <code>(?:...)</code> and capture only what you
+            need.
+          </p>
+        </section>
+
+        <section id="modificadores" aria-labelledby="modificadores-titulo">
+          <h2 id="modificadores-titulo">Flags</h2>
+          <p>
+            Modifiers, or <em>flags</em>, change the behaviour of the engine without altering the
+            pattern. The most common ones are ignoring case, finding all matches, letting <code>^</code> and
+            <code>$</code> work per line, and making <code>.</code> include line breaks.
+          </p>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Flag</th>
+                <th scope="col">Effect</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>i</code></td>
+                <td>Case-insensitive matching.</td>
+              </tr>
+              <tr>
+                <td><code>g</code></td>
+                <td>Finds all matches, not just the first one (in JavaScript).</td>
+              </tr>
+              <tr>
+                <td><code>m</code></td>
+                <td><code>^</code> and <code>$</code> match the start and end of each line.</td>
+              </tr>
+              <tr>
+                <td><code>s</code></td>
+                <td><code>.</code> also matches line breaks.</td>
+              </tr>
+              <tr>
+                <td><code>u</code></td>
+                <td>Treats the pattern as Unicode (in JavaScript).</td>
+              </tr>
+            </tbody>
+          </table>
+          <pre><code>const patron = /\berror\b/gi;
+
+import re
+patron = re.compile(r'\berror\b', re.IGNORECASE)</code></pre>
+          <p>
+            In Python you can also enable options within the pattern itself with <code>(?i)</code>.
+            Be careful with <code>g</code> in JavaScript: <code>RegExp</code> objects with this flag
+            remember the position of the last search in <code>lastIndex</code>, so reusing the same
+            object with <code>test</code> can give different results on consecutive calls.
+          </p>
+        </section>
+
+        <section id="validacion" aria-labelledby="validacion-titulo">
+          <h2 id="validacion-titulo">Validating with patterns</h2>
+          <p>
+            A regex answers the question «does this text have the expected shape?». It is ideal
+            for bounded formats: a slug, a product code, a version. Always anchor the whole
+            pattern, because without <code>^</code> and <code>$</code> it is enough for part of the
+            text to match.
+          </p>
+          <pre><code>const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+slug.test('linux-servidores');
+slug.test('linux--servidores');</code></pre>
+          <p>
+            The first call returns <code>true</code> and the second <code>false</code>: the pattern
+            allows single hyphens between blocks, but not two in a row or one at the start or end.
+            The trick is to repeat the block <code>(?:-[a-z0-9]+)*</code> instead of writing
+            <code>[a-z0-9-]+</code>, which would accept those cases.
+          </p>
+          <p>
+            A pattern checks the <strong>shape</strong>, not the meaning.
+            <code>^\d{4}-\d{2}-\d{2}$</code> accepts a date such as <code>2026-02-31</code>: to
+            validate a date you must convert it and check the result. The same applies to email
+            addresses: a huge regex does not guarantee that the address exists and often rejects
+            valid formats. Normalise first (trim spaces, lowercase where appropriate), validate on
+            the server and leave complex rules to a library.
+          </p>
+          <p class="nota">
+            In forms, a regex is a first layer of convenience for the person typing. Security
+            validation — lengths, allowed characters, sanitising — cannot rely on it alone; see
+            <a href="../seguridad-web/index.en.html">Web application security</a>.
+          </p>
+        </section>
+
+        <section id="rendimiento" aria-labelledby="rendimiento-titulo">
+          <h2 id="rendimiento-titulo">Performance and ReDoS</h2>
+          <p>
+            When a match fails, the engine tries alternatives by backtracking. With nested
+            quantifiers, the number of attempts can grow exponentially with the length of the
+            input. This problem is called <em>regular expression denial of service</em>, or
+            <strong>ReDoS</strong>: an attacker sends a specially chosen text and the search keeps
+            consuming CPU for a long time.
+          </p>
+          <pre><code>const patron = /^(a+)+$/;
+patron.test('a'.repeat(30) + 'b');</code></pre>
+          <p>
+            That pattern is an example of what should <strong>not</strong> be used with external
+            text: the final <code>b</code> forces almost every partition of the string of
+            <code>a</code>s to be tried. In your own patterns, prefer concrete classes over
+            <code>.*</code>, avoid nested quantifiers and anchor the search so the engine knows
+            where to start.
+          </p>
+          <ul>
+            <li>Limit the length of the text before applying a complex pattern.</li>
+            <li>Use engines without backtracking, such as RE2, when the input is untrusted.</li>
+            <li>If the engine allows it, set a timeout for the search.</li>
+            <li>Measure with realistic data: a pattern that is fast with ten characters can be lethal with ten thousand.</li>
+          </ul>
+          <p>
+            The risk appears mainly in validations exposed to the internet. The rest of the time,
+            the best optimisation is usually making the pattern simpler and more readable.
+          </p>
+        </section>
+
+        <section id="herramientas" aria-labelledby="herramientas-titulo">
+          <h2 id="herramientas-titulo">Regex in practice</h2>
+          <p>
+            The same idea appears with its own syntax in the terminal and in programming
+            languages. In the shell it is common to use <code>grep -E</code> or <code>rg</code> to
+            search and <code>sed -E</code> to replace; in JavaScript, the <code>RegExp</code> class
+            and string methods; in Python, the <code>re</code> module.
+          </p>
+          <pre><code>grep -E '^(Error|Warn)' /var/log/app.log
+rg -n 'TODO|FIXME' src/
+sed -E 's/  +/ /g' archivo.txt</code></pre>
+          <p>
+            The first command filters log lines by level, the second looks for markers in a
+            project and the third squeezes groups of spaces. These are examples of simple
+            patterns: when the text is fixed, <code>grep -F</code> avoids interpreting
+            metacharacters. See <a href="../terminal/index.en.html">Terminal</a> and
+            <a href="../linux-servidores/index.en.html">Linux and servers</a> for these tools in
+            context.
+          </p>
+          <pre><code>const telefono = /\b\d{3}-\d{4}\b/g;
+texto.match(telefono);
+texto.replace(telefono, 'XXX-XXXX');
+
+const desdeCadena = new RegExp('\\d{3}');</code></pre>
+          <p>
+            In JavaScript the literal form <code>/\d{3}/</code> is the most readable. When using
+            <code>new RegExp</code> with a string, the backslash is doubled because the language
+            interprets it first and the engine afterwards. The methods <code>match</code>,
+            <code>search</code>, <code>replace</code> and <code>split</code> accept patterns;
+            <a href="../javascript/index.en.html">JavaScript</a> also uses them in form validation.
+          </p>
+          <pre><code>import re
+
+patron = re.compile(r'\b\d{3}-\d{4}\b')
+patron.findall(texto)
+patron.sub('XXX-XXXX', texto)</code></pre>
+          <p>
+            In Python, raw strings <code>r'...'</code> avoid having to double backslashes.
+            <code>re.compile</code> creates the pattern once and allows it to be reused;
+            <code>findall</code> returns the matches and <code>sub</code> replaces them. The
+            <code>re</code> module is explained alongside the rest of the language in
+            <a href="../python/index.en.html">Python</a>.
+          </p>
+        </section>
+
+        <section id="errores-comunes" aria-labelledby="errores-comunes-titulo">
+          <h2 id="errores-comunes-titulo">Common mistakes</h2>
+          <ul>
+            <li>Forgetting <code>^</code> and <code>$</code> and accepting partial matches.</li>
+            <li>Writing <code>.</code> when you meant «any character except a newline», or the other way round.</li>
+            <li>Using <code>.*</code> where <code>[^/]*</code> was enough, crossing separators unintentionally.</li>
+            <li>Not escaping a dot, a hyphen or a slash that is meant to be literal.</li>
+            <li>Doubling the escape backslash too many times when building a pattern from a string.</li>
+            <li>Trusting a giant regex to validate emails, dates or complex numbers.</li>
+            <li>Nesting quantifiers with text you do not control and causing ReDoS.</li>
+            <li>Assuming a <code>grep</code> pattern works the same in JavaScript or Python.</li>
+          </ul>
+          <p class="aviso">
+            If a pattern needs three lines of explanation, it may be better to split it into
+            several simpler patterns or add a few prior checks with string methods. Readability is
+            correctness too.
+          </p>
+        </section>
+
+        <section id="referencia" aria-labelledby="referencia-titulo">
+          <h2 id="referencia-titulo">Quick reference</h2>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Token</th>
+                <th scope="col">Meaning</th>
+                <th scope="col">Example</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>.</code></td>
+                <td>Any character except a line break.</td>
+                <td><code>a.c</code></td>
+              </tr>
+              <tr>
+                <td><code>[...]</code></td>
+                <td>One of the characters in the class.</td>
+                <td><code>[A-Za-z]</code></td>
+              </tr>
+              <tr>
+                <td><code>[^...]</code></td>
+                <td>A character outside the class.</td>
+                <td><code>[^0-9]</code></td>
+              </tr>
+              <tr>
+                <td><code>\d \w \s</code></td>
+                <td>Digit, word character and whitespace.</td>
+                <td><code>\d+</code></td>
+              </tr>
+              <tr>
+                <td><code>^ $</code></td>
+                <td>Start and end of a string or line.</td>
+                <td><code>^abc$</code></td>
+              </tr>
+              <tr>
+                <td><code>* + ?</code></td>
+                <td>Zero or more, one or more, zero or one.</td>
+                <td><code>colou?r</code></td>
+              </tr>
+              <tr>
+                <td><code>{m,n}</code></td>
+                <td>Between m and n repetitions.</td>
+                <td><code>\d{2,4}</code></td>
+              </tr>
+              <tr>
+                <td><code>(...) (?:...)</code></td>
+                <td>Capturing group and non-capturing group.</td>
+                <td><code>(?:ab)+</code></td>
+              </tr>
+              <tr>
+                <td><code>|</code></td>
+                <td>Alternation.</td>
+                <td><code>gato|perro</code></td>
+              </tr>
+              <tr>
+                <td><code>\b</code></td>
+                <td>Word boundary.</td>
+                <td><code>\berror\b</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="ver-tambien" aria-labelledby="ver-tambien-titulo">
+          <h2 id="ver-tambien-titulo">See also</h2>
+          <ul class="ver-tambien">
+            <li><a href="../terminal/index.en.html">Terminal and command line</a>: <code>grep -E</code>, <code>sed -E</code> and other text tools.</li>
+            <li><a href="../javascript/index.en.html">JavaScript</a>: <code>RegExp</code> and the string methods that use it.</li>
+            <li><a href="../python/index.en.html">Python</a>: the <code>re</code> module and raw strings.</li>
+            <li><a href="../seguridad-web/index.en.html">Web application security</a>: input validation and ReDoS.</li>
+            <li><a href="../linux-servidores/index.en.html">Linux and servers</a>: filtering logs with <code>journalctl</code> and <code>grep</code>.</li>
+          </ul>
+        </section>
+      </article>
+
+      <p class="volver"><a href="../index.html">← Back to index</a> · <a href="index.html">Versión en español</a></p>
+    </main>
+  </div>
+
+  <div class="sidebar-overlay"></div>
+
+  <aside class="sidebar" id="sidebar" aria-label="Navigation menu">
+    <header class="sidebar-header">
+      <h2 data-lang="menu">Menu</h2>
+
+      <button type="button" class="btn btn-close" title="close menu" data-i18n-title="closeMenu">
+        <span data-lang="close">Close</span>
+        <img src="../../../assets/icons/close.svg" alt="" />
+      </button>
+    </header>
+
+    <nav class="sidebar-menu">
+      <div class="sidebar-item--group">
+        <a class="sidebar-item" href="../../../index.html#inicio">
+          <img src="../../../assets/icons/home.svg" alt="" />
+          <span data-lang="home">Home</span>
+        </a>
+
+        <button class="sidebar-expand" type="button" aria-expanded="false" aria-controls="sidebar-secciones"
+          title="show sections" aria-label="show sections" data-i18n-title="showSections" data-i18n-aria-label="showSections">
+          <img class="sidebar-chevron" src="../../../assets/icons/chevron_down.svg" alt="" />
+        </button>
+      </div>
+
+      <div class="sidebar-submenu" id="sidebar-secciones">
+        <a class="sidebar-item sidebar-subitem" href="../../../index.html#experiencia">
+          <img src="../../../assets/icons/docs.svg" alt="" />
+          <span data-lang="experienceTitle">Work Experience</span>
+        </a>
+
+        <a class="sidebar-item sidebar-subitem" href="../../../index.html#estudios">
+          <img src="../../../assets/icons/school.svg" alt="" />
+          <span data-lang="studiesTitle">Studies | Courses</span>
+        </a>
+
+        <a class="sidebar-item sidebar-subitem" href="../../../index.html#proyectos">
+          <img src="../../../assets/icons/code.svg" alt="" />
+          <span data-lang="projects">Projects</span>
+        </a>
+      </div>
+
+      <a class="sidebar-item active" href="../index.html" aria-current="page">
+        <img src="../../../assets/icons/menu_book.svg" alt="" />
+        <span data-lang="my-studies">My studies</span>
+      </a>
+
+      <a class="sidebar-item" href="../../my-games/index.html">
+        <img src="../../../assets/icons/gamepad.svg" alt="" />
+        <span data-lang="games">Games</span>
+      </a>
+      <a class="sidebar-item" href="../../my-programs/index.html">
+        <img src="../../../assets/icons/build.svg" alt="" />
+        <span data-lang="programs">Programs</span>
+      </a>
+    </nav>
+
+    <footer class="sidebar-footer">
+      <button type="button" class="btn btn-settings" title="Open settings" data-i18n-title="openSettings">
+        <span data-lang="settings">Settings</span>
+        <img src="../../../assets/icons/setting.svg" alt="" />
+      </button>
+    </footer>
+  </aside>
+
+  <dialog class="modal-dialog" aria-modal="true" aria-labelledby="modal-title">
+    <button type="button" class="btn modal-close" title="Close window (Esc)" aria-label="Close window" data-i18n-title="closeWindowHint" data-i18n-aria-label="closeWindow">&times;</button>
+    <div class="modal-dialog-body"></div>
+  </dialog>
+</body>
+
+</html>

@@ -552,7 +552,7 @@ canvas {
     calc(100vw - 16px),
     var(--game-max),
     calc(var(--game-max) * W / H),
-    calc((100dvh - var(--game-chrome)) * W / H)
+    calc(max(0px, 100dvh - var(--game-chrome)) * W / H)
   );
   aspect-ratio: W / H;
 }
@@ -775,7 +775,7 @@ En `loop()`, añade la actualización de la lógica dentro de un
         calc(100vw - 16px),
         var(--game-max),
         calc(var(--game-max) * W / H),
-        calc((100dvh - var(--game-chrome)) * W / H)
+        calc(max(0px, 100dvh - var(--game-chrome)) * W / H)
       );
       aspect-ratio: W / H;
       background: #07010f;
