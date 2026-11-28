@@ -14,7 +14,7 @@ Reglas locales para agentes que trabajan en la sección Programas. Complementa e
   (`convertidor-de-unidades`, `convertidor-imagenes`, `dj`, `editor-text`,
   `escaner-dispositivos`, `formateador-json`, `generador-codigo-qr`, `generador-favicons`,
   `generador-paletas`, `pizarra-dibujo`, `validador-de-yaml`), igual que `pages/my-games/<slug>/`.
-  Cargan `../../../stylesheets/base.css` + `../../programas.css`,
+  Cargan `../../../stylesheets/base.css` + `../programas.css`,
   `../../../scripts/main.js` y `../../../scripts/theme-init.js`, con sidebar y modal de Configuración
   completos. **Excepción documentada:** `dj/index.html` es una estación de música autocontenida
   con tema y estilos propios (`dj.css`, `dj.js`); no carga el chrome compartido, usa su propio
@@ -41,7 +41,7 @@ no tiene copias propias.
    clave de tema, actualizar `theme-init.js` y `scripts/utils/storage.js` a la vez (inventario
    en el [`AGENTS.md` raíz](../../AGENTS.md#inventario-de-claves-de-localstorage)).
 3. **Chrome compartido, no copiado**: las páginas cargan `../../stylesheets/base.css` +
-   `programas.css` (`../../../…` y `../../programas.css` desde `<slug>/`), el sidebar con
+   `programas.css` (`../../../…` y `../programas.css` desde `<slug>/`), el sidebar con
    rutas ajustadas (`../../index.html#seccion` desde esta carpeta, `../../../index.html#seccion`
    desde `<slug>/`) y `../../scripts/main.js` como módulo, para reutilizar el modal de
    Configuración del portafolio.

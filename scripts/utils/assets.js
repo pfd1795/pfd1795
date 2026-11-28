@@ -7,4 +7,4 @@
    GitHub Pages.
    ========================================================================== */
 
-export const ICONS_URL = new URL('../../assets/icons', import.meta.url).href;
+export const ICONS_URL = new URL('../../assets/icons/', import.meta.url).href;

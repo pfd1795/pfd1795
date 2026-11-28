@@ -1,6 +1,7 @@
 {
   "name": "Portafolio de Pablo Diaz",
   "short_name": "PabloDiaz",
+  "id": "./",
   "description": "Portafolio personal, enciclopedia de informática y colección de juegos arcade desarrollados con HTML, CSS y JavaScript vanilla.",
   "start_url": "./index.html",
   "scope": "./",

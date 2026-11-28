@@ -47,34 +47,34 @@ export default function sectionNav() {
     );
 
     sections.forEach((section) => observer.observe(section));
-  }
+  } else {
+    const marcarPorPosicion = () => {
+      const puntoMedio = window.innerHeight / 2;
+      let candidata = null;
 
-  const marcarPorPosicion = () => {
-    const puntoMedio = window.innerHeight / 2;
-    let candidata = null;
+      sections.forEach((section) => {
+        if (section.getBoundingClientRect().top <= puntoMedio) {
+          candidata = section;
+        }
+      });
 
-    sections.forEach((section) => {
-      if (section.getBoundingClientRect().top <= puntoMedio) {
-        candidata = section;
+      if (candidata) {
+        setActive(candidata.id);
       }
-    });
+    };
 
-    if (candidata) {
-      setActive(candidata.id);
-    }
-  };
+    let pendiente = false;
 
-  let pendiente = false;
+    window.addEventListener("scroll", () => {
+      if (pendiente) return;
 
-  window.addEventListener("scroll", () => {
-    if (pendiente) return;
+      pendiente = true;
+      requestAnimationFrame(() => {
+        pendiente = false;
+        marcarPorPosicion();
+      });
+    }, { passive: true });
 
-    pendiente = true;
-    requestAnimationFrame(() => {
-      pendiente = false;
-      marcarPorPosicion();
-    });
-  }, { passive: true });
-
-  marcarPorPosicion();
+    marcarPorPosicion();
+  }
 }

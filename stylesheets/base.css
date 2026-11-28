@@ -1,6 +1,7 @@
 /* ===== BASE - Estilos compartidos (portada y enciclopedia) ===== */
 
-/* Se carga antes que portada.css o enciclopedia.css.
+/* Se carga antes que las hojas de sección (portada.css, mis-estudios.css,
+   juegos.css y programas.css).
    Índice:
    1. Reset CSS
    2. Variables de diseño (:root)
@@ -188,10 +189,9 @@ code {
    --theme-color, --theme-color-soft, --page-*, --font-scale,
    --bg-theme-*, --neutral-background-soft y --works-collapsed. */
 :root {
-  /* --- Alias de compatibilidad (legacy: no usar en CSS nuevo) --- */
-  /* El único alias con uso real es --color-white. Los demás tokens de
-     compatibilidad se purgaron en la auditoría H-15; reflotar uno solo al
-     aparecer su primer uso, junto con su variante oscura si la necesitara. */
+  /* --- Alias de compatibilidad (no usar en código nuevo) --- */
+  /* Eliminado: los demás alias de compatibilidad. --color-white es el único
+     con usos reales; no reintroducir otro sin un consumo efectivo. */
   --color-white: var(--n100);
 
   /* --- Acento activo (lo sobrescribe fnThemeColor.js) --- */

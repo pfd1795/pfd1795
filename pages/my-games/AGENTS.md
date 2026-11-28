@@ -68,9 +68,10 @@ Específico de esta carpeta, tras cualquier cambio:
    errores y guarda su récord con `<slug>_best_v1`; «Atrás» devuelve a la grilla.
 4. Si se tocó el tema o el modal, comprobar que la grilla comparte modo/acento con la portada.
 5. Si se tocó un juego, comprobar que sigue el canon visual: paleta neón oscura, `h1` verde con
-   glow, botones cian transparente, modal `<dialog id="options">` (abre/cierra con ✕, ESC y clic
-   en el backdrop) y overlay `.scanlines`. El récord anterior se conserva tras la migración de
-   clave (probar con una clave antigua pre-cargada si se cambió la clave).
+   glow (salvo `neon-snake`, que usa `h1.sr-only` según el README), botones cian transparente,
+   modal `<dialog id="options">` (abre/cierra con ✕, ESC y clic en el backdrop) y overlay
+   `.scanlines`. El récord anterior se conserva tras la migración de clave (probar con una clave
+   antigua pre-cargada si se cambió la clave).
 6. Si se tocó el dimensionado, comprobar en escritorio (1920×1080) y móvil (390×844) que no hay
    scroll, que los controles táctiles siguen visibles y que el buffer del canvas iguala el
    tamaño visible × DPR (mínimo la resolución lógica; ver la sección "Dimensionado del canvas"

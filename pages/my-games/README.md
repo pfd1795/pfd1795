@@ -228,6 +228,19 @@ Definida como variables CSS en `:root` de cada juego:
 - Los colores de dibujo dentro del `<canvas>` usan los mismos valores neón; el arte propio de
   cada juego (tablero de ajedrez, tapete del billar, degradados de ladrillos) se conserva.
 
+### Paleta (familia B: tokens abreviados)
+
+Además de los nombres `--neon-*`, varios juegos usan alias cortos para los mismos colores:
+`--green`, `--pink`, `--cyan`, `--yellow`, `--purple` y, en algunos, `--blue` (equivalente al
+cian). Cuando el juego declara ambas familias, los alias se definen como `var(--neon-*)`;
+por ejemplo `--green:var(--neon-green)` o `--blue:var(--neon-cyan)`.
+
+Tres juegos usan **solo** la forma abreviada, sin declarar `--neon-*`: `neon-arkanoid`,
+`neon-match-3` y `neon-maze`. En ellos las variables cortas guardan los valores literales de la
+misma paleta. Esta familia se documenta para leer y mantener esos juegos: un juego nuevo debe
+copiar la familia A de [`_template/index.html`](./_template/index.html) y no introducir alias
+cortos nuevos.
+
 ### Dimensionado del canvas (marco común)
 
 El escenario comparte un mismo criterio de tamaño: un **marco máximo de 900×900 px CSS**, que
@@ -263,6 +276,18 @@ canvas {
 - No se cambia la resolución lógica ni la lógica del juego para ajustar el tamaño: solo el
   dimensionado (CSS + `renderScale`). Ajustar el marco es cambiar `--game-max` y la reserva
   `--game-chrome` de cada juego.
+
+### Excepción de `neon-snake`
+
+Aunque es la referencia canónica de estilo, `neon-snake` conserva dos particularidades propias:
+
+- Reserva el marco con `--reserve-h` y `--reserve-v` (derivados de `--si-*`, `--btn-h` y
+  `--pad-*`) en lugar de `--game-chrome`.
+- Mantiene el título en `<h1 class="sr-only">`, oculto visualmente y disponible para lectores
+  de pantalla, en lugar del `h1` visible con glow de la plantilla.
+
+No trasladar estas dos particularidades a juegos nuevos: copiar `--game-chrome` y el `h1`
+visible de [`_template/index.html`](./_template/index.html).
 
 ### Modal de opciones
 

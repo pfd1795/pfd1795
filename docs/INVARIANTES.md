@@ -62,3 +62,10 @@
 - **Por qué:** una regla de autor con `display: flex` anula el `display: none` que el navegador aplica a `dialog:not([open])`; el diálogo cerrado queda visible con el botón de cierre sobre el contenido.
 - **Evidencia:** `stylesheets/base.css` (bloque `.modal-dialog`).
 - **Señal anti-regresión:** no mover esas dos declaraciones al selector base del diálogo; la cabecera y el cuerpo flexibles solo existen mientras el modal está abierto.
+
+## 10. Identidad de la PWA fijada en la raíz
+
+- **Decisión:** `manifest.json` declara `id: "./"` aunque `start_url` sea `./index.html`.
+- **Por qué:** sin `id`, la identidad de la app instalada deriva de `start_url` y cambiaría si se decide apuntar a la raíz; fijarla en la raíz de la subruta mantiene una sola identidad y evita instalaciones duplicadas.
+- **Evidencia:** `manifest.json:4` (`id`), `:6` (`start_url`) y `:7` (`scope`); sección PWA de `AGENTS.md`.
+- **Señal anti-regresión:** no borrar `id` ni cambiarlo a `./index.html` sin decisión formal; mantenerlo relativo para que funcione en la subruta de GitHub Pages.

@@ -1,174 +1,230 @@
 # Auditoría del código del proyecto
 
-Alcance: HTML, CSS, JavaScript y manifiestos JSON del portafolio, incluidas las páginas de juego,
-las herramientas de `pages/my-programs/` y la PWA. Método: lectura directa y búsquedas antes de cada
-afirmación, sitio servido por HTTP en `http://127.0.0.1:8129`, carga con Chrome headless por CDP de
-las páginas implicadas, `node --check` sobre los 29 archivos JavaScript, validación de JSON y
-comprobaciones estáticas de rutas, ids, fragmentos, atributos y claves de traducción. No se han
-aplicado correcciones de código.
+Alcance: HTML, CSS, JavaScript y manifiestos JSON del portafolio, incluidas las tres grillas,
+las páginas de artículo y sus versiones en inglés, los juegos, las herramientas, la PWA y el
+workflow de publicación. Método: lectura directa y búsquedas con `grep -n` antes de cada
+afirmación; sitio servido con `python3 -m http.server 8000`; carga con Chrome headless de la
+portada, las tres grillas, un artículo, un juego, una herramienta y la estación DJ; comprobación
+de las URLs de los iconos inyectados desde JavaScript. No se han aplicado correcciones de código.
 
 ## Resultado global
 
-- Los 29 archivos JavaScript pasan `node --check`; los manifiestos y `translations.json` son válidos.
-- Conteos verificados contra los manifiestos: 20 juegos `published`, 36 artículos `published`,
-  11 herramientas `published` y 5 `wip`.
-- Las 104 claves i18n están completas en ES y EN, sin colisiones entre `page`, `introSection`,
-  `home` y `header`.
-- No hay rutas absolutas, referencias locales ausentes, fragmentos rotos, ids duplicados ni
-  `target="_blank"` sin `rel="noopener noreferrer"`.
-- El precache del Service Worker contiene 163 URLs existentes, 72 de ellas HTML, y `CACHE_NAME`
-  se actualiza con el sitio.
-- El controlador de idioma reaplica el estado cuando recibe un evento `storage` con
-  `key === null` y lo hace sin reescribir la clave; comprobado en navegador tras `localStorage.clear()`.
-- La búsqueda y los chips de las tres grillas funcionan con el campo vacío: los 18 géneros de
-  `pages/my-games/` filtran sus tarjetas y el buscador ignora tildes.
+- Conteos verificados contra los manifiestos y el sistema de archivos: 20 juegos publicados,
+  42 artículos publicados con 42 versiones `index.en.html`, 11 herramientas publicadas y 5 `wip`.
+- El precache de `service-worker.js` contiene 210 URLs, las mismas 210 que publica
+  `.github/workflows/static.yml`; `CACHE_NAME` es `v59`.
+- No hay rutas relativas ausentes, IDs duplicados por página, claves de traducción huérfanas,
+  `target="_blank"` en las grillas ni errores de sintaxis en los archivos JavaScript revisados.
+- Las 20 claves de récord de los juegos siguen el patrón `<slug>_best_v1`.
+- La carga por HTTP con Chrome headless no mostró excepciones JavaScript en las páginas
+  muestreadas.
 
 ## Hallazgos
 
-### El buscador no encuentra el género traducido en inglés
+### `ICONS_URL` termina sin barra y todos los iconos inyectados dan 404
 
-- **Ubicación:** `scripts/controllers/juegos/fnJuegos.js:83-84`.
-- **Evidencia:** `data-claves` se construye solo con `technologies`, mientras que `data-categoria`
-  recibe `genreKey(game)`, es decir, la clave estable en español. La etiqueta visible, en cambio,
-  sale de `getText(game.genre, lang)` (`:74`). `scripts/buscador.js:87-96` incluye `data-categoria` en el
-  texto buscable. Con el idioma EN activo, una tarjeta muestra `Arcade · skill` pero expone
-  `data-categoria="Arcade · habilidad"`; buscar `skill` devuelve 0 juegos y buscar `habilidad`
-  devuelve 2.
-- **Impacto:** en inglés el buscador no filtra por el género que ve el usuario, aunque la tabla de
-  verificación manual exige búsqueda por título, descripción, tecnología y género.
-- **Corrección sugerida:** añadir `getText(game.genre, lang)` al valor de `data-claves` y conservar
-  `data-categoria` con la clave estable para que los chips sigan filtrando por `genre.es`.
+- **Ubicación:** `scripts/utils/assets.js:10`.
+- **Evidencia:** `new URL('../../assets/icons', import.meta.url).href` devuelve una URL sin barra
+  final. Los consumidores concatenan directamente el nombre de archivo:
+  `scripts/controllers/juegos/fnJuegos.js:60`, `scripts/controllers/home/fnHome.js:217`,
+  `scripts/controllers/programas/fnProgramas.js:48`,
+  `scripts/controllers/settings/settings.controller.js:93,102,110,119,127,135,143` y
+  `scripts/controllers/sidebar/fnThemeMode.js:29`. Por HTTP, `/assets/iconsarrow_right.svg`
+  responde 404 y `/assets/icons/arrow_right.svg` responde 200.
+- **Impacto:** flecha rota en las tarjetas de juegos y proyectos, icono roto en las tarjetas de
+  programas, modal de Configuración sin iconos y botón de modo sin icono, con peticiones fallidas.
+- **Corrección sugerida:** añadir la barra final en `new URL('../../assets/icons/', import.meta.url).href`.
+  Los consumidores no necesitan cambios.
 
-### La copia de imagen del generador de QR pierde los errores asíncronos
+### El respaldo del scrollspy se ejecuta junto con `IntersectionObserver`
 
-- **Ubicación:** `pages/my-programs/generador-codigo-qr/index.html:987-1002`.
-- **Evidencia:** `lienzoActual.toBlob()` recibe una callback `async` (`:992-996`) donde se lanza
-  `throw new Error('Blob no disponible')` y se hace `await navigator.clipboard.write(...)`. El
-  `try/catch` exterior (`:990`, `:1000-1002`) solo cubre la llamada sincrónica a `toBlob`, así que
-  no puede capturar ni el `throw` ni un rechazo de `write()`.
-- **Impacto:** si el portapapeles rechaza la escritura o el blob es nulo, queda un rechazo no
-  manejado en consola y `#aviso-portapapeles` no muestra el mensaje de error.
-- **Corrección sugerida:** convertir `toBlob` en una `Promise` y hacer `await` dentro del `try`
-  existente, o gestionar el error dentro de la callback y actualizar el aviso en ambos caminos.
+- **Ubicación:** `scripts/controllers/sidebar/fnSectionNav.js:35-79`.
+- **Evidencia:** el observador se crea en `:35-50`, pero el listener de `scroll` y
+  `marcarPorPosicion()` se registran sin condición en `:52-79`. `setActive()` (`:16-33`) reescribe
+  `.active`, `.has-active`, `.is-open` y `aria-expanded` en cada scroll.
+- **Impacto:** los dos mecanismos compiten por el mismo estado; el cálculo por posición puede
+  sobrescribir la decisión del observador y cerrar el submenú abierto por el usuario.
+- **Corrección sugerida:** registrar el listener de `scroll` únicamente en la rama `else` de
+  `if ("IntersectionObserver" in window)`.
 
-### Temporizador de IA obsoleto en ajedrez
+### El contenido contraído del acordeón sigue expuesto a lectores de pantalla
 
-- **Ubicación:** `pages/my-games/neon-chess/index.html:886-890`, `:946-955` y `:1024`.
-- **Evidencia:** `resumeGame()` llama a `scheduleAI()` si es el turno de la IA; `scheduleAI()`
-  programa un `setTimeout` de 350 ms cuyo callback solo comprueba `state === 'playing'` (`:950`,
-  `:953`), sin revalidar `engine.turn` ni una generación de partida. `btnRestart` invoca
-  `startGame()` (`:1024`), que también puede programar otro temporizador (`:877`), y no cancela el
-  anterior.
-- **Impacto:** al pausar y reanudar, o al reiniciar, durante esos 350 ms, el temporizador antiguo
-  ejecuta `aiBestMove()` y `commitMove()` sobre el estado actual: la IA mueve dos veces o lo hace
-  en el turno del jugador humano.
-- **Corrección sugerida:** guardar el identificador del temporizador, cancelarlo en `startGame()`,
-  `toMenu()`, `pauseGame()` y `undo()`, y añadir al callback una validación de turno y de
-  generación antes de `commitMove()`.
+- **Ubicación:** `scripts/controllers/home/fnHome.js:18-21,71-86,92-104`;
+  `stylesheets/portada.css:229-239`.
+- **Evidencia:** `collapseCard()` alterna clases y `aria-expanded`, pero el panel no recibe
+  `hidden`, `aria-hidden` ni `inert`; el CSS solo aplica `grid-template-rows: 0fr` y
+  `overflow: hidden`. La restauración tras cambiar de idioma (`:108-111`) tampoco ajusta esos
+  atributos.
+- **Impacto:** con `aria-expanded="false"` el contenido permanece en el árbol de accesibilidad,
+  por lo que el estado anunciado no coincide con lo expuesto.
+- **Corrección sugerida:** alternar `aria-hidden`/`inert` en `.card-work__details` al contraer,
+  al expandir y al restaurar la tarjeta expandida después de un cambio de idioma.
 
-### Temporizador de IA obsoleto en damas
+### Los enlaces internos de las versiones en inglés apuntan a artículos en español
 
-- **Ubicación:** `pages/my-games/neon-checkers/index.html:736-740`, `:801-810` y `:900`.
-- **Evidencia:** `resumeGame()` programa otra IA con `scheduleAI()` y `btnRestart` llama a
-  `startGame()` (`:900`), que también puede programarla (`:727`). El callback de `:804-810` solo
-  valida `state`, sin comprobar `engine.turn` ni una generación de partida.
-- **Impacto:** misma secuencia que en ajedrez: una jugada automática puede ejecutarse en el turno
-  del jugador tras pausa/reanudo o reinicio rápido.
-- **Corrección sugerida:** cancelar el temporizador en los cambios de estado y verificar
-  `engine.turn === aiColor` dentro del callback.
+- **Ubicación:** 19 archivos `pages/my-studies/<slug>/index.en.html`.
+- **Evidencia:** 51 enlaces hacia `../<slug>/index.html` cuyo destino sí tiene `index.en.html`:
+  40 dentro de la sección `#ver-tambien` (p. ej.
+  `pages/my-studies/antivirus-edr/index.en.html:255-258`,
+  `pages/my-studies/respuesta-incidentes/index.en.html:266-271`) y 11 en el cuerpo del artículo
+  (p. ej. `pages/my-studies/antivirus-edr/index.en.html:248`,
+  `pages/my-studies/python/index.en.html:414`). La convención aplicable está en
+  `pages/my-studies/AGENTS.md:74-76`.
+- **Impacto:** un lector que sigue un enlace desde una versión en inglés cae en contenido en
+  español aunque la traducción existe.
+- **Corrección sugerida:** sustituir `../<slug>/index.html` por `../<slug>/index.en.html` en esos
+  51 enlaces, conservando los fragmentos `#…`.
 
-### La celebración del jefe se filtra a la partida siguiente
+### Dos juegos del canon usan un marco de 560 px
 
-- **Ubicación:** `pages/my-games/neon-dungeon-crawler/index.html:669-682`, `:736` y `:930-934`.
-- **Evidencia:** `killEnemy()` fija `game.winT = 1200` al vencer al jefe. `startGame()` reinicia
-  puntuación, planta, objetos y temporizador de nivel, pero no `winT`. `update()` descuenta `winT`
-  mientras el estado es `PLAYING` y llama a `winGame()` al llegar a cero.
-- **Impacto:** si la partida se reinicia durante la celebración, la nueva partida entra en estado
-  de victoria tras 1,2 s y recibe el bonus de `winGame()` sin haber derrotado al jefe en ella.
-- **Corrección sugerida:** inicializar `game.winT = 0` en `startGame()` y al volver a menú.
+- **Ubicación:** `pages/my-games/neon-card-match/index.html:22` y
+  `pages/my-games/neon-dodge-arena/index.html:22`.
+- **Evidencia:** ambos fijan `--game-max: 560px`. `pages/my-games/README.md:235-241` y
+  `AGENTS.md:485-486` los incluyen entre los juegos con marco máximo de 900×900 px CSS.
+- **Impacto:** el escenario visible es notablemente menor que el del resto del canon y la
+  documentación contradice el código.
+- **Corrección sugerida:** decidir un único criterio: elevar `--game-max` a `900px` y recalcular
+  `--game-chrome`, o quitar ambos juegos de la lista del canon documentado.
 
-### El anuncio accesible de victoria omite la puntuación del nivel
+### Cinco artículos rotulan su categoría de forma distinta al manifiesto
 
-- **Ubicación:** `pages/my-games/neon-match-3/index.html:447`.
-- **Evidencia:** `endState()` construye el mensaje de victoria con `totalScore`, que todavía no
-  incluye la puntuación del nivel recién completado. El marcador y el récord usan
-  `totalScore + score` (`:430-431`), y el mensaje de derrota de la propia línea `:447` también.
-  El destino es `#sr-status`, con `role="status"` y `aria-live="polite"` (`:59`).
-- **Impacto:** un lector de pantalla anuncia menos puntos de los reales cada vez que se supera un
-  nivel.
-- **Corrección sugerida:** usar `totalScore + score` en la rama de victoria.
+- **Ubicación:** artículos en español y en inglés de cinco slugs.
+- **Evidencia:** `inteligencia-artificial/index.html:41` muestra «Fundamentos de computación»
+  frente a `data/articulos.json:123` (`cat-ia` → «Inteligencia artificial»);
+  `seguridad-web/index.html:41` y `criptografia/index.html:41` muestran «Seguridad» frente a
+  `articulos.json:67` («Seguridad y ciberseguridad»);
+  `editores-ides-depuracion/index.html:44` y `empaquetado-despliegue/index.html:44` muestran
+  «Herramientas de desarrollo» frente a `articulos.json:73` («Herramientas»). Las mismas
+  etiquetas divergen en los `index.en.html` correspondientes (p. ej.
+  `seguridad-web/index.en.html:41`).
+- **Impacto:** la grilla agrupa cada artículo bajo una categoría distinta de la que el propio
+  artículo muestra.
+- **Corrección sugerida:** alinear esas cinco etiquetas con `categories[].label` del manifiesto
+  en ambas versiones.
 
-### La pantalla de título de ritmo no acepta teclas imprimibles
+### Los canvas no ofrecen contenido alternativo
 
-- **Ubicación:** `pages/my-games/neon-rhythm/index.html:625-636` y `:489`.
-- **Evidencia:** el manejador guarda `const code = e.code` y avanza si `code.length === 1` o si es
-  `Enter`/`Space`. Los valores de `KeyboardEvent.code` son siempre multicarácter (`KeyA`,
-  `Digit1`, `Comma`, …), por lo que la primera condición nunca se cumple. El texto dibujado invita
-  a «PULSA UNA TECLA O TOCA LA PANTALLA».
-- **Impacto:** pulsar una letra o un número, tal como indica la pantalla, no abre el selector de
-  canciones; solo funcionan `Enter`, `Espacio` y el toque.
-- **Corrección sugerida:** comprobar `e.key.length === 1` en lugar de `code.length === 1`.
+- **Ubicación:** los 20 juegos, la pizarra de dibujo y la estación DJ.
+- **Evidencia:** etiquetas `<canvas>` vacías, p. ej. `neon-snake/index.html:240`,
+  `neon-maze/index.html:61` y `pizarra-dibujo/index.html:304`. Los cinco canvas de
+  `dj/index.html:145-149` tampoco tienen `aria-label` ni `role`.
+- **Impacto:** no hay mensaje de respaldo si el navegador no soporta Canvas o falla la obtención
+  del contexto; los visualizadores de DJ carecen de nombre accesible.
+- **Corrección sugerida:** añadir texto hijo a cada `<canvas>` y nombre accesible a los canvas de
+  DJ, o marcarlos como decorativos con `aria-hidden="true"` cuando corresponda.
 
-### Cerrar Opciones reanuda partidas pausadas por el usuario o por el navegador
+### El modal de Configuración muestra valores de `localStorage` sin normalizar
 
-- **Ubicación:** `pages/my-games/neon-rhythm/index.html:620` y `:699`; `pages/my-games/neon-pool/index.html:600` y `:671`;
-  `pages/my-games/neon-tetris/index.html:848-858`.
-- **Evidencia:** los tres `openModal()` pausan solo si el estado era `playing`, pero el listener
-  `close` reanuda siempre que encuentra el estado `paused`: `resumeGame()` en ritmo y pool,
-  `togglePause()` en tetris. En tetris, `visibilitychange` y `blur` también pausan por su cuenta
-  (`:860-866`). `pong/index.html:339-348` usa el patrón correcto con `modalWasPlaying`.
-- **Impacto:** si el jugador pausa con `P`/Escape, o la pausa viene de perder el foco, abrir y
-  cerrar Opciones reanuda la partida sin querer y pueden perderse notas o piezas en movimiento.
-- **Corrección sugerida:** registrar `modalWasPlaying` al abrir el diálogo y reanudar solo si es
-  `true` y el estado sigue `paused`, restableciendo el indicador al cerrar.
+- **Ubicación:** `scripts/controllers/settings/settings.controller.js:74-86`.
+- **Evidencia:** `buildSettingsContent()` usa `getThemeBackground()`, `getGradientDirection()` y
+  `getPsychedelicSpeed()` directamente para marcar opciones y decidir `showDirection`/`showSpeed`.
+  La aplicación de fondo normaliza esos valores en
+  `scripts/controllers/sidebar/fnBackgroundTheme.js:51-68` y
+  `scripts/utils/themeBackgrounds.js:144-147`.
+- **Impacto:** con un valor almacenado inválido, el tema aplicado es el predeterminado, pero el
+  modal marca ninguna opción y muestra u oculta filas de forma incoherente.
+- **Corrección sugerida:** normalizar al construir el contenido del modal con los validadores y
+  constantes `DEFAULT_*` existentes.
 
-### La pantalla de título de pool anuncia teclas que no funcionan
+### El idioma no re-renderiza la grilla de artículos
 
-- **Ubicación:** `pages/my-games/neon-pool/index.html:552` y `:613`.
-- **Evidencia:** el texto invita a «PULSA UNA TECLA O TOCA LA PANTALLA», pero en el estado `title`
-  el manejador solo acepta `Enter` y `Space`.
-- **Impacto:** cualquier otra tecla pulsada desde la portada no inicia la partida.
-- **Corrección sugerida:** aceptar también teclas imprimibles (`e.key.length === 1`) o cambiar el
-  texto a «PULSA ENTER O TOCA LA PANTALLA».
+- **Ubicación:** `scripts/controllers/sidebar/fnChangeLanguage.js:101-108` y
+  `scripts/controllers/mis-estudios/fnMisEstudios.js:46-76`.
+- **Evidencia:** `changeLanguage()` invoca `reloadHomeContent()`, `reloadGamesContent()` y
+  `reloadProgramasContent()`, pero no hay una recarga equivalente para `.estudios-grid`.
+  `Card()` toma la etiqueta `comingSoon` de `translations.page[lang]`.
+- **Impacto:** latente: con cualquier entrada `wip` en `articulos.json`, al pasar a inglés el
+  resto de la interfaz se traduce y «Próximamente» permanece en español.
+- **Corrección sugerida:** exportar una función de recarga en `fnMisEstudios.js` e invocarla desde
+  `changeLanguage()` dentro de la rama `rerender`.
 
-### El mini rack de pool dibuja una bola con color prestado
+### Metadatos `keywords` ausentes en las páginas internas
 
-- **Ubicación:** `pages/my-games/neon-pool/index.html:535-537` y `:442`.
-- **Evidencia:** el bucle de 5 filas recorre 15 posiciones, pero el array direccional tiene 14
-  números (`[1,2,3,4,5,6,7,9,10,11,12,13,14,15]`). En la última iteración `n` es `undefined`,
-  `BALL_COLORS[undefined]` también y `circle()` asigna `g.fillStyle = undefined`, por lo que el
-  lienzo conserva el color anterior.
-- **Impacto:** la última bola decorativa del rack de la pantalla de título se pinta con un color
-  duplicado.
-- **Corrección sugerida:** usar los 15 valores del array de `rack()` (`:244`) o ajustar el bucle
-  para que no lea más allá del array.
+- **Ubicación:** 84 páginas de artículo y 32 subpáginas de juegos y herramientas.
+- **Evidencia:** la convención HTML de `AGENTS.md:458` exige meta de descripción y palabras clave.
+  Solo `pages/my-studies/index.html`, `pages/my-games/index.html` y
+  `pages/my-programs/index.html` incluyen `<meta name="keywords">`; p. ej.
+  `pages/my-studies/css/index.html:5-20` y `neon-snake/index.html` no la incluyen.
+- **Impacto:** desviación respecto de la convención y pérdida de metadatos en las páginas
+  indexables.
+- **Corrección sugerida:** añadir la meta usando el campo `keywords` del manifiesto en artículos,
+  o exceptuar explícitamente las páginas autocontenidas en la convención.
 
-### Tetris lanza una excepción al iniciar la partida
+### CSS compartido duplicado y una regla sin uso
 
-- **Ubicación:** `pages/my-games/neon-tetris/index.html:638-656`, `:500-502` y `:1159`.
-- **Evidencia:** `startGame()` pone `game.queue = []` y después llama a `spawnNext()`, que ejecuta
-  `makePiece(game.queue.shift())` antes de `refillQueue()`. Con la cola vacía, `type` es
-  `undefined` y `SHAPES[type]` falla en `:428`. CDP confirma la excepción al pulsar «Jugar» y al
-  usar `Enter` desde la pantalla de título.
-- **Impacto:** la partida queda en estado `PLAYING` pero sin pieza y sin `updateHud()`, por lo que
-  el indicador sigue mostrando «Inicio» y el tablero no es jugable hasta una nueva interacción.
-- **Corrección sugerida:** llamar a `refillQueue()` antes de `spawnNext()` en `startGame()`, o no
-  vaciar `game.queue` al reiniciar.
+- **Ubicación:** `pages/my-games/juegos.css:14-43`, `pages/my-studies/mis-estudios.css:16-21,128-159,221-238,341`,
+  `pages/my-programs/programas.css:14-19,50-86,154-171` y `stylesheets/base.css:443,453,463-465`.
+- **Evidencia:** el bloque `.encabezado` aparece idéntico en las tres hojas de sección, incluido
+  su `@media (max-width: 767px)`. `.contenedor`, `.categoria`, las listas y tarjetas, y `.volver`
+  se repiten con el único cambio de `--enc-accent`/`--prog-accent`. Dos hojas repiten
+  `grid-template-columns: minmax(0,1fr)` y `width: 100%` ya presentes en `base.css`.
+  `mis-estudios.css:341` define `main img` sin que ninguno de los 84 artículos contenga `<img>`
+  dentro de `<main>`.
+- **Impacto:** riesgo de divergencia entre secciones y una regla muerta que sugiere imágenes de
+  contenido inexistentes.
+- **Corrección sugerida:** mover el layout compartido a `base.css`, dejando en cada hoja solo el
+  override de acento; eliminar las redefiniciones y la regla `main img`.
 
-## Verificaciones descartadas
+### Comentarios heredados en la enciclopedia
 
-- `pages/my-programs/dj/dj.js:1196-1198`: la rama `document.hidden` programa un `setTimeout`
-  sin pedir un `requestAnimationFrame`; por sí sola no deja un RAF pendiente que se duplique al
-  volver a la pestaña. No se confirma el doble bucle y no se registra como hallazgo.
-- `scripts/controllers/sidebar/fnChangeLanguage.js:128-141`: acepta `event.key === null`, lee con
-  `getLanguage()` y reaplica con `persist: false`; tras `localStorage.clear()` el idioma y el resto
-  de preferencias vuelven a sus valores por defecto.
-- Los chips de género de `pages/my-games/` filtran correctamente con el campo de búsqueda vacío. El único
-  resultado a cero observado durante la auditoría procedía de un término de búsqueda escrito antes
-  de pulsar el chip.
+- **Ubicación:** `pages/my-studies/js/copiar.js:1-9,14-15,44,75`;
+  `pages/my-studies/mis-estudios.css:1,3,6,7,345,347,370,425`;
+  `pages/my-studies/http/index.html:94,98,102,109` e `index.en.html:94,98,102,109`.
+- **Evidencia:** son comentarios heredados en HTML, CSS y JavaScript.
+- **Impacto:** desviación respecto de la prohibición de comentarios en código.
+- **Corrección sugerida:** retirar los comentarios de los archivos que se modifiquen, trasladando
+  la información a `AGENTS.md` o `docs/`.
+
+### Helpers de manifiesto triplicados
+
+- **Ubicación:** `scripts/controllers/juegos/fnJuegos.js:6-37`,
+  `scripts/controllers/mis-estudios/fnMisEstudios.js:20-44` y
+  `scripts/controllers/programas/fnProgramas.js:6-30`.
+- **Evidencia:** `esc`, `getText`, `SLUG_PATTERN` y la validación de entradas están copiados en
+  los tres controladores.
+- **Impacto:** cualquier corrección de escapado o validación debe aplicarse tres veces, con
+  riesgo de divergencia entre grillas.
+- **Corrección sugerida:** extraer `esc`, `getText`, `isValidSlug` y `filterValidItems` a
+  `scripts/utils/manifest.js` e importarlos en los tres controladores.
+
+### Foco, estado del modal y títulos de enlaces externos
+
+- **Ubicación:** `scripts/utils/copyEmail.js:23-44`, `scripts/utils/dialog.js:6-15` e
+  `index.html:214,216,218,227`.
+- **Evidencia:** `fallbackCopy()` crea un `<textarea>`, lo selecciona y lo elimina sin restaurar
+  el foco ni la selección previa. `OpenModalDialog()` llama a `setModalState(true)` solo dentro
+  de `if (!dialog.open)`. Cuatro enlaces externos del footer carecen de `title`.
+- **Impacto:** el usuario puede perder su selección y el foco al copiar el correo; si el diálogo
+  se abre por otra vía, `<body>` conserva `.modal-closed`; las convenciones HTML de accesibilidad
+  no se cumplen en esos enlaces.
+- **Corrección sugerida:** guardar y restaurar `document.activeElement` y la selección en
+  `finally`; mover `setModalState(true)` fuera del condicional; añadir `title` a los cuatro
+  enlaces.
+
+### Mejoras progresivas y convenciones pendientes
+
+- **Ubicación:** `index.html:23`, `pages/my-games/index.html:23`,
+  `pages/my-studies/index.html:26` y `manifest.json:10`.
+- **Evidencia:** `theme-init.js` se carga antes de las hojas CSS en dos páginas y después en otras
+  dos; `theme-color` es estático en las cuatro páginas con chrome compartido y en el manifiesto.
+- **Impacto:** falta de uniformidad en el pre-pintado y cromo del navegador que no acompaña al
+  tema.
+- **Corrección sugerida:** uniformar el orden de `theme-init.js` y decidir si el `theme-color`
+  debe seguir el tema activo.
+
+## Comprobaciones sin hallazgo
+
+- La paleta de arcoíris sigue duplicada en `utils/themeBackgrounds.js` y `theme-init.js`, según la
+  invariante documentada.
+- `pages/my-programs/dj/index.html` conserva su tema y su registro del Service Worker propios.
+- No hay `target="_blank"` en las grillas de juegos ni de programas, ni enlaces al PDF del CV.
+- Los slugs, las portadas `cover.jpg` y los iconos del manifiesto coinciden con los archivos
+  reales: 20/20 juegos y 16/16 herramientas.
+- Las comprobaciones de RAF en `dj.js`, de los chips de género con el campo vacío y de la
+  reaplicación del idioma tras `localStorage.clear()` no mostraron fallos.
 
 ## Cierre
 
 El informe entrega hallazgos, evidencia, impacto y correcciones propuestas. Los ítems accionables
-se registran por separado en `docs/informes/trabajo-pendiente.md`. No se han modificado archivos de
-código ni creado commits.
+se registran por separado en `docs/informes/trabajo-pendiente.md`. No se han modificado archivos
+de código ni creado commits.
