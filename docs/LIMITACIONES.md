@@ -27,7 +27,7 @@
 
 - La interfaz tiene traducciones ES/EN, pero el contenido de la enciclopedia (`pages/my-studies/`) está en español por defecto, con versiones opcionales en inglés (`index.en.html`), y el de los juegos (`pages/my-games/<slug>/`) está solo en español. En la grilla de juegos se traducen el título (desde el manifiesto) y la etiqueta del botón (desde `translations.page[lang]`); descripción, género y tecnologías son metadatos del buscador.
 - `applyTranslations()` busca claves en `page`, `introSection`, `home` y `header`; una clave nueva debe colocarse en una de esas secciones. Las claves deben ser únicas entre esas 4 secciones: `fnChangeLanguage.js` arma un índice por idioma y avisa por consola si se duplican. La clave `name` no se traduce: `applyTranslations()` la saltea a propósito porque es un nombre propio.
-- Las cadenas que se renderizan desde JavaScript se traducen al generarse (por ejemplo, `GridProjects()` toma `viewProject` de `translations.introSection[lang]`, y `GridGames()` toma las etiquetas de `translations.page[lang]`), no vía `data-lang`.
+- Las cadenas de las grillas que se renderizan desde JavaScript se traducen al generarse (por ejemplo, `GridProjects()` toma `viewProject` de `translations.introSection[lang]`, y `GridGames()` toma las etiquetas de `translations.page[lang]`). Otras cadenas generadas en JS sí usan `data-lang`: el botón «Ver Proyecto» en `fnHome.js` y las etiquetas del modal de Configuración en `settings.controller.js`, resueltas por `applyTranslations()`.
 - La interfaz del buscador de las tres grillas también se traduce: `aria-label` y placeholder se marcan con `data-i18n-aria-label` / `data-i18n-placeholder` (claves `search<Seccion>Aria` y `search<Seccion>Placeholder` en `translations.page[lang]`), y `#sin-resultados` usa `data-lang="search<Seccion>Empty"`. `applyTranslations()` escribe el placeholder localizado en `data-buscador-placeholder` y emite `site:languagechange`; `scripts/buscador.js` (script clásico) lo escucha y vuelve a leer el atributo sin importar módulos ES. El placeholder es una etiqueta fija por idioma (`Buscar juegos` / `Buscar programas` / `Buscar estudios`) y no muestra contadores.
 - Al cambiar de idioma se re-renderizan la portada y las grillas de juegos y programas (`reloadHomeContent()` de `controllers/home/fnHome.js`, `reloadGamesContent()` de `controllers/juegos/fnJuegos.js` y `reloadProgramasContent()` de `controllers/programas/fnProgramas.js`); todas no hacen nada si su contenedor no existe.
 - Cuidar el orden entre `applyTranslations()` y las funciones que regeneran HTML (`GridWorkExperience`, `GridProjects`) al tocar idioma: las cadenas renderizadas en JS deben traducirse al generarse.
@@ -45,9 +45,9 @@
 
 ## Deuda técnica
 
-- Cada juego tiene una sola portada (`cover.jpg`); las portadas 2 y 3 para el carrusel aún no se han generado (la guía y el código ya aceptan hasta 3 mediante `covers`).
+- Cada juego tiene una sola portada (`cover.jpg`) indicada en el campo `cover` del manifiesto; no hay carrusel ni campo `covers` en el código.
 - Ningún juego tiene fecha registrada en `updatedAt`: las 20 entradas del manifiesto usan `null`.
-- Faltan 13 artículos de la enciclopedia con versión en inglés (`ci-cd`, `docker`, `linux-servidores`, `typescript`, `accesibilidad`, `nosql`, `regex`, `fundamentos-ciberseguridad`, `phishing-ingenieria-social`, `malware-ransomware`, `identidad-y-mfa`, `antivirus-edr` y `respuesta-incidentes`); los otros 29 tienen su archivo `index.en.html`.
+- Faltan 10 artículos de la enciclopedia con versión en inglés (`ci-cd`, `docker`, `linux-servidores`, `typescript`, `accesibilidad`, `nosql`, `regex`, `phishing-ingenieria-social`, `malware-ransomware` e `identidad-y-mfa`); los otros 32 tienen su archivo `index.en.html`.
 
 ## Rendimiento y mantenimiento
 

@@ -2,7 +2,7 @@
 // Precachea todo el sitio (lista generada con las mismas exclusiones del
 // workflow de despliegue: sin documentación, CV ni plantilla de juegos).
 // Bump CACHE_NAME (v2, v3, ...) al actualizar el sitio para forzar refresco.
-const CACHE_NAME = 'pwa-cache-v55';
+const CACHE_NAME = 'pwa-cache-v58';
 const PRECACHE_URLS = [
   "./assets/icons/arrow_right.svg",
   "./assets/icons/build.svg",
@@ -173,11 +173,14 @@ const PRECACHE_URLS = [
   "./pages/my-studies/accesibilidad/index.html",
   "./pages/my-studies/nosql/index.html",
   "./pages/my-studies/fundamentos-ciberseguridad/index.html",
+  "./pages/my-studies/fundamentos-ciberseguridad/index.en.html",
   "./pages/my-studies/phishing-ingenieria-social/index.html",
   "./pages/my-studies/malware-ransomware/index.html",
   "./pages/my-studies/identidad-y-mfa/index.html",
   "./pages/my-studies/antivirus-edr/index.html",
+  "./pages/my-studies/antivirus-edr/index.en.html",
   "./pages/my-studies/respuesta-incidentes/index.html",
+  "./pages/my-studies/respuesta-incidentes/index.en.html",
   "./pages/my-studies/data/articulos.json",
   "./pages/my-studies/index.html",
   "./pages/my-studies/js/copiar.js",

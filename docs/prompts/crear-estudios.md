@@ -68,15 +68,15 @@ pages/my-studies/<slug>/index.html
 
 Reglas de nombre:
 
-- El slug en **kebab-case**: solo minúsculas, números y guiones (`logica-booleana.html`).
+- El slug en **kebab-case**: solo minúsculas, números y guiones (`logica-booleana`).
   Nunca uses guiones bajos ni mayúsculas.
 - Sin prefijos redundantes: la carpeta lleva el slug y el archivo se llama siempre `index.html`.
 - El nombre describe el tema y **no cambia** después: es el que se enlaza desde la grilla y el
   que se cachea en el Service Worker.
 
-Ejemplos correctos: `regex.html`, `ci-cd.html`, `solid.html`.
-Ejemplos incorrectos: `expresiones_regulares.html` (guiones bajos), `Regex.html` (mayúsculas),
-`regex.html.txt` (extensión).
+Ejemplos correctos: `regex`, `ci-cd`, `solid`.
+Ejemplos incorrectos: `expresiones_regulares` (guiones bajos), `Regex` (mayúsculas),
+`regex.html` (extensión).
 
 **Tú creas un solo archivo: el artículo.** No crees ni modifiques el índice, el manifiesto, el
 Service Worker, las hojas de estilo ni los scripts: eso lo hace el desarrollador al integrar
@@ -86,17 +86,17 @@ Service Worker, las hojas de estilo ni los scripts: eso lo hace el desarrollador
 
 | Recurso | Ruta |
 | --- | --- |
-| Estilos base | `../../stylesheets/base.css` |
+| Estilos base | `../../../stylesheets/base.css` |
 | Estilos de la enciclopedia | `../mis-estudios.css` |
-| Pre-pintado del tema (síncrono, en `<head>`) | `../../scripts/theme-init.js` |
-| Chrome compartido (módulo ES, diferido) | `../../scripts/main.js` |
+| Pre-pintado del tema (síncrono, en `<head>`) | `../../../scripts/theme-init.js` |
+| Chrome compartido (módulo ES, diferido) | `../../../scripts/main.js` |
 | Botón «Copiar» sobre los bloques de código | `../js/copiar.js` |
-| Favicon | `../../favicon.svg` |
-| Manifiesto PWA | `../../manifest.json` |
-| Iconos | `../../assets/icons/*.svg`, `../../assets/icons/icon-192.png` |
+| Favicon | `../../../favicon.svg` |
+| Manifiesto PWA | `../../../manifest.json` |
+| Iconos | `../../../assets/icons/*.svg`, `../../../assets/icons/icon-192.png` |
 | Índice de la enciclopedia | `../index.html` |
-| Portada del portafolio | `../../index.html` |
-| Grid de juegos | `../../pages/my-games/index.html` |
+| Portada del portafolio | `../../../index.html` |
+| Grid de juegos | `../../my-games/index.html` |
 
 Todas las rutas son **relativas**: el sitio se publica en una subruta y las rutas absolutas
 (`/stylesheets/…`) no funcionan. Nunca uses `file://` para probar nada: el sitio se sirve por
@@ -181,42 +181,48 @@ Solo puedes enlazar a estos desde «Ver también». No inventes nombres de archi
 
 | Artículo | Archivo |
 | --- | --- |
-| Sistemas numéricos y representación de datos | `sistemas-numericos.html` |
-| Lógica digital y álgebra de Boole | `logica-booleana.html` |
-| Sistemas operativos | `sistemas-operativos.html` |
-| Inteligencia artificial | `inteligencia-artificial.html` |
-| Aprendizaje automático | `aprendizaje-automatico.html` |
-| Redes neuronales | `redes-neuronales.html` |
-| HTML | `html.html` |
-| CSS | `css.html` |
-| JavaScript | `javascript.html` |
-| HTTP y navegador web | `http.html` |
-| Redes: fundamentos | `redes.html` |
-| Seguridad en redes y TLS | `tls.html` |
-| Python | `python.html` |
-| C y gestión de memoria | `c-memoria.html` |
-| Paradigmas de programación | `paradigmas.html` |
-| Patrones de diseño | `patrones.html` |
-| Frameworks de front-end | `frameworks-frontend.html` |
-| Frameworks de back-end | `frameworks-backend.html` |
-| Principios de diseño y SOLID | `solid.html` |
-| Cliente-servidor y APIs | `apis.html` |
-| Terminal y línea de comandos | `terminal.html` |
-| Git | `git.html` |
-| SQL y bases de datos relacionales | `sql.html` |
-| Modelado de datos y normalización | `modelado-datos.html` |
-| Seguridad en aplicaciones web | `seguridad-web.html` |
-| Criptografía básica | `criptografia.html` |
-| Editores, IDEs y depuración | `editores-ides-depuracion.html` |
-| Empaquetado y despliegue | `empaquetado-despliegue.html` |
-| TypeScript | `typescript.html` |
-| Accesibilidad web | `accesibilidad.html` |
-| Bases de datos NoSQL | `nosql.html` |
-| Testing automatizado | `testing.html` |
-| GitHub Actions y CI/CD | `ci-cd.html` |
-| Docker y contenedores | `docker.html` |
-| Linux y servidores | `linux-servidores.html` |
-| Expresiones regulares | `regex.html` |
+| Sistemas numéricos y representación de datos | `sistemas-numericos/index.html` |
+| Lógica digital y álgebra de Boole | `logica-booleana/index.html` |
+| Sistemas operativos | `sistemas-operativos/index.html` |
+| Inteligencia artificial | `inteligencia-artificial/index.html` |
+| Aprendizaje automático | `aprendizaje-automatico/index.html` |
+| Redes neuronales | `redes-neuronales/index.html` |
+| HTML | `html/index.html` |
+| CSS | `css/index.html` |
+| JavaScript | `javascript/index.html` |
+| HTTP y navegador web | `http/index.html` |
+| Redes: fundamentos | `redes/index.html` |
+| Seguridad en redes y TLS | `tls/index.html` |
+| Python | `python/index.html` |
+| C y gestión de memoria | `c-memoria/index.html` |
+| Paradigmas de programación | `paradigmas/index.html` |
+| Patrones de diseño | `patrones/index.html` |
+| Frameworks de front-end | `frameworks-frontend/index.html` |
+| Frameworks de back-end | `frameworks-backend/index.html` |
+| Principios de diseño y SOLID | `solid/index.html` |
+| Cliente-servidor y APIs | `apis/index.html` |
+| Terminal y línea de comandos | `terminal/index.html` |
+| Git | `git/index.html` |
+| SQL y bases de datos relacionales | `sql/index.html` |
+| Modelado de datos y normalización | `modelado-datos/index.html` |
+| Seguridad en aplicaciones web | `seguridad-web/index.html` |
+| Criptografía básica | `criptografia/index.html` |
+| Editores, IDEs y depuración | `editores-ides-depuracion/index.html` |
+| Empaquetado y despliegue | `empaquetado-despliegue/index.html` |
+| TypeScript | `typescript/index.html` |
+| Accesibilidad web | `accesibilidad/index.html` |
+| Bases de datos NoSQL | `nosql/index.html` |
+| Testing automatizado | `testing/index.html` |
+| GitHub Actions y CI/CD | `ci-cd/index.html` |
+| Docker y contenedores | `docker/index.html` |
+| Linux y servidores | `linux-servidores/index.html` |
+| Expresiones regulares | `regex/index.html` |
+| Fundamentos de ciberseguridad | `fundamentos-ciberseguridad/index.html` |
+| Phishing e ingeniería social | `phishing-ingenieria-social/index.html` |
+| Malware y ransomware | `malware-ransomware/index.html` |
+| Identidad, contraseñas y MFA | `identidad-y-mfa/index.html` |
+| De antivirus a EDR/XDR | `antivirus-edr/index.html` |
+| Respuesta a incidentes y forense básico | `respuesta-incidentes/index.html` |
 
 Si un tema relacionado **todavía no existe**, menciónalo como texto plano («el artículo de
 Kubernetes se forthcoming» no: mejor «todavía no hay un artículo sobre Kubernetes en esta enciclopedia»)
@@ -369,8 +375,8 @@ En este orden, dentro de `<article class="estudio">`:
 
 ### Enlaces internos
 
-- Rutas relativas: `css.html`, `javascript.html#dom`.
-- «Ver también» solo con artículos del roster; el `href` es el nombre exacto del archivo y el
+- Rutas relativas: `../css/index.html`, `../javascript/index.html#dom`.
+- «Ver también» solo con artículos del roster; el `href` es `../<slug>/index.html` y el
   texto, el título del artículo.
 
 ---
@@ -385,14 +391,14 @@ En este orden, dentro de `<article class="estudio">`:
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tema — Estudios de informática</title>
   <meta name="description" content="Descripción breve del artículo: qué es y qué cubre.">
-  <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
-  <link rel="stylesheet" href="../../stylesheets/base.css">
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="stylesheet" href="../../../stylesheets/base.css">
   <link rel="stylesheet" href="../mis-estudios.css">
-  <script src="../../scripts/theme-init.js"></script>
-  <script src="../../scripts/main.js" defer type="module"></script>
+  <script src="../../../scripts/theme-init.js"></script>
+  <script src="../../../scripts/main.js" defer type="module"></script>
   <script src="../js/copiar.js" defer></script>
-  <link rel="manifest" href="../../manifest.json" />
-  <link rel="apple-touch-icon" href="../../assets/icons/icon-192.png" />
+  <link rel="manifest" href="../../../manifest.json" />
+  <link rel="apple-touch-icon" href="../../../assets/icons/icon-192.png" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -401,14 +407,14 @@ En este orden, dentro de `<article class="estudio">`:
   <a class="saltar" href="#contenido" data-lang="skipToContent">Saltar al contenido</a>
 
   <nav class="navbar">
-    <a href="../../index.html" class="logo-link" title="inicio" data-i18n-title="homeTitle">
+    <a href="../../../index.html" class="logo-link" title="inicio" data-i18n-title="homeTitle">
       <span class="navbar-name">Pablo Diaz</span>
       <h2 data-lang="web-developer">Desarrollador Web</h2>
     </a>
 
     <button class="btn" title="abrir menú" aria-expanded="false" aria-controls="sidebar" data-i18n-title="openMenu">
       <span data-lang="menu">Menú</span>
-      <img src="../../assets/icons/menu.svg" alt="" />
+      <img src="../../../assets/icons/menu.svg" alt="" />
     </button>
   </nav>
 
@@ -516,7 +522,7 @@ console.log(ejemplo);</code></pre>
         <section id="ver-tambien" aria-labelledby="ver-tambien-titulo">
           <h2 id="ver-tambien-titulo">Ver también</h2>
           <ul class="ver-tambien">
-            <li><a href="javascript.html">JavaScript</a>: relación con este artículo.</li>
+            <li><a href="../javascript/index.html">JavaScript</a>: relación con este artículo.</li>
           </ul>
         </section>
       </article>
@@ -532,49 +538,49 @@ console.log(ejemplo);</code></pre>
       <h2 data-lang="menu">Menú</h2>
       <button class="btn btn-close" title="cerrar menú" data-i18n-title="closeMenu">
         <span data-lang="close">Cerrar</span>
-        <img src="../../assets/icons/close.svg" alt="" />
+        <img src="../../../assets/icons/close.svg" alt="" />
       </button>
     </header>
 
     <nav class="sidebar-menu">
       <div class="sidebar-item--group">
-        <a class="sidebar-item" href="../../index.html#inicio">
-          <img src="../../assets/icons/home.svg" alt="" />
+        <a class="sidebar-item" href="../../../index.html#inicio">
+          <img src="../../../assets/icons/home.svg" alt="" />
           <span data-lang="home">Inicio</span>
         </a>
         <button class="sidebar-expand" type="button" aria-expanded="false" aria-controls="sidebar-secciones"
           title="mostrar secciones" aria-label="mostrar secciones" data-i18n-title="showSections" data-i18n-aria-label="showSections">
-          <img class="sidebar-chevron" src="../../assets/icons/chevron_down.svg" alt="" />
+          <img class="sidebar-chevron" src="../../../assets/icons/chevron_down.svg" alt="" />
         </button>
       </div>
 
       <div class="sidebar-submenu" id="sidebar-secciones">
-        <a class="sidebar-item sidebar-subitem" href="../../index.html#experiencia">
-          <img src="../../assets/icons/docs.svg" alt="" />
+        <a class="sidebar-item sidebar-subitem" href="../../../index.html#experiencia">
+          <img src="../../../assets/icons/docs.svg" alt="" />
           <span data-lang="experienceTitle">Experiencia Laboral</span>
         </a>
-        <a class="sidebar-item sidebar-subitem" href="../../index.html#estudios">
-          <img src="../../assets/icons/school.svg" alt="" />
+        <a class="sidebar-item sidebar-subitem" href="../../../index.html#estudios">
+          <img src="../../../assets/icons/school.svg" alt="" />
           <span data-lang="studiesTitle">Estudios | Cursos</span>
         </a>
-        <a class="sidebar-item sidebar-subitem" href="../../index.html#proyectos">
-          <img src="../../assets/icons/code.svg" alt="" />
+        <a class="sidebar-item sidebar-subitem" href="../../../index.html#proyectos">
+          <img src="../../../assets/icons/code.svg" alt="" />
           <span data-lang="projects">Proyectos</span>
         </a>
       </div>
 
       <a class="sidebar-item active" href="../index.html">
-        <img src="../../assets/icons/menu_book.svg" alt="" />
+        <img src="../../../assets/icons/menu_book.svg" alt="" />
         <span data-lang="my-studies">Mis estudios</span>
       </a>
 
-      <a class="sidebar-item" href="../../pages/my-games/index.html">
-        <img src="../../assets/icons/gamepad.svg" alt="" />
+      <a class="sidebar-item" href="../../my-games/index.html">
+        <img src="../../../assets/icons/gamepad.svg" alt="" />
         <span data-lang="games">Juegos</span>
       </a>
 
-      <a class="sidebar-item" href="../../pages/my-programs/index.html">
-        <img src="../../assets/icons/build.svg" alt="" />
+      <a class="sidebar-item" href="../../my-programs/index.html">
+        <img src="../../../assets/icons/build.svg" alt="" />
         <span data-lang="programs">Programas</span>
       </a>
     </nav>
@@ -582,7 +588,7 @@ console.log(ejemplo);</code></pre>
     <footer class="sidebar-footer">
       <button class="btn btn-settings" title="Abrir configuración" data-i18n-title="openSettings">
         <span data-lang="settings">Configuración</span>
-        <img src="../../assets/icons/setting.svg" alt="" />
+        <img src="../../../assets/icons/setting.svg" alt="" />
       </button>
     </footer>
   </aside>
@@ -635,14 +641,14 @@ los datos de tu artículo:
      La tarjeta de la grilla se genera sola desde el manifiesto: no editar
      pages/my-studies/index.html.
 
-2.2) service-worker.js: añade "./my-studies/SLUG/index.html" a PRECACHE_URLS
+2.2) service-worker.js: añade "./pages/my-studies/SLUG/index.html" a PRECACHE_URLS
      y sube CACHE_NAME un nivel respecto al valor actual de service-worker.js
      (`pwa-cache-vN`) para forzar el refresco del precache.
 
 2.3) Actualiza el número de artículos publicados en README.md y docs/LIMITACIONES.md; el listado
      de temas está en pages/my-studies/AGENTS.md (no en el AGENTS.md de la raíz).
 2.4) Añade el artículo nuevo al roster de «Artículos ya publicados» de este prompt
-     con su título y su archivo `<slug>.html`.
+     con su título y su ruta `<slug>/index.html`.
 ```
 
 **3. Notas de la entrega** (máximo 5 líneas): qué dedujiste por defecto (categoría, objetivo,
@@ -660,7 +666,7 @@ Antes de entregar, verifica y corrige:
 
 - [ ] La carpeta se llama `<slug>` (kebab-case), contiene `index.html` y vive en `pages/my-studies/`.
 - [ ] `<html lang="es">` y `<body id="HomePage" class="body-container">`.
-- [ ] `<head>` carga `base.css`, `../mis-estudios.css`, `../../scripts/theme-init.js` (síncrono),
+- [ ] `<head>` carga `base.css`, `../mis-estudios.css`, `../../../scripts/theme-init.js` (síncrono),
       `main.js` (módulo diferido) y `copiar.js` (diferido), más `manifest`, `apple-touch-icon`
       y las etiquetas `mobile-web-app-*`.
 - [ ] El chrome (navbar, `.saltar`, sidebar, overlay, modal) está completo e idéntico al

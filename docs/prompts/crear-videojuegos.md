@@ -808,7 +808,7 @@ En `loop()`, añade la actualización de la lógica dentro de un
       background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.15) 0 1px, transparent 1px 4px);
     }
 
-    @media (max-width: 600px) {
+    @media (hover: none) and (pointer: coarse), (max-width: 600px) {
       :root { --game-chrome: 260px; }
     }
 

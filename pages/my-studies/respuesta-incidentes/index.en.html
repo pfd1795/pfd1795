@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Incident response and basic forensics — Computer science studies</title>
+  <meta name="description" content="Incident response: preparation, detection, containment, eradication, recovery and lessons learned, with evidence handling, logs and playbooks.">
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="stylesheet" href="../../../stylesheets/base.css">
+  <link rel="stylesheet" href="../mis-estudios.css">
+  <script src="../../../scripts/theme-init.js"></script>
+  <script src="../../../scripts/main.js" defer type="module"></script>
+  <script src="../js/copiar.js" defer></script>
+  <link rel="manifest" href="../../../manifest.json" />
+  <link rel="apple-touch-icon" href="../../../assets/icons/icon-192.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+</head>
+<body id="HomePage" class="body-container">
+  <a class="saltar" href="#contenido" data-lang="skipToContent">Skip to content</a>
+
+  <nav class="navbar">
+    <a href="../../../index.html" class="logo-link" title="home" data-i18n-title="homeTitle">
+      <span class="navbar-name">Pablo Diaz</span>
+      <h2 data-lang="web-developer">Web Developer</h2>
+    </a>
+
+    <button type="button" class="btn" title="open menu" aria-expanded="false" aria-controls="sidebar" data-i18n-title="openMenu">
+      <span data-lang="menu">Menu</span>
+      <img src="../../../assets/icons/menu.svg" alt="" />
+    </button>
+  </nav>
+
+  <div class="main-content">
+    <main id="contenido" class="contenedor lectura">
+      <p class="volver"><a href="../index.html">← Back to index</a> · <a href="index.html">Versión en español</a></p>
+
+      <article class="estudio">
+        <header class="estudio__cabecera">
+          <p class="estudio__categoria">Security and cybersecurity</p>
+          <h1>Incident response and basic forensics</h1>
+          <p class="entrada">
+            An incident is not the moment to design the procedure. Knowing who decides, what is
+            preserved and in what order to act is the difference between a nuisance and a crisis.
+            This article walks through the response cycle with tools you already have in Linux and
+            a method applicable to a small project.
+          </p>
+        </header>
+
+        <aside class="tl-dr" aria-labelledby="tl-dr-titulo">
+          <h2 class="tl-dr__titulo" id="tl-dr-titulo">In 5 points</h2>
+          <ul>
+            <li>The cycle is <strong>prepare, detect, contain, eradicate, recover and learn</strong>.</li>
+            <li>In the first hours the priority is to contain and preserve evidence, not «clean up quickly».</li>
+            <li>Shutting the machine down destroys memory evidence: disconnecting the network is usually better.</li>
+            <li>Basic forensics is a timeline with times, sources and hashes of what was collected.</li>
+            <li>A blameless postmortem turns an incident into new controls, not a search for culprits.</li>
+          </ul>
+        </aside>
+
+        <nav class="tabla-contenido" aria-labelledby="toc-titulo">
+          <h2 id="toc-titulo">Contents</h2>
+          <ol>
+            <li><a href="#ciclo">The response cycle</a></li>
+            <li><a href="#preparacion">Preparation: before the incident</a></li>
+            <li><a href="#deteccion">Detection and classification</a></li>
+            <li><a href="#primeras-horas">The first hours</a></li>
+            <li><a href="#evidencia">Evidence and timeline</a></li>
+            <li><a href="#contencion">Containment, eradication and recovery</a></li>
+            <li><a href="#postmortem">Postmortem and improvements</a></li>
+            <li><a href="#ver-tambien">See also</a></li>
+          </ol>
+        </nav>
+
+        <section id="ciclo" aria-labelledby="ciclo-titulo">
+          <h2 id="ciclo-titulo">The response cycle</h2>
+          <p>
+            NIST organises it into govern, identify, protect, detect, respond and recover. For a
+            small team, six operational, repeatable steps with clear owners are enough.
+          </p>
+          <figure class="diagrama" aria-labelledby="diagrama-ciclo-ir-titulo">
+            <figcaption id="diagrama-ciclo-ir-titulo">Six phases of incident response.</figcaption>
+            <svg viewBox="0 0 640 130" role="img" aria-labelledby="diagrama-ciclo-ir-titulo">
+              <rect class="caja" x="10" y="42" width="94" height="44" rx="8"></rect>
+              <text class="texto-secundario" x="57" y="69" text-anchor="middle">1. Prepare</text>
+              <rect class="caja" x="112" y="42" width="94" height="44" rx="8"></rect>
+              <text class="texto-secundario" x="159" y="69" text-anchor="middle">2. Detect</text>
+              <rect class="caja-destacada" x="214" y="42" width="94" height="44" rx="8"></rect>
+              <text class="texto" x="261" y="69" text-anchor="middle">3. Contain</text>
+              <rect class="caja" x="316" y="42" width="100" height="44" rx="8"></rect>
+              <text class="texto-secundario" x="366" y="69" text-anchor="middle">4. Eradicate</text>
+              <rect class="caja" x="424" y="42" width="100" height="44" rx="8"></rect>
+              <text class="texto-secundario" x="474" y="69" text-anchor="middle">5. Recover</text>
+              <rect class="caja" x="532" y="42" width="98" height="44" rx="8"></rect>
+              <text class="texto-secundario" x="581" y="69" text-anchor="middle">6. Learn</text>
+              <path class="flecha" d="M104 64 L110 64"></path>
+              <polygon class="flecha" points="110,64 104,60 104,68"></polygon>
+              <path class="flecha" d="M206 64 L212 64"></path>
+              <polygon class="flecha" points="212,64 206,60 206,68"></polygon>
+              <path class="flecha" d="M308 64 L314 64"></path>
+              <polygon class="flecha" points="314,64 308,60 308,68"></polygon>
+              <path class="flecha" d="M416 64 L422 64"></path>
+              <polygon class="flecha" points="422,64 416,60 416,68"></polygon>
+              <path class="flecha" d="M524 64 L530 64"></path>
+              <polygon class="flecha" points="530,64 524,60 524,68"></polygon>
+              <path class="flecha-acentuada" d="M580 90 L58 90"></path>
+              <polygon class="flecha-acentuada" points="58,90 70,85 70,95"></polygon>
+              <text class="texto-secundario" x="320" y="108" text-anchor="middle">lessons feed back into preparation</text>
+            </svg>
+          </figure>
+        </section>
+
+        <section id="preparacion" aria-labelledby="preparacion-titulo">
+          <h2 id="preparacion-titulo">Preparation: before the incident</h2>
+          <ul>
+            <li><strong>Contacts</strong>: who decides, who cuts access, who communicates and who documents.</li>
+            <li><strong>Alternative channel</strong>: if email is compromised, you need another place to coordinate.</li>
+            <li><strong>Backups</strong> with tested restores and separate credentials.</li>
+            <li><strong>Records</strong>: know where logs are and how long they are kept.</li>
+            <li><strong>Playbooks</strong>: short runbooks for common cases (compromised account, ransomware, leak).</li>
+            <li><strong>Emergency access</strong>: protected recovery accounts reviewed periodically.</li>
+          </ul>
+          <p>
+            A playbook is not a legal document: it is a list of steps with clear decisions. For
+            example: «if a deployment account makes odd commits → revoke token → force rotation →
+            review pipeline → open incident». <a href="../ci-cd/index.html">CI/CD</a> explains how
+            to limit those tokens.
+          </p>
+        </section>
+
+        <section id="deteccion" aria-labelledby="deteccion-titulo">
+          <h2 id="deteccion-titulo">Detection and classification</h2>
+          <p>
+            Detection arrives from many places: an EDR alert, a user report, a strange error or a
+            breach notice. The important thing is to turn it into an incident with scope and
+            severity, not leave it as an unowned email.
+          </p>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Severity</th>
+                <th scope="col">Guiding criterion</th>
+                <th scope="col">Response</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Low</td><td>Noise or an isolated signal with no confirmed access.</td><td>Record and monitor.</td></tr>
+              <tr><td>Medium</td><td>Suspicious activity on one machine or account.</td><td>Investigate within hours and prepare containment.</td></tr>
+              <tr><td>High</td><td>Confirmed unauthorised access or affected data.</td><td>Contain immediately and notify owners.</td></tr>
+              <tr><td>Critical</td><td>Ransomware, large leak or essential service down.</td><td>Activate the full plan and communications.</td></tr>
+            </tbody>
+          </table>
+          <p>
+            Always note the time of the first indicator, even if you do not yet know what happened.
+            That mark lets you reconstruct the scope later. Endpoint detection is explained in
+            <a href="../antivirus-edr/index.en.html">From antivirus to EDR/XDR</a>.
+          </p>
+        </section>
+
+        <section id="primeras-horas" aria-labelledby="primeras-horas-titulo">
+          <h2 id="primeras-horas-titulo">The first hours</h2>
+          <ol>
+            <li>Confirm there is an incident and assign someone to coordinate.</li>
+            <li>Isolate the systems involved. If it is a machine, disconnect the network before powering it off.</li>
+            <li>Revoke affected credentials and sessions from a clean device.</li>
+            <li>Preserve evidence: captures, logs, emails and hashes before deleting anything.</li>
+            <li>Define scope: when it started, which accounts and which data were touched.</li>
+            <li>Communicate through the agreed channel, with known facts and the next update.</li>
+          </ol>
+          <p class="aviso">
+            Do not delete the email or reboot the machine «to make it work again». That can destroy
+            proof of how the attacker got in and prolong recovery.
+          </p>
+        </section>
+
+        <section id="evidencia" aria-labelledby="evidencia-titulo">
+          <h2 id="evidencia-titulo">Evidence and timeline</h2>
+          <p>
+            Basic forensics does not need exotic tools: it means collecting data in order,
+            preserving its integrity and writing a chronology. Copy log files to a working
+            directory and compute their hash so you can prove they did not change.
+          </p>
+          <pre><code>mkdir -p /tmp/incident
+sudo cp /var/log/auth.log /tmp/incident/auth.log
+sudo cp /var/log/syslog /tmp/incident/syslog
+sha256sum /tmp/incident/* &gt; /tmp/incident/SHA256SUMS
+sha256sum -c /tmp/incident/SHA256SUMS</code></pre>
+          <p>
+            Then filter with judgement and note times in UTC. The most useful commands are
+            <code>journalctl</code> for systemd services and <code>grep</code> over traditional
+            logs. More tools in <a href="../terminal/index.en.html">Terminal</a> and
+            <a href="../linux-servidores/index.html">Linux and servers</a>.
+          </p>
+          <pre><code>journalctl -u ssh --since '2026-01-20 00:00' --until '2026-01-21 00:00'
+grep -Ei 'accepted password|failed password|invalid user' /tmp/incident/auth.log
+grep -Ei 'error|denied' /tmp/incident/syslog | tail -n 40
+date -u +%FT%TZ</code></pre>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Time (UTC)</th>
+                <th scope="col">Source</th>
+                <th scope="col">Event</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>09:12</td><td>auth.log</td><td>Login from a new IP address.</td></tr>
+              <tr><td>09:20</td><td>EDR</td><td>Unexpected process on the same machine.</td></tr>
+              <tr><td>09:41</td><td>Email</td><td>User reports a suspicious message.</td></tr>
+            </tbody>
+          </table>
+          <p>
+            That three-row table is usually more useful than a long report written from memory
+            days later. Always include the source of each claim.
+          </p>
+        </section>
+
+        <section id="contencion" aria-labelledby="contencion-titulo">
+          <h2 id="contencion-titulo">Containment, eradication and recovery</h2>
+          <p>
+            <strong>Containing</strong> means stopping the damage; <strong>eradicating</strong> means
+            removing the cause; <strong>recovering</strong> means returning to a trustworthy state.
+            They are three distinct steps: reinstalling a machine without changing the stolen
+            password only restarts the problem.
+          </p>
+          <ul>
+            <li>Short-term containment: isolate network, revoke sessions, lock an account.</li>
+            <li>Long-term containment: segment, close a port, disable a compromised integration.</li>
+            <li>Eradication: change credentials, remove keys, delete persistent tasks, patch.</li>
+            <li>Recovery: restore from a clean backup, rebuild services and verify with monitoring.</li>
+            <li>Follow-up: watch that the indicator does not reappear over a reasonable period.</li>
+          </ul>
+          <p>
+            Recovery depends on the backups described in
+            <a href="../malware-ransomware/index.html">Malware and ransomware</a> and on the
+            criterion for deciding what is trustworthy: a copy from before the first indicator
+            with a verified hash.
+          </p>
+        </section>
+
+        <section id="postmortem" aria-labelledby="postmortem-titulo">
+          <h2 id="postmortem-titulo">Postmortem and improvements</h2>
+          <p>
+            The final report answers four questions: what happened, what we did, what worked and
+            what we changed. It is written without looking for culprits: the goal is that the same
+            failure does not happen again, not pointing at whoever clicked the link.
+          </p>
+          <ul>
+            <li>Timeline validated with sources and times.</li>
+            <li>Real impact: systems, data, downtime and cost.</li>
+            <li>Controls that failed and controls that prevented greater damage.</li>
+            <li>Concrete actions with an owner and a way to verify them.</li>
+            <li>Playbook updated with what was learned.</li>
+          </ul>
+          <p class="nota">
+            An improvement action without verification is just an intention. «Add MFA» is verified
+            by checking the account register; «improve training» is verified with a phishing
+            reporting exercise.
+          </p>
+        </section>
+
+        <section id="ver-tambien" aria-labelledby="ver-tambien-titulo">
+          <h2 id="ver-tambien-titulo">See also</h2>
+          <ul class="ver-tambien">
+            <li><a href="../fundamentos-ciberseguridad/index.html">Cybersecurity fundamentals</a>: NIST CSF frameworks and defence in depth.</li>
+            <li><a href="../malware-ransomware/index.html">Malware and ransomware</a>: containment and 3-2-1 backups.</li>
+            <li><a href="../antivirus-edr/index.en.html">From antivirus to EDR/XDR</a>: telemetry for investigation.</li>
+            <li><a href="../phishing-ingenieria-social/index.html">Phishing and social engineering</a>: early indicators and reporting.</li>
+            <li><a href="../linux-servidores/index.html">Linux and servers</a>: <code>journalctl</code>, users and SSH.</li>
+            <li><a href="../identidad-y-mfa/index.html">Identity, passwords and MFA</a>: revoking sessions and rotating credentials.</li>
+          </ul>
+        </section>
+      </article>
+
+      <p class="volver"><a href="../index.html">← Back to index</a> · <a href="index.html">Versión en español</a></p>
+    </main>
+  </div>
+
+  <div class="sidebar-overlay"></div>
+
+  <aside class="sidebar" id="sidebar" aria-label="Navigation menu">
+    <header class="sidebar-header">
+      <h2 data-lang="menu">Menu</h2>
+
+      <button type="button" class="btn btn-close" title="close menu" data-i18n-title="closeMenu">
+        <span data-lang="close">Close</span>
+        <img src="../../../assets/icons/close.svg" alt="" />
+      </button>
+    </header>
+
+    <nav class="sidebar-menu">
+      <div class="sidebar-item--group">
+        <a class="sidebar-item" href="../../../index.html#inicio">
+          <img src="../../../assets/icons/home.svg" alt="" />
+          <span data-lang="home">Home</span>
+        </a>
+
+        <button class="sidebar-expand" type="button" aria-expanded="false" aria-controls="sidebar-secciones"
+          title="show sections" aria-label="show sections" data-i18n-title="showSections" data-i18n-aria-label="showSections">
+          <img class="sidebar-chevron" src="../../../assets/icons/chevron_down.svg" alt="" />
+        </button>
+      </div>
+
+      <div class="sidebar-submenu" id="sidebar-secciones">
+        <a class="sidebar-item sidebar-subitem" href="../../../index.html#experiencia">
+          <img src="../../../assets/icons/docs.svg" alt="" />
+          <span data-lang="experienceTitle">Work Experience</span>
+        </a>
+
+        <a class="sidebar-item sidebar-subitem" href="../../../index.html#estudios">
+          <img src="../../../assets/icons/school.svg" alt="" />
+          <span data-lang="studiesTitle">Studies | Courses</span>
+        </a>
+
+        <a class="sidebar-item sidebar-subitem" href="../../../index.html#proyectos">
+          <img src="../../../assets/icons/code.svg" alt="" />
+          <span data-lang="projects">Projects</span>
+        </a>
+      </div>
+
+      <a class="sidebar-item active" href="../index.html" aria-current="page">
+        <img src="../../../assets/icons/menu_book.svg" alt="" />
+        <span data-lang="my-studies">My studies</span>
+      </a>
+
+      <a class="sidebar-item" href="../../my-games/index.html">
+        <img src="../../../assets/icons/gamepad.svg" alt="" />
+        <span data-lang="games">Games</span>
+      </a>
+      <a class="sidebar-item" href="../../my-programs/index.html">
+        <img src="../../../assets/icons/build.svg" alt="" />
+        <span data-lang="programs">Programs</span>
+      </a>
+    </nav>
+
+    <footer class="sidebar-footer">
+      <button type="button" class="btn btn-settings" title="Open settings" data-i18n-title="openSettings">
+        <span data-lang="settings">Settings</span>
+        <img src="../../../assets/icons/setting.svg" alt="" />
+      </button>
+    </footer>
+  </aside>
+
+  <dialog class="modal-dialog" aria-modal="true" aria-labelledby="modal-title">
+    <button type="button" class="btn modal-close" title="Close window (Esc)" aria-label="Close window" data-i18n-title="closeWindowHint" data-i18n-aria-label="closeWindow">&times;</button>
+    <div class="modal-dialog-body"></div>
+  </dialog>
+</body>
+
+</html>

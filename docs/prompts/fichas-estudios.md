@@ -15,7 +15,7 @@
    integración y las notas.
 4. Repite con la siguiente ficha. No hace falta cerrar la conversación.
 
-Las fichas cubren quince temas de la enciclopedia. Los temas pendientes se gestionan en
+Las fichas cubren siete temas de la enciclopedia. Los temas pendientes se gestionan en
 [`docs/informes/trabajo-pendiente.md`](../informes/trabajo-pendiente.md).
 
 > Las fichas solo enlazan a artículos **ya publicados** (los que figuran en el roster del
@@ -24,139 +24,7 @@ Las fichas cubren quince temas de la enciclopedia. Los temas pendientes se gesti
 
 ---
 
-## 1. Lógica digital y álgebra de Boole
-
-```text
-TEMA: Lógica digital y álgebra de Boole
-SLUG: logica-booleana
-CATEGORÍA: Fundamentos de computación
-OBJETIVO: Que el lector pueda construir y simplificar expresiones lógicas, leer una tabla de
-           verdad y entender cómo los operadores booleanos (AND, OR, NOT) se traducen a las
-           puertas lógicas que usa el hardware.
-NIVEL: básico
-SECCIONES: qué es, proposiciones y conectores, tablas de verdad, simplificación de expresiones,
-           De Morgan y leyes básicas, puertas lógicas, errores comunes
-CÓDIGO: pseudocódigo de tablas de verdad y JavaScript con operadores &&, || y !
-TABLAS / DIAGRAMAS: tabla de verdad de AND, OR, NOT y XOR; tabla de las puertas lógicas con su
-           símbolo y equivalente booleano; diagrama de un circuito con tres puertas
-VER TAMBIÉN: Sistemas numéricos y representación de datos, Sistemas operativos
-```
-
-## 2. C y gestión de memoria
-
-```text
-TEMA: C y gestión de memoria
-SLUG: c-memoria
-CATEGORÍA: Lenguajes de programación
-OBJETIVO: Que el lector entienda cómo C reserva y libera memoria (pila y montón), qué son los
-           punteros, por qué existen los desbordamientos de búfer y cómo se evita la fuga de
-           memoria.
-NIVEL: intermedio
-SECCIONES: qué es, compilación y estructura de un programa, tipos y declaración de variables,
-           punteros y direcciones de memoria, pila frente a montón, memoria dinámica con malloc
-           y free, cadenas de caracteres, errores comunes
-CÓDIGO: C (programa completo con malloc/free, arrays y punteros)
-TABLAS / DIAGRAMAS: tabla de comparación entre pila y montón; diagrama de la memoria de un
-           programa en ejecución
-VER TAMBIÉN: Paradigmas de programación, Sistemas operativos
-```
-
-## 3. Frameworks de front-end
-
-```text
-TEMA: Frameworks de front-end
-SLUG: frameworks-frontend
-CATEGORÍA: Frameworks
-OBJETIVO: Que el lector entienda qué es un framework de front-end, cuándo conviene usar uno y
-           cómo se comparan React, Vue y Svelte en cuanto a estado, componentes y rendimiento.
-NIVEL: intermedio
-SECCIONES: qué es, por qué usar un framework, el concepto de componente, el estado y el flujo de
-           datos unidireccional, comparativa de React, Vue y Svelte, virtual DOM y renderizado,
-           cuándo NO usar un framework, errores comunes
-CÓDIGO: un ejemplo equivalente de un contador en React, en Vue y en Svelte
-TABLAS / DIAGRAMAS: tabla comparativa de React, Vue y Svelte; diagrama del flujo de datos de un
-           componente
-VER TAMBIÉN: JavaScript, HTML, CSS
-```
-
-## 4. Frameworks de back-end
-
-```text
-TEMA: Frameworks de back-end
-SLUG: frameworks-backend
-CATEGORÍA: Frameworks
-OBJETIVO: Que el lector entienda el papel de un framework de servidor, cómo se organiza una
-           aplicación por capas (routing, controladores, servicios, acceso a datos) y qué
-           diferencia hay entre renderizado en servidor, API REST y tiempo real.
-NIVEL: intermedio
-SECCIONES: qué es, el ciclo petición-respuesta, enrutado, controladores y middlewares,
-           capas de una aplicación, ORM y acceso a datos, renderizado en servidor frente a API,
-           GraphQL y WebSockets, autenticación y middleware, errores comunes
-CÓDIGO: un servidor HTTP mínimo en Node.js con Express y un endpoint REST completo
-TABLAS / DIAGRAMAS: tabla de comparación entre REST, GraphQL y WebSockets; diagrama de las
-           capas de una aplicación de back-end
-VER TAMBIÉN: Cliente-servidor y APIs, HTTP y navegador web, JavaScript
-```
-
-## 5. Principios de diseño y SOLID
-
-```text
-TEMA: Principios de diseño y SOLID
-SLUG: solid
-CATEGORÍA: Arquitectura y diseño de software
-OBJETIVO: Que el lector pueda aplicar los cinco principios SOLID, medir el acoplamiento y la
-           cohesión de sus clases y refactorizar código que los incumple.
-NIVEL: intermedio
-SECCIONES: qué es, acoplamiento y cohesión, responsabilidad única, abierto-cerrado,
-           substitución de Liskov, segregación de interfaces, inversión de dependencias,
-           aplicando SOLID a un ejemplo, errores comunes
-CÓDIGO: JavaScript con un ejemplo de código que viola cada principio y su refactorización
-TABLAS / DIAGRAMAS: tabla resumen de los cinco principios con su firma y su pregunta guía;
-           diagrama de dependencias antes y después de aplicar inversión de dependencias
-VER TAMBIÉN: Patrones de diseño, Paradigmas de programación
-```
-
-## 6. Editores, IDEs y depuración
-
-```text
-TEMA: Editores, IDEs y depuración
-SLUG: editores-ides-depuracion
-CATEGORÍA: Herramientas
-OBJETIVO: Que el lector pueda elegir entre editor e IDE, trabajar con control de versiones desde
-           el editor y depurar su código con puntos de ruptura, pila de llamadas y expresiones
-           de watching.
-NIVEL: básico
-SECCIONES: qué es, editor frente a IDE, configuración y extensiones, control de versiones
-           integrado, la depuración y sus herramientas, puntos de ruptura y pila de llamadas,
-           depuración en el navegador y en el terminal, perfilado y búsqueda de rendimiento,
-           errores comunes
-CÓDIGO: JavaScript con un ejemplo de error acotado y su traza; comandos de terminal para
-           inspeccionar un proceso
-TABLAS / DIAGRAMAS: tabla de atajos y acciones esenciales por IDE; diagrama de la pila de
-           llamadas durante una excepción
-VER TAMBIÉN: Terminal y línea de comandos, Git, JavaScript
-```
-
-## 7. Empaquetado y despliegue
-
-```text
-TEMA: Empaquetado y despliegue
-SLUG: empaquetado-despliegue
-CATEGORÍA: Herramientas
-OBJETIVO: Que el lector entienda qué es un build, cómo se empaqueta una aplicación web, qué son
-           las variables de entorno y cómo se despliega y se mantiene en producción.
-NIVEL: intermedio
-SECCIONES: qué es, el ciclo build-deploy, empaquetado de estáticos, variables de entorno y
-           configuración, procesos de construcción, integración y despliegue continuos,
-           publicación en un servidor estático, CDN y caché, dominios y HTTPS, despliegues
-           atómicos y reversión, errores comunes
-CÓDIGO: un script de build con npm, un archivo .env de ejemplo y un flujo de GitHub Actions
-TABLAS / DIAGRAMAS: tabla de entornos (local, prueba, producción) con su configuración;
-           diagrama del flujo de un despliegue continuo
-VER TAMBIÉN: Git, HTTP y navegador web, Terminal y línea de comandos
-```
-
-## 8. TypeScript
+## 1. TypeScript
 
 ```text
 TEMA: TypeScript
@@ -174,7 +42,7 @@ TABLAS / DIAGRAMAS: tabla de tipos de JavaScript frente a su equivalente en Type
 VER TAMBIÉN: JavaScript, Paradigmas de programación, HTML
 ```
 
-## 9. Accesibilidad web
+## 2. Accesibilidad web
 
 ```text
 TEMA: Accesibilidad web
@@ -196,7 +64,7 @@ TABLAS / DIAGRAMAS: tabla de la jerarquía de encabezados; tabla de atajos de te
 VER TAMBIÉN: HTML, CSS, JavaScript
 ```
 
-## 10. Bases de datos NoSQL
+## 3. Bases de datos NoSQL
 
 ```text
 TEMA: Bases de datos NoSQL
@@ -215,35 +83,14 @@ TABLAS / DIAGRAMAS: tabla comparativa de los cuatro modelos NoSQL; diagrama de u
 VER TAMBIÉN: SQL y bases de datos relacionales, Modelado de datos y normalización
 ```
 
-## 11. Testing automatizado
-
-```text
-TEMA: Testing automatizado
-SLUG: testing
-CATEGORÍA: Herramientas
-OBJETIVO: Que el lector distinga los niveles de prueba (unitarias, de integración y de extremo a
-           extremo), aplique el patrón Arrange-Act-Assert y sepa medir la cobertura sin
-           confundirla con calidad.
-NIVEL: intermedio
-SECCIONES: qué es y por qué, niveles de prueba, pruebas unitarias, el patron Arrange-Act-Assert,
-           dobles de prueba y cuándo usarlos, pruebas de integración, extremo a extremo y su
-           coste, cobertura de código y sus límites, pruebas en la práctica local y en
-           integración continua, antipatrones, errores comunes
-CÓDIGO: JavaScript con un runner de pruebas y ejemplos de prueba unitaria, de integración y
-           de extremo a extremo
-TABLAS / DIAGRAMAS: tabla de niveles de prueba con velocidad, alcance y coste; diagrama de la
-           pirámide de pruebas
-VER TAMBIÉN: JavaScript, Patrones de diseño, Git
-```
-
-## 12. GitHub Actions y CI/CD
+## 4. GitHub Actions y CI/CD
 
 ```text
 TEMA: GitHub Actions y CI/CD
 SLUG: ci-cd
 CATEGORÍA: Control de versiones
 OBJETIVO: Que el lector entienda qué es la integración y entrega continua, cómo se declara un
-           flujo de trabajo en GitHub Actions y cómo designing un pipeline con etapas de
+           flujo de trabajo en GitHub Actions y cómo diseñar un pipeline con etapas de
            comprobación, pruebas y publicación.
 NIVEL: intermedio
 SECCIONES: qué es, qué es CI y qué es CD, anatomía de un workflow de GitHub Actions,
@@ -255,7 +102,7 @@ TABLAS / DIAGRAMAS: tabla de eventos y su uso típico; diagrama del pipeline con
 VER TAMBIÉN: Git, Terminal y línea de comandos, HTTP y navegador web
 ```
 
-## 13. Docker y contenedores
+## 5. Docker y contenedores
 
 ```text
 TEMA: Docker y contenedores
@@ -274,7 +121,7 @@ TABLAS / DIAGRAMAS: tabla de los comandos más usados con su efecto; diagrama de
 VER TAMBIÉN: Terminal y línea de comandos, Sistemas operativos
 ```
 
-## 14. Linux y servidores
+## 6. Linux y servidores
 
 ```text
 TEMA: Linux y servidores
@@ -293,7 +140,7 @@ TABLAS / DIAGRAMAS: tabla de permisos y su valor octal; diagrama de la pila de u
 VER TAMBIÉN: Terminal y línea de comandos, Sistemas operativos, Redes: fundamentos
 ```
 
-## 15. Expresiones regulares
+## 7. Expresiones regulares
 
 ```text
 TEMA: Expresiones regulares
@@ -324,7 +171,7 @@ Cuando hayas publicado los artículos, el proyecto necesita estos tres ajustes:
    `keywords`, `category`, `status: "published"`). La grilla del índice se genera sola desde el
    manifiesto: no editar tarjetas estáticas en `pages/my-studies/index.html`.
 2. **Service Worker** (`service-worker.js`): añadir cada artículo nuevo
-   (`./my-studies<slug>/index.html`) a `PRECACHE_URLS` y subir `CACHE_NAME`
+   (`./pages/my-studies/<slug>/index.html`) a `PRECACHE_URLS` y subir `CACHE_NAME`
    un nivel respecto al valor actual de `service-worker.js` (`pwa-cache-vN`) para
    forzar el refresco del precache.
 3. **Documentación**: actualizar el número de artículos publicados en `README.md` y

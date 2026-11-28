@@ -87,15 +87,15 @@ el Service Worker, las hojas de estilo ni los scripts: eso lo hace el desarrolla
 
 | Recurso | Ruta |
 | --- | --- |
-| Estilos base | `../../stylesheets/base.css` |
+| Estilos base | `../../../stylesheets/base.css` |
 | Estilos de la sección Programas | `../programas.css` |
-| Pre-pintado del tema (síncrono, en `<head>`) | `../../scripts/theme-init.js` |
-| Chrome compartido (módulo ES, diferido) | `../../scripts/main.js` |
-| Favicon | `../../favicon.svg` |
-| Manifiesto PWA | `../../manifest.json` |
-| Iconos | `../../assets/icons/*.svg`, `../../assets/icons/icon-192.png` |
+| Pre-pintado del tema (síncrono, en `<head>`) | `../../../scripts/theme-init.js` |
+| Chrome compartido (módulo ES, diferido) | `../../../scripts/main.js` |
+| Favicon | `../../../favicon.svg` |
+| Manifiesto PWA | `../../../manifest.json` |
+| Iconos | `../../../assets/icons/*.svg`, `../../../assets/icons/icon-192.png` |
 | Índice de Programas | `../index.html` |
-| Portada del portafolio | `../../index.html` |
+| Portada del portafolio | `../../../index.html` |
 
 Todas las rutas son **relativas**: el sitio se publica en una subruta y las rutas absolutas
 (`/stylesheets/…`) no funcionan. Nunca uses `file://` para probar nada: el sitio se sirve por
@@ -159,7 +159,7 @@ tendrá estilo. Exprésate con las clases del catálogo o con tu propio bloque `
 
 ### Iconos disponibles
 
-Los iconos se sirven desde `../../assets/icons`. Los más útiles para herramientas:
+Los iconos se sirven desde `../../../assets/icons`. Los más útiles para herramientas:
 
 `arrow_right.svg`, `build.svg`, `chevron_down.svg`, `close.svg`, `code.svg`, `copy` (no existe,
 usa `code.svg`), `dark_mode.svg`, `docs.svg`, `format_size.svg`, `home.svg`, `html.svg`,
@@ -339,8 +339,8 @@ documentación. Tú no generas esa entrada ni modificas otros archivos.
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Herramienta — Programas pfd1795</title>
   <meta name="description" content="Descripción breve de la herramienta.">
-  <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
-  <link rel="stylesheet" href="../../stylesheets/base.css">
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="stylesheet" href="../../../stylesheets/base.css">
   <link rel="stylesheet" href="../programas.css">
   <style>
     .herramienta__campo {
@@ -360,10 +360,10 @@ documentación. Tú no generas esa entrada ni modificas otros archivos.
       border-radius: var(--radius-lg);
     }
   </style>
-  <script src="../../scripts/theme-init.js"></script>
-  <script src="../../scripts/main.js" defer type="module"></script>
-  <link rel="manifest" href="../../manifest.json" />
-  <link rel="apple-touch-icon" href="../../assets/icons/icon-192.png" />
+  <script src="../../../scripts/theme-init.js"></script>
+  <script src="../../../scripts/main.js" defer type="module"></script>
+  <link rel="manifest" href="../../../manifest.json" />
+  <link rel="apple-touch-icon" href="../../../assets/icons/icon-192.png" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -372,14 +372,14 @@ documentación. Tú no generas esa entrada ni modificas otros archivos.
   <a class="saltar" href="#contenido" data-lang="skipToContent">Saltar al contenido</a>
 
   <nav class="navbar">
-    <a href="../../index.html" class="logo-link" title="inicio" data-i18n-title="homeTitle">
+    <a href="../../../index.html" class="logo-link" title="inicio" data-i18n-title="homeTitle">
       <span class="navbar-name">Pablo Diaz</span>
       <h2 data-lang="web-developer">Desarrollador Web</h2>
     </a>
 
     <button class="btn" title="abrir menú" aria-expanded="false" aria-controls="sidebar" data-i18n-title="openMenu">
       <span data-lang="menu">Menú</span>
-      <img src="../../assets/icons/menu.svg" alt="" />
+      <img src="../../../assets/icons/menu.svg" alt="" />
     </button>
   </nav>
 
@@ -416,52 +416,52 @@ documentación. Tú no generas esa entrada ni modificas otros archivos.
 
       <button class="btn btn-close" title="cerrar menú" data-i18n-title="closeMenu">
         <span data-lang="close">Cerrar</span>
-        <img src="../../assets/icons/close.svg" alt="" />
+        <img src="../../../assets/icons/close.svg" alt="" />
       </button>
     </header>
 
     <nav class="sidebar-menu">
       <div class="sidebar-item--group">
-        <a class="sidebar-item" href="../../index.html#inicio">
-          <img src="../../assets/icons/home.svg" alt="" />
+        <a class="sidebar-item" href="../../../index.html#inicio">
+          <img src="../../../assets/icons/home.svg" alt="" />
           <span data-lang="home">Inicio</span>
         </a>
 
         <button class="sidebar-expand" type="button" aria-expanded="false" aria-controls="sidebar-secciones"
           title="mostrar secciones" aria-label="mostrar secciones" data-i18n-title="showSections" data-i18n-aria-label="showSections">
-          <img class="sidebar-chevron" src="../../assets/icons/chevron_down.svg" alt="" />
+          <img class="sidebar-chevron" src="../../../assets/icons/chevron_down.svg" alt="" />
         </button>
       </div>
 
       <div class="sidebar-submenu" id="sidebar-secciones">
-        <a class="sidebar-item sidebar-subitem" href="../../index.html#experiencia">
-          <img src="../../assets/icons/docs.svg" alt="" />
+        <a class="sidebar-item sidebar-subitem" href="../../../index.html#experiencia">
+          <img src="../../../assets/icons/docs.svg" alt="" />
           <span data-lang="experienceTitle">Experiencia Laboral</span>
         </a>
 
-        <a class="sidebar-item sidebar-subitem" href="../../index.html#estudios">
-          <img src="../../assets/icons/school.svg" alt="" />
+        <a class="sidebar-item sidebar-subitem" href="../../../index.html#estudios">
+          <img src="../../../assets/icons/school.svg" alt="" />
           <span data-lang="studiesTitle">Estudios | Cursos</span>
         </a>
 
-        <a class="sidebar-item sidebar-subitem" href="../../index.html#proyectos">
-          <img src="../../assets/icons/code.svg" alt="" />
+        <a class="sidebar-item sidebar-subitem" href="../../../index.html#proyectos">
+          <img src="../../../assets/icons/code.svg" alt="" />
           <span data-lang="projects">Proyectos</span>
         </a>
       </div>
 
-      <a class="sidebar-item" href="../../pages/my-studies/index.html">
-        <img src="../../assets/icons/menu_book.svg" alt="" />
+      <a class="sidebar-item" href="../../my-studies/index.html">
+        <img src="../../../assets/icons/menu_book.svg" alt="" />
         <span data-lang="my-studies">Mis estudios</span>
       </a>
 
-      <a class="sidebar-item" href="../../pages/my-games/index.html">
-        <img src="../../assets/icons/gamepad.svg" alt="" />
+      <a class="sidebar-item" href="../../my-games/index.html">
+        <img src="../../../assets/icons/gamepad.svg" alt="" />
         <span data-lang="games">Juegos</span>
       </a>
 
       <a class="sidebar-item active" href="../index.html" aria-current="page">
-        <img src="../../assets/icons/build.svg" alt="" />
+        <img src="../../../assets/icons/build.svg" alt="" />
         <span data-lang="programs">Programas</span>
       </a>
     </nav>
@@ -469,7 +469,7 @@ documentación. Tú no generas esa entrada ni modificas otros archivos.
     <footer class="sidebar-footer">
       <button class="btn btn-settings" title="Abrir configuración" data-i18n-title="openSettings">
         <span data-lang="settings">Configuración</span>
-        <img src="../../assets/icons/setting.svg" alt="" />
+        <img src="../../../assets/icons/setting.svg" alt="" />
       </button>
     </footer>
   </aside>
@@ -510,7 +510,7 @@ Antes de entregar, verifica y corrige:
 
 - [ ] La carpeta se llama `<slug>` (kebab-case), contiene `index.html` y vive en `pages/my-programs/`.
 - [ ] `<html lang="es">` y `<body id="HomePage" class="body-container">`.
-- [ ] `<head>` carga `base.css`, `../programas.css`, `../../scripts/theme-init.js` (síncrono),
+- [ ] `<head>` carga `base.css`, `../programas.css`, `../../../scripts/theme-init.js` (síncrono),
       `main.js` (módulo diferido), más `manifest`, `apple-touch-icon` y las etiquetas
       `mobile-web-app-*`.
 - [ ] El chrome (navbar, `.saltar`, sidebar, overlay, modal) está completo e idéntico al esqueleto, con `Pablo Diaz` en el navbar y el enlace «Programas» marcado como activo.

@@ -138,8 +138,8 @@ Notas:
 
 - El archivo tiene una clave raíz `version` (formato del manifiesto) y el array `items`; no los elimines. Es el mismo esquema que usan `pages/my-studies/data/articulos.json` y `pages/my-programs/data/herramientas.json` (que añaden un array `categories` para agrupar las tarjetas).
 - El enlace para jugar se construye automáticamente como `./<slug>/index.html`; no guardes la URL del juego en el JSON (la ruta del campo `cover` sí va en el JSON).
-- Si un `slug` no cumple el patrón o falta `status`, el juego se omite y se registra un aviso en
-  la consola. La página sigue funcionando.
+- Si un `slug` no cumple el patrón, el juego se omite y se registra un aviso en la consola. Si
+  `status` no es `published`, el juego se omite sin aviso. La página sigue funcionando.
 - Los textos deben existir en español e inglés. Si falta un idioma, se usa el español.
 
 ---

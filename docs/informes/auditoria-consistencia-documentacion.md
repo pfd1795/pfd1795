@@ -4,7 +4,7 @@ Alcance: `AGENTS.md` (raíz y locales de `pages/my-games/`, `pages/my-studies/` 
 
 ## Resultado global
 
-- Enlaces Markdown relativos y anclas del alcance: ninguno roto.
+- Enlaces Markdown relativos y anclas del alcance: 50 comprobados, ninguno roto.
 - Conteos publicados verificados por lectura directa: 42 artículos, 20 juegos y 11 herramientas publicadas + 5 `wip`; 29 artículos con versión en inglés y 13 sin ella. Coinciden entre `README.md:14-15`, `docs/LIMITACIONES.md:37,50`, `pages/my-studies/AGENTS.md:97`, `pages/my-programs/AGENTS.md:88-89` y `docs/informes/trabajo-pendiente.md:3`.
 - Unicidad: `docs/` es documentación para agentes en español salvo `docs/HUMANOS.md`; los documentos para personas son `README.md` y `docs/HUMANOS.md`; informes, planes y trackers viven solo en `docs/informes/`.
 - No hay plazos, estimaciones, códigos de hallazgo, historial ni trackers paralelos en el alcance: las únicas apariciones de esos términos son las reglas que los prohíben.
@@ -46,6 +46,24 @@ Alcance: `AGENTS.md` (raíz y locales de `pages/my-games/`, `pages/my-studies/` 
 - **Ubicación:** `docs/prompts/crear-videojuegos.md:546,811`.
 - **Evidencia:** el texto describe el media query táctil/móvil como `(hover: none) and (pointer: coarse), (max-width: 600px)`, pero el esqueleto canónico solo declara `@media (max-width: 600px)`.
 - **Corrección propuesta:** usar la misma condición en la descripción y en el esqueleto.
+
+### Rutas de los enlaces del esqueleto de programas
+
+- **Ubicación:** `docs/prompts/crear-programas-web.md:453,458`.
+- **Evidencia:** el esqueleto canónico usa `../../pages/my-studies/index.html` y `../../pages/my-games/index.html` desde `pages/my-programs/<slug>/`; ambas resuelven a `pages/pages/my-studies/index.html` y `pages/pages/my-games/index.html`, que no existen. El propio prompt define en `:86-98` el patrón de rutas relativas desde esa carpeta, con `../../` para recursos fuera de `pages/my-programs/`.
+- **Corrección propuesta:** sustituirlas por `../../my-studies/index.html` y `../../my-games/index.html`.
+
+### Alcance del prompt de videojuegos en la guía raíz
+
+- **Ubicación:** `AGENTS.md:229`, frente a `docs/README.md:42-43` y `docs/prompts/crear-videojuegos.md:3-5`.
+- **Evidencia:** el mapa de módulos de la guía raíz rotula `crear-videojuegos.md` como «Prompt para crear juegos integrados», mientras el prompt declara ser un documento genérico y autocontenido, sin manifiesto, portada, chrome compartido ni PWA. La descripción de `docs/README.md:42-43` y la etiqueta de `AGENTS.md:229` presentan la misma contradicción.
+- **Corrección propuesta:** alinear la etiqueta de `AGENTS.md:229` con el carácter genérico del prompt, dentro de la misma tarea que ajusta `docs/README.md`.
+
+### Inglés suelto en una ficha de estudio
+
+- **Ubicación:** `docs/prompts/fichas-estudios.md:246`.
+- **Evidencia:** la ficha de `ci-cd` dice «cómo designing un pipeline con etapas de comprobación, pruebas y publicación» en un documento para agentes en español.
+- **Corrección propuesta:** sustituir «cómo designing» por «cómo diseñar».
 
 ## Verificado como correcto
 

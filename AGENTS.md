@@ -207,7 +207,7 @@ El proyecto no tiene tests ni linting; validar los cambios de esta forma:
    - Navegador moderno: módulos ES, `import … with { type: "json" }`, `<dialog>`, `IntersectionObserver`, `color-mix()`.
    - Sidebar: scrollspy marca la sección visible; abrir/cerrar deja `inert` solo en el fondo y devuelve el foco al botón que lo abrió.
    - Modal de Configuración: idioma, tamaño de fuente, modo claro/oscuro, acento y fondo de página (dirección/velocidad según tema) persisten tras una recarga dura.
-   - Idioma ES/EN: la portada y las grillas de juegos y programas se re-renderizan con las cadenas correctas (las cadenas generadas en JS no usan `data-lang`).
+   - Idioma ES/EN: la portada y las grillas de juegos y programas se re-renderizan con las cadenas correctas; las grillas traducen al generarse, mientras que «Ver Proyecto» y el modal de Configuración usan `data-lang` resuelto por `applyTranslations()`.
    - Tema sin parpadeo: tras recarga dura, el fondo y el acento correctos se pintan antes del primer frame (lo aplica `scripts/theme-init.js`, único en todo el sitio).
    - En `pages/my-games/`: las tarjetas del manifiesto se renderizan, las portadas cargan, el buscador filtra por título, descripción, tecnología y género y los lanzamientos navegan en la misma pestaña (sin `target="_blank"`).
    - En `pages/my-studies/`: el tema del portafolio se respeta y el buscador filtra y muestra/oculta `#sin-resultados`.
@@ -226,7 +226,7 @@ El proyecto no tiene tests ni linting; validar los cambios de esta forma:
 │   └── prompts/            # Herramientas de desarrollo (leer solo a pedido)
 │       ├── crear-estudios.md        # Prompt para crear artículos de la enciclopedia
 │       ├── fichas-estudios.md       # Fichas de trabajo de los artículos (tema, slug, categoría)
-│       ├── crear-videojuegos.md     # Prompt para crear juegos integrados
+│       ├── crear-videojuegos.md     # Prompt genérico para crear juegos web retro
 │       └── crear-programas-web.md   # Prompt para crear herramientas de la sección programas
 ├── index.html              # Entrada principal (portada)
 ├── manifest.json           # Manifiesto de instalación PWA
@@ -514,7 +514,7 @@ canvas"). Las tarjetas muestran una sola portada por juego desde el campo `cover
 - **Buscador**: los estilos de `.buscador__campo` y `.buscador__mensaje` viven en la sección de componentes de `stylesheets/base.css` y los comparten `pages/my-studies/`, `pages/my-programs/` y `pages/my-games/`. Cada hoja de sección conserva sus overrides de acento propios: `--enc-accent` en la enciclopedia, `--prog-accent` en programas y `--theme-color` (el acento de `base.css`) en juegos.
 - **Programas**: `pages/my-programs/programas.css` contiene la página, las tarjetas (`.programa-card*`) y el override de acento `--prog-accent` para los componentes de la sección. `.programa-card__cabecera` coloca el icono `.programa-card__icono` a la izquierda del título; debajo van la descripción y el botón «Abrir» (o «Próximamente» en las wip).
 - **Modal**: `.modal-dialog` usa las variables semánticas y se adapta al modo oscuro automáticamente; el botón de cierre usa `.modal-close`; el estado se expresa con clases excluyentes en `<body>` (`.modal-open` bloquea el scroll con `overflow-y: hidden`, `.modal-closed` lo restaura con `overflow-y: visible`), gestionadas por `utils/dialog.js`. El `<dialog>` referencia `aria-labelledby="modal-title"`, por lo que cada contenido dinámico (Configuración y educación) debe generar un elemento con `id="modal-title"` en cada apertura; `utils/dialog.js` lo mueve a la cabecera fija `.modal-dialog-header`, junto a `.modal-close` (título a la izquierda, botón a la derecha), y solo `.modal-dialog-body` hace scroll, reiniciándose en cada apertura. El layout flex se aplica solo con `.modal-dialog[open]` para no anular el `display: none` que el navegador da al diálogo cerrado. La barra de `.modal-dialog-body` usa `--modal-scrollbar-track`, `--modal-scrollbar-thumb` y `--modal-scrollbar-thumb-hover` (neutros en modo claro, grises `--dn*` en oscuro), con `scrollbar-color`/`scrollbar-width` y pseudoelementos `::-webkit-scrollbar` para WebKit.
-- **Salto al contenido**: el estilo del enlace `.saltar` vive en la sección de componentes de `stylesheets/base.css` y lo comparten la portada y la enciclopedia.
+- **Salto al contenido**: el estilo del enlace `.saltar` vive en la sección de componentes de `stylesheets/base.css` y lo comparten las 85 páginas con chrome compartido (portada, tres grillas, artículos y herramientas).
 - **Encabezado del navbar**: solo `index.html` mantiene `<h1>Pablo Diaz</h1>`. Las subpáginas (secciones, artículos y herramientas) usan `<span class="navbar-name">Pablo Diaz</span>` para dejar el único `<h1>` al título real de la página; `.navbar-name` comparte estilo con el `h1` del logo en `base.css`. `pages/my-programs/dj/index.html` es la excepción autocontenida.
 - **Transiciones**: variables `--transition-normal`, `--ease-in-out`; se anulan con `prefers-reduced-motion: reduce`.
 

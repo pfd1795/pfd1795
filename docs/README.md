@@ -39,8 +39,8 @@ documentación de referencia para agentes.
 - [`prompts/fichas-estudios.md`](./prompts/fichas-estudios.md) — fichas de trabajo (tema, slug,
   categoría, objetivo, secciones) de los temas de la enciclopedia, listas para pegar en el prompt
   anterior.
-- [`prompts/crear-videojuegos.md`](./prompts/crear-videojuegos.md) — instrucciones para generar
-  un juego nuevo integrado en el portafolio.
+- [`prompts/crear-videojuegos.md`](./prompts/crear-videojuegos.md) — instrucciones genéricas para generar
+  un juego web retro autocontenido; la integración se describe en `pages/my-games/README.md`.
 - [`prompts/crear-programas-web.md`](./prompts/crear-programas-web.md) — instrucciones para
   generar una herramienta web para la sección Programas (pregunta primero qué herramienta crear).
 

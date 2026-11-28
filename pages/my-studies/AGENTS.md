@@ -64,7 +64,7 @@ y aquí solo se conserva el override de acento `--enc-accent`.
 7. **Contenido educativo**: agregar un artículo es crear `<slug>/index.html`
    (kebab-case, sin prefijos redundantes), siguiendo la estructura de los existentes, y
    añadir su entrada a `data/articulos.json` (`status: "published"` solo si está probado).
-   Los artículos cargan `../../scripts/copiar.js`; la caja «En 5 puntos» (`.tl-dr`) es recomendable, no obligatoria
+   Los artículos cargan `../js/copiar.js`; la caja «En 5 puntos» (`.tl-dr`) es recomendable, no obligatoria
    (los artículos ya publicados sin ella se respetan), y —si
    ayudan— diagramas SVG inline con las clases de `mis-estudios.css` (`.diagrama`); nada de
    imágenes remotas ni librerías externas.
