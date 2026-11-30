@@ -8,7 +8,6 @@
   <meta name="description" content="Snake Retro: el clásico arcade de la serpiente con estética neón; come, crece y esquiva muros y tu propia cola.">
   <title>Snake Retro</title>
   <style>
-    /* ================= Variables y base ================= */
     :root {
       --bg: #0d0221;
       --panel: #1a1033;
@@ -20,35 +19,28 @@
       --neon-yellow: #ffd60a;
       --neon-purple: #b967ff;
 
-      /* Relación de aspecto del lienzo (el JS la recalcula con exactitud) */
       --ratio: 0.9023;
       --game-max: 900px;
 
-      /* Medidas de los controles táctiles y del botón Opciones */
       --btn-h: 52px;
       --pad-w: 204px;
       --pad-h: 180px;
 
-      /* Áreas seguras (notch / barras del sistema) */
       --si-t: env(safe-area-inset-top, 0px);
       --si-b: env(safe-area-inset-bottom, 0px);
       --si-l: env(safe-area-inset-left, 0px);
       --si-r: env(safe-area-inset-right, 0px);
 
-      /* Espacio que NO puede ocupar el lienzo (por defecto: portrait) */
       --reserve-h: calc(16px + var(--si-l) + var(--si-r));
       --reserve-v: calc(var(--btn-h) + 8px + var(--si-t) + var(--si-b));
     }
 
-    /* Landscape: el botón flota en la esquina, no se reserva franja superior */
     @media (orientation: landscape) {
       :root { --reserve-v: calc(16px + var(--si-t) + var(--si-b)); }
     }
-    /* Portrait táctil: el D-pad va debajo del lienzo */
     @media (hover: none) and (pointer: coarse) and (orientation: portrait) {
       :root { --reserve-v: calc(var(--btn-h) + 8px + var(--pad-h) + 12px + var(--si-t) + var(--si-b)); }
     }
-    /* Landscape táctil: el D-pad va al costado derecho del lienzo */
     @media (hover: none) and (pointer: coarse) and (orientation: landscape) {
       :root { --reserve-h: calc(16px + var(--pad-w) + 12px + var(--si-l) + var(--si-r)); }
     }
@@ -67,7 +59,6 @@
       -webkit-user-select: none; user-select: none;
     }
 
-    /* ================= Contenedor (portrait: columna / landscape: fila) ================= */
     .app {
       min-height: 100dvh;
       display: flex;
@@ -92,7 +83,6 @@
       }
     }
 
-    /* ================= Botón Opciones (único elemento de UI fuera del lienzo) ================= */
     .btn {
       position: fixed;
       top: calc(8px + var(--si-t));
@@ -105,7 +95,6 @@
     }
     .btn:hover, .btn:active { background: rgba(5, 217, 232, 0.15); box-shadow: 0 0 10px rgba(5, 217, 232, 0.5); }
 
-    /* ================= Canvas (HUD + tablero dentro del mismo display) ================= */
     canvas {
       display: block;
       flex: none;
@@ -121,7 +110,6 @@
       background: var(--bg);
     }
 
-    /* ================= D-pad táctil ================= */
     .dpad {
       display: none;
       flex: none;
@@ -148,13 +136,11 @@
       .dpad { display: grid; }
     }
 
-    /* ================= Scanlines CRT ================= */
     .scanlines {
       position: fixed; inset: 0; pointer-events: none; z-index: 5;
       background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.15) 0 1px, transparent 1px 4px);
     }
 
-    /* ================= Modal de opciones ================= */
     dialog {
       width: min(92vw, 420px);
       max-height: 92dvh;
@@ -191,7 +177,6 @@
     .controls-info h3 { margin: 10px 0 4px; font-size: 0.88rem; letter-spacing: 1px; color: var(--neon-yellow); }
     .controls-info p { margin: 4px 0; }
 
-    /* ================= Switch booleano ================= */
     .switch { position: relative; width: 46px; height: 26px; flex: none; }
     .switch input {
       position: absolute; inset: 0; width: 100%; height: 100%;
@@ -236,13 +221,10 @@
     <h1 class="sr-only">Snake Retro</h1>
     <button class="btn" id="btnOptions" aria-haspopup="dialog">Opciones</button>
 
-    <!-- Lienzo principal: HUD (puntuación, récord, velocidad) + tablero -->
     <canvas id="game" aria-label="Juego Snake">Tu navegador no admite canvas; no se puede mostrar el juego.</canvas>
 
-    <!-- Anuncios discretos de hitos (fin de partida, victoria) para lectores de pantalla -->
     <div id="sr-status" class="sr-only" role="status" aria-live="polite"></div>
 
-    <!-- D-pad táctil (solo dispositivos táctiles) -->
     <div class="dpad" id="dpad" aria-label="Controles táctiles">
       <button class="up" data-dir="up" aria-label="Arriba">▲</button>
       <button class="left" data-dir="left" aria-label="Izquierda">◀</button>
@@ -250,7 +232,6 @@
       <button class="down" data-dir="down" aria-label="Abajo">▼</button>
     </div>
 
-    <!-- Modal de opciones -->
     <dialog id="options" aria-labelledby="options-title">
       <header>
         <h2 id="options-title">Opciones</h2>
@@ -286,16 +267,15 @@
     (() => {
       'use strict';
 
-      /* ================= Configuración ================= */
       const COLS = 20, ROWS = 20, CELL = 24;
-      const HUD_H = 52;                    // alto de la franja de información dentro del lienzo
-      const BW = COLS * CELL, BH = ROWS * CELL;   // tamaño del tablero
-      const W = BW, H = BH + HUD_H;               // tamaño lógico total del lienzo
-      const BASE_INTERVAL = 150; // ms entre pasos al inicio
-      const MIN_INTERVAL  = 65;  // límite de velocidad
-      const SPEEDUP       = 3;   // ms menos de intervalo por comida
+      const HUD_H = 52;
+      const BW = COLS * CELL, BH = ROWS * CELL;
+      const W = BW, H = BH + HUD_H;
+      const BASE_INTERVAL = 150;
+      const MIN_INTERVAL  = 65;
+      const SPEEDUP       = 3;
       const SCORE_PER_FOOD = 10;
-      const SWIPE_MIN = 24;      // px mínimos para detectar un deslizamiento
+      const SWIPE_MIN = 24;
       const BEST_KEY = 'neon-snake_best_v1';
       const SETTINGS_KEY = 'neon-snake_settings_v1';
       const LEGACY_BEST_KEY = 'snake_best_v1';
@@ -314,7 +294,6 @@
 
       const State = { START: 'start', PLAYING: 'playing', PAUSED: 'paused', OVER: 'over' };
 
-      /* ================= Referencias DOM ================= */
       const canvas = document.getElementById('game');
       const ctx = canvas.getContext('2d');
       const btnOptions = document.getElementById('btnOptions');
@@ -326,17 +305,15 @@
       const optMusic = document.getElementById('optMusic');
       const optSfx = document.getElementById('optSfx');
 
-      /* ================= Ajustes persistentes ================= */
       function loadSettings() {
         try { return JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {}; }
         catch (err) { return {}; }
       }
       function saveSettings() {
-        try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (err) { /* sin almacenamiento */ }
+        try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (err) {}
       }
       const settings = Object.assign({ incremental: true, music: true, sfx: true }, loadSettings());
 
-      /* ================= Lienzo nítido y adaptable (portrait / landscape) ================= */
       let renderScale = 1;
       document.documentElement.style.setProperty('--ratio', (W / H).toFixed(4));
 
@@ -354,7 +331,6 @@
       window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 150));
       if ('ResizeObserver' in window) new ResizeObserver(resizeCanvas).observe(canvas);
 
-      /* ================= Estado del juego ================= */
       const game = {
         state: State.START,
         snake: [],
@@ -371,23 +347,20 @@
         newRecord: false,
       };
 
-      /* ================= Persistencia del récord ================= */
       function loadBest() {
         try { return Number(localStorage.getItem(BEST_KEY)) || 0; }
         catch (err) { return 0; }
       }
       function saveBest(value) {
-        try { localStorage.setItem(BEST_KEY, String(value)); } catch (err) { /* almacenamiento no disponible */ }
+        try { localStorage.setItem(BEST_KEY, String(value)); } catch (err) {}
       }
 
-      /* ================= Audio (Web Audio API, sin archivos externos) ================= */
       const Sound = (() => {
         let ac = null, musicBus = null, sfxBus = null;
         let timer = null, step = 0, nextTime = 0;
-        const STEP = 60 / 138 / 2; // corchea a 138 BPM
+        const STEP = 60 / 138 / 2;
         const mtof = (n) => 440 * Math.pow(2, (n - 69) / 12);
 
-        // Melodía original en La menor (Am – G – F – E), 4 compases de 8 corcheas
         const LEAD = [
           69, 0, 72, 76,  74, 72, 69, 0,
           67, 0, 71, 74,  72, 71, 67, 0,
@@ -483,7 +456,6 @@
         else Sound.stopMusic();
       }
 
-      /* ================= Lógica del juego ================= */
       function setState(next) {
         game.state = next;
         syncMusic();
@@ -558,7 +530,6 @@
       }
 
       function step() {
-        // Aplica la siguiente dirección en cola (sin giros de 180°)
         if (game.dirQueue.length) {
           const next = game.dirQueue.shift();
           if (next.x !== -game.dir.x || next.y !== -game.dir.y) game.dir = next;
@@ -568,16 +539,13 @@
         const nx = head.x + game.dir.x;
         const ny = head.y + game.dir.y;
 
-        // Colisión con pared
         if (nx < 0 || ny < 0 || nx >= COLS || ny >= ROWS) return endGame(false);
 
         const eating = !!game.food && nx === game.food.x && ny === game.food.y;
 
-        // Avanza: nueva cabeza y cola según corresponda
         game.snake.unshift({ x: nx, y: ny });
         if (!eating) game.snake.pop();
 
-        // Colisión con el propio cuerpo
         for (let i = 1; i < game.snake.length; i++) {
           if (game.snake[i].x === nx && game.snake[i].y === ny) return endGame(false);
         }
@@ -587,12 +555,11 @@
           game.foodsEaten++;
           game.interval = computeInterval();
           spawnFood();
-          if (!game.food) return endGame(true); // tablero completo: victoria
+          if (!game.food) return endGame(true);
           playSfx('eat');
         }
       }
 
-      /* ================= Bucle principal ================= */
       function loop(t) {
         const dt = Math.max(0, Math.min(t - game.lastTime, 100));
         game.lastTime = t;
@@ -608,14 +575,12 @@
         requestAnimationFrame(loop);
       }
 
-      /* ================= Dibujo ================= */
       function draw(t) {
         ctx.setTransform(renderScale, 0, 0, renderScale, 0, 0);
         ctx.clearRect(0, 0, W, H);
 
         drawHUD();
 
-        // El tablero se dibuja desplazado bajo el HUD y recortado a su área
         ctx.save();
         ctx.translate(0, HUD_H);
         ctx.beginPath();
@@ -691,7 +656,6 @@
       }
 
       function drawSnake() {
-        // Cuerpo con brillo neón
         ctx.save();
         ctx.shadowColor = '#39ff14';
         ctx.shadowBlur = 10;
@@ -701,7 +665,6 @@
         });
         ctx.restore();
 
-        // Ojos de la cabeza
         const head = game.snake[0];
         if (!head) return;
         const hx = head.x * CELL, hy = head.y * CELL;
@@ -774,7 +737,6 @@
         whiteText('Enter o toca la pantalla', BW / 2, BH / 2 + 110, 14, 0.7);
       }
 
-      /* ================= Entradas: teclado ================= */
       const KEY_DIRS = {
         ArrowUp: [0, -1], KeyW: [0, -1],
         ArrowDown: [0, 1], KeyS: [0, 1],
@@ -783,7 +745,6 @@
       };
 
       document.addEventListener('keydown', (e) => {
-        // Con el modal abierto no hay controles de juego
         if (optionsDialog.open) return;
         if (e.code === 'Escape' || e.code === 'KeyP') { togglePause(); return; }
         if (e.code === 'Space') {
@@ -805,12 +766,11 @@
         }
       });
 
-      /* ================= Entradas: toque, deslizamiento y clic ================= */
       let touch = null;
 
       canvas.addEventListener('pointerdown', (e) => {
         e.preventDefault();
-        try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* ignorar */ }
+        try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
         touch = { id: e.pointerId, x: e.clientX, y: e.clientY, swiped: false };
       });
 
@@ -838,7 +798,6 @@
 
       canvas.addEventListener('pointercancel', () => { touch = null; });
 
-      /* ================= Entradas: D-pad ================= */
       const DPAD_DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
       dpad.addEventListener('pointerdown', (e) => {
         e.preventDefault();
@@ -850,14 +809,12 @@
       });
       dpad.addEventListener('contextmenu', (e) => e.preventDefault());
 
-      /* ================= Pausa automática al ocultar la pestaña ================= */
       document.addEventListener('visibilitychange', () => {
         if (document.hidden && game.state === State.PLAYING) togglePause();
       });
 
-      /* ================= Modal de opciones ================= */
       function openModal() {
-        if (game.state === State.PLAYING) togglePause(); // abrir opciones pausa la partida
+        if (game.state === State.PLAYING) togglePause();
         optionsDialog.showModal();
       }
       function closeModal() { if (optionsDialog.open) optionsDialog.close(); }
@@ -865,15 +822,12 @@
       btnOptions.addEventListener('click', openModal);
       btnCloseModal.addEventListener('click', closeModal);
       optionsDialog.addEventListener('click', (e) => {
-        if (e.target === optionsDialog) closeModal(); // clic en el backdrop
+        if (e.target === optionsDialog) closeModal();
       });
-      // Al cerrar, quita el foco del botón para que Espacio/Enter no lo reactiven
       optionsDialog.addEventListener('close', () => btnOptions.blur());
 
-      // Evita que los botones retengan el foco y capturen Space/Enter
       document.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => b.blur()));
 
-      /* ================= Switches de opciones ================= */
       optIncremental.checked = settings.incremental;
       optMusic.checked = settings.music;
       optSfx.checked = settings.sfx;
@@ -881,23 +835,22 @@
       optIncremental.addEventListener('change', () => {
         settings.incremental = optIncremental.checked;
         saveSettings();
-        game.interval = computeInterval(); // aplica de inmediato (activa o congela la velocidad)
+        game.interval = computeInterval();
       });
 
       optMusic.addEventListener('change', () => {
         settings.music = optMusic.checked;
         saveSettings();
-        if (settings.music) Sound.unlock(); // el audio se habilita con un gesto del usuario
+        if (settings.music) Sound.unlock();
         syncMusic();
       });
 
       optSfx.addEventListener('change', () => {
         settings.sfx = optSfx.checked;
         saveSettings();
-        if (settings.sfx) Sound.sfx('eat'); // sonido de muestra
+        if (settings.sfx) Sound.sfx('eat');
       });
 
-      /* ================= Inicio ================= */
       resetGame();
       game.lastTime = performance.now();
       requestAnimationFrame(loop);

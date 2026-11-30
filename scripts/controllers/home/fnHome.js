@@ -30,9 +30,6 @@ export function GridWorkExperience(expandedPanelId = null) {
     setPanelState(card, false);
   };
 
-  /* Reparte las tarjetas en dos columnas cuando hay una abierta: la expandida
-     ocupa su columna (la conserva) y las demás se apilan en la otra, de modo
-     que ninguna quede por encima ni por debajo de ella. */
   const applyLayout = (expandedCard) => {
     const cards = Array.from(container.querySelectorAll('.card-work'));
 
@@ -61,8 +58,6 @@ export function GridWorkExperience(expandedPanelId = null) {
     });
   };
 
-  /* Al re-renderizar por un cambio de idioma se restaura la tarjeta abierta:
-     el panel se identifica por work.id, estable entre traducciones. */
   let restoredCard = null;
 
   (translations.workExperience ?? []).forEach((work) => {
@@ -98,7 +93,6 @@ export function GridWorkExperience(expandedPanelId = null) {
 
     const header = article.querySelector('.card-work__header');
 
-    /* Acordeón: al abrir una tarjeta se cierra la que estuviera abierta. */
     header.addEventListener('click', () => {
       const isOpen = article.classList.contains('expanded');
 
@@ -138,7 +132,6 @@ function ModalEducation(idEducation = 0) {
     const lang = currentLanguage;
     const homeTexts = translations.home[lang];
 
-    // Sin enlace a un artículo no se genera el <a>: un href vacío navegaría a la página actual
     const institutionHtml = selectedEducation.link
       ? `<a href="${selectedEducation.link}" title="${selectedEducation.title[lang]}" target="_blank" rel="noopener noreferrer">
             ${selectedEducation.institution}

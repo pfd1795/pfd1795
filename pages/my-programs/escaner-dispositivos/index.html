@@ -9,7 +9,6 @@
   <link rel="stylesheet" href="../../../stylesheets/base.css">
   <link rel="stylesheet" href="../programas.css">
   <style>
-    /* Estilos propios del escáner. Usa los tokens de base.css y programas.css. */
     .escaner__intro {
       max-width: var(--content-list);
     }
@@ -44,10 +43,6 @@
       gap: var(--space-2);
     }
 
-    /* El reset global de base.css impone `width: 100%` a los botones. Aquí
-       las filas de acción usan el ancho del contenido para que varias
-       acciones convivan en una línea (el diseño de chips y botones del
-       proyecto se mantiene: mismos tokens, radios y colores). */
     .escaner__acciones .btn,
     .escaner__acciones .escaner__boton {
       width: auto;
@@ -117,7 +112,6 @@
       }
     }
 
-    /* ===== Puntuación ===== */
     .escaner__score {
       display: flex;
       flex-wrap: wrap;
@@ -215,7 +209,6 @@
       }
     }
 
-    /* ===== Módulos ===== */
     .escaner__grilla {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr));
@@ -370,7 +363,6 @@
       }
     }
 
-    /* ===== Zonas interactivas ===== */
     .escaner__pad {
       position: relative;
       display: flex;
@@ -447,7 +439,6 @@
       color: var(--color-text-secondary);
     }
 
-    /* ===== Informe ===== */
     .escaner__informe {
       margin-top: var(--space-5);
       padding: var(--space-5);
@@ -500,11 +491,6 @@
       }
     }
 
-    /* ===== Impresión: solo el informe =====
-       El informe se imprime sobre papel blanco, así que los colores del
-       tema (superficies y texto) se neutralizan y la cabecera decorativa
-       se oculta: en la hoja solo quedan el título, la puntuación y el
-       informe generado. */
     @media print {
       .navbar,
       .sidebar,
@@ -767,14 +753,9 @@
   </dialog>
 
   <script>
-    /* ================================================================
-       Escáner de dispositivos — lógica de la herramienta.
-       Todo se ejecuta en local; ninguna dato sale del navegador.
-       ================================================================ */
     (function () {
       'use strict';
 
-      /* ---------- Utilidades ---------- */
       var $ = function (id) { return document.getElementById(id); };
 
       var esc = function (valor) {
@@ -805,18 +786,14 @@
           enlace.remove();
           setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
         } catch (error) {
-          /* El navegador ha bloqueado la descarga: no se molesta al usuario. */
         }
       };
 
-      /* Envuelve un manejador para que ningún error técnico llegue a la consola
-         ni al usuario: la herramienta nunca debe romperse por una API ausente. */
       var seguro = function (fn) {
         return function (evento) {
           try {
             fn(evento);
           } catch (error) {
-            /* Silencio intencionado: las comprobaciones yaTtienen sus propios mensajes. */
           }
         };
       };
@@ -825,7 +802,6 @@
         return new Promise(function (resolver) { setTimeout(resolver, ms); });
       };
 
-      /* ---------- Estados ---------- */
       var ESTADOS = {
         pendiente: { texto: 'Pendiente', clase: 'pend' },
         analizando: { texto: 'Analizando…', clase: 'pend' },
@@ -840,9 +816,6 @@
         handles: { camara: null, micro: null, geo: null, linterna: null, sensores: [] }
       };
 
-      /* ---------- Tabla de capacidades del navegador ----------
-         Alimenta los chips por categoría. Cada entrada declara en qué
-         categoría cuenta y cómo se comprueba. */
       var CAPACIDADES = [
         { nombre: 'Geolocalización', cat: 'api', prueba: function () { return 'geolocation' in navigator; } },
         { nombre: 'Vibración', cat: 'api', prueba: function () { return 'vibrate' in navigator; } },
@@ -895,7 +868,6 @@
         }
       };
 
-      /* Porcentaje de capacidades disponibles de una categoría. */
       var porcentajeCategoria = function (categoria) {
         var total = 0;
         var suma = 0;
@@ -907,10 +879,6 @@
         return total ? Math.round((suma / total) * 100) : null;
       };
 
-      /* ---------- Módulos ----------
-         Cada módulo declara: id, título, peso, chip, si entra en el
-         diagnóstico rápido, una función de detección y, opcionalmente,
-         controles interactivos propios. */
       var MODULOS = [];
 
       var definir = function (id, titulo, peso, chip, rapido, detecta) {
@@ -924,7 +892,6 @@
         });
       };
 
-      /* === 01 · Información general === */
       var detectarSO = function (ua) {
         if (/Windows NT 10/.test(ua)) return 'Windows 10/11';
         if (/Windows NT 6\.3/.test(ua)) return 'Windows 8.1';
@@ -969,7 +936,7 @@
         var zona = 'No determinable';
         try {
           zona = Intl.DateTimeFormat().resolvedOptions().timeZone || zona;
-        } catch (error) { /* Intl puede faltar en entornos antiguos. */ }
+        } catch (error) { }
         var nucleos = navigator.hardwareConcurrency != null ? navigator.hardwareConcurrency : 'No determinable';
         var ram = navigator.deviceMemory != null ? navigator.deviceMemory + ' GB (aprox.)' : 'No determinable';
 
@@ -994,7 +961,6 @@
         };
       });
 
-      /* === 02 · Pantalla === */
       definir('pantalla', 'Pantalla', 10, 'compatibilidad', true, function () {
         var dpr = Number(window.devicePixelRatio || 1);
         var orientacion = (screen.orientation && screen.orientation.type)
@@ -1015,8 +981,6 @@
             ['Fullscreen API', document.documentElement.requestFullscreen ? 'Disponible' : 'No disponible']
           ],
           ui: function (cuerpo, api) {
-            /* Un único overlay para toda la página: si el módulo se vuelve a
-               ejecutar no se duplica la capa a pantalla completa. */
             var overlay = document.querySelector('[data-escaner-overlay]');
             if (!overlay) {
               overlay = crear('div', 'escaner__pad');
@@ -1083,9 +1047,6 @@
         };
       });
 
-      /* === 03 · Red ===
-         Los datos se calculan siempre desde cero: leerlos del almacén de
-         resultados devolvería el propio estado "analizando" en curso. */
       var datosRed = function () {
         var conexion = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
         var tipo = conexion ? (conexion.effectiveType || conexion.type || 'Desconocido') : 'No disponible';
@@ -1115,7 +1076,6 @@
         return datosRed();
       });
 
-      /* === 04 · Teclado y ratón === */
       definir('entrada', 'Teclado y ratón', 8, 'compatibilidad', true, function () {
         var puntero = 'PointerEvent' in window;
         var rueda = 'onwheel' in document.createElement('div');
@@ -1189,7 +1149,6 @@
         };
       });
 
-      /* === 05 · Entrada táctil === */
       definir('touch', 'Entrada táctil', 6, 'compatibilidad', true, function () {
         var puntos = navigator.maxTouchPoints || 0;
         var grueso = window.matchMedia ? matchMedia('(pointer:coarse)').matches : false;
@@ -1227,7 +1186,7 @@
 
             area.addEventListener('pointerdown', function (evento) {
               evento.preventDefault();
-              try { area.setPointerCapture(evento.pointerId); } catch (error) { /* ignorado */ }
+              try { area.setPointerCapture(evento.pointerId); } catch (error) { }
               var punto = crear('span', 'escaner__pad-punto');
               area.appendChild(punto);
               colocar(evento, punto);
@@ -1260,12 +1219,11 @@
         };
       });
 
-      /* === 06 · Cámara === */
       var detenerCamara = function () {
         if (ESTADO.handles.camara) {
           try {
             ESTADO.handles.camara.getTracks().forEach(function (pista) { pista.stop(); });
-          } catch (error) { /* ignorado */ }
+          } catch (error) { }
           ESTADO.handles.camara = null;
         }
         var video = $('esc-video');
@@ -1283,7 +1241,7 @@
         var dispositivos = [];
         try {
           dispositivos = await navigator.mediaDevices.enumerateDevices();
-        } catch (error) { /* ignorado */ }
+        } catch (error) { }
 
         var camaras = dispositivos.filter(function (d) { return d.kind === 'videoinput'; });
 
@@ -1380,12 +1338,11 @@
         };
       });
 
-      /* === 07 · Micrófono === */
       var detenerMicro = function () {
         if (ESTADO.handles.micro) {
           try {
             ESTADO.handles.micro.getTracks().forEach(function (pista) { pista.stop(); });
-          } catch (error) { /* ignorado */ }
+          } catch (error) { }
           ESTADO.handles.micro = null;
         }
       };
@@ -1398,7 +1355,7 @@
         var dispositivos = [];
         try {
           dispositivos = await navigator.mediaDevices.enumerateDevices();
-        } catch (error) { /* ignorado */ }
+        } catch (error) { }
 
         var entradas = dispositivos.filter(function (d) { return d.kind === 'audioinput'; });
 
@@ -1448,8 +1405,6 @@
                 contexto.createMediaStreamSource(flujo).connect(analizador);
                 var datos = new Uint8Array(analizador.frequencyBinCount);
 
-                /* El handle se registra solo cuando el analizador ya funciona:
-                   así el bloque catch puede liberar el stream si algo falla. */
                 ESTADO.handles.micro = flujo;
 
                 var pico = 0;
@@ -1487,8 +1442,6 @@
                   if (maximo > pico) pico = maximo;
                   marcador.textContent = 'Nivel ' + Math.round(maximo * 100) + ' % · Pico ' + Math.round(pico * 100) + ' %';
 
-                  /* El resultado del módulo se actualiza cada 600 ms como máximo:
-                     repintarlo en cada fotograma recargaría la grilla entera. */
                   var ahora = performance.now();
                   if (ahora - ultimoInforme > 600) {
                     ultimoInforme = ahora;
@@ -1521,7 +1474,6 @@
         };
       });
 
-      /* === 08 · Altavoces === */
       definir('altavoces', 'Altavoces', 8, 'multimedia', false, function () {
         var Contexto = window.AudioContext || window.webkitAudioContext;
 
@@ -1560,7 +1512,7 @@
                 oscilador.start();
                 oscilador.stop(contexto.currentTime + 1.15);
                 oscilador.onended = function () {
-                  try { contexto.close().catch(function () { }); } catch (error) { /* ignorado */ }
+                  try { contexto.close().catch(function () { }); } catch (error) { }
                 };
                 api.estado('analizando', 'Tono enviado: confirma si lo has oído.');
                 pregunta.style.display = 'flex';
@@ -1597,10 +1549,9 @@
         };
       });
 
-      /* === 09 · Geolocalización === */
       var detenerGeo = function () {
         if (ESTADO.handles.geo) {
-          try { navigator.geolocation.clearWatch(ESTADO.handles.geo); } catch (error) { /* ignorado */ }
+          try { navigator.geolocation.clearWatch(ESTADO.handles.geo); } catch (error) { }
           ESTADO.handles.geo = null;
         }
       };
@@ -1665,7 +1616,7 @@
                       maximumAge: 2000,
                       timeout: 30000
                     });
-                  } catch (error) { /* ignorado */ }
+                  } catch (error) { }
                 }, function (error) {
                   api.estado('limitado', error && error.code === 1
                     ? 'Permiso de ubicación denegado.'
@@ -1692,7 +1643,6 @@
         };
       });
 
-      /* === 10 · Vibración === */
       definir('vibracion', 'Vibración', 6, 'apis', false, function () {
         if (!('vibrate' in navigator)) {
           return {
@@ -1723,7 +1673,6 @@
         };
       });
 
-      /* === 11 · Linterna === */
       var detenerLinterna = function () {
         var actual = ESTADO.handles.linterna;
         ESTADO.handles.linterna = null;
@@ -1732,12 +1681,12 @@
         if (actual.imagen && actual.imagen.applyConstraints) {
           try {
             actual.imagen.applyConstraints({ advanced: [{ torch: false }] }).catch(function () {});
-          } catch (error) { /* ignorado */ }
+          } catch (error) { }
         }
         if (actual.flujo) {
           try {
             actual.flujo.getTracks().forEach(function (pista) { pista.stop(); });
-          } catch (error) { /* ignorado */ }
+          } catch (error) { }
         }
       };
 
@@ -1781,7 +1730,7 @@
                 api.estado('ok', 'Linterna encendida. Vuelve a pulsar el botón para apagarla.');
               } catch (error) {
                 if (flujo) {
-                  try { flujo.getTracks().forEach(function (t) { t.stop(); }); } catch (ignore) { /* ignorado */ }
+                  try { flujo.getTracks().forEach(function (t) { t.stop(); }); } catch (ignore) { }
                 }
                 detenerLinterna();
                 boton.textContent = 'Activar linterna';
@@ -1794,7 +1743,6 @@
         };
       });
 
-      /* === 12 · Giroscopio === */
       var detenerGiro = function () {
         if (ESTADO.handles.giro) {
           window.removeEventListener('deviceorientation', ESTADO.handles.giro);
@@ -1874,7 +1822,6 @@
         };
       });
 
-      /* === 13 · Acelerómetro === */
       var detenerAcel = function () {
         if (ESTADO.handles.acel) {
           window.removeEventListener('devicemotion', ESTADO.handles.acel);
@@ -1954,7 +1901,6 @@
         };
       });
 
-      /* === 14 · Batería === */
       definir('bateria', 'Batería', 6, 'apis', true, async function () {
         if (!navigator.getBattery) {
           return {
@@ -1984,7 +1930,6 @@
         }
       });
 
-      /* === 15 · Capacidades del navegador === */
       definir('capacidades', 'Capacidades del navegador', 8, 'apis', true, function () {
         var disponibles = 0;
         var total = 0;
@@ -2010,7 +1955,6 @@
         };
       });
 
-      /* === 16 · Permisos === */
       var PERMISOS = ['geolocation', 'camera', 'microphone', 'notifications', 'midi', 'background-sync', 'clipboard-read'];
 
       definir('permisos', 'Permisos del sistema', 6, 'permisos', true, async function () {
@@ -2051,7 +1995,6 @@
         };
       });
 
-      /* === 17 · WebGL === */
       definir('webgl', 'WebGL', 4, 'apis', true, function () {
         var lienzo = document.createElement('canvas');
         var gl = null;
@@ -2097,7 +2040,6 @@
         };
       });
 
-      /* === 18 · WebGPU === */
       definir('webgpu', 'WebGPU', 4, 'apis', true, async function () {
         if (!navigator.gpu) {
           return {
@@ -2136,7 +2078,6 @@
         }
       });
 
-      /* === 19 · WebAssembly === */
       definir('wasm', 'WebAssembly', 4, 'apis', true, function () {
         if (!('WebAssembly' in window)) {
           return {
@@ -2146,7 +2087,6 @@
           };
         }
 
-        /* Módulo WebAssembly mínimo: exporta "val" y devuelve 42. */
         var binario = new Uint8Array([
           0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00,
           0x01, 0x05, 0x01, 0x60, 0x00, 0x01, 0x7f,
@@ -2182,7 +2122,6 @@
         };
       });
 
-      /* === 20 · WebRTC === */
       definir('webrtc', 'WebRTC', 4, 'apis', true, async function () {
         if (typeof RTCPeerConnection === 'undefined') {
           return {
@@ -2214,7 +2153,7 @@
           };
         } catch (error) {
           if (conexion) {
-            try { conexion.close(); } catch (error2) { /* ignorado */ }
+            try { conexion.close(); } catch (error2) { }
           }
           return {
             estado: 'limitado',
@@ -2224,7 +2163,6 @@
         }
       });
 
-      /* === 21 · PWA === */
       var instalacionPendiente = null;
 
       definir('pwa', 'PWA', 4, 'apis', true, async function () {
@@ -2275,7 +2213,7 @@
               instalacionPendiente.prompt();
               try {
                 await instalacionPendiente.userChoice;
-              } catch (error) { /* ignorado */ }
+              } catch (error) { }
               instalacionPendiente = null;
               boton.disabled = true;
             }));
@@ -2285,7 +2223,6 @@
         };
       });
 
-      /* === 22 · Sensores experimentales === */
       var SENSORES = [
         { nombre: 'Accelerometer', clase: 'Accelerometer' },
         { nombre: 'Gyroscope', clase: 'Gyroscope' },
@@ -2298,7 +2235,7 @@
 
       var pararSensores = function () {
         ESTADO.handles.sensores.forEach(function (sensor) {
-          try { sensor.stop(); } catch (error) { /* ignorado */ }
+          try { sensor.stop(); } catch (error) { }
         });
         ESTADO.handles.sensores = [];
       };
@@ -2357,7 +2294,6 @@
                   ESTADO.handles.sensores.push(sensor);
                   activados.push(definicion.nombre);
                 } catch (error) {
-                  /* Sensor no disponible o sin permiso: se omite sin romper el resto. */
                 }
               }
 
@@ -2381,7 +2317,6 @@
         };
       });
 
-      /* === 23 · Benchmarks === */
       definir('benchmarks', 'Benchmarks', 4, 'pruebas', false, function () {
         return {
           estado: ESTADO.benchmarks ? 'ok' : 'pendiente',
@@ -2406,7 +2341,6 @@
               var pruebas = {};
 
               try {
-                /* CPU */
                 var iteraciones = 1500000;
                 var acumulado = 0;
                 var inicio = performance.now();
@@ -2415,7 +2349,6 @@
                 var cpu = Math.min(100, Math.round(iteraciones / ms / 20));
                 pruebas.CPU = { puntuacion: cpu, detalle: Math.round(iteraciones / ms) + ' kOps/ms (' + iteraciones + ' iteraciones en ' + ms.toFixed(0) + ' ms)' };
 
-                /* Renderizado */
                 var contexto = lienzo.getContext('2d');
                 if (contexto) {
                   var escala = window.devicePixelRatio || 1;
@@ -2445,7 +2378,6 @@
                   pruebas.Renderizado = { puntuacion: Math.min(100, Math.round(fps / 6)), detalle: fps + ' FPS (' + Math.round(rects / (duracion / 1000)) + ' rectángulos/s)' };
                 }
 
-                /* Memoria */
                 var bloques = [];
                 var mb = 0;
                 var inicioMemoria = performance.now();
@@ -2456,14 +2388,12 @@
                     if (b % 8 === 0) await dormir(0);
                   }
                 } catch (error) {
-                  /* El navegador ha limitado la reserva de memoria. */
                 }
                 var msMemoria = Math.max(1, performance.now() - inicioMemoria);
                 bloques.length = 0;
                 var velocidad = Math.round(mb / (msMemoria / 1000));
                 pruebas.Memoria = { puntuacion: Math.min(100, Math.round(velocidad / 2)), detalle: velocidad + ' MB/s (' + mb + ' MB reservados)' };
 
-                /* Animación */
                 var total = 60;
                 var inicioAnim = performance.now();
                 await new Promise(function (resolver) {
@@ -2506,7 +2436,6 @@
         };
       });
 
-      /* === 24 · Bluetooth === */
       definir('bluetooth', 'Bluetooth', 2, 'apis', false, function () {
         var soportado = 'bluetooth' in navigator;
 
@@ -2537,7 +2466,6 @@
         };
       });
 
-      /* === 25 · WebUSB === */
       definir('usb', 'WebUSB', 2, 'apis', false, function () {
         var soportado = 'usb' in navigator;
 
@@ -2568,7 +2496,6 @@
         };
       });
 
-      /* === 26 · Web Serial === */
       definir('serial', 'Web Serial', 2, 'apis', false, function () {
         var soportado = 'serial' in navigator;
 
@@ -2599,7 +2526,6 @@
         };
       });
 
-      /* === 27 · Web NFC === */
       definir('nfc', 'Web NFC', 2, 'apis', false, function () {
         var soportado = 'NDEFReader' in window;
 
@@ -2636,7 +2562,6 @@
         };
       });
 
-      /* ---------- Puntuación ---------- */
       var FACTOR = { ok: 1, limitado: 0.5, error: 0 };
 
       var calcularPuntuacion = function () {
@@ -2696,7 +2621,6 @@
         { id: 'pruebas', titulo: 'Pruebas', categoria: null }
       ];
 
-      /* Porcentaje de los módulos de una categoría que ya se han evaluado. */
       var porcentajeModulos = function (categoria) {
         var suma = 0;
         var cuenta = 0;
@@ -2741,8 +2665,6 @@
 
           var detalle = [];
 
-          /* Cada chip combina dos señales: la disponibilidad de las APIs de
-             la categoría y el resultado de las pruebas que la cubren. */
           var capacidades = chip.categoria ? porcentajeCategoria(chip.categoria) : null;
           var pruebas = chip.id === 'permisos' ? porcentajePermisos() : porcentajeModulos(chip.id);
 
@@ -2763,7 +2685,6 @@
           }
 
           if (chip.id === 'pruebas') {
-            /* La categoría "pruebas" resume todas las pruebas evaluadas. */
             var suma = 0;
             var cuenta = 0;
             ESTADO.resultados.forEach(function (resultado) {
@@ -2783,7 +2704,6 @@
         });
       };
 
-      /* ---------- Render de los módulos ---------- */
       var tarjetas = {};
 
       var construirTarjeta = function (modulo, indice) {
@@ -2859,7 +2779,6 @@
         calcularPuntuacion();
       };
 
-      /* ---------- Ejecución de los modos ---------- */
       var ejecutarModulo = async function (modulo) {
         fijarResultado(modulo.id, 'analizando', 'Analizando…', []);
 
@@ -2870,9 +2789,6 @@
             return;
           }
 
-          /* Los controles interactivos del módulo se dibujan en su tarjeta.
-             Se vacía la zona antes para que una segunda ejecución no duplique
-             los controles (vídeo, canvas, área de captura…). */
           var destino = document.querySelector('#modulo-' + modulo.id + ' .escaner__extra');
           if (destino) {
             destino.innerHTML = '';
@@ -2893,7 +2809,7 @@
                 tecnico: filas
               });
               pintarModulo(modulo.id);
-            }).catch(function () { /* la promesa es opcional */ });
+            }).catch(function () { });
           }
         } catch (error) {
           fijarResultado(modulo.id, 'limitado', 'La prueba no ha podido completarse en este dispositivo.');
@@ -2964,7 +2880,6 @@
         calcularPuntuacion();
       };
 
-      /* ---------- Informe y exportaciones ---------- */
       var construirInforme = function () {
         var resumen = calcularPuntuacion();
         var fecha = new Date();
@@ -3077,7 +2992,6 @@
         return informe;
       };
 
-      /* ---------- Arranque ---------- */
       var inicializar = function () {
         var grilla = $('grilla-modulos');
         if (grilla) {
@@ -3178,7 +3092,6 @@
           });
         }
 
-        /* Refleja los cambios de conexión en el módulo de red. */
         window.addEventListener('online', function () {
           if (ESTADO.resultados.has('red')) actualizarRed();
         });
@@ -3186,13 +3099,11 @@
           if (ESTADO.resultados.has('red')) actualizarRed();
         });
 
-        /* Ofrece la instalación de la PWA cuando el navegador la anuncia. */
         window.addEventListener('beforeinstallprompt', function (evento) {
           evento.preventDefault();
           instalacionPendiente = evento;
         });
 
-        /* Libera cámara, micrófono, linterna y sensores al salir de la página. */
         window.addEventListener('pagehide', function () {
           detenerCamara();
           detenerMicro();

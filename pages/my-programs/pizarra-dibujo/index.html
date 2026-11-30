@@ -9,7 +9,6 @@
   <link rel="stylesheet" href="../../../stylesheets/base.css">
   <link rel="stylesheet" href="../programas.css">
   <style>
-    /* Estilos propios de la herramienta. Usa los tokens de base.css. */
     .herramienta__panel {
       display: flex;
       flex-wrap: wrap;
@@ -393,7 +392,6 @@
   </dialog>
 
   <script>
-    // Lógica de la herramienta. Encapsulada, sin console.log de depuración.
     (function () {
       'use strict';
 
@@ -607,7 +605,6 @@
           try {
             canvas.setPointerCapture(evento.pointerId);
           } catch (error) {
-            /* sin captura del puntero */
           }
         }
         if (pincelActual === 'spray') {
@@ -643,7 +640,6 @@
           try {
             canvas.releasePointerCapture(evento.pointerId);
           } catch (error) {
-            /* sin captura del puntero */
           }
         }
       };

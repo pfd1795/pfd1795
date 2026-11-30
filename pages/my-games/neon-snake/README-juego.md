@@ -39,6 +39,9 @@ Archivo único `index.html` con tres bloques:
   - Cola de direcciones (máximo 2) que evita giros de 180°.
   - Colisiones de pared y cuerpo; comida generada solo en celdas libres.
   - Renderizado Canvas 2D con brillos neón (`shadowBlur`) y textos parpadeantes.
+  - Audio sintetizado con Web Audio API: `STEP = 60 / 138 / 2` equivale a una corchea a 138 BPM.
+    El contexto se habilita con un gesto del usuario y el cambio de la opción de efectos reproduce
+    un sonido de muestra.
 
 ## Persistencia
 

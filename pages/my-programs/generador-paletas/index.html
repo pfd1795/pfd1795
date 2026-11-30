@@ -9,7 +9,6 @@
   <link rel="stylesheet" href="../../../stylesheets/base.css">
   <link rel="stylesheet" href="../programas.css">
   <style>
-    /* Estilos propios de la herramienta. Usa los tokens de base.css. */
     .herramienta__controles {
       display: flex;
       flex-wrap: wrap;
@@ -338,7 +337,6 @@
   </dialog>
 
   <script>
-    // Lógica de la herramienta. Encapsulada, sin console.log de depuración.
     (function () {
       'use strict';
 
@@ -457,7 +455,6 @@
             await navigator.clipboard.writeText(texto);
             return true;
           } catch (error) {
-            // Continúa con el método alternativo.
           }
         }
         try {
@@ -561,8 +558,6 @@
         lienzo.setAttribute('aria-label', `Degradado de la paleta ${titulo.toLowerCase()}`);
         articulo.appendChild(lienzo);
         lienzos.push({ lienzo, colores });
-        // El degradado se dibuja después, cuando el artículo ya está en el DOM:
-        // un canvas desmontado mide 0 y dibujarDegradado retornaría sin pintar
 
         articulo.appendChild(crearVariantes(colores));
         return articulo;
@@ -630,7 +625,6 @@
         for (const [clave, titulo] of NOMBRES_PALETAS) {
           zonaResultado.appendChild(crearPaleta(titulo, paletasHex[clave]));
         }
-        // Con las paletas ya insertadas, los canvas tienen tamaño y se puede pintar
         lienzos.forEach(({ lienzo, colores }) => dibujarDegradado(lienzo, colores));
         codigoCss.textContent = construirCss(rgb.hex, paletasHex);
         codigoJson.textContent = construirJson(rgb.hex, paletasHex);

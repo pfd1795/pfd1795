@@ -9,7 +9,6 @@
   <link rel="stylesheet" href="../../../stylesheets/base.css">
   <link rel="stylesheet" href="../programas.css">
   <style>
-    /* Estilos propios de la herramienta. Usa los tokens de base.css. */
     .favicon-gen__campos {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -145,7 +144,6 @@
       border-radius: var(--radius-md);
     }
 
-    /* Tablero de ajedrez para ver la transparencia del PNG. */
     .favicon-gen__vista canvas {
       max-width: 6rem;
       max-height: 6rem;
@@ -398,7 +396,6 @@
   </dialog>
 
   <script>
-    // Lógica de la herramienta: dibuja el texto/emoji en canvas y exporta PNG.
     (function () {
       'use strict';
 
@@ -465,7 +462,6 @@
         ctx.closePath();
       };
 
-      // Dibuja el favicon directamente en el tamaño final (sin reescalar).
       const dibujarFavicon = (lienzo, tamano, opciones) => {
         lienzo.width = tamano;
         lienzo.height = tamano;
@@ -486,7 +482,6 @@
         let tamanoFuente = Math.max(disponible, 1);
         let metricas = null;
 
-        // Ajusta el tamaño de la fuente hasta que el texto quepa en el área disponible.
         for (let intento = 0; intento < 12; intento += 1) {
           ctx.font = `${peso} ${tamanoFuente}px ${opciones.familia}`;
           metricas = ctx.measureText(opciones.texto);
@@ -674,7 +669,6 @@
         generar();
       });
 
-      // Tras la primera generación, cualquier cambio regenera el resultado.
       form?.addEventListener('input', () => {
         if (esquinasValor) esquinasValor.textContent = `${esquinas?.value ?? '20'} %`;
         if (rellenoValor) rellenoValor.textContent = `${relleno?.value ?? '15'} %`;

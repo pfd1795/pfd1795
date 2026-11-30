@@ -83,6 +83,14 @@ no tiene copias propias.
 
 10. **Interacción con el usuario**: sigue la regla del [`AGENTS.md` raíz](../../AGENTS.md#interacción-con-el-usuario-mediante-menús): usar `question` con opciones sugeridas en cada decisión y cierre.
 
+## Decisiones no deducibles del código
+
+- `generador-paletas/index.html`: los degradados se dibujan después de insertar los artículos en el DOM; un canvas desmontado mide 0 y `dibujarDegradado()` retorna sin pintar.
+- `escaner-dispositivos/index.html`: cada módulo envuelve sus manejadores para que una API ausente no rompa la herramienta ni escriba errores en consola. El overlay de resultados es único y se reutiliza; el handle de cámara se registra solo cuando el analizador funciona, para poder liberar el stream si falla; los resultados se actualizan como máximo cada 600 ms para no repintar la grilla en cada fotograma.
+- `escaner-dispositivos/index.html`: los estilos compensan el `width: 100%` que `base.css` impone a los botones, conservando tokens, radios y colores.
+- `editor-text/index.html`: sanea con la misma barrera el HTML importado y el autosave recuperado.
+- `dj.js`: el manifiesto PWA usa una `data:` URI en lugar de `ObjectURL`: no hay que revocarlo y no queda fuga por carga.
+
 ## Verificación local
 
 Ver el procedimiento general en el [`AGENTS.md` raíz](../../AGENTS.md#verificación-manual-para-agentes).

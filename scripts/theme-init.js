@@ -1,22 +1,3 @@
-/* ==========================================================================
-   theme-init.js — aplica las preferencias de tema antes del primer pintado.
-
-   Se carga de forma síncrona (no module) en el <head> de todas las páginas
-   (portada, pages/my-games/, pages/my-studies/ y pages/my-programs/) para evitar el parpadeo de
-   modo, acento, fondo y tamaño de fuente. Comparte las
-   mismas claves de localStorage que utils/storage.js:
-     - "theme-mode"         → "dark" | "light"
-     - "theme-color-value"  → variante oscura del acento, p. ej. "hsl(210 75% 28%)"
-     - "theme-background"   → tema de fondo (default | blue | ... | multicolor)
-     - "gradient-direction" → dirección del degradado
-     - "psychedelic-speed"  → velocidad del modo multicolor
-     - "font-scale"         → escala tipográfica (0.85 | 1 | 1.15)
-
-   La aplicación en tiempo real la realizan los controladores del sidebar
-   (fnThemeMode, fnThemeColor, fnBackgroundTheme y fnFontScale). Este script
-   es el único de pre-pintado del sitio.
-   ========================================================================== */
-
 (function () {
   'use strict';
 
@@ -48,7 +29,6 @@
     try {
       return window.localStorage.getItem(clave);
     } catch (error) {
-      /* localStorage puede estar bloqueado (modo privado, file://, etc.). */
       return null;
     }
   }
@@ -65,8 +45,6 @@
     return Math.min(255, Math.max(0, isNaN(canal) ? 0 : canal));
   }
 
-  /* Convierte RGB a HSL y devuelve tono y saturación; la luminosidad se fija
-     después en 70% para obtener la variante clara del acento. */
   function rgbAHsl(r, g, b) {
     var rojo = r / 255;
     var verde = g / 255;
@@ -101,9 +79,6 @@
     return 'hsl(' + h + ' ' + s + '% 70%)';
   }
 
-  /* Deriva la variante clara del acento guardado. Acepta hsl (con comas,
-     espacios o alfa), hex y rgb/rgba; devuelve null si no puede derivarla
-     para conservar el valor por defecto de base.css. */
   function aclarar(valor) {
     var texto = String(valor == null ? '' : valor).trim();
     var match = texto.match(/^hsla?\(\s*(-?[\d.]+)(?:deg)?\s*(?:,\s*|\s+)(-?[\d.]+)%\s*(?:,\s*|\s+)(-?[\d.]+)%(?:\s*(?:,|\/)\s*[\d.]+%?)?\s*\)$/i);
@@ -152,8 +127,6 @@
   }
 
   function aplicarAcento() {
-    /* Acento: variables inline en <html>. Sin valor válido se recuperan los
-       defaults definidos en la sección `:root` de stylesheets/base.css. */
     var acento = leer(CLAVE_ACENTO);
 
     if (!esColorValido(acento)) {
@@ -169,7 +142,6 @@
     if (acentoClaro !== null && esColorValido(acentoClaro)) {
       raiz.style.setProperty('--theme-color-soft', acentoClaro);
     } else {
-      /* Formato no reconocido: se conserva el default de base.css. */
       raiz.style.removeProperty('--theme-color-soft');
     }
   }
@@ -241,7 +213,6 @@
   aplicarFondo();
   aplicarEscala();
 
-  /* Refleja los cambios hechos en otra pestaña del sitio. */
   window.addEventListener('storage', function (evento) {
     if (evento.key === CLAVE_MODO) aplicarModo();
     if (evento.key === CLAVE_ACENTO) aplicarAcento();

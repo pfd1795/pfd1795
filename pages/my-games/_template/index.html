@@ -9,7 +9,6 @@
   <meta name="description" content="Nombre del juego: arcade en Canvas 2D con estética neón, HUD, controles táctiles y récord persistente.">
   <title>Nombre del juego</title>
   <style>
-    /* ================= Variables y base ================= */
     :root {
       --bg: #0d0221;
       --panel: #1a1033;
@@ -21,7 +20,6 @@
       --neon-yellow: #ffd60a;
       --neon-purple: #b967ff;
 
-      /* Dimensionado del escenario (canon compartido) */
       --game-max: 900px;
       --game-chrome: 220px;
     }
@@ -41,7 +39,6 @@
       overscroll-behavior: none;
     }
 
-    /* ================= Barra superior ================= */
     .topbar {
       width: 100%;
       max-width: var(--game-max);
@@ -77,7 +74,6 @@
       box-shadow: 0 0 10px rgba(5, 217, 232, 0.5);
     }
 
-    /* ================= HUD ================= */
     .hud {
       width: 100%;
       max-width: var(--game-max);
@@ -93,7 +89,6 @@
     }
     .hud strong { color: var(--neon-yellow); }
 
-    /* ================= Escenario ================= */
     .stage {
       width: 100%;
       display: flex;
@@ -114,7 +109,6 @@
       touch-action: none;
     }
 
-    /* ================= Controles táctiles ================= */
     .touch-controls {
       width: 100%;
       max-width: var(--game-max);
@@ -131,7 +125,6 @@
     }
     .touch-controls button[data-action] { border-color: var(--neon-green); }
 
-    /* ================= Scanlines CRT (canon compartido) ================= */
     .scanlines {
       position: fixed; inset: 0; pointer-events: none; z-index: 5;
       background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.15) 0 1px, transparent 1px 4px);
@@ -144,7 +137,6 @@
       :root { --game-chrome: 260px; }
     }
 
-    /* ================= Modal ================= */
     dialog {
       width: min(92vw, 26rem);
       padding: 0;
@@ -229,7 +221,6 @@
     (function () {
       'use strict';
 
-      /* ================= Configuración ================= */
       const BEST_KEY = 'template_best_v1';
       const WIDTH = 480;
       const HEIGHT = 640;
@@ -237,7 +228,6 @@
       const DROP_SPEED = 170;
       const DROP_INTERVAL = 0.85;
 
-      /* ================= DOM ================= */
       const canvas = document.getElementById('game');
       const ctx = canvas.getContext('2d');
       const scoreLabel = document.getElementById('score');
@@ -245,11 +235,8 @@
       const stateLabel = document.getElementById('state-label');
       const optionsDialog = document.getElementById('options');
 
-      /* ================= Lienzo nítido y adaptable ================= */
       let renderScale = 1;
 
-      /* Renderiza a la resolución visible (o por encima de la lógica en
-         móvil) para mantener la nitidez cuando el marco es mayor. */
       function resizeCanvas() {
         const rect = canvas.getBoundingClientRect();
         const cssWidth = rect.width || WIDTH;
@@ -263,7 +250,6 @@
       resizeCanvas();
       window.addEventListener('resize', resizeCanvas);
 
-      /* ================= Estado ================= */
       const STATE = {
         START: 'start',
         PLAYING: 'playing',
@@ -281,7 +267,6 @@
         lastTime: 0
       };
 
-      /* ================= Persistencia ================= */
       function loadBest() {
         try {
           return Number(localStorage.getItem(BEST_KEY)) || 0;
@@ -293,12 +278,9 @@
       function saveBest(value) {
         try {
           localStorage.setItem(BEST_KEY, String(value));
-        } catch (error) {
-          /* Almacenamiento no disponible. */
-        }
+        } catch (error) {}
       }
 
-      /* ================= Utilidades ================= */
       function updateHud() {
         scoreLabel.textContent = String(game.score);
         bestLabel.textContent = String(game.best);
@@ -345,11 +327,9 @@
         updateHud();
       }
 
-      /* ================= Entrada ================= */
       const keys = new Set();
 
       document.addEventListener('keydown', (event) => {
-        // El dialog captura ESC de forma nativa; con modal abierto no hay controles de juego
         if (optionsDialog.open) return;
 
         if (['ArrowLeft', 'ArrowRight', 'KeyA', 'KeyD', 'Space', 'Enter'].includes(event.code)) {
@@ -392,12 +372,11 @@
         else togglePause();
       });
 
-      /* ================= Opciones ================= */
       let modalWasPlaying = false;
 
       function openModal() {
         modalWasPlaying = game.state === STATE.PLAYING;
-        if (modalWasPlaying) togglePause(); // abrir opciones pausa la partida
+        if (modalWasPlaying) togglePause();
         optionsDialog.showModal();
       }
 
@@ -406,14 +385,13 @@
       document.getElementById('btn-options').addEventListener('click', openModal);
       document.getElementById('btn-close-options').addEventListener('click', closeModal);
       optionsDialog.addEventListener('click', (event) => {
-        if (event.target === optionsDialog) closeModal(); // clic en el backdrop
+        if (event.target === optionsDialog) closeModal();
       });
       optionsDialog.addEventListener('close', () => {
         if (modalWasPlaying && game.state === STATE.PAUSED) togglePause();
         modalWasPlaying = false;
       });
 
-      /* ================= Actualización ================= */
       function spawnDrop() {
         const size = 26;
 
@@ -466,7 +444,6 @@
         game.drops = game.drops.filter((drop) => !drop.caught && drop.y <= HEIGHT);
       }
 
-      /* ================= Dibujo ================= */
       function neonText(text, x, y, size, color, glow) {
         ctx.save();
         ctx.font = 'bold ' + size + 'px "Courier New", monospace';
@@ -528,12 +505,10 @@
         }
       }
 
-      /* ================= Bucle ================= */
       function loop(timestamp) {
         const dt = Math.max(0, Math.min(0.05, (timestamp - game.lastTime) / 1000 || 0));
         game.lastTime = timestamp;
 
-        // Con el modal abierto el estado de juego queda congelado: no se actualiza
         if (game.state === STATE.PLAYING && !optionsDialog.open) update(dt);
 
         draw();

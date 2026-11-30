@@ -9,7 +9,6 @@
   <link rel="stylesheet" href="../../../stylesheets/base.css">
   <link rel="stylesheet" href="../programas.css">
   <style>
-    /* Estilos propios de la herramienta. Usa los tokens de base.css. */
     .qrgen__fieldset {
       display: flex;
       flex-direction: column;
@@ -354,11 +353,9 @@
   </dialog>
 
   <script>
-    // Motor autónomo de generación de código QR (ISO/IEC 18004) con Reed-Solomon en GF(2^8).
     (function () {
       'use strict';
 
-      // --- 1. Aritmética de Campos de Galois GF(2^8) con polinomio irreducible 0x11D ---
       const expTable = new Uint8Array(512);
       const logTable = new Uint8Array(256);
 
@@ -412,8 +409,6 @@
         return resto;
       };
 
-      // --- 2. Tablas del estándar QR (versiones 1 a 14) ---
-      // Estructura: [totalCodewords, [[ecPorBloque, numBloques], ... por L(0), M(1), Q(2), H(3)]]
       const TABLA_VERSIONES = [
         [26, [[7, 1], [10, 1], [13, 1], [17, 1]]],
         [44, [[10, 1], [16, 1], [22, 1], [28, 1]]],
@@ -457,7 +452,6 @@
         H: { indice: 3, indicador: 2, nombre: 'Alto (~30 %)' }
       };
 
-      // Cálculo BCH (15, 5) para la información de formato
       const calcularBitsFormato = (indicadorEc, patronMascara) => {
         const datos = (indicadorEc << 3) | patronMascara;
         let resto = datos << 10;
@@ -469,7 +463,6 @@
         return ((datos << 10) | resto) ^ 0x5412;
       };
 
-      // Cálculo BCH (18, 6) para la información de versión (versión >= 7)
       const calcularBitsVersion = (version) => {
         let resto = version << 12;
         for (let i = 5; i >= 0; i--) {
@@ -480,7 +473,6 @@
         return (version << 12) | resto;
       };
 
-      // --- 3. Codificación de flujo de bits e intercalado de bloques ---
       const construirFlujoDatos = (bytesUtf8, version, indiceEc) => {
         const [totalCodewords, specsEc] = TABLA_VERSIONES[version - 1];
         const [ecPorBloque, numBloques] = specsEc[indiceEc];
@@ -493,10 +485,8 @@
           }
         };
 
-        // Modo de 8 bits (Byte mode)
         agregarBits(0b0100, 4);
 
-        // Contador de caracteres (8 bits para V1-V9, 16 bits para V10-V14)
         const bitsConteo = version <= 9 ? 8 : 16;
         agregarBits(bytesUtf8.length, bitsConteo);
 
@@ -504,12 +494,10 @@
           agregarBits(bytesUtf8[i], 8);
         }
 
-        // Terminador de hasta 4 ceros
         const bitsMaximos = totalDatosCodewords * 8;
         const cerosTerminador = Math.min(4, bitsMaximos - bits.length);
         agregarBits(0, cerosTerminador);
 
-        // Relleno a múltiplo de 8 bits
         while (bits.length % 8 !== 0) {
           bits.push(0);
         }
@@ -523,7 +511,6 @@
           palabrasDatos.push(byte);
         }
 
-        // Bytes de relleno alternantes 0xEC y 0x11
         const bytesRelleno = [0xEC, 0x11];
         let indiceRelleno = 0;
         while (palabrasDatos.length < totalDatosCodewords) {
@@ -586,7 +573,6 @@
         return bitsFinales;
       };
 
-      // --- 4. Ensamblaje de la matriz de módulos QR ---
       const crearMatrizBase = (version) => {
         const tamano = 17 + 4 * version;
         const matriz = Array.from({ length: tamano }, () => new Uint8Array(tamano));
@@ -597,7 +583,6 @@
           if (funcion) esFuncion[fila][columna] = 1;
         };
 
-        // Patrones de búsqueda (finders de 7x7) con separador
         const colocarFinder = (origenFila, origenColumna) => {
           for (let r = -1; r <= 7; r++) {
             for (let c = -1; c <= 7; c++) {
@@ -620,7 +605,6 @@
         colocarFinder(0, tamano - 7);
         colocarFinder(tamano - 7, 0);
 
-        // Patrones de alineación
         const alineaciones = POSICIONES_ALINEACION[version - 1] || [];
         for (let i = 0; i < alineaciones.length; i++) {
           for (let j = 0; j < alineaciones.length; j++) {
@@ -640,17 +624,14 @@
           }
         }
 
-        // Patrones de sincronización (timing)
         for (let i = 8; i < tamano - 8; i++) {
           const valor = i % 2 === 0 ? 1 : 0;
           if (!esFuncion[6][i]) fijarModulo(6, i, valor, true);
           if (!esFuncion[i][6]) fijarModulo(i, 6, valor, true);
         }
 
-        // Módulo oscuro reglamentario
         fijarModulo(4 * version + 9, 8, 1, true);
 
-        // Reserva de área para información de formato
         for (let i = 0; i <= 8; i++) {
           if (i !== 6) {
             esFuncion[8][i] = 1;
@@ -662,7 +643,6 @@
           esFuncion[tamano - 1 - i][8] = 1;
         }
 
-        // Reserva de información de versión (V >= 7)
         if (version >= 7) {
           for (let r = 0; r < 6; r++) {
             for (let c = 0; c < 3; c++) {
@@ -698,7 +678,6 @@
         }
       };
 
-      // Máscaras estándar (0 a 7)
       const evaluarMascara = (mascara, r, c) => {
         switch (mascara) {
           case 0: return (r + c) % 2 === 0;
@@ -714,9 +693,6 @@
       };
 
       const escribirFormatoYVersion = (matriz, tamano, version, bitsFormato) => {
-        // Primera copia, alrededor del finder superior izquierdo (ISO/IEC 18004):
-        // bits 0-5 en la columna 8, bits 9-14 en la fila 8, y las esquinas del
-        // bloque de timing en la diagonal (bits 6, 7 y 8)
         for (let i = 0; i < 6; i++) {
           matriz[i][8] = (bitsFormato >> i) & 1;
         }
@@ -727,9 +703,6 @@
           matriz[8][14 - i] = (bitsFormato >> i) & 1;
         }
 
-        // Segunda copia: bits 0-7 en la fila 8 (a la derecha del finder
-        // superior izquierdo) y bits 8-14 en la columna 8 (tira vertical
-        // inferior, encima del módulo oscuro reglamentario)
         for (let i = 0; i < 8; i++) {
           matriz[8][tamano - 1 - i] = (bitsFormato >> i) & 1;
         }
@@ -751,11 +724,9 @@
         }
       };
 
-      // Penalizaciones según estándar ISO/IEC 18004
       const calcularPenalizacion = (matriz, tamano) => {
         let penalizacion = 0;
 
-        // 1. Filas y columnas con 5 o más módulos iguales consecutivos
         for (let r = 0; r < tamano; r++) {
           let color = matriz[r][0];
           let longitud = 1;
@@ -786,7 +757,6 @@
           if (longitud >= 5) penalizacion += 3 + (longitud - 5);
         }
 
-        // 2. Bloques de 2x2 del mismo color
         for (let r = 0; r < tamano - 1; r++) {
           for (let c = 0; c < tamano - 1; c++) {
             const valor = matriz[r][c];
@@ -796,7 +766,6 @@
           }
         }
 
-        // 3. Patrón tipo finder (1011101) con 4 módulos claros a los lados
         for (let r = 0; r < tamano; r++) {
           let ventana = 0;
           for (let c = 0; c < tamano; c++) {
@@ -817,7 +786,6 @@
           }
         }
 
-        // 4. Proporción de módulos oscuros frente a claros
         let oscuros = 0;
         for (let r = 0; r < tamano; r++) {
           for (let c = 0; c < tamano; c++) {
@@ -833,7 +801,6 @@
         return penalizacion;
       };
 
-      // Algoritmo principal de generación
       const generarMatrizQr = (texto, claveEc) => {
         const bytesUtf8 = new TextEncoder().encode(texto);
         const configEc = MAPA_EC[claveEc] ?? MAPA_EC.M;
@@ -897,7 +864,6 @@
         };
       };
 
-      // --- 5. Interfaz de usuario y Canvas ---
       const form = document.getElementById('form-qr');
       const campoTexto = document.getElementById('campo-texto');
       const selectorEc = document.getElementById('nivel-ec');

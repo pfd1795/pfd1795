@@ -302,9 +302,14 @@ Nativo `<dialog id="options" aria-labelledby="options-title">`:
 
 - Se abre con `showModal()` y se cierra con `close()`, con el botón ✕, con ESC (nativo) y con
   clic en el backdrop (`if (e.target === dialog) dialog.close()`).
+- Al abrir el modal se pausa la partida solo si estaba en juego; al cerrarlo se reanuda solo en
+  ese caso. El bucle sigue dibujando, pero no ejecuta `update()` mientras el modal está abierto.
 - Las opciones no implementadas (Música, Efectos de sonido, Dificultad, Temas visuales) se
   muestran como "Próximamente".
-- El guard de teclado del juego es `if (optionsDialog.open) return;`.
+- El guard de teclado del juego es `if (optionsDialog.open) return;`; ESC lo cierra el navegador
+  de forma nativa, sin intervención del juego.
+- Al cerrar se quita el foco del botón de opciones y se hace `blur()` en los botones al pulsarlos,
+  para que Espacio/Enter no vuelvan a activar el modal sin querer.
 
 ### Scanlines CRT
 

@@ -1,12 +1,6 @@
 'use strict';
 (function(){
-/* =====================================================================
-   NEXUS GROOVE STATION — arquitectura por módulos internos:
-   Utils · DB(IndexedDB) · Engine(WebAudio) · Transport(scheduler) ·
-   AutoMan(automatización) · MidiMan · UI(secciones) · PWA · init
-===================================================================== */
 
-/* ============================ UTILIDADES ============================ */
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -18,7 +12,6 @@ function ab2b64(ab){const u=new Uint8Array(ab);let s='';for(let i=0;i<u.length;i
 function b642ab(s){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer;}
 function hex2rgb(h){const n=parseInt(h.slice(1),16);return[(n>>16)&255,(n>>8)&255,n&255];}
 
-/* ============================ CONSTANTES ============================ */
 const TRACKS=[
  {id:'kick', n:'KICK',  c:'#ff2d78'},{id:'snare',n:'SNARE', c:'#ff5e3a'},
  {id:'clap', n:'CLAP',  c:'#ff9f3a'},{id:'chh',  n:'CH HAT',c:'#ffd23a'},
@@ -40,7 +33,6 @@ const LIB=[
  {id:'lead',label:'LEAD C6',type:'note',midi:84,preset:'LEAD'},
  {id:'pad',label:'PAD C3',type:'note',midi:48,preset:'PAD'}];
 const KEYMAP={'a':0,'w':1,'s':2,'e':3,'d':4,'f':5,'t':6,'g':7,'y':8,'h':9,'u':10,'j':11,'k':12,'o':13,'l':14,'p':15,';':16};
-/* generador de rangos para patrones demo: [paso,velocidad] */
 const rng=(a,b,v)=>{const o=[];for(let i=a;i<=b;i++)o.push([i,v===undefined?.85:v]);return o;};
 const st=(a,v)=>a.map(s=>[s,v===undefined?.85:v]);
 const DEMOS={
@@ -51,7 +43,6 @@ const DEMOS={
  lofi:{bpm:76,swing:18,p:{kick:st([0,10]),snare:st([4,12]),chh:st([0,2,4,6,8,10,12,14],.35),ride:[[6,.4],[14,.4]]},roll:[[14,0],[17,0],[21,0],[12,8],[16,8],[19,8]]},
  dnb:{bpm:172,swing:0,p:{kick:[[0,1],[10,.9]],snare:st([4,12]),chh:st([0,2,4,6,8,10,12,14],.45),ohh:[[6,.6],[14,.6]],crash:[[0,.5]],perc:[[7,.4],[15,.4]]},roll:[[9,0],[9,8]]}};
 
-/* ============================ ESTADO ============================ */
 function defaultState(){
  return {
   ver:1,bpm:120,swing:0,groove:0,steps:16,loopOn:true,loopStart:0,loopEnd:15,
@@ -87,7 +78,6 @@ function mergeState(st){
  return s;
 }
 
-/* ============================ IndexedDB ============================ */
 class DB{
  open(){return new Promise((res,rej)=>{if(!window.indexedDB)return rej(new Error('IndexedDB no disponible'));
   const r=indexedDB.open('nexus-groove',1);
@@ -103,7 +93,6 @@ class DB{
 }
 const db=new DB();
 
-/* ============================ MOTOR DE AUDIO ============================ */
 class Engine{
  constructor(){this.ready=false;this.samples=new Map();this.live=new Map();this.lastRecBuffer=null;}
  init(){
@@ -111,7 +100,6 @@ class Engine{
    const AC=window.AudioContext||window.webkitAudioContext;
    if(!AC){toast('Web Audio no disponible en este navegador','err');return;}
    const c=this.ctx=new AC();
-   /* --- cadena maestra --- */
    this.sum=c.createGain();
    this.masterPan=c.createStereoPanner?c.createStereoPanner():c.createGain();
    this.dist=c.createWaveShaper();
@@ -125,11 +113,9 @@ class Engine{
    this.dist.connect(this.lp);this.lp.connect(this.hp);this.hp.connect(this.preSend);
    this.preSend.connect(this.comp);this.comp.connect(this.master);
    this.lim=c.createDynamicsCompressor();this.lim.threshold.value=-1;this.lim.knee.value=0;this.lim.ratio.value=20;this.lim.attack.value=.001;this.lim.release.value=.1;this.master.connect(this.lim);this.lim.connect(this.analyser);this.analyser.connect(c.destination);
-   /* VU estéreo */
    if(c.createChannelSplitter){this.split=c.createChannelSplitter(2);this.lim.connect(this.split);
     this.aL=c.createAnalyser();this.aR=c.createAnalyser();this.aL.fftSize=512;this.aR.fftSize=512;
     this.split.connect(this.aL,0);this.split.connect(this.aR,1);}
-   /* --- envíos de efectos --- */
    this.dl=c.createDelay(2);this.dl.delayTime.value=state.fx.dT;
    this.dlFb=c.createGain();this.dlFb.gain.value=state.fx.dFb;
    this.dlWet=c.createGain();this.dlWet.gain.value=state.fx.dMix;
@@ -148,15 +134,12 @@ class Engine{
    this.comp.threshold.value=state.fx.comp?state.fx.thr:0;
    this.comp.ratio.value=state.fx.comp?state.fx.rat:1;
    this.comp.knee.value=30;this.comp.attack.value=.003;this.comp.release.value=.25;
-   /* --- buffer de ruido --- */
    const nb=c.createBuffer(1,c.sampleRate*2,c.sampleRate),nd=nb.getChannelData(0);
    for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
    this.noise=nb;
-   /* --- canales --- */
    this.ch={};
    TRACKS.forEach(t=>{this.ch[t.id]=this.mkChannel();});
    this.ch.synth=this.mkChannel();this.ch.smp=this.mkChannel();
-   /* --- grabación --- */
    this.msDest=c.createMediaStreamDestination?c.createMediaStreamDestination():null;
    if(this.msDest)this.lim.connect(this.msDest);
    this.ready=true;
@@ -183,7 +166,6 @@ class Engine{
  now(){return this.ctx?this.ctx.currentTime:0;}
  at(t){return Math.max(t,this.now()+.001);}
  resume(){if(this.ctx&&this.ctx.state==='suspended')this.ctx.resume().catch(()=>{});}
- /* ---------- síntesis de batería ---------- */
  playDrum(id,time,vel){
   if(!this.ready)return;time=this.at(time);vel=clamp(vel||.8,.05,1);
   const c=this.ctx,fn=this['d_'+id];if(fn)fn.call(this,time,vel);
@@ -243,7 +225,6 @@ class Engine{
   lp.type='lowpass';lp.frequency.setValueAtTime(400,t);lp.frequency.exponentialRampToValueAtTime(6000,t+.5);
   g.gain.setValueAtTime(v*.4,t);g.gain.exponentialRampToValueAtTime(.001,t+.6);
   o.connect(lp);lp.connect(g);g.connect(this.ch.fx.in);o.start(t);o.stop(t+.65);o.onended=()=>{g.disconnect();lp.disconnect();o.disconnect();};}
- /* ---------- sintetizador polifónico ---------- */
  playNote(freq,time,vel,dur,preset){
   if(!this.ready)return null;
   const c=this.ctx,p=preset||state.synth;time=this.at(time);vel=clamp(vel*.9,.02,1);
@@ -288,7 +269,6 @@ class Engine{
   src.connect(g);g.connect(this.ch.smp.in);src.start(this.at(time));
   src.onended=()=>{try{src.disconnect();g.disconnect();}catch(e){}};
  }
- /* ---------- mixer / fx ---------- */
  audible(st){return this.anySolo()?!!st.s:!st.m;}
  anySolo(){
   const arr=[...TRACKS.map((t,i)=>state.tracks[i]),state.mix.synth,state.mix.smp];
@@ -342,7 +322,6 @@ class Engine{
   this.comp.threshold.value=f.comp?f.thr:0;
   this.comp.ratio.value=f.comp?f.rat:1;
  }
- /* ---------- grabación WAV ---------- */
  recStart(){
   if(!this.ready||!this.msDest){toast('Grabación no soportada aquí','err');return false;}
   if(this.recorder)return false;
@@ -388,7 +367,6 @@ class Engine{
 }
 const engine=new Engine();
 
-/* ============================ TRANSPORTE / SCHEDULER ============================ */
 const transport={
  playing:false,timer:null,nextTime:0,pos:0,abs:0,queue:[],
  lastTime:0,lastAbs:0,
@@ -431,9 +409,9 @@ const transport={
  schedule(pos,abs,t){
   let time=t;
   const sd=this.stepDur();
-  if(pos%2===1)time+=state.swing/100*.6*sd;              /* swing global */
-  auto.apply(pos,t);                                  /* automatización */
-  const g=state.groove;                               /* groove / humanización */
+  if(pos%2===1)time+=state.swing/100*.6*sd;
+  auto.apply(pos,t);
+  const g=state.groove;
   TRACKS.forEach(tr=>{
    const v=state.pattern[tr.id][pos];
    if(v>0){
@@ -459,7 +437,6 @@ const transport={
 };
 let auto_solo=false;
 
-/* ============================ AUTOMATIZACIÓN ============================ */
 const AUTO_LANES=[
  {id:'vol',label:'VOLUMEN MASTER'},{id:'pan',label:'PAN MASTER'},
  {id:'filtro',label:'FILTRO LOW PASS'},{id:'tempo',label:'TEMPO'}];
@@ -494,7 +471,6 @@ const auto={
  clear(lane){state.auto[lane].ev=[];state.auto[lane].idx=0;refreshAutoCounts();}
 };
 
-/* ============================ BPM / SWING / GROOVE ============================ */
 function setBpm(v,fromAuto){
  state.bpm=Math.round(clamp(v,40,300));
  $('bpmVal').textContent=state.bpm;
@@ -505,7 +481,6 @@ function setBpm(v,fromAuto){
 function setSwing(v){state.swing=clamp(v,0,100);$('swingVal').textContent=Math.round(state.swing)+'%';$('swingSlider').value=state.swing;saveSoon();}
 function setGroove(v){state.groove=clamp(v,0,100);$('grooveVal').textContent=Math.round(state.groove)+'%';$('grooveSlider').value=state.groove;saveSoon();}
 
-/* ============================ UI · SECUENCIADOR ============================ */
 let cells=[],rcells=[],cursorT=0,cursorS=0;
 function buildSeq(){
  const oldW=$('seqWrap'),wrap=oldW.cloneNode(false);oldW.replaceWith(wrap);
@@ -549,7 +524,6 @@ function buildSeq(){
   cells.push(rowCells);
   row.appendChild(head);row.appendChild(ts);wrap.appendChild(row);
  });
- /* delegación de eventos */
  wrap.addEventListener('click',e=>{
   const c=e.target;
   if(c.classList.contains('cell')){
@@ -630,7 +604,7 @@ function setStepCount(n){
 function setPlayhead(pos){
  clearPlayhead();
  TRACKS.forEach((tr,i)=>{const c=cells[i]&&cells[i][pos];if(c)c.classList.add('ph');});
- const rc=rollCells.find(r=>r[pos]);/* se resalta en rollRowEls */
+ const rc=rollCells.find(r=>r[pos]);
  rollRowEls.forEach((row,r)=>{const c=row[pos];if(c)c.classList.add('ph');});
  PH.pos=pos;
 }
@@ -645,7 +619,6 @@ function updateCursor(){
  TRACKS.forEach((tr,i)=>cells[i].forEach((c,s)=>c.classList.toggle('cursor',i===cursorT&&s===cursorS)));
 }
 
-/* ============================ UI · LAUNCHPAD ============================ */
 let assignMode=false;
 function padSourceList(){
  const sel=$('padSource');const cur=sel.value;sel.innerHTML='';
@@ -721,7 +694,6 @@ function triggerPad(i){
  }else engine.playSample(p.id,engine.now(),.95);
 }
 
-/* ============================ UI · SAMPLER ============================ */
 function refreshSampler(){
  const list=$('smpList');list.innerHTML='';
  $('smpStat').textContent=engine.samples.size+' muestra(s)';
@@ -766,13 +738,12 @@ async function loadSamplesFromIDB(){
     const buf=await engine.ctx.decodeAudioData(b642ab(r.data).slice(0));
     engine.samples.set(r.id,{name:r.name||'muestra',buffer:buf,dur:buf.duration,raw:b642ab(r.data)});
     cargadas++;
-   }catch(e){/* muestra corrupta: se ignora */}
+   }catch(e){}
   }
   if(cargadas){refreshSampler();padSourceList();updatePads();toast(cargadas+' muestra(s) cargadas','ok');}
  }catch(e){}
 }
 
-/* ============================ UI · SYNTH / ROLL / TECLADO ============================ */
 let sliderUid=0;
 function slider(label,min,max,step,val,fmt,oninput){
  const w=document.createElement('div');w.style.cssText='display:flex;flex-direction:column;gap:4px;min-width:150px';
@@ -912,7 +883,6 @@ function wireKbd(){
  ['pointerup','pointercancel','pointerout'].forEach(ev=>k.addEventListener(ev,e=>{const el=e.target.closest('.wk,.bk');kbRelease(el);}));
   }
 
-/* ============================ UI · MIDI ============================ */
 const midi={access:null};
 async function initMIDI(){
  const out=$('midiList');
@@ -957,7 +927,6 @@ function onMIDI(e){
  }
 }
 
-/* ============================ UI · MIXER ============================ */
 let mixMeters=[];
 function buildMixer(){
  const m=$('mixer');m.innerHTML='';mixMeters=[];
@@ -1023,7 +992,6 @@ function resetMixer(){
  toast('Mixer restablecido','ok');
 }
 
-/* ============================ UI · FX ============================ */
 let fxSliderRefs={};
 let fxRowUid=0;
 function lpPos(f){return clamp(Math.round(100*Math.log2(clamp(f,40,20000)/40)/9),0,100);}
@@ -1071,7 +1039,6 @@ function fxSyncSliders(){
  if(ref){ref.input.value=lpPos(state.fx.lp);ref.val.textContent=fmtHz(state.fx.lp);}
 }
 
-/* ============================ UI · AUTOMATIZACIÓN ============================ */
 function buildAuto(){
  const box=$('autoBox');box.innerHTML='';
  AUTO_LANES.forEach(l=>{
@@ -1095,7 +1062,6 @@ function refreshAutoCounts(){
  document.querySelectorAll('.cnt').forEach(c=>{c.textContent=state.auto[c.dataset.lane].ev.length+' eventos';});
 }
 
-/* ============================ UI · VISUALIZADORES ============================ */
 const specPeaks=new Float32Array(1024);
 let freqBuf=null,timeBuf=null;
 function fitCanvas(cv){
@@ -1107,7 +1073,6 @@ function fitCanvas(cv){
 function drawViz(){
  if(!engine.ready)return;
  const an=engine.analyser;
- /* espectro en barras */
  {
   const{g,w,h}=fitCanvas($('cvSpec'));
   g.fillStyle='#02050a';g.fillRect(0,0,w,h);
@@ -1126,7 +1091,6 @@ function drawViz(){
    g.fillRect(i*bw+1,h-specPeaks[i]*h-2,bw-2,2);
   }
  }
- /* FFT en línea */
  {
   const{g,w,h}=fitCanvas($('cvFft'));
   g.fillStyle='#02050a';g.fillRect(0,0,w,h);
@@ -1140,7 +1104,6 @@ function drawViz(){
   }
   g.stroke();
  }
- /* osciloscopio */
  {
   const{g,w,h}=fitCanvas($('cvOsc'));
   g.fillStyle='#02050a';g.fillRect(0,0,w,h);
@@ -1154,7 +1117,6 @@ function drawViz(){
   }
   g.stroke();
  }
- /* VU estéreo */
  {
   const{g,w,h}=fitCanvas($('cvVu'));
   g.fillStyle='#02050a';g.fillRect(0,0,w,h);
@@ -1175,7 +1137,6 @@ function drawViz(){
   draw(engine.aL,10,bw,'#00e5ff');
   draw(engine.aR,20+bw,bw,'#ff2d78');
  }
- /* forma de onda de la grabación */
  {
   const{g,w,h}=fitCanvas($('cvWav'));
   g.fillStyle='#02050a';g.fillRect(0,0,w,h);
@@ -1192,11 +1153,9 @@ function drawViz(){
   g.stroke();
  }
 }
-/* bucle RAF compartido */
 function rafLoop(){
  if(document.hidden){setTimeout(rafLoop,250);return;}
  requestAnimationFrame(rafLoop);
- /* cola de playhead */
  if(engine.ready){
   const now=engine.ctx.currentTime;
   while(transport.queue.length&&transport.queue[0].t<=now+.012){
@@ -1206,7 +1165,6 @@ function rafLoop(){
   }
   while(transport.queue.length&&transport.queue[0].t<now-.5)transport.queue.shift();
  }
- /* medidores del mixer (solo si la vista Mixer está activa) */
  if(state.view==='mix')mixMeters.forEach(mm=>{
   let p=0;
   if(mm.isMaster){
@@ -1229,7 +1187,6 @@ function rafLoop(){
  if(state.view==='viz')drawViz();
 }
 
-/* ============================ UI · PROYECTOS ============================ */
 function serialize(){
  return JSON.stringify({app:'nexus-groove-station',ver:1,
   state:{...state,samples:[...engine.samples.entries()].map(([id,s])=>({id,name:s.name,data:s.raw?ab2b64(s.raw):null}))}});
@@ -1303,7 +1260,6 @@ async function refreshRecs(){
  }catch(e){list.innerHTML='<span class="hint">IndexedDB no disponible.</span>';}
 }
 
-/* ============================ UI · PANEL TÉCNICO ============================ */
 function fillPanel(){
  const g=$('techGrid');g.innerHTML='';
  const kv=(k,v)=>{const s=document.createElement('span');s.textContent=k;const b=document.createElement('b');b.textContent=v;g.append(s,b);};
@@ -1341,7 +1297,6 @@ function fillPanel(){
 function runBenchmark(){
  const out=$('benchOut');out.innerHTML='';
  const kv=(k,v)=>{const s=document.createElement('span');s.textContent=k;const b=document.createElement('b');b.textContent=v;out.append(s,b);};
- /* resolución del temporizador */
  let last=performance.now(),min=1e9,max=0,sum=0,n=0;
  const t0=last;
  while(performance.now()-t0<40){
@@ -1349,7 +1304,6 @@ function runBenchmark(){
   if(d>0){min=Math.min(min,d);max=Math.max(max,d);sum+=d;n++;}
  }
  kv('Resolución timer',(sum/Math.max(1,n)).toFixed(3)+' ms (min '+min.toFixed(3)+')');
- /* deriva de setInterval vs reloj */
  const start=performance.now();let ticks=0;
  const iv=setInterval(()=>{ticks++;if(ticks>=25){clearInterval(iv);
   const real=performance.now()-start,ideal=25*25;
@@ -1363,11 +1317,9 @@ function runBenchmark(){
  }},25);
 }
 
-/* ============================ PWA ============================ */
 const pwa={deferred:null};
 function initPWA(){
  try{
-  /* manifiesto generado localmente (sin CDN) */
   const iconCv=document.createElement('canvas');iconCv.width=iconCv.height=192;
   const g=iconCv.getContext('2d');
   g.fillStyle='#04060a';g.fillRect(0,0,192,192);
@@ -1376,11 +1328,9 @@ function initPWA(){
   const manifest={name:'NEXUS GROOVE STATION',short_name:'NEXUS GS',start_url:'.',display:'standalone',
    background_color:'#04060a',theme_color:'#04060a',icons:[{src:iconCv.toDataURL('image/png'),sizes:'192x192',type:'image/png'}]};
   const link=document.createElement('link');link.rel='manifest';
-  /* data: URI en vez de ObjectURL: no hay que revocarlo y no queda fuga por carga. */
   link.href='data:application/manifest+json;charset=utf-8,'+encodeURIComponent(JSON.stringify(manifest));
   document.head.appendChild(link);
  }catch(e){}
- /* detección / registro de service worker (archivo externo opcional) */
  const st=$('pwaStat');
  const upd=txt=>{st.textContent=txt;};
  if('serviceWorker'in navigator){
@@ -1393,7 +1343,6 @@ function initPWA(){
  window.addEventListener('online',updNet);window.addEventListener('offline',updNet);
 }
 
-/* ============================ PERSISTENCIA LOCAL ============================ */
 let saveT=null;
 function saveSoon(){
  clearTimeout(saveT);
@@ -1416,7 +1365,6 @@ function loadAutosave(){
  }catch(e){return false;}
 }
 
-/* ============================ MODO / VISTAS / DEMOS ============================ */
 function applyMode(){
  const beg=state.mode==='beg';
  document.body.classList.toggle('mode-beg',beg);
@@ -1457,7 +1405,6 @@ function rebuildAll(){
  engine.setMasterVolume(state.master.v,true);engine.setMasterPan(state.master.p,true);
 }
 
-/* ============================ ATAJOS DE TECLADO ============================ */
 const heldKeys=new Map();
 function wireShortcuts(){
  document.addEventListener('keydown',e=>{
@@ -1495,7 +1442,6 @@ function wireShortcuts(){
  });
 }
 
-/* ============================ CABLEADO DE CONTROLES ============================ */
 function wireUI(){
  document.querySelectorAll('#tabs button').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
  $('mBeg').addEventListener('click',()=>{state.mode='beg';applyMode();saveSoon();});
@@ -1533,7 +1479,6 @@ function wireUI(){
   const f=e.target.files[0];if(!f)return;
   applyProject(await f.text());e.target.value='';
  });
- /* reanudar audio en el primer gesto */
  document.addEventListener('pointerdown',()=>engine.resume(),{passive:true});
  window.addEventListener('mouseup',()=>{painting=false;});
  window.addEventListener('blur',()=>{if(engine.ready)engine.panic();heldKeys.clear();});
@@ -1541,7 +1486,6 @@ function wireUI(){
  window.addEventListener('beforeunload',()=>{try{const{samples,...rest}=state;localStorage.setItem('nexus-gs-autosave',JSON.stringify(rest));}catch(e){}});
 }
 
-/* ============================ INICIO ============================ */
 (async function init(){
  try{
   engine.init();
@@ -1560,7 +1504,7 @@ function wireUI(){
   await db.open();
   await loadSamplesFromIDB();
   if(had)toast('Sesión anterior restaurada','ok');
- }catch(e){/* IndexedDB opcional */}
+ }catch(e){}
  if('requestMIDIAccess'in navigator)$('midiList').innerHTML='<span class="hint">Pulsa «Buscar dispositivos MIDI» para activar MIDI.</span>';
  else $('midiList').innerHTML='<span class="hint">Web MIDI no está disponible en este navegador. Puedes usar el teclado en pantalla y el ratón sin problemas.</span>';
 })();
