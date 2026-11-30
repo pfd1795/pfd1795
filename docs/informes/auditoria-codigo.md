@@ -11,8 +11,8 @@ de las URLs de los iconos inyectados desde JavaScript. No se han aplicado correc
 
 - Conteos verificados contra los manifiestos y el sistema de archivos: 20 juegos publicados,
   42 artículos publicados con 42 versiones `index.en.html`, 11 herramientas publicadas y 5 `wip`.
-- El precache de `service-worker.js` contiene 210 URLs, las mismas 210 que publica
-  `.github/workflows/static.yml`; `CACHE_NAME` es `v59`.
+- El precache de `service-worker.js` contiene 211 URLs, las mismas 211 que publica
+  `.github/workflows/static.yml`; `CACHE_NAME` es `v62`.
 - No hay rutas relativas ausentes, IDs duplicados por página, claves de traducción huérfanas,
   `target="_blank"` en las grillas ni errores de sintaxis en los archivos JavaScript revisados.
 - Las 20 claves de récord de los juegos siguen el patrón `<slug>_best_v1`.

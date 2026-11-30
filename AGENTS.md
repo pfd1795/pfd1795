@@ -290,8 +290,8 @@ el propósito de un módulo, actualizar esta tabla como parte del cambio.
 
 | Archivo | Exporta | Responsabilidad |
 | --- | --- | --- |
-| `home.controller.js` | `default HomeController()` | Inicializa las grillas de la portada y el scrollspy dependiente. |
-| `fnHome.js` | `GridWorkExperience()`, `GridEducation()`, `GridProjects()`, `reloadHomeContent()` | Genera el HTML de cada grilla (cadenas tomadas de `translations.home[lang]` e `introSection`) y re-renderiza al cambiar de idioma, conservando la tarjeta de experiencia expandida. La expandida mantiene su columna y las demás se apilan en la contraria (`--works-collapsed`); tras un cambio de idioma se restaura por `work.id`, estable entre traducciones. |
+| `home.controller.js` | `default HomeController()` | Inicializa las grillas de la portada. |
+| `fnHome.js` | `GridWorkExperience()`, `GridEducation()`, `GridProjects()`, `reloadHomeContent(expandedPanelId = null)` | Genera el HTML de cada grilla (cadenas tomadas de `translations.home[lang]` e `introSection`) y re-renderiza al cambiar de idioma, conservando la tarjeta de experiencia expandida. La expandida mantiene su columna y las demás se apilan en la contraria (`--works-collapsed`); tras un cambio de idioma se restaura por `work.id`, estable entre traducciones. |
 
 **Controladores — `controllers/juegos/`**
 
@@ -339,7 +339,7 @@ Los controladores de idioma, modo, acento, fondo y escala también reaplican el 
 | Archivo | Exporta | Responsabilidad |
 | --- | --- | --- |
 | `assets.js` | `ICONS_URL` | URL absoluta de `assets/icons/` vía `import.meta.url`, válida en raíz y subcarpetas. |
-| `copyEmail.js` | `copyEmail()` | Copia el correo (fijado en el código) con `navigator.clipboard`. |
+| `copyEmail.js` | `copyEmail()` | Copia el correo (fijado en el código) con `navigator.clipboard`, con respaldo `execCommand` si falla o no está disponible. |
 | `dialog.js` | `ModalDialog()`, `InitModalDialog()` | Crea y conecta el `<dialog>` compartido (Configuración y educación), coloca el título `#modal-title` y `.modal-close` en la cabecera fija `.modal-dialog-header` y mantiene el estado de `<body>` con `.modal-open` / `.modal-closed`. |
 | `manifest.js` | `esc`, `getText`, `isValidSlug`, `filterValidItems` | Helpers compartidos por las tres grillas: escapado de texto, resolución ES/EN, validación de slug y filtrado de entradas válidas; `filterValidItems` acepta una etiqueta para el aviso de slug inválido. |
 | `storage.js` | getters/setters por clave + `STORAGE_KEY_*` | Acceso seguro a `localStorage` con valores por defecto y captura de errores. |
@@ -359,7 +359,8 @@ Los controladores de idioma, modo, acento, fondo y escala también reaplican el 
 Las tres grillas de sección usan el **mismo esquema de manifiesto**: una clave raíz
 `version` (formato) y un array `items`; en `pages/my-studies/` y `pages/my-programs/` hay además
 un array `categories` (`id` + `label {es}`) que ordena y agrupa las tarjetas. Cada
-entrada lleva `slug` (kebab-case, validado con un patrón), `title`, `description`,
+entrada lleva `slug` (validado con `/^[a-z0-9-]+$/`, más laxo que kebab-case
+estricto), `title`, `description`,
 `status: "published" \| "wip"` y campos propios de la sección (`cover`/`year`/`genre`/`updatedAt` en
 juegos; `keywords`/`category` en artículos y herramientas; `icon`/`technologies` en
 herramientas). En juegos solo aparecen las entradas `published` con slug válido; en
@@ -387,13 +388,13 @@ en `utils/storage.js` y en `theme-init.js` (único script de pre-pintado).
 | `gradient-direction` | una de `GRADIENT_DIRECTIONS` | `fnBackgroundTheme` | `theme-init.js` | `topToBottom` |
 | `psychedelic-speed` | `lento` \| `normal` \| `rapido` | `fnBackgroundTheme` | `theme-init.js` | `normal` |
 | `font-scale` | `0.85` \| `1` \| `1.15` | `fnFontScale` | `theme-init.js` | `1` |
-| `language` | `es` \| `en` | `fnChangeLanguage` | `fnChangeLanguage`, `translations.config.js` | `es` |
+| `language` | `es` \| `en` | `fnChangeLanguage` | `fnChangeLanguage`, `settings.controller.js` | `es` |
 | `<slug>_best_v1` | número u objeto JSON (récord del juego; algunos juegos guardan `{record, bestLevel}` o un mapa por canción) | cada juego en `pages/my-games/<slug>/` | el propio juego | — (propio de cada juego) |
 
 Los juegos que antes usaban otra clave migran la clave antigua automáticamente (copian el valor
 a la clave `<slug>_best_v1` y borran la antigua la primera vez que se abre el juego). El mapa
-completo de claves actuales y antiguas está en `pages/my-games/README.md` (sección "Canon visual
-retro-arcade"). Además del récord, algunos juegos guardan preferencias propias con el patrón
+completo de claves actuales y antiguas está en `pages/my-games/README.md` (sección "Claves de
+récord"). Además del récord, algunos juegos guardan preferencias propias con el patrón
 `<slug>_…_v1` (p. ej. `neon-snake_settings_v1` o `neon-maze_sfx_v1`): son claves privadas de cada
 juego, documentadas en `pages/my-games/README.md`, y no deben borrarse al limpiar el inventario.
 
@@ -432,7 +433,7 @@ element?.addEventListener('click', () => {
 - **Nesting**: Permitido (CSS moderno nativo)
 - **Comentarios**: ninguno; los heredados se retiran al modificar el archivo, según la regla global «Prohibido escribir comentarios en el código».
 - **Unidades**: `rem` para texto, `em` para componentes, `px` para breakpoints
-- **Responsive**: Mobile-first con `@media (min-width: 768px)`. Se admiten excepciones puntuales con `@media (max-width: 767px)` cuando son complementarias de un bloque `min-width` ya existente (p. ej. `base.css`, `portada.css`, `mis-estudios.css`); no sustituyen al enfoque mobile-first.
+- **Responsive**: Mobile-first con `@media (min-width: 768px)`. Se admiten excepciones puntuales con `@media (max-width: 767px)` cuando son complementarias de un bloque `min-width` ya existente (p. ej. `base.css`, `portada.css`); no sustituyen al enfoque mobile-first.
 
 ```css
 .my-component {
@@ -452,7 +453,7 @@ element?.addEventListener('click', () => {
 ### HTML
 
 - **Comillas**: Dobles para atributos (`"value"`)
-- **Idioma**: Atributo `lang="es"` en `<html>`
+- **Idioma**: Atributo `lang="es"` en `<html>` (salvo en los `index.en.html`, que usan `lang="en"`)
 - **Accesibilidad**: Alt text en imágenes, atributos `title` en links
 - **Scripts**: Usar `defer type="module"`, salvo `scripts/theme-init.js`, que es un script clásico síncrono a propósito para aplicar el tema antes del primer pintado
 - **SEO**: Meta tags descripción y keywords incluidos en portada, grillas y artículos; en los artículos, `keywords` se toma del campo `keywords` de `articulos.json` y se replica en `index.html` e `index.en.html`. Se exceptúan las páginas autocontenidas de juegos y herramientas (incluida `pages/my-programs/dj/index.html`).
@@ -489,16 +490,16 @@ documentado en `pages/my-games/README.md` (sección "Dimensionado del canvas").
 documentada; no trasladar ese valor a juegos nuevos. Las tarjetas muestran una sola
 portada por juego desde el campo `cover` del manifiesto.
 - **Rutas de assets**: los iconos que se inyectan desde JS (modal de Configuración y modo) se resuelven con `utils/assets.js` (`import.meta.url` → `assets/icons/`), para que funcionen tanto desde la raíz (`index.html`) como desde subcarpetas (`pages/my-studies/` y `pages/my-games/`).
-- **Configuración**: el modal (`.modal-dialog`) se rellena desde `controllers/settings/settings.controller.js`; los controles de idioma/tamaño de fuente/modo/color/fondo/dirección y velocidad usan **delegación de eventos sobre `document`**, por lo que siguen funcionando aunque el contenido se genere dinámicamente en cada apertura. Las filas de "Color del Tema", "Tema de fondo" y "Dirección del degradado" muestran la etiqueta y sus botones en la misma línea, los tres con `repeat(3, 1fr)`: seis acentos en dos filas, diez fondos en cuatro (la última con una sola opción) y siete direcciones en tres (3/3/1). Las filas de "Dirección del degradado" y "Velocidad" son condicionales: se muestran/ocultan con `.is-hidden` según el tema de fondo elegido (dirección para temas con degradado; velocidad solo para `multicolor`). La lógica de aplicación vive en `controllers/sidebar/fnBackgroundTheme.js` (fondo, dirección y velocidad) y `fnFontScale.js`; los datos están centralizados en `utils/themeBackgrounds.js`. `applyTranslations()` (en `fnChangeLanguage.js`) actualiza el texto de `[data-lang]` y el `title`/`aria-label` de `[data-i18n-title]`/`[data-i18n-aria-label]`, de modo que los controles dinámicos cambian de idioma sin reabrir el modal.
+- **Configuración**: el modal (`.modal-dialog`) se rellena desde `controllers/settings/settings.controller.js`; los controles de idioma/tamaño de fuente/modo/color/fondo/dirección y velocidad usan **delegación de eventos sobre `document`**, por lo que siguen funcionando aunque el contenido se genere dinámicamente en cada apertura. Las filas de "Color del Tema", "Tema de fondo" y "Dirección del degradado" muestran la etiqueta y sus botones en la misma línea, los tres con `repeat(3, 1fr)` como override de las reglas base (`repeat(6, 1fr)` para acentos y `repeat(5, 1fr)` para fondos): seis acentos en dos filas, diez fondos en cuatro (la última con una sola opción) y siete direcciones en tres (3/3/1). Las filas de "Dirección del degradado" y "Velocidad" son condicionales: se muestran/ocultan con `.is-hidden` según el tema de fondo elegido (dirección para temas con degradado; velocidad solo para `multicolor`). La lógica de aplicación vive en `controllers/sidebar/fnBackgroundTheme.js` (fondo, dirección y velocidad) y `fnFontScale.js`; los datos están centralizados en `utils/themeBackgrounds.js`. `applyTranslations()` (en `fnChangeLanguage.js`) actualiza el texto de `[data-lang]` y el `title`/`aria-label` de `[data-i18n-title]`/`[data-i18n-aria-label]`, de modo que los controles dinámicos cambian de idioma sin reabrir el modal.
 - **Pre-pintado del tema**: para evitar el parpadeo, el modo, el acento, el fondo y el tamaño de fuente se aplican antes del primer pintado. **Todas las páginas del portafolio y de sus secciones** (portada, `pages/my-games/`, `pages/my-studies/`, `pages/my-programs/` y los artículos/herramientas con chrome compartido) usan el mismo `scripts/theme-init.js` (script clásico síncrono en `<head>`, con la profundidad de ruta que corresponda: `../../scripts/` o `../../../scripts/`). **Se exceptúan los juegos de `pages/my-games/<slug>/` y `pages/my-programs/dj/index.html`**, autocontenidos, que gestionan su propio tema. Lee las mismas claves de `localStorage` que `utils/storage.js` (`theme-mode`, `theme-color-value`, `theme-background`, `gradient-direction`, `psychedelic-speed`, `font-scale`).
-- **PWA (instalable/offline)**: `manifest.json` y `service-worker.js` en la raíz; iconos en `assets/icons/icon-192.png` e `icon-512.png` (más `icon.svg` como fuente). `manifest.json` declara `id: "./"` (raíz de la subruta) para fijar la identidad de la app aunque cambie `start_url`, que sigue siendo `./index.html`. `main.js` registra el SW con URL derivada de `import.meta.url`; las páginas de juego lo registran con un script inline. El SW precachea el sitio publicado (lista en `service-worker.js`; incluye las versiones en inglés de los artículos publicados, y la plantilla de juegos no se publica) y usa network-first para navegaciones y stale-while-revalidate para assets. Al publicar cambios, subir `CACHE_NAME` (`v2`, …) para forzar el refresco. Mantener las rutas relativas al desplegar en subruta. El `<meta name="theme-color">` de las páginas con chrome compartido y el `theme_color` de `manifest.json` se mantienen fijos en `#191a1b` como color del cromo del navegador: no siguen al acento ni al modo activo, para no duplicar estado de tema ni arriesgar un parpadeo antes del pre-pintado.
+- **PWA (instalable/offline)**: `manifest.json` y `service-worker.js` en la raíz; iconos en `assets/icons/icon-192.png` e `icon-512.png` (más `icon.svg` como fuente). `manifest.json` declara `id: "./"` (raíz de la subruta) para fijar la identidad de la app aunque cambie `start_url`, que sigue siendo `./index.html`. `main.js` registra el SW con URL derivada de `import.meta.url`; las páginas de juego lo registran con un script inline. El SW precachea el sitio publicado (lista en `service-worker.js`; incluye las versiones en inglés de los artículos publicados, y la plantilla de juegos no se publica) y usa network-first para navegaciones y stale-while-revalidate para assets. Al publicar cambios, subir `CACHE_NAME` (actualmente `pwa-cache-v62`) para forzar el refresco. Mantener las rutas relativas al desplegar en subruta. El `<meta name="theme-color">` de la portada y las tres grillas, y el `theme_color` de `manifest.json`, se mantienen fijos en `#191a1b` como color del cromo del navegador: no siguen al acento ni al modo activo, para no duplicar estado de tema ni arriesgar un parpadeo antes del pre-pintado.
 
 ### CSS
 
 - **Sistema de diseño**: tokens definidos en la sección `:root` de `stylesheets/base.css` — neutros (`--n100…--n900`, `--dn100…--dn900`), superficies (`--color-background`, `--color-surface`, `--color-border`), texto (`--color-text`, `--color-text-secondary`), acentos en trío (`--<color>-claro/-normal/-oscuro`), tipografía (`--text-*`, `--font-*`), radios, sombras (`--shadow-sm…--shadow-xl`) y bordes (`--border-thin/-normal/-thick`).
 - **Hojas CSS**: `stylesheets/base.css` contiene todo lo compartido (reset, variables, estilos globales, `.main-content`, modal, componentes, navbar y sidebar); `stylesheets/portada.css` añade lo específico de la portada, y cada sección es dueña de su hoja: `pages/my-games/juegos.css`, `pages/my-studies/mis-estudios.css` y `pages/my-programs/programas.css`. Cada HTML carga siempre `base.css` primero y después la hoja de su página, sin `@import`; un cambio compartido se hace una sola vez en `base.css`. El chrome compartido de las tres grillas también vive en `base.css`, dentro de `.main-content`: dimensionado de `.contenedor`/`.juegos-main`, `.encabezado` (con su variante móvil), `.categoria`, `.lista-estudios`/`.lista-programas` y la base de `.volver`. Las hojas de sección conservan solo tarjetas, tipografía/contentencia propios y los overrides de acento (`.enc-accent`, `.prog-accent`); no reintroducir esas reglas duplicadas.
 - **Alias de compatibilidad**: el único alias que queda definido y con uso real es
-  `--color-white` (→ `--n100`). Los tokens enumerados en este apartado no tienen referencias
+  `--color-white` (→ `--n100`). Los tokens enumerados en este apartado no están definidos ni usados
   (toda la familia `--color-blue/-dark/…` y los semánticos
   `--color-success/warning/error/info`, `--color-background-neutral`, `--color-border-light`,
   `--color-separator`); no usar en código nuevo y reflotar un alias solo al aparecer su primer uso real.
