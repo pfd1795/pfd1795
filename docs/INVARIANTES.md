@@ -21,8 +21,8 @@
 
 ## 3. CV PDF sin enlazar por decisión del desarrollador
 
-- **Decisión:** `assets/files/PabloDiazCV.pdf` (238 KB) se mantiene en el repositorio **sin enlazar**. Es material para reenlazar si se recupera el botón de descarga.
-- **Evidencia:** `docs/LIMITACIONES.md:44` y `assets/files/PabloDiazCV.pdf` (238116 bytes), sin referencias en HTML, JS ni CSS.
+- **Decisión:** `assets/files/Currículum Vitae - Pablo Facundo Diaz.pdf` (100218 bytes) se mantiene en el repositorio **sin enlazar**. Es material para reenlazar si se recupera el botón de descarga.
+- **Evidencia:** `docs/LIMITACIONES.md:44` y `assets/files/Currículum Vitae - Pablo Facundo Diaz.pdf` (100218 bytes), sin referencias en HTML, JS ni CSS.
 - **Señal anti-regresión:** no borrar el PDF; no añadir enlaces a él sin petición explícita.
 
 ## 4. Claves de récord `<slug>_best_v1` y migración
@@ -39,9 +39,9 @@
 
 ## 6. Canon visual retro-arcade y dimensionado de canvas
 
-- **Decisión:** todos los juegos comparten paleta neón oscura, modal `<dialog id="options">`, overlay `.scanlines` y marco máximo de 900×900 px CSS (`--game-max`/`--game-chrome`, buffer nítido vía `renderScale`).
-- **Evidencia:** `pages/my-games/AGENTS.md:24-34`; `AGENTS.md:482-488` (dimensionado del escenario).
-- **Señal anti-regresión:** un juego nuevo copia el chrome; no introduce paletas ni modales propios ni cambia la resolución lógica para achicar/agrandar el marco.
+- **Decisión:** todos los juegos comparten paleta neón oscura, modal `<dialog id="options">`, overlay `.scanlines` y marco máximo de 900×900 px CSS (`--game-max`/`--game-chrome`, buffer nítido vía `renderScale`). `neon-card-match` y `neon-dodge-arena` son la excepción documentada con `--game-max: 560px`.
+- **Evidencia:** `pages/my-games/AGENTS.md:35-39`; `AGENTS.md:483-490` (dimensionado del escenario y excepción).
+- **Señal anti-regresión:** un juego nuevo copia el chrome; no introduce paletas ni modales propios ni cambia la resolución lógica para achicar/agrandar el marco. No trasladar el `--game-max: 560px` de la excepción a juegos nuevos ni eliminarlo de `neon-card-match` y `neon-dodge-arena`.
 
 ## 7. Claves de `localStorage` del sitio
 

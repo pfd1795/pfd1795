@@ -642,12 +642,14 @@ los datos de tu artículo:
      La tarjeta de la grilla se genera sola desde el manifiesto: no editar
      pages/my-studies/index.html.
 
-2.2) service-worker.js: añade "./pages/my-studies/SLUG/index.html" a PRECACHE_URLS
-     y sube CACHE_NAME un nivel respecto al valor actual de service-worker.js
+2.2) service-worker.js: añade "./pages/my-studies/SLUG/index.html" a PRECACHE_URLS y,
+     si generaste `<slug>/index.en.html`, añade también "./pages/my-studies/SLUG/index.en.html";
+     sube CACHE_NAME un nivel respecto al valor actual de service-worker.js
      (`pwa-cache-vN`) para forzar el refresco del precache.
 
-2.3) Actualiza el número de artículos publicados en README.md y docs/LIMITACIONES.md; el listado
-     de temas está en pages/my-studies/AGENTS.md (no en el AGENTS.md de la raíz).
+2.3) Actualiza el número de artículos publicados en README.md, docs/LIMITACIONES.md y
+     pages/my-studies/AGENTS.md, que además contiene el listado de temas (no en el
+     AGENTS.md de la raíz).
 2.4) Añade el artículo nuevo al roster de «Artículos ya publicados» de este prompt
      con su título y su ruta `<slug>/index.html`.
 ```
