@@ -1,48 +1,14 @@
-/* ===== JUEGOS - Grilla y tarjetas (pages/my-games/) ===== */
-
-/* Requiere base.css. Se carga después de la base.
-   La grilla se genera desde data/juegos.json (manifiesto). */
-
-/* ===== 1. PÁGINA ===== */
 .juegos-main {
-  margin-inline: auto;
-  max-width: 64rem;
-  padding: var(--space-6) var(--space-4) var(--space-8);
-  width: 100%;
+  padding-block: var(--space-6) var(--space-8);
 }
 
-.encabezado {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  flex-wrap: wrap;
-  margin-bottom: var(--space-4);
-}
 .encabezado h1 {
-  flex: 1 1 auto;
   font-size: var(--text-h1);
   font-weight: var(--font-bold);
   letter-spacing: var(--tracking-tight);
   line-height: var(--leading-tight);
-  margin: 0;
-  min-width: 0;
-}
-.encabezado .buscador__campo {
-  flex: 0 1 360px;
-  min-width: 200px;
-}
-@media (max-width: 767px) {
-  .encabezado {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .encabezado .buscador__campo {
-    flex: 1 1 auto;
-    max-width: none;
-  }
 }
 
-/* ===== 2. GRILLA ===== */
 .juegos-grid {
   display: grid;
   gap: var(--space-5);
@@ -62,7 +28,6 @@
   text-align: center;
 }
 
-/* ===== 3. TARJETA ===== */
 .juego-card {
   background-color: var(--color-surface);
   border: var(--border-normal) solid var(--color-border);
@@ -132,7 +97,6 @@
   width: 100%;
 }
 
-/* Placeholder (sin portada) */
 .juego-card__portada--placeholder {
   background:
     repeating-linear-gradient(

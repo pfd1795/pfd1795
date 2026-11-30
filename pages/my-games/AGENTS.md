@@ -12,15 +12,19 @@ raíz (arquitectura general, estilo de código y convenciones) y la guía comple
   `scripts/buscador.js` compartido y las tarjetas se generan en `fnJuegos.js`
   desde el manifiesto. El encabezado usa `.encabezado` (título a la izquierda y
   buscador a la derecha en escritorio, apilados en móvil), igual que
-  `pages/my-studies/` y `pages/my-programs/`; la página no lleva texto introductorio.
+  `pages/my-studies/` y `pages/my-programs/`; su layout compartido se toma de
+  `stylesheets/base.css`. La página no lleva texto introductorio.
 - `_template/`: plantilla para juegos nuevos (no aparece en la grilla).
 - `<slug>/`: un juego por carpeta, autocontenido en un único `index.html` (+ `README-juego.md`).
+  Por ser autocontenidas, estas páginas no incluyen `<meta name="keywords">`; la convención SEO
+  del [`AGENTS.md` raíz](../../AGENTS.md#estilo-de-código) las exceptúa.
 
 ## Reglas para agentes
 
 1. **No editar el código de un juego** para adaptarlo al chrome del portafolio. Los juegos son
    estáticos y autocontenidos dentro de este repositorio: todo el código vive en
-   `<slug>/index.html`.
+   `<slug>/index.html`. Añadir texto de fallback dentro del `<canvas>` es accesibilidad, no
+   adaptación al chrome, y forma parte del canon.
 2. **Canon visual retro-arcade**: todos los juegos comparten el mismo aspecto (paleta neón oscura
    `#0d0221`/`#1a1033` + neones verde/rosa/cian/amarillo/violeta, tipografía `"Courier New"`,
    modal de opciones nativo `<dialog id="options">`, overlay `.scanlines` CRT, botones cian
@@ -32,6 +36,7 @@ raíz (arquitectura general, estilo de código y convenciones) y la guía comple
    `--game-max`/`--game-chrome` y buffer nítido vía `renderScale`), definido en
    [`README.md` (sección "Dimensionado del canvas")](./README.md#dimensionado-del-canvas-marco-común);
    un juego nuevo no cambia la resolución lógica para achicar o agrandar el marco.
+   `neon-card-match` y `neon-dodge-arena` son la excepción documentada con `--game-max: 560px`.
 3. **El `slug` es el identificador**: carpeta en kebab-case, entrada en el manifiesto y clave de
    récord `<slug>_best_v1` en `localStorage`. No renombrar slugs publicados sin actualizar los
    tres. Si un juego cambia de clave de récord, debe migrar la clave antigua automáticamente
@@ -78,3 +83,4 @@ Específico de esta carpeta, tras cualquier cambio:
    del README).
 7. El buscador filtra por título, descripción, tecnología y género y muestra/oculta
    `#sin-resultados`.
+8. Cada `<canvas>` conserva su `aria-label` y su texto de fallback visible en el DOM.

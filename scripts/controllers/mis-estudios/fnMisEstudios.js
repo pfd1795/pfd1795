@@ -1,47 +1,7 @@
-/* ==========================================================================
-   fnMisEstudios.js — genera la grilla de artículos de la enciclopedia desde
-   su manifiesto (pages/my-studies/data/articulos.json).
-
-   El esquema es el mismo que el de juegos.json y herramientas.json: raíz
-   con `version`, `categories` (id + label {es}) e `items` (slug, title,
-   description, keywords, category, status). Las URLs de los artículos no
-   van en el manifiesto: se construyen como `<slug>/index.html`.
-
-   El contenido del manifiesto es solo en español (regla de la sección), pero
-   la etiqueta de UI `comingSoon` se toma de `translations.page[lang]`. Solo se
-   muestran las entradas con slug válido; un error al editar el manifiesto no
-   rompe la página.
-   ========================================================================== */
-
 import data from '../../../pages/my-studies/data/articulos.json' with { type: 'json' };
 import translations from '../../lang/translations.json' with { type: 'json' };
 import { currentLanguage } from '../../lang/translations.config.js';
-
-const SLUG_PATTERN = /^[a-z0-9-]+$/;
-
-function getText(value, lang) {
-  if (typeof value === 'string') return value;
-
-  return value?.[lang] ?? value?.es ?? '';
-}
-
-/* Escapa el texto del manifiesto para inyectarlo como HTML o atributo. */
-function esc(texto) {
-  return String(texto).replace(/[&<>"']/g, (c) => (
-    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
-  ));
-}
-
-function filtrarItemsValidos() {
-  return (data.items ?? []).filter((item) => {
-    if (!SLUG_PATTERN.test(item.slug ?? '')) {
-      console.warn(`[mis-estudios] Slug inválido: "${item.slug}"`);
-      return false;
-    }
-
-    return true;
-  });
-}
+import { esc, getText, filterValidItems } from '../../utils/manifest.js';
 
 function Card(item, lang) {
   const title = getText(item.title, lang);
@@ -104,9 +64,13 @@ export function GridEstudios() {
   if (!grid) return;
 
   const lang = currentLanguage;
-  const items = filtrarItemsValidos();
+  const items = filterValidItems(data.items, '[mis-estudios]');
   const categorias = data.categories ?? [];
 
   grid.innerHTML = '';
   categorias.forEach((categoria) => grid.appendChild(Categoria(categoria, items, lang)));
+}
+
+export function reloadEstudiosContent() {
+  GridEstudios();
 }

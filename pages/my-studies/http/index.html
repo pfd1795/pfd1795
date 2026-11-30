@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>HTTP y navegador web — Estudios de informática</title>
   <meta name="description" content="HTTP y el navegador: ciclo completo de una página, caché, CORS, almacenamiento y DevTools.">
+  <meta name="keywords" content="http https cable cache etag cors origen almacenamiento localstorage cookies navegador devtools render dom cssom http2 http3 Ciclo de una página, render, caché, CORS, almacenamiento del cliente y DevTools.">
   <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
   <link rel="stylesheet" href="../../../stylesheets/base.css">
   <link rel="stylesheet" href="../mis-estudios.css">
@@ -91,22 +92,18 @@
           <figure class="diagrama" aria-labelledby="diagrama-ciclo-titulo">
             <figcaption id="diagrama-ciclo-titulo">Ciclo de una página: cliente, red y servidor.</figcaption>
             <svg viewBox="0 0 640 250" role="img" aria-labelledby="diagrama-ciclo-titulo">
-              <!-- navegador -->
               <rect class="caja-destacada" x="20" y="90" width="130" height="70" rx="8"></rect>
               <text class="texto" x="85" y="120" text-anchor="middle">Navegador</text>
               <text class="texto-secundario" x="85" y="140" text-anchor="middle">DOM · CSSOM · JS</text>
-              <!-- servidor -->
               <rect class="caja-destacada" x="490" y="90" width="130" height="70" rx="8"></rect>
               <text class="texto" x="555" y="120" text-anchor="middle">Servidor</text>
               <text class="texto-secundario" x="555" y="140" text-anchor="middle">HTTP · estáticos</text>
-              <!-- flechas -->
               <path class="flecha" d="M155 110 L485 110"></path>
               <polygon class="flecha" points="485,110 475,104 475,116"></polygon>
               <text class="texto-secundario" x="320" y="102" text-anchor="middle">GET / · cookies</text>
               <path class="flecha" d="M485 145 L155 145"></path>
               <polygon class="flecha" points="155,145 165,139 165,151"></polygon>
               <text class="texto-secundario" x="320" y="163" text-anchor="middle">200 · HTML</text>
-              <!-- pasos inferiores -->
               <rect class="caja" x="60" y="195" width="120" height="34" rx="6"></rect>
               <text class="texto-secundario" x="120" y="217" text-anchor="middle">1. DNS</text>
               <rect class="caja" x="260" y="195" width="120" height="34" rx="6"></rect>

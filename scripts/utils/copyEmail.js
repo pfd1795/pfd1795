@@ -21,6 +21,9 @@ function showNotification(message, isError = false) {
 }
 
 function fallbackCopy(text) {
+  const previousFocus = document.activeElement;
+  const selection = document.getSelection();
+  const previousRange = selection?.rangeCount ? selection.getRangeAt(0).cloneRange() : null;
   const area = document.createElement('textarea');
 
   area.value = text;
@@ -38,6 +41,12 @@ function fallbackCopy(text) {
     copied = false;
   } finally {
     document.body.removeChild(area);
+    previousFocus?.focus?.();
+
+    if (previousRange && selection) {
+      selection.removeAllRanges();
+      selection.addRange(previousRange);
+    }
   }
 
   return copied;

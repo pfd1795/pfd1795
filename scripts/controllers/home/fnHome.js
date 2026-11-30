@@ -15,9 +15,19 @@ export function GridWorkExperience(expandedPanelId = null) {
   container.classList.remove('grid-works--expanded');
   container.style.removeProperty('--works-collapsed');
 
+  const setPanelState = (card, isOpen) => {
+    const panel = card.querySelector('.card-work__details');
+
+    if (!panel) return;
+
+    panel.inert = !isOpen;
+    panel.setAttribute('aria-hidden', String(!isOpen));
+  };
+
   const collapseCard = (card) => {
     card.classList.remove('expanded');
     card.querySelector('.card-work__header')?.setAttribute('aria-expanded', 'false');
+    setPanelState(card, false);
   };
 
   /* Reparte las tarjetas en dos columnas cuando hay una abierta: la expandida
@@ -68,7 +78,7 @@ export function GridWorkExperience(expandedPanelId = null) {
         <span class="card-work__role">${work.role[lang]}</span>
       </button>
 
-      <div class="card-work__details" id="${panelId}">
+      <div class="card-work__details" id="${panelId}" inert aria-hidden="true">
         <div class="card-work__clip">
           <div class="card-work__body">
             <p><strong>${homeTexts.descriptionLabel}</strong> ${work.description[lang]}</p>
@@ -99,6 +109,7 @@ export function GridWorkExperience(expandedPanelId = null) {
       } else {
         article.classList.add('expanded');
         header.setAttribute('aria-expanded', 'true');
+        setPanelState(article, true);
         applyLayout(article);
       }
     });
@@ -108,6 +119,7 @@ export function GridWorkExperience(expandedPanelId = null) {
     if (expandedPanelId && panelId === expandedPanelId) {
       article.classList.add('expanded');
       header.setAttribute('aria-expanded', 'true');
+      setPanelState(article, true);
       restoredCard = article;
     }
   });

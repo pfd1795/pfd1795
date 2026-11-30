@@ -10,8 +10,9 @@ function OpenModalDialog() {
 
   if (!dialog.open) {
     dialog.showModal();
-    setModalState(true);
   }
+
+  setModalState(true);
 }
 
 function ensureModalHeader(dialog) {

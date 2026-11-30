@@ -1,19 +1,3 @@
-/* ===== BASE - Estilos compartidos (portada y enciclopedia) ===== */
-
-/* Se carga antes que las hojas de sección (portada.css, mis-estudios.css,
-   juegos.css y programas.css).
-   Índice:
-   1. Reset CSS
-   2. Variables de diseño (:root)
-   3. Estilos globales
-   4. Modal
-   5. Componentes
-   6. Navbar
-   7. Sidebar */
-
-/* ===== 1. RESET CSS ===== */
-/* Normalización y reset de estilos entre navegadores. */
-
 *,
 *::before,
 *::after {
@@ -181,30 +165,16 @@ code {
   display: none !important;
 }
 
-/* ===== 2. VARIABLES DE DISEÑO ===== */
-/* Tokens globales: color, tipografía, espaciado, radios, sombras y bordes. */
-
-/* Variables de runtime: las fija JavaScript y no deben eliminarse por no
-   aparecer usadas de forma estática:
-   --theme-color, --theme-color-soft, --page-*, --font-scale,
-   --bg-theme-*, --neutral-background-soft y --works-collapsed. */
 :root {
-  /* --- Alias de compatibilidad (no usar en código nuevo) --- */
-  /* Eliminado: los demás alias de compatibilidad. --color-white es el único
-     con usos reales; no reintroducir otro sin un consumo efectivo. */
+
   --color-white: var(--n100);
 
-  /* --- Acento activo (lo sobrescribe fnThemeColor.js) --- */
   --theme-color: hsl(210 75% 28%);
   --theme-color-soft: hsl(210 75% 70%);
   --theme-color-contrast: var(--color-white);
 
-  /* --- Acento adaptativo del footer (igual patrón que --enc-accent) --- */
-  /* En modo claro usa la variante oscura del acento y en modo oscuro la
-     variante clara, para que el texto acento siempre tenga contraste. */
   --footer-accent: var(--theme-color);
 
-  /* --- Escala tipográfica y de espaciado --- */
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
   --text-base: 1rem;
@@ -230,7 +200,6 @@ code {
   --space-20: 5em;
   --space-24: 6em;
 
-  /* --- Anchos de contenedor (escala reservada) --- */
   --size-xs: 20em;
   --size-sm: 24em;
   --size-md: 28em;
@@ -242,15 +211,13 @@ code {
   --size-5xl: 64em;
   --size-6xl: 72em;
   --size-7xl: 80em;
-  /* Los breakpoints no se pueden usar dentro de @media: se mantienen solo
-     como referencia de la escala responsive del sistema. */
+  
   --breakpoint-sm: 640px;
   --breakpoint-md: 768px;
   --breakpoint-lg: 1024px;
   --breakpoint-xl: 1280px;
   --breakpoint-2xl: 1536px;
 
-  /* --- Radios, capas y movimiento --- */
   --radius-sm: .25em;
   --radius-md: .5em;
   --radius-lg: .75em;
@@ -263,7 +230,6 @@ code {
   --transition-slow: 500ms;
   --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
 
-  /* --- Paleta de color --- */
   --n100: hsl(220 0% 100%);
   --n200: hsl(220 13% 95%);
   --n300: hsl(220 11% 90%);
@@ -307,7 +273,6 @@ code {
   --orange-normal: hsl(20 75% 45%);
   --orange-oscuro: hsl(20 75% 28%);
 
-  /* --- Fondo de página (runtime: fnBackgroundTheme.js) --- */
   --neutral-background-soft: var(--n200);
   --bg-theme-blue: var(--blue-normal);
   --bg-theme-red: var(--red-normal);
@@ -324,10 +289,8 @@ code {
   --page-background-repeat: no-repeat;
   --page-animation: none;
 
-  /* --- Escala de fuente global (runtime: fnFontScale.js) --- */
   --font-scale: 1;
 
-  /* --- Superficies, bordes y texto --- */
   --color-background: var(--n200);
   --color-surface: var(--n100);
   --color-surface-raised: var(--n100);
@@ -341,7 +304,6 @@ code {
   --modal-scrollbar-thumb: var(--n400);
   --modal-scrollbar-thumb-hover: var(--n500);
 
-  /* --- Tipografía semántica --- */
   --text-caption: 0.75rem;
   --text-body-sm: 0.875rem;
   --text-body: 1rem;
@@ -358,7 +320,6 @@ code {
   --tracking-normal: 0;
   --tracking-wide: 0.4px;
 
-  /* --- Layout y medidas --- */
   --space-gutter: 1rem;
   --space-container: 1.5rem;
   --space-section: 2rem;
@@ -406,9 +367,6 @@ html.has-page-theme:not(.dark) {
   --color-text-secondary: hsl(220 4% 28%);
   --color-text-disabled: hsl(220 5% 40%);
 }
-
-/* ===== 3. ESTILOS GLOBALES ===== */
-/* Layout principal y estructura global de la página. */
 
 @view-transition {
   navigation: auto;
@@ -459,9 +417,86 @@ html {
     color var(--transition-slow) var(--ease-in-out);
 }
 
-/* Contenedor de las subpáginas (enciclopedia y juegos). */
 .main-content {
   width: 100%;
+
+  .contenedor,
+  .juegos-main {
+    margin-inline: auto;
+    max-width: 64rem;
+    padding-inline: var(--space-4);
+    width: 100%;
+  }
+
+  .contenedor {
+    padding-block: var(--space-6);
+  }
+
+  .encabezado {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    margin-bottom: var(--space-4);
+
+    h1 {
+      flex: 1 1 auto;
+      margin: 0;
+      min-width: 0;
+    }
+
+    .buscador__campo {
+      flex: 0 1 360px;
+      min-width: 200px;
+    }
+  }
+
+  .categoria {
+    margin-block: var(--space-8) 0;
+
+    > h2 {
+      margin-top: 0;
+    }
+  }
+
+  .lista-estudios,
+  .lista-programas {
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    list-style: none;
+    margin: var(--space-4) 0 0;
+    padding: 0;
+  }
+
+  .volver {
+    margin-block: var(--space-4);
+
+    a {
+      background-color: transparent;
+      border-radius: var(--radius-md);
+      color: var(--color-text-secondary);
+      display: inline-block;
+      font-size: var(--text-sm);
+      font-weight: var(--font-medium);
+      padding: var(--space-2) var(--space-3);
+      text-decoration: none;
+      transition: color var(--transition-fast) var(--ease-in-out),
+        background-color var(--transition-fast) var(--ease-in-out);
+    }
+  }
+
+  @media (max-width: 767px) {
+    .encabezado {
+      align-items: stretch;
+      flex-direction: column;
+    }
+
+    .encabezado .buscador__campo {
+      flex: 1 1 auto;
+      max-width: none;
+    }
+  }
 }
 
 @keyframes page-rainbow {
@@ -656,8 +691,6 @@ html {
   }
 }
 
-/* ===== 4. MODAL ===== */
-/* Diálogo de configuración y modales de contenido. */
 body.modal-open {
   overflow-y: hidden;
 }
@@ -819,9 +852,7 @@ body.modal-closed {
   opacity: .8;
   width: 1.5em;
 }
-/* El modo se pre-pinta en <html> (theme-init.js), así que la regla
-   se escribe contra ese nodo: `body:not(.dark)` dejaría una ventana entre el
-   primer pintado y DOMContentLoaded donde el invert se activa en modo oscuro. */
+
 html:not(.dark) .modal-dialog .settings .settings-icon {
   filter: invert(1);
 }
@@ -877,7 +908,7 @@ html:not(.dark) .modal-dialog .settings .settings-icon {
     box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 2px var(--theme-color);
   }
 }
-/* Los swatches de fondo llevan un borde interior para distinguir los claros. */
+
 .modal-dialog .settings .theme-option {
   box-shadow: inset 0 0 0 1px var(--color-border);
 }
@@ -974,8 +1005,7 @@ html:not(.dark) .modal-dialog .settings .settings-icon {
     line-height: 1;
   }
 }
-/* Se oculta sin quitar del flujo para que las filas de dirección y velocidad
-   no provoquen un salto de layout al cambiar de tema de fondo. */
+
 .modal-dialog .settings .is-hidden {
   visibility: hidden;
 }
@@ -1049,8 +1079,6 @@ html:not(.dark) .modal-dialog .settings .settings-icon {
   outline-offset: var(--border-thick);
 }
 
-/* ===== 5. COMPONENTES ===== */
-/* Clases reutilizables de uso general. */
 .btn {
   align-items: center;
   background-color: var(--theme-color);
@@ -1158,8 +1186,7 @@ html:not(.dark) .modal-dialog .settings .settings-icon {
 html.dark .buscador__mensaje {
   border-left-color: var(--amber-claro);
 }
-/* ===== 6. NAVBAR ===== */
-/* Barra superior compartida. */
+
 .navbar {
   align-items: center;
   background-color: var(--color-surface);
@@ -1206,8 +1233,6 @@ html.dark .buscador__mensaje {
   }
 }
 
-/* ===== 7. SIDEBAR ===== */
-/* Menú lateral compartido (navegación, submenú y ajustes). */
 .sidebar-overlay {
   backdrop-filter: blur(.2em);
   background-color: var(--color-overlay-dark);
@@ -1399,4 +1424,3 @@ html.dark .buscador__mensaje {
     }
   }
 }
-

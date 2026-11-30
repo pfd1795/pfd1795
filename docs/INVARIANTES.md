@@ -35,7 +35,7 @@
 
 - **Decisión:** los juegos son estáticos y autocontenidos en `pages/my-games/<slug>/index.html`; no se editan para adaptarlos al chrome del portafolio.
 - **Evidencia:** `pages/my-games/AGENTS.md:21-23`.
-- **Señal anti-regresión:** no modificar el código de un juego para que encaje en el portafolio.
+- **Señal anti-regresión:** no modificar el código de un juego para que encaje en el portafolio; el texto de fallback del `<canvas>` es accesibilidad, no chrome (invariante 12).
 
 ## 6. Canon visual retro-arcade y dimensionado de canvas
 
@@ -69,3 +69,24 @@
 - **Por qué:** sin `id`, la identidad de la app instalada deriva de `start_url` y cambiaría si se decide apuntar a la raíz; fijarla en la raíz de la subruta mantiene una sola identidad y evita instalaciones duplicadas.
 - **Evidencia:** `manifest.json:4` (`id`), `:6` (`start_url`) y `:7` (`scope`); sección PWA de `AGENTS.md`.
 - **Señal anti-regresión:** no borrar `id` ni cambiarlo a `./index.html` sin decisión formal; mantenerlo relativo para que funcione en la subruta de GitHub Pages.
+
+## 11. Selector del icono de ajustes del modal
+
+- **Decisión:** la regla que invierte `.settings-icon` se escribe contra `html:not(.dark)`, no contra `body:not(.dark)`.
+- **Por qué:** el modo se pre-pinta en `<html>` (`scripts/theme-init.js`); con `body:not(.dark)` habría una ventana entre el primer pintado y `DOMContentLoaded` en la que el icono aparecería invertido en modo oscuro.
+- **Evidencia:** `stylesheets/base.css` (regla `html:not(.dark) .modal-dialog .settings .settings-icon`).
+- **Señal anti-regresión:** no cambiar el selector al `<body>` para «unificar» con el resto del modal.
+
+## 12. Texto de fallback dentro de los canvas
+
+- **Decisión:** los `<canvas>` estáticos de juegos, pizarra y DJ llevan texto hijo visible para cuando el navegador no soporta Canvas; los cinco visualizadores de DJ añaden `role="img"` y `aria-label`.
+- **Por qué:** es contenido alternativo y nombre accesible, no un comentario. La regla que prohíbe comentarios en el código no alcanza a este texto visible.
+- **Evidencia:** `pages/my-games/<slug>/index.html`, `pages/my-programs/pizarra-dibujo/index.html` y `pages/my-programs/dj/index.html`.
+- **Señal anti-regresión:** no vaciar los canvas «para limpiar código» ni quitar `role="img"`/`aria-label` a los visualizadores de DJ.
+
+## 13. Excepción SEO de las páginas autocontenidas
+
+- **Decisión:** las páginas de juegos y herramientas (`pages/my-games/<slug>/index.html` y `pages/my-programs/<slug>/index.html`, incluida `dj/index.html`) no incluyen `<meta name="keywords">`; sí lo incluyen la portada, las tres grillas y los artículos en ambas versiones.
+- **Por qué:** son autocontenidas; el manifiesto de juegos no tiene campo `keywords` y el de herramientas no se replica en cada herramienta para no duplicar estado.
+- **Evidencia:** `AGENTS.md` § "Estilo de Código" (convención SEO), `pages/my-games/AGENTS.md` y `pages/my-programs/AGENTS.md`.
+- **Señal anti-regresión:** no añadir `<meta name="keywords">` a esas páginas «por completar SEO»; sí mantenerlo en artículos ES/EN con el valor de `articulos.json`.

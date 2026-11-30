@@ -177,6 +177,7 @@ Notas:
 - [ ] La jugabilidad se renderiza en `<canvas>`; el DOM solo se usa para HUD, botones y modales.
 - [ ] El `<canvas>` tiene `aria-label` descriptivo (p. ej. "Tablero de ajedrez",
       "Escenario del juego de ritmo").
+- [ ] El `<canvas>` incluye texto de fallback visible si el navegador no soporta Canvas.
 - [ ] Incluye `<meta name="description">` con el nombre del juego y su género.
 - [ ] Incluye pantalla de inicio, estados de jugando, pausa, reanudar y Game Over.
 - [ ] Incluye botón **Opciones** con un modal (las opciones no implementadas se marcan como
@@ -245,9 +246,9 @@ cortos nuevos.
 
 El escenario comparte un mismo criterio de tamaño: un **marco máximo de 900×900 px CSS**, que
 respeta la proporción lógica de cada juego y renderiza el buffer a la resolución visible. La
-referencia es [`_template/index.html`](./_template/index.html); lo siguen neon-card-match,
-neon-dodge-arena, neon-dungeon-crawler, neon-maze, neon-racer, neon-rally, neon-platformer,
-neon-snake, neon-space-invaders, neon-tetris y neon-tower-defense.
+referencia es [`_template/index.html`](./_template/index.html); lo siguen
+neon-dungeon-crawler, neon-maze, neon-racer, neon-rally, neon-platformer, neon-snake,
+neon-space-invaders, neon-tetris y neon-tower-defense.
 
 - Variables en `:root` de cada juego:
   - `--game-max: 900px` — tope de ancho **y** de alto del marco.
@@ -288,6 +289,12 @@ Aunque es la referencia canónica de estilo, `neon-snake` conserva dos particula
 
 No trasladar estas dos particularidades a juegos nuevos: copiar `--game-chrome` y el `h1`
 visible de [`_template/index.html`](./_template/index.html).
+
+### Excepción de `neon-card-match` y `neon-dodge-arena`
+
+Ambos juegos conservan `--game-max: 560px` y `--game-chrome: 300px` en lugar del marco
+canónico de 900 px. No trasladar ese marco reducido a juegos nuevos: copiar el dimensionado
+de [`_template/index.html`](./_template/index.html).
 
 ### Modal de opciones
 

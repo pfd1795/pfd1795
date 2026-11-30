@@ -51,8 +51,10 @@ y aquí solo se conserva el override de acento `--enc-accent`.
    Configuración del portafolio.
 4. **Nombres heredados en español**: las clases de esta carpeta (`buscador__campo`,
    `estudio-card`, `categoria`, `tl-dr`) conservan español y BEM-like; no renombrar por
-   consistencia con `controllers/` (que usa inglés) ni sin motivo real. Los estilos locales
-   se rigen por `mis-estudios.css` y el acento adaptativo `--enc-accent`.
+   consistencia con `controllers/` (que usa inglés) ni sin motivo real. El chrome de la
+   grilla (contenedor, encabezado, categorías, listas y «Volver») se toma de `base.css`;
+   `mis-estudios.css` conserva los estilos propios de contenido y el acento adaptativo
+   `--enc-accent`.
 5. **Rutas relativas**: despliegue en subruta de GitHub Pages; ninguna ruta absoluta
    (`/images/…`, `/stylesheets/…`).
 6. **Buscador**: el `scripts/buscador.js` compartido opera solo si existe `#buscador`; esta
@@ -64,6 +66,8 @@ y aquí solo se conserva el override de acento `--enc-accent`.
 7. **Contenido educativo**: agregar un artículo es crear `<slug>/index.html`
    (kebab-case, sin prefijos redundantes), siguiendo la estructura de los existentes, y
    añadir su entrada a `data/articulos.json` (`status: "published"` solo si está probado).
+   `index.html` e `index.en.html` incluyen `<meta name="description">` y `<meta name="keywords">`
+   con el campo `keywords` del manifiesto.
    Los artículos cargan `../js/copiar.js`; la caja «En 5 puntos» (`.tl-dr`) es recomendable, no obligatoria
    (los artículos ya publicados sin ella se respetan), y —si
    ayudan— diagramas SVG inline con las clases de `mis-estudios.css` (`.diagrama`); nada de
@@ -98,7 +102,7 @@ Específico de esta carpeta, tras cualquier cambio:
 5. El buscador filtra por término y muestra/oculta `#sin-resultados`.
 6. En `<slug>/index.html` (e `index.en.html`): enlaces de vuelta correctos (`../../index.html`, `../../../index.html`),
    el submenú del sidebar apunta a las secciones de la portada con la profundidad de rutas
-   correcta y los enlaces entre artículos (`../<slug>/index.html` relativos entre ellos)
-   funcionan.
+   correcta y los enlaces entre artículos funcionan: `../<slug>/index.html` en ES y
+   `../<slug>/index.en.html` en EN cuando exista, conservando los fragmentos.
 7. El botón «Copiar» aparece sobre los bloques de código de cada artículo, copia el código
    sin la sangría del HTML y confirma con «Copiado» (o aviso si falla).

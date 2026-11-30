@@ -2,21 +2,7 @@ import gamesData from '../../../pages/my-games/data/juegos.json' with { type: 'j
 import translations from '../../lang/translations.json' with { type: 'json' };
 import { currentLanguage } from '../../lang/translations.config.js';
 import { ICONS_URL } from '../../utils/assets.js';
-
-const SLUG_PATTERN = /^[a-z0-9-]+$/;
-
-/* Escapa el texto del manifiesto para inyectarlo como HTML o atributo. */
-function esc(texto) {
-  return String(texto).replace(/[&<>"']/g, (c) => (
-    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
-  ));
-}
-
-function getText(value, lang) {
-  if (typeof value === 'string') return value;
-
-  return value?.[lang] ?? value?.es ?? '';
-}
+import { esc, getText, isValidSlug } from '../../utils/manifest.js';
 
 function genreKey(game) {
   const genre = game.genre;
@@ -24,11 +10,9 @@ function genreKey(game) {
   return typeof genre === 'string' ? genre : (genre?.es ?? '');
 }
 
-/* Solo se publican entradas con un slug seguro y estado "published". Así un
-   error al editar el manifiesto no rompe la página ni genera rutas extrañas. */
 function getPublishedGames() {
   return (gamesData.items ?? []).filter((game) => {
-    if (!SLUG_PATTERN.test(game.slug ?? '')) {
+    if (!isValidSlug(game.slug)) {
       console.warn(`[juegos] Slug inválido: "${game.slug}"`);
       return false;
     }

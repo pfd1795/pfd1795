@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Incident response and basic forensics — Computer science studies</title>
   <meta name="description" content="Incident response: preparation, detection, containment, eradication, recovery and lessons learned, with evidence handling, logs and playbooks.">
+  <meta name="keywords" content="respuesta a incidentes forense evidencia logs journalctl linea temporal contencion erradicacion recuperacion postmortem playbook nist csf severidad hashes Respuesta a incidentes y forense básico: del aviso a las lecciones aprendidas.">
   <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
   <link rel="stylesheet" href="../../../stylesheets/base.css">
   <link rel="stylesheet" href="../mis-estudios.css">
@@ -124,7 +125,7 @@
           <p>
             A playbook is not a legal document: it is a list of steps with clear decisions. For
             example: «if a deployment account makes odd commits → revoke token → force rotation →
-            review pipeline → open incident». <a href="../ci-cd/index.html">CI/CD</a> explains how
+            review pipeline → open incident». <a href="../ci-cd/index.en.html">CI/CD</a> explains how
             to limit those tokens.
           </p>
         </section>
@@ -190,7 +191,7 @@ sha256sum -c /tmp/incident/SHA256SUMS</code></pre>
             Then filter with judgement and note times in UTC. The most useful commands are
             <code>journalctl</code> for systemd services and <code>grep</code> over traditional
             logs. More tools in <a href="../terminal/index.en.html">Terminal</a> and
-            <a href="../linux-servidores/index.html">Linux and servers</a>.
+            <a href="../linux-servidores/index.en.html">Linux and servers</a>.
           </p>
           <pre><code>journalctl -u ssh --since '2026-01-20 00:00' --until '2026-01-21 00:00'
 grep -Ei 'accepted password|failed password|invalid user' /tmp/incident/auth.log
@@ -233,7 +234,7 @@ date -u +%FT%TZ</code></pre>
           </ul>
           <p>
             Recovery depends on the backups described in
-            <a href="../malware-ransomware/index.html">Malware and ransomware</a> and on the
+            <a href="../malware-ransomware/index.en.html">Malware and ransomware</a> and on the
             criterion for deciding what is trustworthy: a copy from before the first indicator
             with a verified hash.
           </p>
@@ -263,12 +264,12 @@ date -u +%FT%TZ</code></pre>
         <section id="ver-tambien" aria-labelledby="ver-tambien-titulo">
           <h2 id="ver-tambien-titulo">See also</h2>
           <ul class="ver-tambien">
-            <li><a href="../fundamentos-ciberseguridad/index.html">Cybersecurity fundamentals</a>: NIST CSF frameworks and defence in depth.</li>
-            <li><a href="../malware-ransomware/index.html">Malware and ransomware</a>: containment and 3-2-1 backups.</li>
+            <li><a href="../fundamentos-ciberseguridad/index.en.html">Cybersecurity fundamentals</a>: NIST CSF frameworks and defence in depth.</li>
+            <li><a href="../malware-ransomware/index.en.html">Malware and ransomware</a>: containment and 3-2-1 backups.</li>
             <li><a href="../antivirus-edr/index.en.html">From antivirus to EDR/XDR</a>: telemetry for investigation.</li>
-            <li><a href="../phishing-ingenieria-social/index.html">Phishing and social engineering</a>: early indicators and reporting.</li>
-            <li><a href="../linux-servidores/index.html">Linux and servers</a>: <code>journalctl</code>, users and SSH.</li>
-            <li><a href="../identidad-y-mfa/index.html">Identity, passwords and MFA</a>: revoking sessions and rotating credentials.</li>
+            <li><a href="../phishing-ingenieria-social/index.en.html">Phishing and social engineering</a>: early indicators and reporting.</li>
+            <li><a href="../linux-servidores/index.en.html">Linux and servers</a>: <code>journalctl</code>, users and SSH.</li>
+            <li><a href="../identidad-y-mfa/index.en.html">Identity, passwords and MFA</a>: revoking sessions and rotating credentials.</li>
           </ul>
         </section>
       </article>

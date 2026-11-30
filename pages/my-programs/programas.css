@@ -1,9 +1,3 @@
-/* ===== PROGRAMAS - Estilos específicos (pages/my-programs/) ===== */
-
-/* Requiere base.css. Se carga después de la base.
-   Contiene el acento adaptativo y los estilos propios de la sección Programas. */
-
-/* ===== Acento adaptativo ===== */
 :root {
   --prog-accent: var(--theme-color);
 }
@@ -11,21 +5,6 @@ html.dark {
   --prog-accent: var(--theme-color-soft);
 }
 
-.body-container {
-  grid-template-columns: minmax(0, 1fr);
-}
-.main-content {
-  width: 100%;
-}
-.contenedor {
-  width: 100%;
-  max-width: 64rem;
-  margin-inline: auto;
-  padding-inline: var(--space-4);
-}
-main {
-  padding-block: var(--space-6);
-}
 main h1, main h2, main h3 {
   line-height: var(--leading-tight);
   font-weight: var(--font-bold);
@@ -46,52 +25,11 @@ main p {
   color: var(--color-text);
 }
 
-/* ===== Encabezado + buscador ===== */
-.encabezado {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  flex-wrap: wrap;
-  margin-bottom: var(--space-4);
-}
-.encabezado h1 {
-  flex: 1 1 auto;
-  margin: 0;
-  min-width: 0;
-}
-.encabezado .buscador__campo {
-  flex: 0 1 360px;
-  min-width: 200px;
-}
-@media (max-width: 767px) {
-  .encabezado {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .encabezado .buscador__campo {
-    flex: 1 1 auto;
-    max-width: none;
-  }
-}
 .buscador__campo:focus-visible {
   border-color: var(--prog-accent);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--prog-accent) 20%, transparent);
 }
-/* ===== Categorías y grilla ===== */
-.categoria {
-  margin-block: var(--space-8) 0;
-}
-.categoria > h2 {
-  margin-top: 0;
-}
-.lista-programas {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
-  gap: var(--space-4);
-  margin: var(--space-4) 0 0;
-  padding: 0;
-  list-style: none;
-}
+
 .programa-card {
   display: flex;
   flex-direction: column;
@@ -150,20 +88,6 @@ main p {
   align-self: flex-start;
   margin-top: var(--space-1);
   text-decoration: none;
-}
-.volver {
-  margin-block: var(--space-4);
-}
-.volver a {
-  display: inline-block;
-  font-size: var(--text-sm);
-  font-weight: var(--font-medium);
-  color: var(--color-text-secondary);
-  text-decoration: none;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-md);
-  transition: color var(--transition-fast) var(--ease-in-out),
-    background-color var(--transition-fast) var(--ease-in-out);
 }
 .volver a:hover {
   color: var(--prog-accent);

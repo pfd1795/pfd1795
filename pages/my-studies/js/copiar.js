@@ -1,18 +1,6 @@
-/* ==========================================================================
-   copiar.js — botón «Copiar» en los bloques de código de los estudios.
-
-   Recorre los <pre><code> de la página, coloca un botón sobre cada uno y
-   copia su contenido con navigator.clipboard (con respaldo para navegadores
-   antiguos). Antes de copiar quita la sangría común del HTML para que el
-   texto copiado sea útil tal cual. Si la página no tiene bloques de código
-   no hace nada. No carga datos externos.
-   ========================================================================== */
-
 (function () {
   'use strict';
 
-  /* Los bloques llevan la sangría del HTML que los contiene; se computa la
-     línea menos indentada y se elimina de todas para copiar el código limpio. */
   function quitarSangria(texto) {
     var lineas = texto.replace(/\r\n/g, '\n').replace(/\s+$/, '').split('\n');
     var sangrias = lineas
@@ -41,7 +29,6 @@
     return Promise.resolve(copiarRespaldo(texto));
   }
 
-  /* Respaldo clásico para cuando navigator.clipboard no existe o falla. */
   function copiarRespaldo(texto) {
     var area = document.createElement('textarea');
     area.value = texto;
@@ -72,7 +59,7 @@
       boton.type = 'button';
       boton.className = 'btn-copiar';
       boton.textContent = 'Copiar';
-      /* Nombre accesible estable: el texto del aviso no cambia el del botón. */
+
       boton.setAttribute('aria-label', 'Copiar bloque de código ' + (indice + 1) + ' de ' + bloques.length);
 
       var aviso = document.createElement('span');

@@ -172,7 +172,7 @@ sección del índice:
 | Comandos y terminal | `cat-terminal` |
 | Control de versiones | `cat-versiones` |
 | Bases de datos | `cat-bd` |
-| Seguridad | `cat-seguridad` |
+| Seguridad y ciberseguridad | `cat-seguridad` |
 | Herramientas | `cat-herramientas` |
 
 ### Artículos ya publicados (roster)
@@ -375,9 +375,10 @@ En este orden, dentro de `<article class="estudio">`:
 
 ### Enlaces internos
 
-- Rutas relativas: `../css/index.html`, `../javascript/index.html#dom`.
-- «Ver también» solo con artículos del roster; el `href` es `../<slug>/index.html` y el
-  texto, el título del artículo.
+- Rutas relativas en la versión ES: `../css/index.html`, `../javascript/index.html#dom`.
+- «Ver también» solo con artículos del roster; en ES el `href` es `../<slug>/index.html` y en
+  `index.en.html` es `../<slug>/index.en.html` cuando el destino tiene traducción, con el mismo
+  fragmento. El texto es el título del artículo.
 
 ---
 

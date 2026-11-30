@@ -20,8 +20,13 @@ Reglas locales para agentes que trabajan en la sección Programas. Complementa e
   con tema y estilos propios (`dj.css`, `dj.js`); no carga el chrome compartido, usa su propio
   favicon inline y registra el service worker desde `dj.js`. No replicar esta excepción
   en herramientas nuevas. (Guía de creación en `docs/prompts/crear-programas-web.md`.)
+  Por ser autocontenidas, estas páginas no incluyen `<meta name="keywords">`; la convención SEO
+  del [`AGENTS.md` raíz](../../AGENTS.md#estilo-de-código) las exceptúa.
 - `data/herramientas.json`: manifiesto de la grilla (mismo esquema que `juegos.json`:
   `version` + `categories` + `items`; las entradas llevan `icon` y `technologies`).
+
+La pizarra de dibujo y los cinco visualizadores de DJ incluyen texto de fallback dentro de
+`<canvas>`; los de DJ llevan además `role="img"` y `aria-label` descriptivo.
 
 El pre-pintado del tema y el buscador son **compartidos**: `scripts/theme-init.js` y
 `scripts/buscador.js` (configurado por `data-attributes` del input `#buscador`); esta carpeta
@@ -47,8 +52,10 @@ no tiene copias propias.
    Configuración del portafolio.
 4. **Nombres heredados en español**: las clases de esta carpeta (`buscador__campo`,
    `programa-card`, `categoria`) conservan español y BEM-like; no renombrar por
-   consistencia con `controllers/` (que usa inglés) ni sin motivo real. Los estilos
-   locales se rigen por `programas.css` y el acento adaptativo `--prog-accent`.
+   consistencia con `controllers/` (que usa inglés) ni sin motivo real. El chrome de la
+   grilla (contenedor, encabezado, categorías, listas y «Volver») se toma de `base.css`;
+   `programas.css` conserva la tipografía básica de `main`, las tarjetas y el acento
+   adaptativo `--prog-accent`.
 5. **Rutas relativas**: despliegue en subruta de GitHub Pages; ninguna ruta absoluta
    (`/images/…`, `/stylesheets/…`).
 6. **Buscador**: el `scripts/buscador.js` compartido opera solo si existe
@@ -98,3 +105,5 @@ Específico de esta carpeta, tras cualquier cambio:
    (`Abrir`/`Open` y `Próximamente`/`Coming soon`); las etiquetas del manifiesto siguen en español.
 10. El buscador sigue filtrando por tecnología y categoría aunque esas etiquetas ya no se
    muestren en la tarjeta.
+11. La pizarra y los cinco visualizadores de DJ conservan el texto de fallback dentro de
+   `<canvas>`; los de DJ mantienen `role="img"` y `aria-label`.

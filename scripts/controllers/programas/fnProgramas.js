@@ -2,32 +2,7 @@ import data from '../../../pages/my-programs/data/herramientas.json' with { type
 import translations from '../../lang/translations.json' with { type: 'json' };
 import { currentLanguage } from '../../lang/translations.config.js';
 import { ICONS_URL } from '../../utils/assets.js';
-
-const SLUG_PATTERN = /^[a-z0-9-]+$/;
-
-function getText(value, lang) {
-  if (typeof value === 'string') return value;
-
-  return value?.[lang] ?? value?.es ?? '';
-}
-
-/* Escapa el texto del manifiesto para inyectarlo como HTML o atributo. */
-function esc(texto) {
-  return String(texto).replace(/[&<>"']/g, (c) => (
-    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
-  ));
-}
-
-function filtrarItemsValidos() {
-  return (data.items ?? []).filter((item) => {
-    if (!SLUG_PATTERN.test(item.slug ?? '')) {
-      console.warn(`[programas] Slug inválido: "${item.slug}"`);
-      return false;
-    }
-
-    return true;
-  });
-}
+import { esc, getText, filterValidItems } from '../../utils/manifest.js';
 
 function Card(item, lang, texts) {
   const title = getText(item.title, lang);
@@ -72,8 +47,6 @@ function Categoria(categoria, items, lang, texts) {
 
   const lista = section.querySelector('ul');
 
-  /* Cada tarjeta va envuelta en <li>: los hijos válidos de una lista son
-     siempre <li>, y el buscador (buscador.js) oculta/muestra por <li>. */
   items
     .filter((item) => item.category === categoria.id)
     .forEach((item) => {
@@ -93,7 +66,7 @@ export function GridProgramas() {
 
   const lang = currentLanguage;
   const texts = translations.page[lang] ?? translations.page.es;
-  const items = filtrarItemsValidos();
+  const items = filterValidItems(data.items, '[programas]');
   const categorias = data.categories ?? [];
 
   grid.innerHTML = '';

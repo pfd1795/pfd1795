@@ -4,6 +4,7 @@ import { getLanguage, setLanguage, STORAGE_KEY_LANGUAGE } from "../../utils/stor
 import { updateModeText } from "../../controllers/sidebar/fnThemeMode.js";
 import { reloadHomeContent } from "../../controllers/home/fnHome.js";
 import { reloadGamesContent } from "../../controllers/juegos/fnJuegos.js";
+import { reloadEstudiosContent } from "../../controllers/mis-estudios/fnMisEstudios.js";
 import { reloadProgramasContent } from "../../controllers/programas/fnProgramas.js";
 
 const VALID_LANGUAGES = ["es", "en"];
@@ -104,6 +105,7 @@ function changeLanguage(lang, { rerender = true, persist = true } = {}) {
 
     reloadHomeContent(expandedPanelId);
     reloadGamesContent();
+    reloadEstudiosContent();
     reloadProgramasContent();
   }
 

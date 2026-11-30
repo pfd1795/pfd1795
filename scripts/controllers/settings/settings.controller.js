@@ -11,14 +11,20 @@ import {
   getPsychedelicSpeed,
   getFontScale
 } from "../../utils/storage.js";
-import { THEME_COLORS } from "../../utils/themeColors.js";
+import { THEME_COLORS, getThemeColorDef } from "../../utils/themeColors.js";
 import {
   BACKGROUND_THEMES,
   GRADIENT_DIRECTIONS,
   PSYCHEDELIC_SPEEDS,
   FONT_SCALE_OPTIONS,
+  DEFAULT_BACKGROUND_THEME,
+  DEFAULT_GRADIENT_DIRECTION,
+  DEFAULT_PSYCHEDELIC_SPEED,
   themeSwatch,
-  getDirectionIcon
+  getDirectionIcon,
+  isBackgroundTheme,
+  isGradientDirection,
+  isPsychedelicSpeed
 } from "../../utils/themeBackgrounds.js";
 import { ICONS_URL } from "../../utils/assets.js";
 
@@ -74,12 +80,15 @@ function buildFontScaleOptions(lang, selectedScale) {
 function buildSettingsContent() {
   const lang = currentLanguage;
   const texts = translations.page[lang];
-  const savedLanguage = getLanguage();
+  const savedLanguage = getLanguage() === "en" ? "en" : "es";
   const savedMode = getThemeMode();
-  const savedColor = getThemeColor().color;
-  const savedTheme = getThemeBackground();
-  const savedDirection = getGradientDirection();
-  const savedSpeed = getPsychedelicSpeed();
+  const savedColor = getThemeColorDef(getThemeColor().color).color;
+  const rawTheme = getThemeBackground();
+  const savedTheme = isBackgroundTheme(rawTheme) ? rawTheme : DEFAULT_BACKGROUND_THEME;
+  const rawDirection = getGradientDirection();
+  const savedDirection = isGradientDirection(rawDirection) ? rawDirection : DEFAULT_GRADIENT_DIRECTION;
+  const rawSpeed = getPsychedelicSpeed();
+  const savedSpeed = isPsychedelicSpeed(rawSpeed) ? rawSpeed : DEFAULT_PSYCHEDELIC_SPEED;
   const savedFontScale = getFontScale();
 
   const showDirection = savedTheme !== "default" && savedTheme !== "multicolor";
