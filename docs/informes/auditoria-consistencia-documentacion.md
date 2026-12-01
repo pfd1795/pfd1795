@@ -1,3 +1,5 @@
+> Nota de verificación (estado actual): todos los hallazgos de este informe se re-verificaron contra el código actual y están resueltos. No hay tareas abiertas derivadas de este informe. Tracker: `docs/informes/trabajo-pendiente.md` (vacío).
+
 # Auditoría de consistencia interna de documentación
 
 Alcance: `AGENTS.md` (raíz y locales de `pages/my-games/`, `pages/my-studies/` y `pages/my-programs/`), `README.md`, `docs/README.md`, `docs/INVARIANTES.md`, `docs/LIMITACIONES.md` y `docs/prompts/*`. `docs/HUMANOS.md` se revisó solo para comprobar unicidad. Método: lectura directa, comprobación de enlaces Markdown relativos y anclas, recuento desde los manifiestos y el sistema de archivos, y búsqueda de historial, plazos, estimaciones, códigos de hallazgo y trackers paralelos. No se verifica la veracidad del comportamiento del código más allá de los conteos exigidos por el guion. No se consultó el historial de Git.

@@ -1,3 +1,5 @@
+> Nota de verificación (estado actual): todos los hallazgos de este informe se re-verificaron contra el código actual y están resueltos. No hay tareas abiertas derivadas de este informe. Tracker: `docs/informes/trabajo-pendiente.md` (vacío).
+
 # Auditoría del código del proyecto
 
 Alcance: HTML, CSS, JavaScript y manifiestos JSON del portafolio, incluidas las tres grillas,

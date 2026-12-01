@@ -1,3 +1,5 @@
+> Nota de verificación (estado actual): todas las conclusiones de este informe coinciden con el código actual. No hay divergencias abiertas. Tracker: `docs/informes/trabajo-pendiente.md` (vacío).
+
 # Verificación de la veracidad de la documentación contra el código
 
 ## Alcance y método
