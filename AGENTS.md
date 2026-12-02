@@ -18,7 +18,7 @@ Los agentes IA **no pueden** hacer commits, push, ni modificar el repositorio Gi
 
 ### ⏱️ Sin plazos ni estimaciones
 
-No hay fechas límite, días estimados ni urgencias. Trabajar al ritmo necesario.
+No hay fechas límite, días estimados ni urgencias. Tampoco hay entregas planificadas: cada agente trabaja a su ritmo y se prefiere una implementación bien hecha, verificada y documentada antes que la rapidez.
 
 ### 📚 Documentación exclusiva para agentes IA
 
@@ -51,7 +51,7 @@ Los agentes **no deben** ejecutar `git log`, `git show`, `git diff` ni ningún c
 
 ### 💬 Interacción con el usuario mediante menús
 
-En toda bifurcación, decisión, planificación, resolución o cierre de tarea, el agente **debe** usar la herramienta `question` con 2-4 opciones concretas cuando sea posible, en lugar de pedir texto libre. La opción recomendada va **primera** y lleva `(Recomendado)`. No imprimir el menú como texto plano ni depender de que el usuario escriba la opción. Al terminar una tarea o una planificación, preguntar si continuar o concluir, con opciones sugeridas, por ejemplo: `Siguiente tarea recomendada (Recomendado)`, `Otra tarea`, `Auditar/verificar`, `Concluir la sesión`. Si el usuario elige concluir, informar que la sesión puede cerrarse y no proponer más trabajo salvo nueva instrucción. Esta regla no sustituye el disparador `@AGENTS.md`: ese menú sigue siendo el único que se abre con la mención exacta.
+En toda bifurcación, decisión, planificación, resolución o cierre de tarea, el agente **debe** usar la herramienta `question` con 2-4 opciones concretas cuando sea posible, en lugar de pedir texto libre. La opción recomendada va **primera** y lleva `(Recomendado)`. No imprimir el menú como texto plano ni depender de que el usuario escriba la opción. Al terminar una tarea o una planificación, preguntar si continuar o concluir, con opciones sugeridas, por ejemplo: `Siguiente tarea recomendada (Recomendado)`, `Otra tarea`, `Auditar/verificar`, `Concluir la sesión`. El agente **puede sugerir concluir** en cualquier momento —también en tareas breves—, sin esperar a que la sesión sea larga o difícil. Cuando lo haga, deja primero documentado en el tracker único (`docs/informes/trabajo-pendiente.md`) qué tareas quedaron pendientes; si no quedan, no crear archivos ni notas. Un chat muy prolongado acumula contexto y aumenta el riesgo de olvidar decisiones, repetir trabajo o entrar en bucles, así que cerrar con el registro al día preserva la calidad. No dejar planes ni registros de cierre fuera del proyecto salvo petición explícita del usuario. Si el usuario elige concluir, informar que la sesión puede cerrarse y no proponer más trabajo salvo nueva instrucción. Esta regla no sustituye el disparador `@AGENTS.md`: ese menú sigue siendo el único que se abre con la mención exacta.
 
 ---
 
