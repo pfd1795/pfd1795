@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Linux and servers — Computer science studies</title>
+  <meta name="description" content="Linux server administration: file system, users and sudo, services with systemd, networking, SSH, scheduled tasks, updates and troubleshooting.">
+  <meta name="keywords" content="linux servidores administracion systemd journalctl ssh sudo usuarios permisos red cortafuegos cron paquetes diagnostico Gestiona un servidor Linux con criterio y seguridad.">
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="stylesheet" href="../../../stylesheets/base.css">
+  <link rel="stylesheet" href="../mis-estudios.css">
+  <script src="../../../scripts/theme-init.js"></script>
+  <script src="../../../scripts/main.js" defer type="module"></script>
+  <script src="../js/copiar.js" defer></script>
+  <link rel="manifest" href="../../../manifest.json" />
+  <link rel="apple-touch-icon" href="../../../assets/icons/icon-192.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+</head>
+<body id="HomePage" class="body-container">
+  <a class="saltar" href="#contenido" data-lang="skipToContent">Skip to content</a>
+
+  <nav class="navbar">
+    <a href="../../../index.html" class="logo-link" title="home" data-i18n-title="homeTitle">
+      <span class="navbar-name">Pablo Diaz</span>
+      <h2 data-lang="web-developer">Web Developer</h2>
+    </a>
+
+    <button type="button" class="btn" title="open menu" aria-expanded="false" aria-controls="sidebar" data-i18n-title="openMenu">
+      <span data-lang="menu">Menu</span>
+      <img src="../../../assets/icons/menu.svg" alt="" />
+    </button>
+  </nav>
+
+  <div class="main-content">
+    <main id="contenido" class="contenedor lectura">
+      <p class="volver"><a href="../index.html">← Back to index</a> · <a href="index.html">Versión en español</a></p>
+
+      <article class="estudio">
+        <header class="estudio__cabecera">
+          <p class="estudio__categoria">Tools</p>
+          <h1>Linux and servers</h1>
+          <p class="entrada">
+            A Linux server is a system designed to stay on for long periods, handle requests and do
+            so predictably. Administering it is less about memorising commands and more about knowing
+            which process is listening, which user runs it, where it writes its logs and what changed
+            just before something failed.
+          </p>
+        </header>
+
+        <aside class="tl-dr" aria-labelledby="tl-dr-titulo">
+          <h2 class="tl-dr__titulo" id="tl-dr-titulo">In 5 points</h2>
+          <ul>
+            <li>The kernel is the core of the system; a distribution adds a package manager, services and administration tools.</li>
+            <li>Working with the least privilege possible is the basic rule: your own user, <code>sudo</code> only when needed and direct root access over SSH disabled.</li>
+            <li><code>systemctl</code> controls services and <code>journalctl</code> reads their logs; <code>enable</code> and <code>start</code> are different actions.</li>
+            <li>Before blaming the application, check the network, disk, memory, permissions and system time.</li>
+            <li>Any change in production needs a clear idea of how to verify the result and how to roll it back.</li>
+          </ul>
+        </aside>
+
+        <nav class="tabla-contenido" aria-labelledby="toc-titulo">
+          <h2 id="toc-titulo">Contents</h2>
+          <ol>
+            <li><a href="#que-es">What it means to administer a server</a></li>
+            <li><a href="#archivos">File system and configuration</a></li>
+            <li><a href="#usuarios">Users, groups and sudo</a></li>
+            <li><a href="#servicios">Services with systemd</a></li>
+            <li><a href="#red">Networking and ports</a></li>
+            <li><a href="#ssh">Remote access with SSH</a></li>
+            <li><a href="#tareas">Scheduled tasks</a></li>
+            <li><a href="#paquetes">Packages and updates</a></li>
+            <li><a href="#diagnostico">Initial troubleshooting</a></li>
+            <li><a href="#errores-comunes">Common mistakes</a></li>
+            <li><a href="#referencia">Quick reference</a></li>
+            <li><a href="#ver-tambien">See also</a></li>
+          </ol>
+        </nav>
+
+        <section id="que-es" aria-labelledby="que-es-titulo">
+          <h2 id="que-es-titulo">What it means to administer a server</h2>
+          <p>
+            Linux is the <strong>kernel</strong> and a <strong>distribution</strong> is that kernel together
+            with libraries, a package manager, services and tools: Debian, Ubuntu, Fedora, Alpine
+            or Rocky, among others. A server usually runs without a graphical environment: everything
+            is done from the console, either locally or through a remote connection.
+          </p>
+          <p>
+            Administering it means keeping four things under control: who can get in, which processes
+            are running, what resources they consume and what happens when something changes. Most
+            incidents come down to one of those questions. That is why it is worth knowing the normal
+            state of the system before touching it: how many services there are, how much disk space
+            is used and what shows up in the logs on any given morning.
+          </p>
+          <p class="nota">
+            The terminal is the working tool, but this article is not a catalogue of commands. For
+            navigation, files, permissions and pipes, see
+            <a href="../terminal/index.en.html">Terminal and command line</a>; the focus here is on what
+            happens on a machine that provides a service to others.
+          </p>
+        </section>
+
+        <section id="archivos" aria-labelledby="archivos-titulo">
+          <h2 id="archivos-titulo">File system and configuration</h2>
+          <p>
+            Linux organises everything in a single tree that starts at <code>/</code>. Knowing what
+            lives in each directory prevents editing the wrong file and helps find a service's
+            configuration.
+          </p>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Path</th>
+                <th scope="col">Usual contents</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>/etc</code></td>
+                <td>System and service configuration.</td>
+              </tr>
+              <tr>
+                <td><code>/var/log</code></td>
+                <td>Application and system logs.</td>
+              </tr>
+              <tr>
+                <td><code>/home</code></td>
+                <td>Users' home directories.</td>
+              </tr>
+              <tr>
+                <td><code>/srv</code></td>
+                <td>Data served by the system itself.</td>
+              </tr>
+              <tr>
+                <td><code>/usr</code></td>
+                <td>Installed programs and libraries.</td>
+              </tr>
+              <tr>
+                <td><code>/proc</code></td>
+                <td>Kernel and process information, generated when read.</td>
+              </tr>
+            </tbody>
+          </table>
+          <pre><code>ls -la /etc/nginx
+cat /etc/os-release
+df -h
+find /var/log -maxdepth 1 -type f</code></pre>
+          <p>
+            Before modifying a configuration file it is worth making a copy and knowing how to
+            reload the service. Many configurations have their own check command, such as
+            <code>nginx -t</code>, which validates the file before applying it. Change, check and
+            reload is better than changing and restarting blindly.
+          </p>
+          <p class="aviso">
+            Files under <code>/proc</code> are not normal files: the kernel generates them when
+            they are read. They are not edited. If you need to change a kernel parameter, use the
+            interface provided for it and document the change.
+          </p>
+        </section>
+
+        <section id="usuarios" aria-labelledby="usuarios-titulo">
+          <h2 id="usuarios-titulo">Users, groups and sudo</h2>
+          <p>
+            Every process belongs to a user and a group. That identity decides which files it can
+            read or write and which actions it can perform. The <code>root</code> user has all
+            permissions; day-to-day work should be done with a regular user, elevating privileges
+            only for the specific command that needs them.
+          </p>
+          <pre><code>whoami
+id
+sudo -l
+passwd
+getent group sudo</code></pre>
+          <p>
+            <code>sudo</code> lets you run a command as another user, usually root, and leaves a
+            record in the logs. It is not the same as logging in as root: it keeps an audited
+            identity and limits the scope of each elevation. Everyone should have their own user,
+            so access can be revoked without affecting anyone else.
+          </p>
+          <p>
+            Local account data lives in <code>/etc/passwd</code> and password hashes in
+            <code>/etc/shadow</code>, with restricted permissions. Larger environments use central
+            directories, but the idea is the same: one identity per person or service and minimum
+            privileges.
+          </p>
+          <ul>
+            <li>Create dedicated users for services that do not need an interactive login.</li>
+            <li>Do not share passwords: use SSH keys and individual accounts.</li>
+            <li>Periodically review who belongs to groups with privileges.</li>
+            <li>Avoid <code>sudo</code> in scripts that do not need elevation; less scope means less risk.</li>
+          </ul>
+        </section>
+
+        <section id="servicios" aria-labelledby="servicios-titulo">
+          <h2 id="servicios-titulo">Services with systemd</h2>
+          <p>
+            In most current distributions, <code>systemd</code> is the system initialiser and
+            manages services through <em>units</em>. A unit describes which command starts, with
+            which user, under which conditions and what to do if it exits unexpectedly.
+          </p>
+          <pre><code>systemctl status nginx
+sudo systemctl start nginx
+sudo systemctl stop nginx
+sudo systemctl restart nginx
+sudo systemctl enable nginx
+systemctl is-enabled nginx</code></pre>
+          <p>
+            <code>start</code> starts the service now; <code>enable</code> makes it start on the next
+            reboot. They are independent decisions: an application may be running and not survive a
+            reboot, or be enabled and stopped. After changing a unit you have to reload systemd's
+            configuration with <code>sudo systemctl daemon-reload</code>.
+          </p>
+          <p>
+            Unit logs are queried with <code>journalctl</code>. Filtering by service and date is
+            the fastest way to relate a failure to a change.
+          </p>
+          <pre><code>journalctl -u nginx -f
+journalctl -u nginx --since '1 hour ago'
+journalctl -p err --since today
+systemctl list-units --type=service --state=failed</code></pre>
+          <p class="nota">
+            Not every service is a systemd unit. A manually launched process, a container or a
+            background task may escape <code>systemctl</code>. If a service does not appear there,
+            first find out how it is actually started.
+          </p>
+        </section>
+
+        <section id="red" aria-labelledby="red-titulo">
+          <h2 id="red-titulo">Networking and ports</h2>
+          <p>
+            A server offers services through ports. Knowing which interface each process listens
+            on and which firewall rules allow traffic prevents many wrong diagnoses: an application
+            can be perfectly started and still be unreachable from outside.
+          </p>
+          <pre><code>ip addr
+ip route
+ss -tulpn
+curl -I http://127.0.0.1:3000
+dig ejemplo.com</code></pre>
+          <p>
+            <code>ss -tulpn</code> lists listening ports and the associated process. It is the first
+            check when something «does not respond». If the process listens only on
+            <code>127.0.0.1</code>, external traffic will not reach it even if the firewall is open;
+            if it listens on <code>0.0.0.0</code>, check who can reach it.
+          </p>
+          <p>
+            The firewall is managed with tools such as <code>ufw</code> or
+            <code>firewalld</code>, depending on the distribution. Rule of thumb: allow the traffic
+            you need and nothing else.
+          </p>
+          <pre><code>sudo ufw status
+sudo ufw allow 22/tcp
+sudo ufw allow 80/tcp
+sudo ufw enable</code></pre>
+          <p>
+            Before opening a public port it is worth confirming that the service is behind TLS or
+            a proxy that terminates it. Ports, DNS and layers are explained in detail in
+            <a href="../redes/index.en.html">Networks</a> and secure certificate configuration in
+            <a href="../tls/index.en.html">TLS</a>.
+          </p>
+        </section>
+
+        <section id="ssh" aria-labelledby="ssh-titulo">
+          <h2 id="ssh-titulo">Remote access with SSH</h2>
+          <p>
+            SSH is the usual entry point to a server. It uses cryptography to authenticate and
+            encrypt the session, and supports passwords or keys. Keys are the preferred option:
+            they are harder to guess, can be revoked and allow automating access without storing
+            passwords.
+          </p>
+          <pre><code>ssh-keygen -t ed25519
+ssh-copy-id deploy@servidor
+ssh deploy@servidor</code></pre>
+          <p>
+            The public key is copied to the server and the private key stays on the client machine.
+            A <code>~/.ssh/config</code> file allows short names for servers and fixes the user,
+            port and key, so they do not have to be repeated on every connection.
+          </p>
+          <pre><code>Host produccion
+  HostName 203.0.113.10
+  User deploy
+  IdentityFile ~/.ssh/id_ed25519</code></pre>
+          <p>
+            The SSH daemon configuration normally lives in
+            <code>/etc/ssh/sshd_config</code>. Three common settings on an exposed server are
+            disabling password authentication, forbidding direct root access and limiting which
+            users or groups can log in. After changing them, validate the configuration and reload
+            the service, keeping an existing session open until you have confirmed that you can log
+            back in.
+          </p>
+          <pre><code>sudo sshd -t
+sudo systemctl reload ssh</code></pre>
+          <p class="aviso">
+            The service name may be <code>ssh</code> or <code>sshd</code> depending on the
+            distribution. Close the old session only after testing a new connection with the
+            applied configuration; otherwise you may lock yourself out.
+          </p>
+        </section>
+
+        <section id="tareas" aria-labelledby="tareas-titulo">
+          <h2 id="tareas-titulo">Scheduled tasks</h2>
+          <p>
+            Many maintenance operations repeat: backups, log rotation, temporary file cleanup or
+            health checks. <code>cron</code> is the classic mechanism and is still common; systemd
+            timers are the modern alternative when the task depends on a service or needs better
+            status tracking.
+          </p>
+          <pre><code>0 3 * * * /usr/local/bin/backup.sh
+*/15 * * * * /usr/local/bin/comprobar-salud.sh</code></pre>
+          <p>
+            The five fields of a cron line mean minute, hour, day of month, month and day of the
+            week. The first example runs at 03:00 every day; the second, every fifteen minutes.
+            The time is interpreted in the server's time zone, another detail worth checking when
+            a task «does not appear» when expected.
+          </p>
+          <pre><code>timedatectl
+crontab -l
+sudo systemctl list-timers</code></pre>
+          <p>
+            A scheduled task should be short, write to a log and warn on failure. If two runs can
+            overlap, you need a lock or a timer with <code>Persistent=true</code>. And if the task
+            modifies data, its design must include how to verify that it finished successfully.
+          </p>
+        </section>
+
+        <section id="paquetes" aria-labelledby="paquetes-titulo">
+          <h2 id="paquetes-titulo">Packages and updates</h2>
+          <p>
+            The package manager installs, updates and removes software consistently. On the Debian
+            family <code>apt</code> is used; on Fedora and Rocky, <code>dnf</code>. Keeping the
+            system up to date fixes vulnerabilities, but it can also change behaviour, so it is
+            planned in production.
+          </p>
+          <pre><code>sudo apt update
+sudo apt upgrade
+sudo apt install nginx
+apt list --upgradable</code></pre>
+          <p>
+            <code>update</code> refreshes the index of available packages; <code>upgrade</code>
+            installs the new versions. They are separate steps. For automatic updates you have to
+            decide what is installed without review and what requires intervention; security patches
+            are usually automated and major version changes are planned.
+          </p>
+          <p>
+            Before updating it is worth knowing whether there is a backup and how the service is
+            restarted. Afterwards, check the version, logs and basic tests. If the server is part
+            of a deployment, configuration should be in code and not only on the machine, so it can
+            be rebuilt. That is the same principle applied when building images in
+            <a href="../docker/index.en.html">Docker and containers</a>.
+          </p>
+        </section>
+
+        <section id="diagnostico" aria-labelledby="diagnostico-titulo">
+          <h2 id="diagnostico-titulo">Initial troubleshooting</h2>
+          <p>
+            When a server fails, resist the urge to reboot immediately: the current state is
+            evidence. Start by narrowing down the problem and collecting data in this order.
+          </p>
+          <ol>
+            <li><strong>What changed</strong>: a recent deployment, configuration, update or network change.</li>
+            <li><strong>Who is connected</strong>: <code>who</code> and <code>last</code> show sessions and previous logins.</li>
+            <li><strong>Resources</strong>: <code>uptime</code>, <code>free -h</code>, <code>df -h</code> and <code>top</code> rule out CPU, memory and a full disk.</li>
+            <li><strong>Services</strong>: <code>systemctl --failed</code> and <code>journalctl -p err</code> show what has broken.</li>
+            <li><strong>Network</strong>: <code>ss -tulpn</code> and <code>curl</code> check that the port is open and responding.</li>
+            <li><strong>Time</strong>: <code>timedatectl</code> explains expired certificates and tasks that do not trigger.</li>
+          </ol>
+          <pre><code>who
+last -n 10
+uptime
+free -h
+df -h
+systemctl --failed
+journalctl -p err --since '1 hour ago'</code></pre>
+          <p>
+            Note the values before intervening. If the disk is at 99%, deleting logs without
+            understanding why they grew can destroy the clue that explained the failure. After
+            applying a fix, run the same checks again and record what changed.
+          </p>
+          <p class="nota">
+            Troubleshooting is the same discipline applied to code: reproduce, observe, change one
+            thing and verify. Automated tests in
+            <a href="../testing/index.en.html">Automated testing</a> and pipelines in
+            <a href="../ci-cd/index.en.html">GitHub Actions and CI/CD</a> help many of these failures
+            be detected before they reach the server.
+          </p>
+        </section>
+
+        <section id="errores-comunes" aria-labelledby="errores-comunes-titulo">
+          <h2 id="errores-comunes-titulo">Common mistakes</h2>
+          <ul>
+            <li>Using <code>start</code> when you meant <code>enable</code>, then finding the service does not start after a reboot.</li>
+            <li>Editing a configuration file without a copy or a prior check.</li>
+            <li>Leaving shared root sessions instead of individual users with <code>sudo</code>.</li>
+            <li>Closing the SSH connection before checking that the new configuration allows you back in.</li>
+            <li>Looking only at the application process when the port, firewall or DNS is to blame.</li>
+            <li>Ignoring the time zone when interpreting logs and scheduled tasks.</li>
+            <li>Installing packages without version control in the configuration and being unable to rebuild the machine.</li>
+            <li>Rebooting before collecting logs and losing the cause of the failure.</li>
+          </ul>
+          <p class="aviso">
+            A change in production with no way to verify or undo it is not a fix, it is a gamble.
+            Decide beforehand what you will check and what the rollback plan will be.
+          </p>
+        </section>
+
+        <section id="referencia" aria-labelledby="referencia-titulo">
+          <h2 id="referencia-titulo">Quick reference</h2>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Concept</th>
+                <th scope="col">What it is for</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Distribution</td>
+                <td>Kernel plus tools, packages and system configuration.</td>
+              </tr>
+              <tr>
+                <td>Unit</td>
+                <td>Description of a service or resource for systemd.</td>
+              </tr>
+              <tr>
+                <td><code>systemctl</code></td>
+                <td>Start, stop, enable and inspect services.</td>
+              </tr>
+              <tr>
+                <td><code>journalctl</code></td>
+                <td>Query the system journal logs.</td>
+              </tr>
+              <tr>
+                <td><code>ss</code></td>
+                <td>View connections and listening ports.</td>
+              </tr>
+              <tr>
+                <td><code>sudo</code></td>
+                <td>Elevate privileges for a specific command.</td>
+              </tr>
+              <tr>
+                <td>cron</td>
+                <td>Run tasks periodically.</td>
+              </tr>
+              <tr>
+                <td>SSH</td>
+                <td>Encrypted remote access to the machine.</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="ver-tambien" aria-labelledby="ver-tambien-titulo">
+          <h2 id="ver-tambien-titulo">See also</h2>
+          <ul class="ver-tambien">
+            <li><a href="../terminal/index.en.html">Terminal and command line</a>: navigation, permissions and pipes from the shell.</li>
+            <li><a href="../sistemas-operativos/index.en.html">Operating systems</a>: processes, memory and the file system at a theoretical level.</li>
+            <li><a href="../redes/index.en.html">Networks</a>: addresses, ports, DNS and connectivity troubleshooting.</li>
+            <li><a href="../docker/index.en.html">Docker and containers</a>: the same system seen from process isolation.</li>
+            <li><a href="../ci-cd/index.en.html">GitHub Actions and CI/CD</a>: automating checks before publishing.</li>
+          </ul>
+        </section>
+      </article>
+
+      <p class="volver"><a href="../index.html">← Back to index</a> · <a href="index.html">Versión en español</a></p>
+    </main>
+  </div>
+
+  <div class="sidebar-overlay"></div>
+
+  <aside class="sidebar" id="sidebar" aria-label="Navigation menu" data-i18n-aria-label="menuAria">
+    <header class="sidebar-header">
+      <h2 data-lang="menu">Menu</h2>
+
+      <button type="button" class="btn btn-close" title="close menu" data-i18n-title="closeMenu">
+        <span data-lang="close">Close</span>
+        <img src="../../../assets/icons/close.svg" alt="" />
+      </button>
+    </header>
+
+    <nav class="sidebar-menu">
+      <div class="sidebar-item--group">
+        <a class="sidebar-item" href="../../../index.html#inicio">
+          <img src="../../../assets/icons/home.svg" alt="" />
+          <span data-lang="home">Home</span>
+        </a>
+
+        <button class="sidebar-expand" type="button" aria-expanded="false" aria-controls="sidebar-secciones"
+          title="show sections" aria-label="show sections" data-i18n-title="showSections" data-i18n-aria-label="showSections">
+          <img class="sidebar-chevron" src="../../../assets/icons/chevron_down.svg" alt="" />
+        </button>
+      </div>
+
+      <div class="sidebar-submenu" id="sidebar-secciones">
+        <a class="sidebar-item sidebar-subitem" href="../../../index.html#experiencia">
+          <img src="../../../assets/icons/docs.svg" alt="" />
+          <span data-lang="experienceTitle">Work Experience</span>
+        </a>
+
+        <a class="sidebar-item sidebar-subitem" href="../../../index.html#estudios">
+          <img src="../../../assets/icons/school.svg" alt="" />
+          <span data-lang="studiesTitle">Studies | Courses</span>
+        </a>
+
+        <a class="sidebar-item sidebar-subitem" href="../../../index.html#proyectos">
+          <img src="../../../assets/icons/code.svg" alt="" />
+          <span data-lang="projects">Projects</span>
+        </a>
+      </div>
+
+      <a class="sidebar-item active" href="../index.html" aria-current="page">
+        <img src="../../../assets/icons/menu_book.svg" alt="" />
+        <span data-lang="my-studies">My studies</span>
+      </a>
+
+      <a class="sidebar-item" href="../../my-games/index.html">
+        <img src="../../../assets/icons/gamepad.svg" alt="" />
+        <span data-lang="games">Games</span>
+      </a>
+      <a class="sidebar-item" href="../../my-programs/index.html">
+        <img src="../../../assets/icons/build.svg" alt="" />
+        <span data-lang="programs">Programs</span>
+      </a>
+    </nav>
+
+    <footer class="sidebar-footer">
+      <button type="button" class="btn btn-settings" title="Open settings" data-i18n-title="openSettings">
+        <span data-lang="settings">Settings</span>
+        <img src="../../../assets/icons/setting.svg" alt="" />
+      </button>
+    </footer>
+  </aside>
+
+  <dialog class="modal-dialog" aria-modal="true" aria-labelledby="modal-title">
+    <button type="button" class="btn modal-close" title="Close window (Esc)" aria-label="Close window" data-i18n-title="closeWindowHint" data-i18n-aria-label="closeWindow">&times;</button>
+    <div class="modal-dialog-body"></div>
+  </dialog>
+</body>
+
+</html>

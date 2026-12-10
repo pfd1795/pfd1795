@@ -1,0 +1,101 @@
+:root {
+  --prog-accent: var(--theme-color);
+}
+html.dark {
+  --prog-accent: var(--theme-color-soft);
+}
+
+main h1, main h2, main h3 {
+  line-height: var(--leading-tight);
+  font-weight: var(--font-bold);
+  color: var(--color-text);
+  margin: var(--space-8) 0 var(--space-3);
+}
+main h1 {
+  font-size: var(--text-h1);
+  margin-top: var(--space-4);
+}
+main h2 {
+  font-size: var(--text-h2);
+  padding-bottom: var(--space-2);
+  border-bottom: var(--border-normal) solid var(--color-border);
+}
+main p {
+  margin-block: var(--space-3);
+  color: var(--color-text);
+}
+
+.buscador__campo:focus-visible {
+  border-color: var(--prog-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--prog-accent) 20%, transparent);
+}
+
+.programa-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  height: 100%;
+  padding: var(--space-5);
+  background-color: var(--color-surface);
+  border: var(--border-normal) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow var(--transition-normal) var(--ease-in-out),
+    border-color var(--transition-normal) var(--ease-in-out),
+    transform var(--transition-normal) var(--ease-in-out);
+}
+.programa-card:hover {
+  border-color: var(--prog-accent);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+.programa-card__cabecera {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.programa-card__icono {
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+}
+.programa-card__titulo {
+  margin: 0;
+  font-size: var(--text-h4);
+  font-weight: var(--font-bold);
+  color: var(--color-text);
+}
+.programa-card__descripcion {
+  flex-grow: 1;
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  color: var(--color-text-secondary);
+}
+.programa-card__estado {
+  align-self: flex-start;
+  margin: var(--space-2) 0 0;
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: var(--font-medium);
+  font-style: italic;
+  color: var(--color-text-disabled);
+  background-color: var(--color-background);
+  border: var(--border-thin) solid var(--color-border);
+  border-radius: var(--radius-pill, var(--radius-sm));
+}
+.programa-card__abrir {
+  align-self: flex-start;
+  margin-top: var(--space-1);
+  text-decoration: none;
+}
+.volver a:hover {
+  color: var(--prog-accent);
+  background-color: var(--color-surface);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .programa-card {
+    transition: none;
+  }
+}

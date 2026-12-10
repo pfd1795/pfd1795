@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Identity, passwords and MFA — Computer science studies</title>
+  <meta name="description" content="Identity, passwords and MFA: authentication vs authorisation, password managers, TOTP, passkeys and WebAuthn, OAuth2 and OIDC, RBAC, least privilege and secure sessions.">
+  <meta name="keywords" content="identidad autenticacion autorizacion contrasenas gestor mfa totp passkeys webauthn oauth2 oidc jwt sesiones cookies rbac privilegio minimo Identidad, contraseñas y MFA: proteger accesos y permisos.">
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="stylesheet" href="../../../stylesheets/base.css">
+  <link rel="stylesheet" href="../mis-estudios.css">
+  <script src="../../../scripts/theme-init.js"></script>
+  <script src="../../../scripts/main.js" defer type="module"></script>
+  <script src="../js/copiar.js" defer></script>
+  <link rel="manifest" href="../../../manifest.json" />
+  <link rel="apple-touch-icon" href="../../../assets/icons/icon-192.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+</head>
+<body id="HomePage" class="body-container">
+  <a class="saltar" href="#contenido" data-lang="skipToContent">Skip to content</a>
+
+  <nav class="navbar">
+    <a href="../../../index.html" class="logo-link" title="home" data-i18n-title="homeTitle">
+      <span class="navbar-name">Pablo Diaz</span>
+      <h2 data-lang="web-developer">Web Developer</h2>
+    </a>
+
+    <button type="button" class="btn" title="open menu" aria-expanded="false" aria-controls="sidebar" data-i18n-title="openMenu">
+      <span data-lang="menu">Menu</span>
+      <img src="../../../assets/icons/menu.svg" alt="" />
+    </button>
+  </nav>
+
+  <div class="main-content">
+    <main id="contenido" class="contenedor lectura">
+      <p class="volver"><a href="../index.html">← Back to index</a> · <a href="index.html">Versión en español</a></p>
+
+      <article class="estudio">
+        <header class="estudio__cabecera">
+          <p class="estudio__categoria">Security and cybersecurity</p>
+          <h1>Identity, passwords and MFA</h1>
+          <p class="entrada">
+            Identity is the new perimeter: when there is no server of your own and no clear
+            network edge, what remains is knowing who you are and what you are allowed to do.
+            This article separates authenticating from authorising, reviews the available
+            factors and explains why a well-managed session matters as much as a strong password.
+          </p>
+        </header>
+
+        <aside class="tl-dr" aria-labelledby="tl-dr-titulo">
+          <h2 class="tl-dr__titulo" id="tl-dr-titulo">In 5 points</h2>
+          <ul>
+            <li><strong>Authentication</strong> proves who you are; <strong>authorisation</strong> decides what you can do.</li>
+            <li>A long, unique password kept in a manager beats a short, complicated one you reuse.</li>
+            <li>MFA greatly reduces risk, but not all factors resist phishing: SMS is the weakest.</li>
+            <li><strong>Passkeys/WebAuthn</strong> are the most phishing-resistant factor today and also remove passwords.</li>
+            <li>OAuth2 and OIDC handle access between services; a session with poor expiry can undo them all.</li>
+          </ul>
+        </aside>
+
+        <nav class="tabla-contenido" aria-labelledby="toc-titulo">
+          <h2 id="toc-titulo">Contents</h2>
+          <ol>
+            <li><a href="#identidad-autenticacion-autorizacion">Three distinct concepts</a></li>
+            <li><a href="#contrasenas">Passwords and managers</a></li>
+            <li><a href="#almacenamiento">How passwords are stored</a></li>
+            <li><a href="#mfa">Authentication factors</a></li>
+            <li><a href="#passkeys">Passkeys and WebAuthn</a></li>
+            <li><a href="#oauth">OAuth2, OIDC and sessions</a></li>
+            <li><a href="#permisos">Permissions and least privilege</a></li>
+            <li><a href="#checklist">Quick checklist</a></li>
+            <li><a href="#ver-tambien">See also</a></li>
+          </ol>
+        </nav>
+
+        <section id="identidad-autenticacion-autorizacion" aria-labelledby="identidad-autenticacion-autorizacion-titulo">
+          <h2 id="identidad-autenticacion-autorizacion-titulo">Three distinct concepts</h2>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Concept</th>
+                <th scope="col">Question</th>
+                <th scope="col">Example</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Identification</td><td>Who do you say you are?</td><td>Entering your email or username.</td></tr>
+              <tr><td>Authentication</td><td>How do you prove it?</td><td>Password, MFA code, fingerprint, certificate.</td></tr>
+              <tr><td>Authorisation</td><td>What are you allowed to do?</td><td>Read a file, approve a payment, manage users.</td></tr>
+            </tbody>
+          </table>
+          <p>
+            Mixing them causes typical mistakes: checking identity once at sign-in and never
+            rechecking permissions for each sensitive action, or granting an administrator
+            role «just to test» and then forgetting it. Each phase needs its own control.
+          </p>
+        </section>
+
+        <section id="contrasenas" aria-labelledby="contrasenas-titulo">
+          <h2 id="contrasenas-titulo">Passwords and managers</h2>
+          <p>
+            Length and uniqueness matter more than symbols. A 20-character password generated
+            by a manager is hard to remember and impossible to reuse; a 10-character one with
+            creative substitutions is easy to forget and ends up being shared.
+          </p>
+          <ul>
+            <li>A different password for each service: if one leaks, the others remain intact.</li>
+            <li>Long passphrases for anything you must type by hand; randomly generated for the rest.</li>
+            <li>The manager syncs and warns when an address does not match the saved one: a useful signal against phishing.</li>
+            <li>The manager's master password should be memorable, long and protected with MFA.</li>
+          </ul>
+          <pre><code>openssl rand -base64 24
+pwgen -s 24 1</code></pre>
+          <p>
+            These commands generate local random strings to use as passwords or API keys.
+            There is no need to save them in a plain file: paste them straight into the
+            manager or the project's secrets system.
+          </p>
+          <p class="nota">
+            Changing passwords periodically without reason does not improve security much;
+            doing it <strong>after a breach</strong> or when leaving a position does. Forced
+            rotation tends to produce predictable variants.
+          </p>
+        </section>
+
+        <section id="almacenamiento" aria-labelledby="almacenamiento-titulo">
+          <h2 id="almacenamiento-titulo">How passwords are stored</h2>
+          <p>
+            In an application, the password is not stored: a slow salted hash is stored. A
+            fast hash such as SHA-256 allows billions of candidate guesses per second with a
+            GPU; that is why bcrypt, scrypt and argon2id exist.
+          </p>
+          <pre><code>import argon2
+
+hash_guardado = argon2.hash(contrasena)
+argon2.verify(hash_guardado, contrasena)</code></pre>
+          <p>
+            The salt is already included in the result and does not need to be requested from
+            the user. The details are in <a href="../criptografia/index.en.html">Cryptography basics</a>.
+            Never write the password to logs, error messages or recovery emails.
+          </p>
+        </section>
+
+        <section id="mfa" aria-labelledby="mfa-titulo">
+          <h2 id="mfa-titulo">Authentication factors</h2>
+          <p>
+            MFA combines something you know (password), something you have (phone, hardware
+            key) and something you are (biometrics). Two different factors are better than two
+            passwords.
+          </p>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Factor</th>
+                <th scope="col">Advantage</th>
+                <th scope="col">Drawback</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>SMS or call</td><td>Easy to enable anywhere.</td><td>Vulnerable to SIM swapping and phishing; avoid it if there is an alternative.</td></tr>
+              <tr><td>TOTP (authenticator app)</td><td>Local, expiring code; works without network.</td><td>Real-time phishing can ask for it; watch the URL.</td></tr>
+              <tr><td>Push notification</td><td>Convenient and fast.</td><td>MFA fatigue: the attacker keeps trying until someone approves.</td></tr>
+              <tr><td>Passkey / WebAuthn</td><td>Resists phishing and replaces the password.</td><td>The device and recovery must be managed.</td></tr>
+              <tr><td>Physical security key</td><td>Strongest factor; not exportable.</td><td>You have to carry it and keep a backup.</td></tr>
+              <tr><td>Biometrics</td><td>Fast and tied to the device.</td><td>It is local: on a server it does not replace a verifiable credential.</td></tr>
+            </tbody>
+          </table>
+          <p>
+            Always store recovery codes in a safe place. A second factor protects the account
+            but can lock you out if you lose your phone; availability is security too (see
+            <a href="../fundamentos-ciberseguridad/index.en.html">Cybersecurity fundamentals</a>).
+          </p>
+        </section>
+
+        <section id="passkeys" aria-labelledby="passkeys-titulo">
+          <h2 id="passkeys-titulo">Passkeys and WebAuthn</h2>
+          <p>
+            WebAuthn uses an asymmetric key pair. The service stores the public key; the
+            private key lives on your device and is never sent. During registration the
+            browser also checks the site's origin, so a fake page on another domain cannot
+            request a valid signature.
+          </p>
+          <ol>
+            <li>The site sends a random challenge and its origin identifier.</li>
+            <li>The device creates the key pair and signs the challenge with the private key.</li>
+            <li>The server verifies the signature with the public key and stores that public key for the user.</li>
+            <li>Every sign-in repeats the flow: new challenge, new signature, verification with the public key.</li>
+          </ol>
+          <pre><code>const credencial = await navigator.credentials.create({
+  publicKey: {
+    challenge: crypto.getRandomValues(new Uint8Array(32)),
+    rp: { name: 'Mi servicio' },
+    user: { id: new Uint8Array([1]), name: 'usuario', displayName: 'Usuario' },
+    pubKeyCredParams: [{ type: 'public-key', alg: -7 }]
+  }
+});</code></pre>
+          <p>
+            This is the same digital-signature principle explained in
+            <a href="../criptografia/index.en.html">Cryptography basics</a>, applied to identity.
+            That is why a passkey does not merely replace the password: it removes the shared
+            secret that could be stolen from the server.
+          </p>
+        </section>
+
+        <section id="oauth" aria-labelledby="oauth-titulo">
+          <h2 id="oauth-titulo">OAuth2, OIDC and sessions</h2>
+          <p>
+            OAuth2 is an <strong>authorisation</strong> framework: it lets an application access
+            a resource on your behalf without knowing your password. OpenID Connect (OIDC)
+            adds an <strong>authentication</strong> layer with an identity token. The general
+            model is in <a href="../apis/index.en.html">Client-server and APIs</a>.
+          </p>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Piece</th>
+                <th scope="col">What it is</th>
+                <th scope="col">Caution</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Access token</td><td>Short-lived credential for calling an API.</td><td>Avoid storing it in localStorage if possible; it expires quickly.</td></tr>
+              <tr><td>Refresh token</td><td>Allows obtaining another access token.</td><td>Rotate it and watch for reuse: it is the prize for an attacker.</td></tr>
+              <tr><td>ID token</td><td>Authentication proof in OIDC (JWT).</td><td>Verify signature, issuer, audience and expiry.</td></tr>
+              <tr><td>Session</td><td>User state on the server or in a cookie.</td><td>Expire, revoke and regenerate the identifier on sign-in.</td></tr>
+            </tbody>
+          </table>
+          <p>
+            Session cookies should carry <code>HttpOnly</code> (JavaScript cannot read them),
+            <code>Secure</code> (HTTPS only) and an appropriate <code>SameSite</code>. The
+            <code>SameSite=Lax</code> attribute reduces CSRF but does not replace anti-CSRF
+            tokens in sensitive operations; see
+            <a href="../seguridad-web/index.en.html">Web application security</a>.
+          </p>
+        </section>
+
+        <section id="permisos" aria-labelledby="permisos-titulo">
+          <h2 id="permisos-titulo">Permissions and least privilege</h2>
+          <p>
+            Granting the minimum permission needed for the shortest possible time limits the
+            damage of a compromised account. This applies to users, CI tokens, API keys and
+            containers.
+          </p>
+          <ul>
+            <li>Clear roles (RBAC): reader, editor, administrator; avoid «test superuser» roles.</li>
+            <li>Personal accounts for day-to-day use and separate administrative accounts.</li>
+            <li>Time-limited access with an expiry date for incidents or audits.</li>
+            <li>Explicit revocation when changing team or project.</li>
+            <li>Periodic review of who has access to what, with evidence in the pipeline.</li>
+          </ul>
+          <p>
+            On servers, the equivalent is not using <code>root</code> for everything; in
+            containers, running as an unprivileged user. Context in
+            <a href="../linux-servidores/index.en.html">Linux and servers</a> and
+            <a href="../docker/index.en.html">Docker and containers</a>.
+          </p>
+        </section>
+
+        <section id="checklist" aria-labelledby="checklist-titulo">
+          <h2 id="checklist-titulo">Quick checklist</h2>
+          <ul>
+            <li>Does every service have a unique, long password?</li>
+            <li>Is MFA enabled on email, manager, repository and deployment?</li>
+            <li>Are recovery codes saved and tested?</li>
+            <li>Have old sessions and tokens been revoked?</li>
+            <li>Are administrative permissions justified and expiring?</li>
+            <li>Do cookies carry <code>HttpOnly</code>, <code>Secure</code> and <code>SameSite</code>?</li>
+          </ul>
+          <p class="aviso">
+            A second factor does not fix a password shared with a colleague or an admin token
+            published in a repository. Identity is protected as a whole.
+          </p>
+        </section>
+
+        <section id="ver-tambien" aria-labelledby="ver-tambien-titulo">
+          <h2 id="ver-tambien-titulo">See also</h2>
+          <ul class="ver-tambien">
+            <li><a href="../criptografia/index.en.html">Cryptography basics</a>: password hashes, signatures and public keys.</li>
+            <li><a href="../apis/index.en.html">Client-server and APIs</a>: sessions, JWT and OAuth2 step by step.</li>
+            <li><a href="../phishing-ingenieria-social/index.en.html">Phishing and social engineering</a>: how credentials and codes are stolen.</li>
+            <li><a href="../seguridad-web/index.en.html">Web application security</a>: cookies, sessions and CSRF.</li>
+            <li><a href="../fundamentos-ciberseguridad/index.en.html">Cybersecurity fundamentals</a>: least privilege and defence in depth.</li>
+            <li><a href="../ci-cd/index.en.html">GitHub Actions and CI/CD</a>: secrets and permissions in pipelines.</li>
+          </ul>
+        </section>
+      </article>
+
+      <p class="volver"><a href="../index.html">← Back to index</a> · <a href="index.html">Versión en español</a></p>
+    </main>
+
+      </div>
+
+  <div class="sidebar-overlay"></div>
+
+  <aside class="sidebar" id="sidebar" aria-label="Navigation menu" data-i18n-aria-label="menuAria">
+    <header class="sidebar-header">
+      <h2 data-lang="menu">Menu</h2>
+
+      <button type="button" class="btn btn-close" title="close menu" data-i18n-title="closeMenu">
+        <span data-lang="close">Close</span>
+        <img src="../../../assets/icons/close.svg" alt="" />
+      </button>
+    </header>
+
+    <nav class="sidebar-menu">
+      <div class="sidebar-item--group">
+        <a class="sidebar-item" href="../../../index.html#inicio">
+          <img src="../../../assets/icons/home.svg" alt="" />
+          <span data-lang="home">Home</span>
+        </a>
+
+        <button class="sidebar-expand" type="button" aria-expanded="false" aria-controls="sidebar-secciones"
+          title="show sections" aria-label="show sections" data-i18n-title="showSections" data-i18n-aria-label="showSections">
+          <img class="sidebar-chevron" src="../../../assets/icons/chevron_down.svg" alt="" />
+        </button>
+      </div>
+
+      <div class="sidebar-submenu" id="sidebar-secciones">
+        <a class="sidebar-item sidebar-subitem" href="../../../index.html#experiencia">
+          <img src="../../../assets/icons/docs.svg" alt="" />
+          <span data-lang="experienceTitle">Work Experience</span>
+        </a>
+
+        <a class="sidebar-item sidebar-subitem" href="../../../index.html#estudios">
+          <img src="../../../assets/icons/school.svg" alt="" />
+          <span data-lang="studiesTitle">Studies | Courses</span>
+        </a>
+
+        <a class="sidebar-item sidebar-subitem" href="../../../index.html#proyectos">
+          <img src="../../../assets/icons/code.svg" alt="" />
+          <span data-lang="projects">Projects</span>
+        </a>
+      </div>
+
+      <a class="sidebar-item active" href="../index.html" aria-current="page">
+        <img src="../../../assets/icons/menu_book.svg" alt="" />
+        <span data-lang="my-studies">My studies</span>
+      </a>
+
+      <a class="sidebar-item" href="../../my-games/index.html">
+        <img src="../../../assets/icons/gamepad.svg" alt="" />
+        <span data-lang="games">Games</span>
+      </a>
+      <a class="sidebar-item" href="../../my-programs/index.html">
+        <img src="../../../assets/icons/build.svg" alt="" />
+        <span data-lang="programs">Programs</span>
+      </a>
+    </nav>
+
+    <footer class="sidebar-footer">
+      <button type="button" class="btn btn-settings" title="Open settings" data-i18n-title="openSettings">
+        <span data-lang="settings">Settings</span>
+        <img src="../../../assets/icons/setting.svg" alt="" />
+      </button>
+    </footer>
+  </aside>
+
+  <dialog class="modal-dialog" aria-modal="true" aria-labelledby="modal-title">
+    <button type="button" class="btn modal-close" title="Close window (Esc)" aria-label="Close window" data-i18n-title="closeWindowHint" data-i18n-aria-label="closeWindow">&times;</button>
+    <div class="modal-dialog-body"></div>
+  </dialog>
+</body>
+
+</html>

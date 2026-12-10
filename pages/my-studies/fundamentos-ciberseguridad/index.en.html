@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cybersecurity fundamentals — Computer science studies</title>
+  <meta name="description" content="Cybersecurity fundamentals: confidentiality, integrity and availability, threat, vulnerability, risk, attack surface, defence in depth and reference frameworks.">
+  <meta name="keywords" content="ciberseguridad seguridad informatica confidencialidad integridad disponibilidad cia amenaza vulnerabilidad riesgo superficie de ataque defensa en profundidad owasp mitre attack cis controls nist csf stride Fundamentos de ciberseguridad: conceptos, capas y marcos de referencia.">
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="stylesheet" href="../../../stylesheets/base.css">
+  <link rel="stylesheet" href="../mis-estudios.css">
+  <script src="../../../scripts/theme-init.js"></script>
+  <script src="../../../scripts/main.js" defer type="module"></script>
+  <script src="../js/copiar.js" defer></script>
+  <link rel="manifest" href="../../../manifest.json" />
+  <link rel="apple-touch-icon" href="../../../assets/icons/icon-192.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+</head>
+<body id="HomePage" class="body-container">
+  <a class="saltar" href="#contenido" data-lang="skipToContent">Skip to content</a>
+
+  <nav class="navbar">
+    <a href="../../../index.html" class="logo-link" title="home" data-i18n-title="homeTitle">
+      <span class="navbar-name">Pablo Diaz</span>
+      <h2 data-lang="web-developer">Web Developer</h2>
+    </a>
+
+    <button type="button" class="btn" title="open menu" aria-expanded="false" aria-controls="sidebar" data-i18n-title="openMenu">
+      <span data-lang="menu">Menu</span>
+      <img src="../../../assets/icons/menu.svg" alt="" />
+    </button>
+  </nav>
+
+  <div class="main-content">
+    <main id="contenido" class="contenedor lectura">
+      <p class="volver"><a href="../index.html">← Back to index</a> · <a href="index.html">Versión en español</a></p>
+
+      <article class="estudio">
+        <header class="estudio__cabecera">
+          <p class="estudio__categoria">Security and cybersecurity</p>
+          <h1>Cybersecurity fundamentals</h1>
+          <p class="entrada">
+            Cybersecurity is not installing an antivirus and hoping for the best. It is a set of
+            decisions about what to protect, from what and at what cost. This article fixes the
+            vocabulary —confidentiality, integrity, availability, threat, vulnerability and
+            risk— and presents the maps security teams use so they do not work blind.
+          </p>
+        </header>
+
+        <aside class="tl-dr" aria-labelledby="tl-dr-titulo">
+          <h2 class="tl-dr__titulo" id="tl-dr-titulo">In 5 points</h2>
+          <ul>
+            <li>The goals are <strong>confidentiality, integrity and availability</strong>; one measure can protect one and harm another.</li>
+            <li>A threat is who or what can cause harm; a vulnerability is the weak point; risk combines it with impact.</li>
+            <li>The <strong>attack surface</strong> is everything an attacker can touch: ports, forms, accounts, dependencies and people.</li>
+            <li><strong>Defence in depth</strong>: several weak layers add up to more than one perfect layer that someone can bypass.</li>
+            <li>Frameworks (MITRE ATT&amp;CK, CIS Controls, NIST CSF and OWASP) organise the work; they are not products and do not replace judgement.</li>
+          </ul>
+        </aside>
+
+        <nav class="tabla-contenido" aria-labelledby="toc-titulo">
+          <h2 id="toc-titulo">Contents</h2>
+          <ol>
+            <li><a href="#cia">The CIA triad</a></li>
+            <li><a href="#amenaza-vulnerabilidad-riesgo">Threat, vulnerability and risk</a></li>
+            <li><a href="#superficie">Attack surface</a></li>
+            <li><a href="#defensa">Defence in depth</a></li>
+            <li><a href="#marcos">Reference frameworks</a></li>
+            <li><a href="#modelo-amenazas">Threat modelling</a></li>
+            <li><a href="#buenas-practicas">Good practices for development</a></li>
+            <li><a href="#ver-tambien">See also</a></li>
+          </ol>
+        </nav>
+
+        <section id="cia" aria-labelledby="cia-titulo">
+          <h2 id="cia-titulo">The CIA triad</h2>
+          <p>
+            Almost any security decision fits into one of three goals. Writing them down helps
+            detect contradictions: encrypting everything can strengthen confidentiality but
+            complicate recovery, and a 100 % available system with shared passwords is a reliable
+            but indefensible system.
+          </p>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Goal</th>
+                <th scope="col">Question it answers</th>
+                <th scope="col">Breached when…</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Confidentiality</strong></td><td>Who can see the data?</td><td>A third party reads emails, tokens or a database.</td></tr>
+              <tr><td><strong>Integrity</strong></td><td>Can I trust that it has not changed?</td><td>Someone modifies a transfer, a package or a record.</td></tr>
+              <tr><td><strong>Availability</strong></td><td>Is it there when needed?</td><td>A service goes down due to saturation, deletion or ransomware.</td></tr>
+            </tbody>
+          </table>
+
+          <figure class="diagrama" aria-labelledby="diagrama-cia-titulo">
+            <figcaption id="diagrama-cia-titulo">The three goals of information security.</figcaption>
+            <svg viewBox="0 0 640 140" role="img" aria-labelledby="diagrama-cia-titulo">
+              <rect class="caja-destacada" x="20" y="46" width="180" height="58" rx="8"></rect>
+              <text class="texto" x="110" y="72" text-anchor="middle">Confidentiality</text>
+              <text class="texto-secundario" x="110" y="90" text-anchor="middle">only those who should</text>
+              <rect class="caja-destacada" x="230" y="46" width="180" height="58" rx="8"></rect>
+              <text class="texto" x="320" y="72" text-anchor="middle">Integrity</text>
+              <text class="texto-secundario" x="320" y="90" text-anchor="middle">no hidden changes</text>
+              <rect class="caja-destacada" x="440" y="46" width="180" height="58" rx="8"></rect>
+              <text class="texto" x="530" y="72" text-anchor="middle">Availability</text>
+              <text class="texto-secundario" x="530" y="90" text-anchor="middle">when requested</text>
+            </svg>
+          </figure>
+          <p class="nota">
+            Adding two-factor authentication protects the confidentiality and integrity of an
+            account, but if the second factor is lost, availability can suffer. That is why
+            recovery codes are recorded.
+          </p>
+        </section>
+
+        <section id="amenaza-vulnerabilidad-riesgo" aria-labelledby="amenaza-vulnerabilidad-riesgo-titulo">
+          <h2 id="amenaza-vulnerabilidad-riesgo-titulo">Threat, vulnerability and risk</h2>
+          <p>
+            These three words are used as synonyms, but they are not. Separating them makes
+            prioritisation possible: not every defect is exploitable and not every threat affects
+            you.
+          </p>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Concept</th>
+                <th scope="col">Definition</th>
+                <th scope="col">Example</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Asset</td><td>What has value for the business.</td><td>A customer database, a signing certificate.</td></tr>
+              <tr><td>Threat</td><td>Agent or event that can cause harm.</td><td>An attacker, human error, a flood.</td></tr>
+              <tr><td>Vulnerability</td><td>Weakness a threat can exploit.</td><td>An unpatched dependency, a cookie without <code>HttpOnly</code>.</td></tr>
+              <tr><td>Risk</td><td>Likelihood that the threat exploits the weakness, and its impact.</td><td>Email leak through an outdated dependency.</td></tr>
+              <tr><td>Control</td><td>Measure that reduces likelihood or impact.</td><td>Automatic updates, MFA, backups.</td></tr>
+            </tbody>
+          </table>
+          <p>
+            You do not need an exact formula, but it works as a mental rule: <strong>high risk</strong>
+            when there is a credible threat, an accessible vulnerability and severe impact. A
+            defect in an internal service with no exposure and no sensitive data can wait; a
+            vulnerability in a public endpoint with credentials cannot.
+          </p>
+        </section>
+
+        <section id="superficie" aria-labelledby="superficie-titulo">
+          <h2 id="superficie-titulo">Attack surface</h2>
+          <p>
+            It is the set of points through which someone can interact with the system. Reducing
+            it does not mean hiding everything: it means removing what is not used and controlling
+            what remains.
+          </p>
+          <ul>
+            <li><strong>Network</strong>: open ports, exposed services, DNS, VPN, routers.</li>
+            <li><strong>Application</strong>: forms, parameters, headers, file uploads, APIs.</li>
+            <li><strong>Identity</strong>: accounts, passwords, tokens, sessions and permissions.</li>
+            <li><strong>Code and dependencies</strong>: libraries, pipelines, container images.</li>
+            <li><strong>People and processes</strong>: email, phone, support, contractors.</li>
+            <li><strong>Devices</strong>: laptops, phones, USB drives and IoT equipment.</li>
+          </ul>
+          <pre><code>ss -tuln
+sudo ss -tulnp
+sudo ufw status verbose</code></pre>
+          <p>
+            These commands show what is listening and what the local firewall allows on your own
+            machine. Closing a port nobody uses reduces the surface without breaking anything;
+            exposing a service on <code>0.0.0.0</code> «just to test» increases it. More context in
+            <a href="../linux-servidores/index.en.html">Linux and servers</a> and
+            <a href="../redes/index.en.html">Networks: fundamentals</a>.
+          </p>
+        </section>
+
+        <section id="defensa" aria-labelledby="defensa-titulo">
+          <h2 id="defensa-titulo">Defence in depth</h2>
+          <p>
+            The idea is simple: no single layer is enough, but several independent layers force an
+            attacker past more obstacles and give you time to detect them.
+          </p>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Layer</th>
+                <th scope="col">Typical measures</th>
+                <th scope="col">What it prevents</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Perimeter</td><td>Firewalls, segmentation, DNS filtering</td><td>Unnecessary connections and services.</td></tr>
+              <tr><td>Identity</td><td>MFA, unique passwords, least privilege</td><td>Use of stolen credentials.</td></tr>
+              <tr><td>Application</td><td>Validation, sanitisation, headers, reviews</td><td>Injection, XSS, CSRF.</td></tr>
+              <tr><td>Data</td><td>Encryption, backups, access control</td><td>Reading or permanent loss.</td></tr>
+              <tr><td>Endpoint</td><td>Updates, EDR, device control</td><td>Malware execution and lateral movement.</td></tr>
+              <tr><td>Detection and response</td><td>Centralised logs, alerts, playbooks</td><td>An incident going unnoticed.</td></tr>
+            </tbody>
+          </table>
+          <p class="aviso">
+            «Security through obscurity» —hiding the route, obfuscating the code, changing the SSH
+            port— is not a reliable layer. It can reduce noise, but it does not replace
+            authentication, patching or access control.
+          </p>
+        </section>
+
+        <section id="marcos" aria-labelledby="marcos-titulo">
+          <h2 id="marcos-titulo">Reference frameworks</h2>
+          <p>
+            Security vendors —ESET, AVG, Avast, Cisco and others— publish threat reports and their
+            own maturity models. For study, it is better to start from public, neutral references
+            that allow comparison without depending on a product:
+          </p>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Framework</th>
+                <th scope="col">What it is for</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>OWASP Top 10</strong></td><td>Classify web application risks: injection, broken access control, etc.</td></tr>
+              <tr><td><strong>MITRE ATT&amp;CK</strong></td><td>Describe tactics and techniques observed in real campaigns.</td></tr>
+              <tr><td><strong>CIS Controls</strong></td><td>Prioritised list of defensive actions for an organisation.</td></tr>
+              <tr><td><strong>NIST CSF</strong></td><td>Organise work into govern, identify, protect, detect, respond and recover.</td></tr>
+            </tbody>
+          </table>
+          <p>
+            A framework is an index, not a recipe: it helps you ask «do we have this covered?».
+            In this portfolio, <a href="../seguridad-web/index.en.html">Web application security</a>
+            covers the OWASP layer and <a href="../respuesta-incidentes/index.en.html">Incident response</a>
+            develops the detection and recovery part.
+          </p>
+        </section>
+
+        <section id="modelo-amenazas" aria-labelledby="modelo-amenazas-titulo">
+          <h2 id="modelo-amenazas-titulo">Threat modelling</h2>
+          <p>
+            Threat modelling means spending a while thinking like the adversary before writing
+            code. For a small application, four questions are enough:
+          </p>
+          <ol>
+            <li><strong>What do I want to protect?</strong> User data, secrets, service availability.</li>
+            <li><strong>Who might want to break it and with what access?</strong> Anonymous on the internet, registered user, administrator with mistakes.</li>
+            <li><strong>What points can they touch?</strong> Forms, headers, files, tokens, network, the user's machine.</li>
+            <li><strong>What controls do I have and what is the worst remaining outcome?</strong> If the worst outcome is still unacceptable, add a layer.</li>
+          </ol>
+          <p>
+            STRIDE is a classic checklist: Spoofing, Tampering, Repudiation, Information disclosure,
+            Denial of service and Elevation of privilege. It does not replace your own analysis; it
+            reminds you of the kinds of failure that exist.
+          </p>
+        </section>
+
+        <section id="buenas-practicas" aria-labelledby="buenas-practicas-titulo">
+          <h2 id="buenas-practicas-titulo">Good practices for development</h2>
+          <ul>
+            <li>Validate on the server and treat all input as untrusted, including the browser's.</li>
+            <li>Use MFA on accounts with access to code, deployments or data.</li>
+            <li>Do not store secrets in the repository; rotate whatever has leaked.</li>
+            <li>Update dependencies with review, not blindly: see <a href="../ci-cd/index.en.html">CI/CD</a> and <a href="../docker/index.en.html">Docker</a>.</li>
+            <li>Design backups and test the restore, not just the backup.</li>
+            <li>Log just enough to investigate without storing passwords or unnecessary personal data.</li>
+            <li>Test defences on your own systems or with explicit authorisation.</li>
+          </ul>
+          <p>
+            Cybersecurity is built from small, repeatable habits. The following articles go into
+            detail: start with
+            <a href="../phishing-ingenieria-social/index.en.html">Phishing and social engineering</a> if
+            the human factor interests you, or with
+            <a href="../identidad-y-mfa/index.en.html">Identity, passwords and MFA</a> if you prefer access.
+          </p>
+        </section>
+
+        <section id="ver-tambien" aria-labelledby="ver-tambien-titulo">
+          <h2 id="ver-tambien-titulo">See also</h2>
+          <ul class="ver-tambien">
+            <li><a href="../seguridad-web/index.en.html">Web application security</a>: the concrete risks behind OWASP.</li>
+            <li><a href="../criptografia/index.en.html">Cryptography basics</a>: hashes, encryption and signatures as tools of the CIA triad.</li>
+            <li><a href="../tls/index.en.html">Network security and TLS</a>: confidentiality and integrity in transit.</li>
+            <li><a href="../malware-ransomware/index.en.html">Malware and ransomware</a>: threats that affect availability.</li>
+            <li><a href="../antivirus-edr/index.en.html">From antivirus to EDR/XDR</a>: a detection layer at the endpoint.</li>
+            <li><a href="../respuesta-incidentes/index.en.html">Incident response and basic forensics</a>: what to do when the layers fail.</li>
+            <li><a href="../redes/index.en.html">Networks: fundamentals</a>: the basis for understanding the attack surface.</li>
+          </ul>
+        </section>
+      </article>
+
+      <p class="volver"><a href="../index.html">← Back to index</a> · <a href="index.html">Versión en español</a></p>
+    </main>
+  </div>
+
+  <div class="sidebar-overlay"></div>
+
+  <aside class="sidebar" id="sidebar" aria-label="Navigation menu" data-i18n-aria-label="menuAria">
+    <header class="sidebar-header">
+      <h2 data-lang="menu">Menu</h2>
+
+      <button type="button" class="btn btn-close" title="close menu" data-i18n-title="closeMenu">
+        <span data-lang="close">Close</span>
+        <img src="../../../assets/icons/close.svg" alt="" />
+      </button>
+    </header>
+
+    <nav class="sidebar-menu">
+      <div class="sidebar-item--group">
+        <a class="sidebar-item" href="../../../index.html#inicio">
+          <img src="../../../assets/icons/home.svg" alt="" />
+          <span data-lang="home">Home</span>
+        </a>
+
+        <button class="sidebar-expand" type="button" aria-expanded="false" aria-controls="sidebar-secciones"
+          title="show sections" aria-label="show sections" data-i18n-title="showSections" data-i18n-aria-label="showSections">
+          <img class="sidebar-chevron" src="../../../assets/icons/chevron_down.svg" alt="" />
+        </button>
+      </div>
+
+      <div class="sidebar-submenu" id="sidebar-secciones">
+        <a class="sidebar-item sidebar-subitem" href="../../../index.html#experiencia">
+          <img src="../../../assets/icons/docs.svg" alt="" />
+          <span data-lang="experienceTitle">Work Experience</span>
+        </a>
+
+        <a class="sidebar-item sidebar-subitem" href="../../../index.html#estudios">
+          <img src="../../../assets/icons/school.svg" alt="" />
+          <span data-lang="studiesTitle">Studies | Courses</span>
+        </a>
+
+        <a class="sidebar-item sidebar-subitem" href="../../../index.html#proyectos">
+          <img src="../../../assets/icons/code.svg" alt="" />
+          <span data-lang="projects">Projects</span>
+        </a>
+      </div>
+
+      <a class="sidebar-item active" href="../index.html" aria-current="page">
+        <img src="../../../assets/icons/menu_book.svg" alt="" />
+        <span data-lang="my-studies">My studies</span>
+      </a>
+
+      <a class="sidebar-item" href="../../my-games/index.html">
+        <img src="../../../assets/icons/gamepad.svg" alt="" />
+        <span data-lang="games">Games</span>
+      </a>
+      <a class="sidebar-item" href="../../my-programs/index.html">
+        <img src="../../../assets/icons/build.svg" alt="" />
+        <span data-lang="programs">Programs</span>
+      </a>
+    </nav>
+
+    <footer class="sidebar-footer">
+      <button type="button" class="btn btn-settings" title="Open settings" data-i18n-title="openSettings">
+        <span data-lang="settings">Settings</span>
+        <img src="../../../assets/icons/setting.svg" alt="" />
+      </button>
+    </footer>
+  </aside>
+
+  <dialog class="modal-dialog" aria-modal="true" aria-labelledby="modal-title">
+    <button type="button" class="btn modal-close" title="Close window (Esc)" aria-label="Close window" data-i18n-title="closeWindowHint" data-i18n-aria-label="closeWindow">&times;</button>
+    <div class="modal-dialog-body"></div>
+  </dialog>
+</body>
+
+</html>

@@ -1,0 +1,504 @@
+{
+  "page": {
+    "es": {
+      "web-developer": "Desarrollador Web",
+      "menu": "Menú",
+      "close": "Cerrar",
+      "home": "Inicio",
+      "my-studies": "Mis estudios",
+      "games": "Juegos",
+      "programs": "Programas",
+      "gamesTitle": "Juegos",
+      "menuAria": "Menú de navegación",
+      "studiesHeading": "Enciclopedia de informática",
+      "programsHeading": "Programas y herramientas",
+      "profileAlt": "Foto de perfil",
+      "profession": "soy programador especializado en desarrollo de páginas web y aplicaciones móviles.",
+      "playGame": "Jugar",
+      "openTool": "Abrir",
+      "comingSoon": "Próximamente",
+      "gamesEmpty": "Todavía no hay juegos publicados.",
+      "projects": "Proyectos",
+      "settings": "Configuración",
+      "language": "Idioma",
+      "dark-mode": "Modo Oscuro",
+      "dark": "Modo Oscuro",
+      "light": "Modo Claro",
+      "theme-color": "Color del Tema",
+      "colorBlue": "Azul",
+      "colorGreen": "Verde",
+      "colorOrange": "Naranja",
+      "colorRed": "Rojo",
+      "colorPurple": "Morado",
+      "colorPink": "Rosa",
+      "colorAmber": "Ámbar",
+      "colorCyan": "Cian",
+      "colorViolet": "Violeta",
+      "theme-background": "Tema de fondo",
+      "themeDefault": "Sin tema",
+      "themeMulticolor": "Multicolor",
+      "gradient-direction": "Dirección del degradado",
+      "directionTopToBottom": "De arriba abajo",
+      "directionBottomToTop": "De abajo arriba",
+      "directionLeftToRight": "De izquierda a derecha",
+      "directionRightToLeft": "De derecha a izquierda",
+      "directionInside": "Del centro hacia adentro",
+      "directionOutside": "Del centro hacia afuera",
+      "directionSolid": "Color completo",
+      "psychedelic-speed": "Velocidad",
+      "speedSlow": "Lento",
+      "speedNormal": "Normal",
+      "speedFast": "Rápido",
+      "font-size": "Tamaño de fuente",
+      "sizeSmall": "Pequeña",
+      "sizeNormal": "Normal",
+      "sizeLarge": "Grande",
+      "creditsText": "Los vectores e iconos son de",
+      "creditsAnd": " y ",
+      "creditsLicense": " con la licencia MIT de ",
+      "creditsAndAlso": ". Y de ",
+      "developedBy": "SITIO DESARROLLADO POR",
+      "htmlLabel": "Maquetación",
+      "cssLabel": "Diseño",
+      "jsLabel": "Programación",
+      "footerTechTitle": "Tecnologías utilizadas",
+      "footerTechText": "Portafolio, enciclopedia, juegos y programas construidos con HTML, CSS y JavaScript vanilla: sin frameworks, sin build step y sin dependencias externas.",
+      "footerAiTitle": "Agentes de IA",
+      "footerAiText": "Este sitio se desarrolló con la asistencia de los siguientes agentes y modelos de IA:",
+      "footerAiNote": "Todo agente o modelo de IA que aporta al proyecto firma en esta sección y en ningún otro lugar del sitio.",
+      "skipToContent": "Saltar al contenido",
+      "homeTitle": "inicio",
+      "openMenu": "abrir menú",
+      "closeMenu": "cerrar menú",
+      "showSections": "mostrar secciones",
+      "openSettings": "Abrir configuración",
+      "copyEmail": "Copiar correo",
+      "closeWindow": "Cerrar ventana",
+      "closeWindowHint": "Cerrar ventana (Esc)",
+      "searchGamesAria": "Buscar juegos",
+      "searchProgramsAria": "Buscar programas",
+      "searchStudiesAria": "Buscar estudios",
+      "searchGamesPlaceholder": "Buscar juegos",
+      "searchProgramsPlaceholder": "Buscar programas",
+      "searchStudiesPlaceholder": "Buscar estudios",
+      "searchGamesEmpty": "No hay juegos que coincidan con tu búsqueda. Prueba con otra palabra o género.",
+      "searchProgramsEmpty": "No hay programas que coincidan con tu búsqueda. Prueba con otra palabra o categoría.",
+      "searchStudiesEmpty": "No hay estudios que coincidan con tu búsqueda. Prueba con otra palabra."
+    },
+    "en": {
+      "web-developer": "Web Developer",
+      "menu": "Menu",
+      "close": "Close",
+      "home": "Home",
+      "my-studies": "My Studies",
+      "games": "Games",
+      "programs": "Programs",
+      "gamesTitle": "Games",
+      "menuAria": "Navigation menu",
+      "studiesHeading": "Computing encyclopedia",
+      "programsHeading": "Programs and tools",
+      "profileAlt": "Profile photo",
+      "profession": "I am a programmer specialized in building websites and mobile apps.",
+      "playGame": "Play",
+      "openTool": "Open",
+      "comingSoon": "Coming soon",
+      "gamesEmpty": "There are no published games yet.",
+      "projects": "Projects",
+      "settings": "Settings",
+      "language": "Language",
+      "dark-mode": "Dark Mode",
+      "dark": "Dark Mode",
+      "light": "Light Mode",
+      "theme-color": "Theme Color",
+      "colorBlue": "Blue",
+      "colorGreen": "Green",
+      "colorOrange": "Orange",
+      "colorRed": "Red",
+      "colorPurple": "Purple",
+      "colorPink": "Pink",
+      "colorAmber": "Amber",
+      "colorCyan": "Cyan",
+      "colorViolet": "Violet",
+      "theme-background": "Background theme",
+      "themeDefault": "No theme",
+      "themeMulticolor": "Multicolor",
+      "gradient-direction": "Gradient direction",
+      "directionTopToBottom": "Top to bottom",
+      "directionBottomToTop": "Bottom to top",
+      "directionLeftToRight": "Left to right",
+      "directionRightToLeft": "Right to left",
+      "directionInside": "From the center inward",
+      "directionOutside": "From the center outward",
+      "directionSolid": "Solid color",
+      "psychedelic-speed": "Speed",
+      "speedSlow": "Slow",
+      "speedNormal": "Normal",
+      "speedFast": "Fast",
+      "font-size": "Font size",
+      "sizeSmall": "Small",
+      "sizeNormal": "Normal",
+      "sizeLarge": "Large",
+      "creditsText": "Vectors and icons are from",
+      "creditsAnd": " and ",
+      "creditsLicense": " under the MIT license of ",
+      "creditsAndAlso": ". And from ",
+      "developedBy": "SITE DEVELOPED BY",
+      "htmlLabel": "Layout",
+      "cssLabel": "Design",
+      "jsLabel": "Programming",
+      "footerTechTitle": "Technologies used",
+      "footerTechText": "Portfolio, encyclopedia, games and programs built with HTML, CSS and vanilla JavaScript: no frameworks, no build step and no external dependencies.",
+      "footerAiTitle": "AI Agents",
+      "footerAiText": "This site was developed with the assistance of the following AI agents and models:",
+      "footerAiNote": "Every AI agent or model that contributes to the project signs in this section and nowhere else on the site.",
+      "skipToContent": "Skip to content",
+      "homeTitle": "home",
+      "openMenu": "open menu",
+      "closeMenu": "close menu",
+      "showSections": "show sections",
+      "openSettings": "Open settings",
+      "copyEmail": "Copy email",
+      "closeWindow": "Close window",
+      "closeWindowHint": "Close window (Esc)",
+      "searchGamesAria": "Search games",
+      "searchProgramsAria": "Search programs",
+      "searchStudiesAria": "Search studies",
+      "searchGamesPlaceholder": "Search games",
+      "searchProgramsPlaceholder": "Search programs",
+      "searchStudiesPlaceholder": "Search studies",
+      "searchGamesEmpty": "No games match your search. Try another word or genre.",
+      "searchProgramsEmpty": "No programs match your search. Try another word or category.",
+      "searchStudiesEmpty": "No articles match your search. Try another word."
+    }
+  },
+  "introSection": {
+    "es": {
+      "welcomeMessage": "¡Hola Mundo!",
+      "introText": "Bienvenido a mi sitio web.",
+      "greeting": "Mi nombre es",
+      "name": "Pablo",
+      "commitment": "Ofrezco mis servicios en desarrollo de software, aportando ideas y creando soluciones, trabajando en equipo con integridad y respeto,",
+      "end": "compromiso en cada proyecto.",
+      "title": "Proyectos con Diferentes Tecnologías",
+      "viewProject": "Ver Proyecto",
+      "projectSubtitleFirst": "He desarrollado diversos proyectos utilizando frameworks y bibliotecas modernas.",
+      "projectSubtitleSecond": "Cada proyecto demuestra diferentes capacidades técnicas."
+    },
+    "en": {
+      "welcomeMessage": "Hello World!",
+      "introText": "Welcome to my website.",
+      "greeting": "My name is",
+      "name": "Pablo",
+      "commitment": "I offer my services in software development, contributing ideas and creating solutions, working as a team with integrity and respect,",
+      "end": "commitment in each project.",
+      "title": "Projects with Different Technologies",
+      "viewProject": "View Project",
+      "projectSubtitleFirst": "I have developed various projects using modern frameworks and libraries.",
+      "projectSubtitleSecond": "Each project demonstrates different technical capabilities."
+    }
+  },
+  "projects": [
+    {
+      "id": 1,
+      "title": {
+        "es": "Aplicaciones con Next.js",
+        "en": "Applications with Next.js"
+      },
+      "description": {
+        "es": "Colección de aplicaciones web modernas construidas con Next.js, React y Tailwind CSS.",
+        "en": "Collection of modern web applications built with Next.js, React and Tailwind CSS."
+      },
+      "image": "./assets/images/project-nextjs.jpg",
+      "link": "https://proyectos-nextjs.vercel.app/home",
+      "technologies": [
+        "Next.js",
+        "React",
+        "Tailwind CSS",
+        "TypeScript",
+        "Vercel"
+      ]
+    }
+  ],
+  "header": {
+    "es": {
+      "experienceTitle": "Experiencia Laboral",
+      "studiesTitle": "Estudios | Cursos",
+      "copyNotification": "¡Correo copiado!",
+      "copyEmailError": "No se pudo copiar. El correo es pfd1795@gmail.com"
+    },
+    "en": {
+      "experienceTitle": "Work Experience",
+      "studiesTitle": "Studies | Courses",
+      "copyNotification": "Email copied!",
+      "copyEmailError": "Could not copy. The email is pfd1795@gmail.com"
+    }
+  },
+  "workExperience": [
+    {
+      "id": 1,
+      "company": "Neoland",
+      "description": {
+        "es": "Desempeño la labor de docente en el bootcamp de Desarrollo Web, utilizando las tecnologías más demandadas en la industria. Gracias Neoland por abrirme las puertas a nuevos desafíos, fortalecer mis habilidades pedagógicas y permitirme compartir mis conocimientos con futuros desarrolladores.",
+        "en": "I work as a teacher in the Web Development bootcamp, using the most in-demand technologies in the industry. Thank you Neoland for opening doors to new challenges, strengthening my pedagogical skills, and allowing me to share my knowledge with future developers."
+      },
+      "employmentType": {
+        "es": "Remoto",
+        "en": "Remote"
+      },
+      "link": "https://neoland.es/",
+      "role": {
+        "es": "Profesor Bootcamp Desarrollo Web Full Stack",
+        "en": "Full Stack Web Development Bootcamp Teacher"
+      },
+      "technologies": [
+        "Algorithms",
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "React",
+        "Angular",
+        "Node.js",
+        "ExpressJS",
+        "MongoDB",
+        "Git",
+        "GitHub"
+      ]
+    },
+    {
+      "id": 2,
+      "company": "Vortex-IT",
+      "description": {
+        "es": "Colaboré en el diseño y desarrollo de interfaces de usuario y productos en promoción, adquiriendo experiencia en arquitecturas de proyectos escalables. Implementé funcionalidades de internacionalización, autenticación, manejo de cámaras y escáneres QR, y geolocalización.",
+        "en": "I collaborated in the design and development of user interfaces and promotional products, gaining experience in scalable project architectures. I implemented internationalization, authentication, camera handling, QR scanners, and geolocation features."
+      },
+      "employmentType": {
+        "es": "Remoto",
+        "en": "Remote"
+      },
+      "link": "https://vortex-it.com/",
+      "role": {
+        "es": "Desarrollador Frontend Aplicaciones Web y Móviles",
+        "en": "Frontend Web and Mobile Applications Developer"
+      },
+      "technologies": [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "React",
+        "React Native",
+        "Node.js",
+        "MongoDB",
+        "Postman",
+        "Material UI",
+        "Tailwind CSS",
+        "Figma",
+        "i18n",
+        "GitLab"
+      ]
+    },
+    {
+      "id": 3,
+      "company": "Ministerio de Educación de la Nación Argentina",
+      "description": {
+        "es": "Desarrollo de un sistema web accesible diseñado para gestionar usuarios con diversos roles y necesidades específicas. Durante este tiempo, adquirí mi primera experiencia en el uso de tecnologías orientadas a arquitecturas robustas, documentación y despliegues de aplicaciones.",
+        "en": "Development of an accessible web system designed to manage users with various roles and specific needs. During this time, I gained my first experience using technologies oriented towards robust architectures, documentation, and application deployments."
+      },
+      "employmentType": {
+        "es": "Presencial y remoto",
+        "en": "On-site and remote"
+      },
+      "link": "https://sime.educaciontuc.gov.ar/",
+      "role": {
+        "es": "Desarrollador de Páginas Web",
+        "en": "Web Page Developer"
+      },
+      "technologies": [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "C#",
+        "ASP.NET",
+        "SQL Server",
+        "Bootstrap",
+        "jQuery",
+        "GitLab"
+      ]
+    },
+    {
+      "id": 4,
+      "company": "Universidad Nacional de Argentina",
+      "description": {
+        "es": "Colaboré como auxiliar docente en la asignatura de Laboratorio de Programación. Esta materia se enfoca en enseñar los fundamentos de la creación de páginas web accesibles y los principios básicos de la programación. Asistí en la planificación y dictado de clases, corrección de exámenes y proyectos estudiantiles. Este período me permitió fortalecer mis habilidades técnicas y mi capacidad para trabajar en equipo en entornos académicos.",
+        "en": "I collaborated as a teaching assistant in the Programming Laboratory course. This subject focuses on teaching the fundamentals of creating accessible web pages and basic programming principles. I assisted in planning and teaching classes, grading exams, and student projects. This period allowed me to strengthen my technical skills and my ability to work as a team in academic environments."
+      },
+      "employmentType": {
+        "es": "Presencial y remoto",
+        "en": "On-site and remote"
+      },
+      "link": "https://www.facet.unt.edu.ar/",
+      "role": {
+        "es": "Auxiliar Docente Programación Web",
+        "en": "Web Programming Teaching Assistant"
+      },
+      "technologies": [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "PHP",
+        "MySQL",
+        "Bootstrap",
+        "WordPress",
+        "XAMPP",
+        "NVDA",
+        "Trello"
+      ]
+    }
+  ],
+  "home": {
+    "es": {
+      "descriptionLabel": "Descripción:",
+      "employmentTypeLabel": "Modalidad:",
+      "technologiesUsedLabel": "Tecnologías Utilizadas:",
+      "skillsLabel": "Habilidades Adquiridas:",
+      "visitWebsiteLabel": "Ver sitio web"
+    },
+    "en": {
+      "descriptionLabel": "Description:",
+      "employmentTypeLabel": "Employment Type:",
+      "technologiesUsedLabel": "Technologies Used:",
+      "skillsLabel": "Skills Acquired:",
+      "visitWebsiteLabel": "Visit website"
+    }
+  },
+  "educations": [
+    {
+      "id": 1,
+      "title": {
+        "es": "Ciberseguridad",
+        "en": "Cybersecurity"
+      },
+      "institution": "CISCO Networking Academy",
+      "description": {
+        "es": "Curso completo sobre fundamentos de ciberseguridad, cubriendo conceptos esenciales de protección de redes, identificación de amenazas, y mejores prácticas para mantener la seguridad de sistemas informáticos. Incluye módulos sobre criptografía, seguridad de endpoints, y respuesta a incidentes.",
+        "en": "Complete course on cybersecurity fundamentals, covering essential concepts of network protection, threat identification, and best practices for maintaining computer system security. Includes modules on cryptography, endpoint security, and incident response."
+      },
+      "skills": [
+        "Network Security",
+        "Data Protection",
+        "Threat Identification",
+        "Basic Cryptography",
+        "Vulnerability Analysis",
+        "Incident Response"
+      ],
+      "link": "https://www.netacad.com/courses/cybersecurity"
+    },
+    {
+      "id": 2,
+      "title": {
+        "es": "Inglés - Nivel Intermedio Avanzado",
+        "en": "English - Upper Intermediate Level"
+      },
+      "institution": "Centro Universitario de Idiomas",
+      "description": {
+        "es": "Programa intensivo de inglés enfocado en habilidades comunicativas para entornos profesionales y técnicos. Desarrollo de competencias en lectura de documentación técnica, redacción de informes, y comunicación oral en contextos laborales del sector tecnológico.",
+        "en": "Intensive English program focused on communicative skills for professional and technical environments. Development of competencies in reading technical documentation, report writing, and oral communication in technology sector work contexts."
+      },
+      "skills": [
+        "Technical English",
+        "Oral Communication",
+        "Professional Writing",
+        "Reading Comprehension",
+        "Presentations in English",
+        "IT Vocabulary"
+      ],
+      "link": ""
+    },
+    {
+      "id": 3,
+      "title": {
+        "es": "Argentina Programa 4.0",
+        "en": "Argentina Program 4.0"
+      },
+      "institution": "CESSI Argentina",
+      "description": {
+        "es": "Programa nacional de formación en programación y desarrollo de software. Incluye fundamentos de programación, estructuras de datos, algoritmos, y desarrollo web con tecnologías modernas. Enfoque práctico con proyectos reales y trabajo colaborativo.",
+        "en": "National training program in programming and software development. Includes programming fundamentals, data structures, algorithms, and web development with modern technologies. Practical approach with real projects and collaborative work."
+      },
+      "skills": [
+        "Programming Fundamentals",
+        "Data Structures",
+        "Algorithms",
+        "Web Development",
+        "Teamwork",
+        "Agile Methodologies"
+      ],
+      "link": "https://www.argentina.gob.ar/economia/conocimiento/argentina-programa"
+    },
+    {
+      "id": 4,
+      "title": {
+        "es": "Programador Web MERN Stack",
+        "en": "MERN Stack Web Developer"
+      },
+      "institution": "Rolling Code School",
+      "description": {
+        "es": "Bootcamp intensivo de desarrollo web full stack utilizando el stack MERN (MongoDB, Express, React, Node.js). Desarrollo de aplicaciones web completas desde cero, incluyendo diseño de bases de datos, APIs RESTful, autenticación, y despliegue en producción. Proyectos individuales y grupales con metodologías ágiles.",
+        "en": "Intensive full stack web development bootcamp using the MERN stack (MongoDB, Express, React, Node.js). Development of complete web applications from scratch, including database design, RESTful APIs, authentication, and production deployment. Individual and group projects with agile methodologies."
+      },
+      "skills": [
+        "MongoDB",
+        "Express.js",
+        "React",
+        "Node.js",
+        "JavaScript ES6+",
+        "RESTful APIs",
+        "JWT Authentication",
+        "Git & GitHub",
+        "Cloud Deployment"
+      ],
+      "link": "https://rollingcodeschool.com/"
+    },
+    {
+      "id": 5,
+      "title": {
+        "es": "Inglés - Nivel Intermedio",
+        "en": "English - Intermediate Level"
+      },
+      "institution": "Universidad Tecnológica Nacional",
+      "description": {
+        "es": "Curso académico de inglés con enfoque en comprensión de textos técnicos y científicos. Desarrollo de habilidades de lectura y escritura para entornos académicos y profesionales, con énfasis en terminología técnica del área de ingeniería y tecnología.",
+        "en": "Academic English course focused on comprehension of technical and scientific texts. Development of reading and writing skills for academic and professional environments, with emphasis on technical terminology in the engineering and technology field."
+      },
+      "skills": [
+        "Technical Text Comprehension",
+        "Advanced Grammar",
+        "Academic Writing",
+        "Technical Vocabulary",
+        "Basic Conversation"
+      ],
+      "link": ""
+    },
+    {
+      "id": 6,
+      "title": {
+        "es": "Técnico en Computadoras",
+        "en": "Computer Technician"
+      },
+      "institution": "Universidad Tecnológica Nacional",
+      "description": {
+        "es": "Carrera técnica enfocada en el mantenimiento, reparación y configuración de equipos informáticos. Incluye conocimientos de hardware, sistemas operativos, redes locales, y soporte técnico. Formación práctica en diagnóstico y resolución de problemas, instalación de software, y administración básica de sistemas.",
+        "en": "Technical career focused on maintenance, repair, and configuration of computer equipment. Includes knowledge of hardware, operating systems, local networks, and technical support. Practical training in diagnostics and troubleshooting, software installation, and basic systems administration."
+      },
+      "skills": [
+        "Hardware Maintenance",
+        "Operating System Installation",
+        "Network Configuration",
+        "Technical Support",
+        "Problem Diagnostics",
+        "PC Assembly",
+        "Systems Administration"
+      ],
+      "link": ""
+    }
+  ]
+}

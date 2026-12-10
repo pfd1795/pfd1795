@@ -15,3 +15,9 @@ desktop.ini
 
 # Registros
 *.log
+
+# Material local del desarrollador: nunca se sube
+privado/
+
+# Configuración personal de Claude Code
+.claude/settings.local.json

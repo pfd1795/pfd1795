@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>From antivirus to EDR/XDR — Computer science studies</title>
+  <meta name="description" content="How antivirus works: signatures, heuristics, sandbox and reputation; differences between AV, EDR, XDR and SIEM, their limits and criteria for choosing without relying on brands.">
+  <meta name="keywords" content="antivirus edr xdr siem soar firmas heuristica reputacion sandbox telemetria deteccion comportamiento falsos positivos living off the land De antivirus a EDR/XDR: qué detecta cada capa y sus límites.">
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="stylesheet" href="../../../stylesheets/base.css">
+  <link rel="stylesheet" href="../mis-estudios.css">
+  <script src="../../../scripts/theme-init.js"></script>
+  <script src="../../../scripts/main.js" defer type="module"></script>
+  <script src="../js/copiar.js" defer></script>
+  <link rel="manifest" href="../../../manifest.json" />
+  <link rel="apple-touch-icon" href="../../../assets/icons/icon-192.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+</head>
+<body id="HomePage" class="body-container">
+  <a class="saltar" href="#contenido" data-lang="skipToContent">Skip to content</a>
+
+  <nav class="navbar">
+    <a href="../../../index.html" class="logo-link" title="home" data-i18n-title="homeTitle">
+      <span class="navbar-name">Pablo Diaz</span>
+      <h2 data-lang="web-developer">Web Developer</h2>
+    </a>
+
+    <button type="button" class="btn" title="open menu" aria-expanded="false" aria-controls="sidebar" data-i18n-title="openMenu">
+      <span data-lang="menu">Menu</span>
+      <img src="../../../assets/icons/menu.svg" alt="" />
+    </button>
+  </nav>
+
+  <div class="main-content">
+    <main id="contenido" class="contenedor lectura">
+      <p class="volver"><a href="../index.html">← Back to index</a> · <a href="index.html">Versión en español</a></p>
+
+      <article class="estudio">
+        <header class="estudio__cabecera">
+          <p class="estudio__categoria">Security and cybersecurity</p>
+          <h1>From antivirus to EDR/XDR</h1>
+          <p class="entrada">
+            Product names change, but the ideas behind them stay the same: detect something
+            malicious, stop it and leave a trace of what happened. This article explains what a
+            classic antivirus does, what an EDR adds and why none of those layers replaces
+            patching, identity or backups.
+          </p>
+        </header>
+
+        <aside class="tl-dr" aria-labelledby="tl-dr-titulo">
+          <h2 class="tl-dr__titulo" id="tl-dr-titulo">In 5 points</h2>
+          <ul>
+            <li>Classic antivirus combines <strong>signatures, heuristics, reputation and sandbox</strong>; it mainly detects files and processes.</li>
+            <li>An <strong>EDR</strong> observes behaviour and keeps telemetry to investigate and respond.</li>
+            <li><strong>XDR</strong> correlates several sources and <strong>SIEM</strong> centralises logs across the whole organisation.</li>
+            <li>False positives are unavoidable: quality is measured by context and by what is done with the alert.</li>
+            <li>It is just another layer: it does not replace MFA, patching, least privilege or tested backups.</li>
+          </ul>
+        </aside>
+
+        <nav class="tabla-contenido" aria-labelledby="toc-titulo">
+          <h2 id="toc-titulo">Contents</h2>
+          <ol>
+            <li><a href="#firmas">From file to signature</a></li>
+            <li><a href="#deteccion">Heuristics, reputation and sandbox</a></li>
+            <li><a href="#edr">What an EDR adds</a></li>
+            <li><a href="#paisaje">AV, EDR, XDR and SIEM</a></li>
+            <li><a href="#limites">Limits and false positives</a></li>
+            <li><a href="#criterios">Criteria for choosing</a></li>
+            <li><a href="#buenas-practicas">Good usage practices</a></li>
+            <li><a href="#ver-tambien">See also</a></li>
+          </ol>
+        </nav>
+
+        <section id="firmas" aria-labelledby="firmas-titulo">
+          <h2 id="firmas-titulo">From file to signature</h2>
+          <p>
+            A traditional antivirus compares what it sees with a list of known patterns. A
+            signature can be a file hash, a byte sequence or a rule describing a family. It is
+            fast and accurate for known malware, but blind to anything never seen before.
+          </p>
+          <pre><code>sha256sum archivo.bin
+grep -a -E '(pattern1|pattern2)' archivo.bin | head</code></pre>
+          <p>
+            The idea of comparing a fingerprint is the same one used to verify a legitimate
+            download, explained in <a href="../criptografia/index.en.html">Cryptography basics</a>. The
+            difference is which list is considered trusted and who keeps it updated.
+          </p>
+          <p class="nota">
+            A changed hash does not mean the file is malicious: it means it is not the one you
+            expected. That is why you compare it with the sum published by the vendor, not with a
+            generic list.
+          </p>
+        </section>
+
+        <section id="deteccion" aria-labelledby="deteccion-titulo">
+          <h2 id="deteccion-titulo">Heuristics, reputation and sandbox</h2>
+          <p>
+            To cover the unknown, products combine several signals. None is definitive on its
+            own; together they reduce the chance of missing a threat and the chance of alarming
+            about a harmless file.
+          </p>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Technique</th>
+                <th scope="col">Question it answers</th>
+                <th scope="col">Risk</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Heuristics</td><td>Does this code look like known malware?</td><td>False positives in rare software.</td></tr>
+              <tr><td>Reputation</td><td>Where does it come from and how many machines have seen it?</td><td>A new legitimate file has little reputation.</td></tr>
+              <tr><td>Sandbox</td><td>What does it do if I run it in an isolated environment?</td><td>Malware can detect the environment and go to sleep.</td></tr>
+              <tr><td>Integrity monitoring</td><td>Did a system file change?</td><td>Legitimate updates also change files.</td></tr>
+              <tr><td>Behaviour detection</td><td>Is this process acting like an attacker?</td><td>Needs context to avoid confusing administration with attack.</td></tr>
+            </tbody>
+          </table>
+          <p>
+            A sandbox is an isolated machine or environment where a sample runs with controlled
+            network and resources. Never improvise one on your work machine: what it does in
+            isolation is information; what it does in your real session is an incident.
+          </p>
+        </section>
+
+        <section id="edr" aria-labelledby="edr-titulo">
+          <h2 id="edr-titulo">What an EDR adds</h2>
+          <p>
+            EDR stands for Endpoint Detection and Response. Besides blocking, it records
+            telemetry —processes, connections, files, identity— and lets you respond: isolate a
+            machine, kill a process, restore a file or search across the whole fleet.
+          </p>
+          <figure class="diagrama" aria-labelledby="diagrama-edr-titulo">
+            <figcaption id="diagrama-edr-titulo">From file to response with context.</figcaption>
+            <svg viewBox="0 0 640 140" role="img" aria-labelledby="diagrama-edr-titulo">
+              <rect class="caja" x="12" y="44" width="130" height="52" rx="8"></rect>
+              <text class="texto" x="77" y="68" text-anchor="middle">Endpoint</text>
+              <text class="texto-secundario" x="77" y="85" text-anchor="middle">processes, network</text>
+              <path class="flecha" d="M146 70 L188 70"></path>
+              <polygon class="flecha" points="188,70 178,65 178,75"></polygon>
+              <rect class="caja-destacada" x="192" y="44" width="150" height="52" rx="8"></rect>
+              <text class="texto" x="267" y="68" text-anchor="middle">Telemetry</text>
+              <text class="texto-secundario" x="267" y="85" text-anchor="middle">timestamped events</text>
+              <path class="flecha" d="M346 70 L388 70"></path>
+              <polygon class="flecha" points="388,70 378,65 378,75"></polygon>
+              <rect class="caja" x="392" y="44" width="110" height="52" rx="8"></rect>
+              <text class="texto" x="447" y="68" text-anchor="middle">Detection</text>
+              <text class="texto-secundario" x="447" y="85" text-anchor="middle">rules and signals</text>
+              <path class="flecha-acentuada" d="M506 70 L548 70"></path>
+              <polygon class="flecha-acentuada" points="548,70 538,65 538,75"></polygon>
+              <rect class="caja-destacada" x="552" y="44" width="76" height="52" rx="8"></rect>
+              <text class="texto" x="590" y="70" text-anchor="middle">Response</text>
+            </svg>
+          </figure>
+          <p>
+            The practical difference is time: an antivirus responds at the moment of the file;
+            an EDR lets you reconstruct what happened hours or days later. That is why its
+            telemetry is gold during an incident (see
+            <a href="../respuesta-incidentes/index.en.html">Incident response</a>).
+          </p>
+        </section>
+
+        <section id="paisaje" aria-labelledby="paisaje-titulo">
+          <h2 id="paisaje-titulo">AV, EDR, XDR and SIEM</h2>
+          <p>
+            Vendors —ESET, AVG, Avast, Cisco and others— use brand names for similar
+            categories. Looking at the function rather than the brand allows comparison without
+            falling for slogans.
+          </p>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Category</th>
+                <th scope="col">Where it looks</th>
+                <th scope="col">What it adds</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Antivirus / AV</td><td>Files and processes on the machine.</td><td>Blocking of known malware.</td></tr>
+              <tr><td>EDR</td><td>Endpoint behaviour.</td><td>Detection, telemetry and remote response.</td></tr>
+              <tr><td>XDR</td><td>Endpoint, email, identity and network.</td><td>Correlation across sources from the same vendor.</td></tr>
+              <tr><td>SIEM</td><td>Logs across the whole organisation.</td><td>Centralised search, alerts and compliance.</td></tr>
+              <tr><td>SOAR</td><td>Alerts and playbooks.</td><td>Automation of repetitive responses.</td></tr>
+            </tbody>
+          </table>
+          <p>
+            An EDR with nobody reviewing alerts is a recorder; a SIEM without good data is an
+            expensive archive. Technology only pays off with processes and people behind it.
+          </p>
+        </section>
+
+        <section id="limites" aria-labelledby="limites-titulo">
+          <h2 id="limites-titulo">Limits and false positives</h2>
+          <p>
+            No product detects everything. It is worth knowing the cases where detection fails
+            so you do not trust it more than you should.
+          </p>
+          <ul>
+            <li><strong>Living off the land</strong>: the attacker uses legitimate system tools (PowerShell, WMI, SSH).</li>
+            <li><strong>Fileless</strong>: the code lives in memory and leaves few traces on disk.</li>
+            <li><strong>Encrypted payload</strong>: the content only opens in memory and the file looks harmless.</li>
+            <li><strong>Encrypted traffic</strong>: inspecting HTTPS has costs and legal limits (see <a href="../tls/index.en.html">TLS</a>).</li>
+            <li><strong>False positives</strong>: an administration tool can look like an attack when context is missing.</li>
+            <li><strong>False negatives</strong>: a silent alert is worse than well-documented noise.</li>
+          </ul>
+          <p class="aviso">
+            Adding rules without measuring the noise overwhelms the team and ends in ignored
+            alerts. Every new rule should have evidence that it detects what it promises and an
+            estimate of how often it fires per day.
+          </p>
+        </section>
+
+        <section id="criterios" aria-labelledby="criterios-titulo">
+          <h2 id="criterios-titulo">Criteria for choosing</h2>
+          <p>
+            For a small project or a portfolio, the question is not which brand to buy but which
+            signals can be observed and who will look at them. Useful criteria:
+          </p>
+          <ol>
+            <li><strong>Coverage</strong>: which systems exist (Linux, Windows, macOS, mobile, containers)?</li>
+            <li><strong>Telemetry</strong>: which events does it store, for how long and at what cost?</li>
+            <li><strong>Integration</strong>: can it send alerts to the channel you already work in?</li>
+            <li><strong>Response</strong>: can it isolate a machine and revoke access without opening five consoles?</li>
+            <li><strong>Testing</strong>: can it be evaluated with safe scenarios and measurable results?</li>
+            <li><strong>Privacy</strong>: what data does it collect and who can consult it?</li>
+          </ol>
+          <p>
+            At home, the tools built into the system and common sense are usually enough:
+            automatic updates, an active firewall, MFA and backups.
+            <a href="../fundamentos-ciberseguridad/index.en.html">Cybersecurity fundamentals</a>
+            describes the full layered model.
+          </p>
+        </section>
+
+        <section id="buenas-practicas" aria-labelledby="buenas-practicas-titulo">
+          <h2 id="buenas-practicas-titulo">Good usage practices</h2>
+          <ul>
+            <li>Keep the product and signatures up to date; turning it off «because it is slow» is worse than tuning it.</li>
+            <li>Review exclusions: every exclusion is a deliberate gap, and it is worth knowing why it exists.</li>
+            <li>Centralise important events and give read access to whoever responds to incidents.</li>
+            <li>Test detection with harmless exercises in a controlled environment, never with real malware.</li>
+            <li>Cross-check alerts with identity: an alert on an account without MFA deserves more priority.</li>
+            <li>Do not let your guard down after detection: the next step is containment and recovery.</li>
+          </ul>
+          <p>
+            Detection is one part of the cycle; the other is knowing how to act. Continue in
+            <a href="../respuesta-incidentes/index.en.html">Incident response and basic forensics</a>.
+          </p>
+        </section>
+
+        <section id="ver-tambien" aria-labelledby="ver-tambien-titulo">
+          <h2 id="ver-tambien-titulo">See also</h2>
+          <ul class="ver-tambien">
+            <li><a href="../fundamentos-ciberseguridad/index.en.html">Cybersecurity fundamentals</a>: where the endpoint layer fits.</li>
+            <li><a href="../malware-ransomware/index.en.html">Malware and ransomware</a>: what it tries to detect.</li>
+            <li><a href="../respuesta-incidentes/index.en.html">Incident response and basic forensics</a>: what to do with an alert.</li>
+            <li><a href="../linux-servidores/index.en.html">Linux and servers</a>: users, services and system logs.</li>
+            <li><a href="../tls/index.en.html">Network security and TLS</a>: limits of traffic inspection.</li>
+            <li><a href="../criptografia/index.en.html">Cryptography basics</a>: signatures, hashes and verification.</li>
+          </ul>
+        </section>
+      </article>
+
+      <p class="volver"><a href="../index.html">← Back to index</a> · <a href="index.html">Versión en español</a></p>
+    </main>
+  </div>
+
+  <div class="sidebar-overlay"></div>
+
+  <aside class="sidebar" id="sidebar" aria-label="Navigation menu" data-i18n-aria-label="menuAria">
+    <header class="sidebar-header">
+      <h2 data-lang="menu">Menu</h2>
+
+      <button type="button" class="btn btn-close" title="close menu" data-i18n-title="closeMenu">
+        <span data-lang="close">Close</span>
+        <img src="../../../assets/icons/close.svg" alt="" />
+      </button>
+    </header>
+
+    <nav class="sidebar-menu">
+      <div class="sidebar-item--group">
+        <a class="sidebar-item" href="../../../index.html#inicio">
+          <img src="../../../assets/icons/home.svg" alt="" />
+          <span data-lang="home">Home</span>
+        </a>
+
+        <button class="sidebar-expand" type="button" aria-expanded="false" aria-controls="sidebar-secciones"
+          title="show sections" aria-label="show sections" data-i18n-title="showSections" data-i18n-aria-label="showSections">
+          <img class="sidebar-chevron" src="../../../assets/icons/chevron_down.svg" alt="" />
+        </button>
+      </div>
+
+      <div class="sidebar-submenu" id="sidebar-secciones">
+        <a class="sidebar-item sidebar-subitem" href="../../../index.html#experiencia">
+          <img src="../../../assets/icons/docs.svg" alt="" />
+          <span data-lang="experienceTitle">Work Experience</span>
+        </a>
+
+        <a class="sidebar-item sidebar-subitem" href="../../../index.html#estudios">
+          <img src="../../../assets/icons/school.svg" alt="" />
+          <span data-lang="studiesTitle">Studies | Courses</span>
+        </a>
+
+        <a class="sidebar-item sidebar-subitem" href="../../../index.html#proyectos">
+          <img src="../../../assets/icons/code.svg" alt="" />
+          <span data-lang="projects">Projects</span>
+        </a>
+      </div>
+
+      <a class="sidebar-item active" href="../index.html" aria-current="page">
+        <img src="../../../assets/icons/menu_book.svg" alt="" />
+        <span data-lang="my-studies">My studies</span>
+      </a>
+
+      <a class="sidebar-item" href="../../my-games/index.html">
+        <img src="../../../assets/icons/gamepad.svg" alt="" />
+        <span data-lang="games">Games</span>
+      </a>
+      <a class="sidebar-item" href="../../my-programs/index.html">
+        <img src="../../../assets/icons/build.svg" alt="" />
+        <span data-lang="programs">Programs</span>
+      </a>
+    </nav>
+
+    <footer class="sidebar-footer">
+      <button type="button" class="btn btn-settings" title="Open settings" data-i18n-title="openSettings">
+        <span data-lang="settings">Settings</span>
+        <img src="../../../assets/icons/setting.svg" alt="" />
+      </button>
+    </footer>
+  </aside>
+
+  <dialog class="modal-dialog" aria-modal="true" aria-labelledby="modal-title">
+    <button type="button" class="btn modal-close" title="Close window (Esc)" aria-label="Close window" data-i18n-title="closeWindowHint" data-i18n-aria-label="closeWindow">&times;</button>
+    <div class="modal-dialog-body"></div>
+  </dialog>
+</body>
+
+</html>

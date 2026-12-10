@@ -1,0 +1,1662 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d0221" />
+  <link rel="icon" href="data:,">
+  <meta name="description" content="Raycaster Neón: shooter en primera persona en Canvas 2D con estética neón, laberintos generados, HUD, controles táctiles y récord persistente.">
+  <title>Raycaster Neón</title>
+  <style>
+    :root {
+      --bg: #0d0221;
+      --panel: #1a1033;
+      --text: #eaeaea;
+      --muted: #9b8fb8;
+      --neon-green: #39ff14;
+      --neon-pink: #ff2a6d;
+      --neon-cyan: #05d9e8;
+      --neon-yellow: #ffd60a;
+      --neon-purple: #b967ff;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    [hidden] { display: none !important; }
+
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Courier New", ui-monospace, Menlo, monospace;
+      overscroll-behavior: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #game {
+      position: fixed;
+      inset: 0;
+      display: block;
+      width: 100vw;
+      height: 100dvh;
+      background: var(--bg);
+      touch-action: none;
+    }
+
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+    }
+
+    .scanlines {
+      position: fixed; inset: 0; pointer-events: none; z-index: 5;
+      background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.15) 0 1px, transparent 1px 4px);
+    }
+
+    dialog {
+      width: min(92vw, 24rem);
+      max-height: 92dvh;
+      overflow-y: auto;
+      padding: 0;
+      color: var(--text);
+      background: var(--panel);
+      border: 1px solid var(--neon-purple);
+      border-radius: 0.75rem;
+      box-shadow: 0 0 30px rgba(185, 103, 255, 0.4);
+    }
+    dialog::backdrop { background: rgb(0 0 0 / 0.7); }
+
+    .menu { display: flex; flex-direction: column; gap: 0.75rem; padding: 1.25rem; }
+    .menu h2 {
+      margin: 0; text-align: center; font-size: 1.3rem; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--neon-cyan); text-shadow: 0 0 8px rgba(5, 217, 232, 0.7);
+    }
+    .menu-game {
+      margin: 0; text-align: center; font-size: 0.85rem; letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--neon-green); text-shadow: 0 0 8px rgba(57, 255, 20, 0.6);
+    }
+    .menu-actions { display: grid; gap: 0.5rem; }
+    .menu-actions button,
+    .menu-actions a {
+      font: inherit; font-size: 1rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+      text-align: center; text-decoration: none; cursor: pointer;
+      padding: 0.7rem; border-radius: 0.4rem;
+      background: transparent; color: var(--neon-cyan); border: 1px solid currentColor;
+      transition: box-shadow 0.15s, background 0.15s;
+    }
+    .menu-actions button:hover,
+    .menu-actions a:hover,
+    .menu-actions button:focus-visible,
+    .menu-actions a:focus-visible {
+      background: color-mix(in srgb, currentColor 12%, transparent);
+      box-shadow: 0 0 10px currentColor;
+      outline: none;
+    }
+    #btn-resume { color: var(--neon-green); }
+    #btn-restart { color: var(--neon-yellow); }
+    #btn-exit { color: var(--neon-pink); }
+    .menu details { border-top: 1px dashed rgba(185, 103, 255, 0.35); padding-top: 0.5rem; }
+    .menu summary {
+      cursor: pointer; padding: 0.25rem 0; font-size: 0.85rem; font-weight: 700;
+      letter-spacing: 0.08em; text-transform: uppercase; color: var(--neon-cyan);
+    }
+    .menu ul { margin: 0.5rem 0 0; padding-left: 1.1rem; color: var(--muted); font-size: 0.9rem; }
+    .menu li { margin: 0.25rem 0; }
+    .menu .soon { font-style: italic; }
+  </style>
+  <link rel="manifest" href="../../../manifest.json" />
+  <link rel="apple-touch-icon" href="../../../assets/icons/icon-192.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('../../../service-worker.js').catch(function () {});
+    });
+  }
+  </script>
+</head>
+
+<body>
+  <h1 class="sr-only">Raycaster Neón</h1>
+
+  <canvas id="game" aria-label="Raycaster Neón, shooter en primera persona. Teclado: W y S o flechas arriba y abajo para avanzar y retroceder, flechas izquierda y derecha para girar, A y D para desplazarte de lado, Espacio para disparar, Enter para jugar, P o Escape para abrir el menú de pausa.">Tu navegador no admite canvas; no se puede mostrar el juego.</canvas>
+
+  <p id="aviso" class="sr-only" role="status"></p>
+
+  <dialog id="options" aria-labelledby="options-title">
+    <div class="menu">
+      <h2 id="options-title">Pausa</h2>
+      <p class="menu-game">Raycaster Neón</p>
+      <div class="menu-actions">
+        <button type="button" id="btn-resume">Reanudar</button>
+        <button type="button" id="btn-restart">Reiniciar</button>
+        <a id="btn-exit" href="../index.html">Salir</a>
+      </div>
+      <details>
+        <summary>Cómo jugar</summary>
+        <ul>
+          <li>Recorre el laberinto de neón y entra en el portal verde para pasar al siguiente nivel.</li>
+          <li>Los drones rosas disparan a distancia y los centinelas amarillos atacan cuerpo a cuerpo.</li>
+          <li>Recoge cargadores cian (+12 balas) y cruces verdes (+25 de vida).</li>
+          <li>Dron: 50 puntos; centinela: 30; nivel superado: 200 + 50 por nivel. Si tu vida llega a 0, termina la partida.</li>
+          <li>El minimapa muestra solo lo que ya viste.</li>
+        </ul>
+      </details>
+      <details>
+        <summary>Controles</summary>
+        <ul>
+          <li>Teclado: W/S o ↑/↓ para avanzar y retroceder, ←/→ o Q/E para girar, A/D para desplazarte de lado, Espacio para disparar (mantener para ráfaga), Enter o Espacio para jugar, P o Escape para abrir este menú.</li>
+          <li>Ratón: mantener pulsado sobre el campo para disparar.</li>
+          <li>Táctil: stick a la izquierda (arriba y abajo para avanzar, a los lados para girar), botón ✦ a la derecha para disparar y ❚❚ arriba para pausar.</li>
+        </ul>
+      </details>
+      <details>
+        <summary>Opciones</summary>
+        <ul>
+          <li>Música: <span class="soon">próximamente</span></li>
+          <li>Efectos de sonido: <span class="soon">próximamente</span></li>
+          <li>Sensibilidad de giro: <span class="soon">próximamente</span></li>
+          <li>Temas visuales: <span class="soon">próximamente</span></li>
+        </ul>
+      </details>
+    </div>
+  </dialog>
+
+  <div class="scanlines" aria-hidden="true"></div>
+
+  <script>
+    function createShell(o) {
+      const canvas = o.canvas;
+      const ctx = canvas.getContext('2d');
+      const HUD_H = 44;
+      const GAP = 8;
+      const actions = o.actions || [];
+      const pointers = new Map();
+      const s = {
+        ctx,
+        touch: window.matchMedia('(hover: none) and (pointer: coarse)').matches,
+        field: { x: 0, y: 0, w: o.W, h: o.H, s: 1 },
+        move: { x: 0, y: 0 },
+        pressed: new Set(),
+        layout,
+        frame,
+        release
+      };
+      let dpr = 1, vw = 0, vh = 0, overlay = false;
+      let hud = null, pauseBtn = null, moveCtl = null, actionBtns = [], bar = null, barRects = [];
+
+      const inside = (p, r) => r && p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h;
+      const fit = (a) => Math.max(0.05, Math.min(a.w / o.W, a.h / o.H));
+
+      function layout() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        vw = canvas.clientWidth || window.innerWidth;
+        vh = canvas.clientHeight || window.innerHeight;
+        canvas.width = Math.round(vw * dpr);
+        canvas.height = Math.round(vh * dpr);
+
+        const controls = s.touch && (Boolean(o.move) || actions.length > 0);
+        const land = vw > vh;
+        const band = Math.max(140, Math.min(200, Math.min(vw, vh) * 0.42));
+        const barH = o.bar ? 40 : 0;
+        const area = { x: GAP, y: HUD_H + GAP * 1.5, w: vw - GAP * 2, h: vh - HUD_H - GAP * 2.5 - (barH ? barH + GAP : 0) };
+        let room = area;
+        if (controls) {
+          room = land
+            ? { x: area.x + band, y: area.y, w: area.w - band * 2, h: area.h }
+            : { x: area.x, y: area.y, w: area.w, h: area.h - band };
+        }
+        overlay = controls && fit(room) < fit(area) * 0.8;
+        const a = controls && !overlay ? room : area;
+        const f = s.field;
+        f.s = fit(a);
+        f.w = o.W * f.s;
+        f.h = o.H * f.s;
+        f.x = a.x + (a.w - f.w) / 2;
+        f.y = a.y + (a.h - f.h) / 2;
+
+        const hw = Math.min(vw - GAP * 2, Math.max(f.w, 300));
+        hud = { x: Math.max(GAP, f.x + (f.w - hw) / 2), y: Math.max(GAP / 2, f.y - HUD_H - GAP), w: hw, h: HUD_H };
+        const pb = HUD_H - 10;
+        pauseBtn = { x: hud.x + hud.w - pb - 5, y: hud.y + 5, w: pb, h: pb };
+        bar = barH ? { x: hud.x, y: f.y + f.h + GAP, w: hud.w, h: barH } : null;
+
+        moveCtl = null;
+        actionBtns = [];
+        if (!controls) return;
+        const R = band * 0.4;
+        let mx, ax, cy;
+        if (overlay) {
+          mx = GAP + R * 1.15;
+          ax = vw - GAP - R * 1.15;
+          cy = vh - GAP - R * 1.1;
+        } else if (land) {
+          mx = GAP + band / 2;
+          ax = vw - GAP - band / 2;
+          cy = Math.min(vh - GAP - R * 1.2, vh * 0.6);
+        } else {
+          mx = GAP + band / 2;
+          ax = vw - GAP - band / 2;
+          cy = vh - GAP - band / 2;
+        }
+        if (o.move) moveCtl = { type: o.move, x: mx, y: cy, r: R, knob: null };
+        const n = Math.min(actions.length, 3);
+        const br = n === 1 ? R * 0.6 : R * 0.48;
+        const spots = n === 1 ? [[0, 0]] : n === 2 ? [[0.5, 0.35], [-0.55, -0.4]] : [[0.55, 0.45], [-0.6, 0.2], [0.15, -0.7]];
+        actionBtns = actions.slice(0, 3).map((act, i) => ({
+          ...act, x: ax + spots[i][0] * R * 1.1, y: cy + spots[i][1] * R * 1.1, r: br
+        }));
+      }
+
+      function setMove(x, y) {
+        if (x === s.move.x && y === s.move.y) return;
+        s.move.x = x;
+        s.move.y = y;
+        o.onMove?.(x, y);
+      }
+
+      function press(id, down) {
+        if (down) s.pressed.add(id);
+        else if (!s.pressed.delete(id)) return;
+        o.onAction?.(id, down);
+      }
+
+      function hitMove(p) {
+        const c = moveCtl;
+        if (!c) return false;
+        if (c.type === 'axis') return Math.abs(p.x - c.x) <= c.r * 1.3 && Math.abs(p.y - c.y) <= c.r * 0.8;
+        if (c.type === 'vaxis') return Math.abs(p.x - c.x) <= c.r * 0.8 && Math.abs(p.y - c.y) <= c.r * 1.3;
+        return Math.hypot(p.x - c.x, p.y - c.y) <= c.r * 1.3;
+      }
+
+      function readMove(p) {
+        const c = moveCtl;
+        const dx = p.x - c.x;
+        const dy = p.y - c.y;
+        const d = Math.hypot(dx, dy);
+        if (c.type === 'stick') {
+          const k = Math.min(1, d / c.r);
+          c.knob = d ? { x: (dx / d) * k * c.r, y: (dy / d) * k * c.r } : null;
+          if (d < c.r * 0.15) setMove(0, 0);
+          else setMove((dx / d) * k, (dy / d) * k);
+          return;
+        }
+        if (d < c.r * 0.2) setMove(0, 0);
+        else if (c.type === 'axis') setMove(Math.sign(dx), 0);
+        else if (c.type === 'vaxis') setMove(0, Math.sign(dy));
+        else if (Math.abs(dx) > Math.abs(dy)) setMove(Math.sign(dx), 0);
+        else setMove(0, Math.sign(dy));
+      }
+
+      function release() {
+        pointers.clear();
+        setMove(0, 0);
+        if (moveCtl) moveCtl.knob = null;
+        [...s.pressed].forEach((id) => press(id, false));
+      }
+
+      function point(e) {
+        const r = canvas.getBoundingClientRect();
+        return { x: e.clientX - r.left, y: e.clientY - r.top };
+      }
+
+      function toField(p) {
+        const f = s.field;
+        return { x: (p.x - f.x) / f.s, y: (p.y - f.y) / f.s };
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        const touchy = e.pointerType !== 'mouse';
+        if (touchy !== s.touch) {
+          s.touch = touchy;
+          release();
+          layout();
+        }
+        const p = point(e);
+        try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+        if (inside(p, pauseBtn)) {
+          pointers.set(e.pointerId, { kind: 'pause' });
+          return;
+        }
+        const barHit = barRects.find((r) => inside(p, r));
+        if (barHit) {
+          pointers.set(e.pointerId, { kind: 'bar' });
+          o.onBar?.(barHit.id);
+          return;
+        }
+        if (hitMove(p)) {
+          pointers.set(e.pointerId, { kind: 'move' });
+          readMove(p);
+          return;
+        }
+        const btn = actionBtns.find((b) => Math.hypot(p.x - b.x, p.y - b.y) <= b.r * 1.25);
+        if (btn) {
+          pointers.set(e.pointerId, { kind: 'action', id: btn.id });
+          press(btn.id, true);
+          return;
+        }
+        pointers.set(e.pointerId, { kind: 'field' });
+        const q = toField(p);
+        o.onPointer?.('down', q.x, q.y, e);
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        const p = point(e);
+        const ptr = pointers.get(e.pointerId);
+        if (!ptr) {
+          if (e.pointerType === 'mouse') {
+            canvas.style.cursor = inside(p, pauseBtn) || barRects.some((r) => inside(p, r)) ? 'pointer' : '';
+            const q = toField(p);
+            o.onPointer?.('hover', q.x, q.y, e);
+          }
+          return;
+        }
+        if (ptr.kind === 'move') readMove(p);
+        else if (ptr.kind === 'field') {
+          const q = toField(p);
+          o.onPointer?.('move', q.x, q.y, e);
+        }
+      });
+
+      function end(e) {
+        const ptr = pointers.get(e.pointerId);
+        if (!ptr) return;
+        pointers.delete(e.pointerId);
+        const p = point(e);
+        if (ptr.kind === 'pause') {
+          if (e.type === 'pointerup' && inside(p, pauseBtn)) o.onPause?.();
+        } else if (ptr.kind === 'move') {
+          setMove(0, 0);
+          if (moveCtl) moveCtl.knob = null;
+        } else if (ptr.kind === 'action') {
+          press(ptr.id, false);
+        } else {
+          const q = toField(p);
+          o.onPointer?.(e.type === 'pointerup' ? 'up' : 'cancel', q.x, q.y, e);
+        }
+      }
+      canvas.addEventListener('pointerup', end);
+      canvas.addEventListener('pointercancel', end);
+      canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+      canvas.addEventListener('touchend', (e) => e.preventDefault(), { passive: false });
+      canvas.addEventListener('pointerleave', (e) => {
+        if (e.pointerType === 'mouse' && !pointers.has(e.pointerId)) o.onPointer?.('leave', 0, 0, e);
+      });
+      window.addEventListener('resize', layout);
+      window.addEventListener('orientationchange', () => setTimeout(layout, 150));
+
+      function frame(drawField) {
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.fillStyle = '#0d0221';
+        ctx.fillRect(0, 0, vw, vh);
+        const f = s.field;
+        ctx.save();
+        ctx.shadowColor = 'rgba(185, 103, 255, 0.55)';
+        ctx.shadowBlur = 18;
+        ctx.strokeStyle = '#b967ff';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(f.x - 1, f.y - 1, f.w + 2, f.h + 2);
+        ctx.restore();
+        ctx.save();
+        ctx.setTransform(dpr * f.s, 0, 0, dpr * f.s, dpr * f.x, dpr * f.y);
+        ctx.beginPath();
+        ctx.rect(0, 0, o.W, o.H);
+        ctx.clip();
+        drawField(ctx);
+        ctx.restore();
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        drawHud();
+        drawBar();
+        drawControls();
+      }
+
+      function drawBar() {
+        barRects = [];
+        const items = bar ? o.bar() : [];
+        if (!items.length) return;
+        const gap = 4;
+        const w = (bar.w - gap * (items.length - 1)) / items.length;
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        items.forEach((it, i) => {
+          const r = { x: bar.x + i * (w + gap), y: bar.y, w, h: bar.h, id: it.id };
+          const color = it.on ? '#ffd60a' : it.color || '#05d9e8';
+          ctx.globalAlpha = it.disabled ? 0.35 : 1;
+          if (!it.text) {
+            ctx.beginPath();
+            ctx.roundRect(r.x, r.y, r.w, r.h, 6);
+            ctx.fillStyle = it.on ? 'rgba(255, 214, 10, 0.18)' : 'rgba(26, 16, 51, 0.92)';
+            ctx.fill();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+            if (!it.disabled) barRects.push(r);
+          }
+          ctx.fillStyle = it.text ? '#eaeaea' : color;
+          ctx.font = 'bold 12px "Courier New", monospace';
+          ctx.fillText(it.label, r.x + r.w / 2, r.y + (it.sub ? 14 : r.h / 2), r.w - 6);
+          if (it.sub) {
+            ctx.font = '10px "Courier New", monospace';
+            ctx.fillText(it.sub, r.x + r.w / 2, r.y + 29, r.w - 6);
+          }
+        });
+        ctx.restore();
+      }
+
+      function drawHud() {
+        const items = o.hud ? o.hud() : [];
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(hud.x, hud.y, hud.w, hud.h, 8);
+        ctx.fillStyle = 'rgba(26, 16, 51, 0.92)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(185, 103, 255, 0.5)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        const slot = (pauseBtn.x - hud.x - 6) / Math.max(1, items.length);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        items.forEach((it, i) => {
+          const cx = hud.x + 6 + slot * (i + 0.5);
+          const max = Math.max(10, slot - 6);
+          if (it.label) {
+            ctx.font = '10px "Courier New", monospace';
+            ctx.fillStyle = '#9b8fb8';
+            ctx.fillText(it.label, cx, hud.y + 13, max);
+          }
+          ctx.font = 'bold 16px "Courier New", monospace';
+          ctx.fillStyle = it.color || '#eaeaea';
+          ctx.shadowColor = ctx.fillStyle;
+          ctx.shadowBlur = 8;
+          ctx.fillText(String(it.value), cx, hud.y + (it.label ? 30 : hud.h / 2), max);
+          ctx.shadowBlur = 0;
+        });
+        const b = pauseBtn;
+        ctx.beginPath();
+        ctx.roundRect(b.x, b.y, b.w, b.h, 6);
+        ctx.strokeStyle = '#05d9e8';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.fillStyle = '#05d9e8';
+        const bw = b.w * 0.14;
+        const bh = b.h * 0.44;
+        ctx.fillRect(b.x + b.w * 0.36 - bw / 2, b.y + (b.h - bh) / 2, bw, bh);
+        ctx.fillRect(b.x + b.w * 0.64 - bw / 2, b.y + (b.h - bh) / 2, bw, bh);
+        ctx.restore();
+      }
+
+      function drawControls() {
+        if (!moveCtl && !actionBtns.length) return;
+        ctx.save();
+        ctx.globalAlpha = overlay ? 0.55 : 0.9;
+        ctx.lineWidth = 2;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const c = moveCtl;
+        if (c && c.type === 'stick') {
+          ctx.beginPath();
+          ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(5, 217, 232, 0.08)';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(5, 217, 232, 0.6)';
+          ctx.stroke();
+          const k = c.knob || { x: 0, y: 0 };
+          ctx.beginPath();
+          ctx.arc(c.x + k.x, c.y + k.y, c.r * 0.42, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(5, 217, 232, 0.35)';
+          ctx.fill();
+          ctx.strokeStyle = '#05d9e8';
+          ctx.stroke();
+        } else if (c) {
+          const axis = c.type === 'axis' || c.type === 'vaxis';
+          const dirs = c.type === 'axis'
+            ? [[-1, 0, '◀'], [1, 0, '▶']]
+            : c.type === 'vaxis'
+              ? [[0, -1, '▲'], [0, 1, '▼']]
+              : [[0, -1, '▲'], [-1, 0, '◀'], [1, 0, '▶'], [0, 1, '▼']];
+          const size = axis ? c.r * 0.95 : c.r * 0.62;
+          const off = axis ? c.r * 0.55 : c.r * 0.64;
+          ctx.font = 'bold ' + Math.round(size * 0.45) + 'px "Courier New", monospace';
+          dirs.forEach(([x, y, glyph]) => {
+            const bx = c.x + x * off - size / 2;
+            const by = c.y + y * off - size / 2;
+            const on = Math.sign(s.move.x) === x && Math.sign(s.move.y) === y;
+            ctx.beginPath();
+            ctx.roundRect(bx, by, size, size, size * 0.2);
+            ctx.fillStyle = on ? 'rgba(5, 217, 232, 0.35)' : 'rgba(5, 217, 232, 0.08)';
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(5, 217, 232, 0.7)';
+            ctx.stroke();
+            ctx.fillStyle = '#05d9e8';
+            ctx.fillText(glyph, bx + size / 2, by + size / 2 + 1);
+          });
+        }
+        actionBtns.forEach((b) => {
+          const color = b.color || '#39ff14';
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+          ctx.save();
+          ctx.globalAlpha *= s.pressed.has(b.id) ? 0.45 : 0.12;
+          ctx.fillStyle = color;
+          ctx.fill();
+          ctx.restore();
+          ctx.strokeStyle = color;
+          ctx.stroke();
+          ctx.fillStyle = color;
+          ctx.font = 'bold ' + Math.round(b.r * (b.label.length > 2 ? 0.34 : 0.75)) + 'px "Courier New", monospace';
+          ctx.fillText(b.label, b.x, b.y + 1, b.r * 1.7);
+        });
+        ctx.restore();
+      }
+
+      layout();
+      return s;
+    }
+  </script>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const BEST_KEY = 'neon-raycaster_best_v1';
+      const WIDTH = 640;
+      const HEIGHT = 400;
+      const RW = 320;
+      const RH = 200;
+      const PX = WIDTH / RW;
+      const FOV = 0.66;
+      const K = RW / (2 * FOV);
+      const FOG = 14;
+      const MOVE_SPEED = 3;
+      const TURN_SPEED = 2.6;
+      const RADIUS = 0.22;
+      const MAX_HP = 100;
+      const MAX_AMMO = 99;
+      const FIRE_DELAY = 0.26;
+      const WALL_COLORS = [null, [185, 103, 255], [5, 217, 232], [255, 42, 109]];
+      const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+
+      const canvas = document.getElementById('game');
+      const optionsDialog = document.getElementById('options');
+      const aviso = document.getElementById('aviso');
+
+      const view = document.createElement('canvas');
+      view.width = RW;
+      view.height = RH;
+      const vctx = view.getContext('2d');
+      const image = vctx.createImageData(RW, RH);
+      const pixels = new Uint32Array(image.data.buffer);
+      const zbuf = new Float32Array(RW);
+
+      const STATE = {
+        START: 'start',
+        PLAYING: 'playing',
+        PAUSED: 'paused',
+        OVER: 'over'
+      };
+
+      const game = {
+        state: STATE.START,
+        score: 0,
+        best: loadBest(),
+        level: 1,
+        hp: MAX_HP,
+        ammo: 30,
+        player: { x: 1.5, y: 1.5, a: 0, dx: 1, dy: 0, px: 0, py: FOV },
+        size: 0,
+        map: null,
+        seen: null,
+        flow: null,
+        flowTile: -1,
+        enemies: [],
+        bolts: [],
+        pickups: [],
+        pops: [],
+        exit: null,
+        fireT: 0,
+        flashT: 0,
+        hurtT: 0,
+        gainT: 0,
+        bannerT: 0,
+        walk: 0,
+        time: 0,
+        touchFire: false,
+        pointerFire: false,
+        lastTime: 0,
+        overAt: -Infinity
+      };
+
+      const keys = new Set();
+
+      const shell = createShell({
+        canvas,
+        W: WIDTH,
+        H: HEIGHT,
+        move: 'stick',
+        actions: [{ id: 'fire', label: '✦', color: '#ff2a6d' }],
+        hud: () => [
+          { label: 'PUNTOS', value: Math.floor(game.score), color: '#ffd60a' },
+          { label: 'NIVEL', value: game.level, color: '#b967ff' },
+          { label: 'VIDA', value: game.hp, color: game.hp <= 30 ? '#ff2a6d' : '#39ff14' },
+          { label: 'BALAS', value: game.ammo, color: '#eaeaea' },
+          { label: 'RÉCORD', value: game.best, color: '#05d9e8' }
+        ],
+        onAction: (id, down) => {
+          if (id !== 'fire') return;
+          if (down && isIdle()) {
+            startGame();
+            return;
+          }
+          game.touchFire = down;
+        },
+        onPointer: (type) => {
+          if (type === 'down') {
+            if (isIdle()) startGame();
+            else game.pointerFire = true;
+          } else if (type === 'up' || type === 'cancel') {
+            game.pointerFire = false;
+          }
+        },
+        onPause: openMenu
+      });
+      const ctx = shell.ctx;
+
+      function isIdle() {
+        return game.state === STATE.START || game.state === STATE.OVER;
+      }
+
+      function loadBest() {
+        try {
+          return Number(localStorage.getItem(BEST_KEY)) || 0;
+        } catch (error) {
+          return 0;
+        }
+      }
+
+      function saveBest(value) {
+        try {
+          localStorage.setItem(BEST_KEY, String(value));
+        } catch (error) {}
+      }
+
+      function flushBest() {
+        const score = Math.floor(game.score);
+        if (score > loadBest()) saveBest(score);
+      }
+      window.addEventListener('pagehide', flushBest);
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          flushBest();
+          if (game.state === STATE.PLAYING) openMenu();
+        }
+      });
+
+      function announce(text) {
+        aviso.dataset.estado = '';
+        aviso.textContent = text;
+      }
+
+      function announceState() {
+        if (aviso.dataset.estado === game.state) return;
+        aviso.dataset.estado = game.state;
+        aviso.textContent = {
+          [STATE.START]: 'En inicio',
+          [STATE.PLAYING]: 'Partida en curso',
+          [STATE.PAUSED]: 'Partida en pausa',
+          [STATE.OVER]: `Fin de la partida. Puntuación: ${Math.floor(game.score)}`
+        }[game.state];
+      }
+
+      function setState(next) {
+        game.state = next;
+        announceState();
+      }
+
+      function rand(n) {
+        return Math.floor(Math.random() * n);
+      }
+
+      function shuffle(list) {
+        for (let i = list.length - 1; i > 0; i--) {
+          const j = rand(i + 1);
+          [list[i], list[j]] = [list[j], list[i]];
+        }
+        return list;
+      }
+
+      function tileAt(x, y) {
+        if (x < 0 || y < 0 || x >= game.size || y >= game.size) return 1;
+        return game.map[y * game.size + x];
+      }
+
+      function generateMaze(n) {
+        const size = n * 2 + 1;
+        const map = new Uint8Array(size * size).fill(1);
+        const visited = new Uint8Array(n * n);
+        const stack = [[0, 0]];
+        visited[0] = 1;
+        map[size + 1] = 0;
+        while (stack.length) {
+          const [cx, cy] = stack[stack.length - 1];
+          const options = DIRS.filter(([ox, oy]) => {
+            const nx = cx + ox;
+            const ny = cy + oy;
+            return nx >= 0 && ny >= 0 && nx < n && ny < n && !visited[ny * n + nx];
+          });
+          if (!options.length) {
+            stack.pop();
+            continue;
+          }
+          const [ox, oy] = options[rand(options.length)];
+          const nx = cx + ox;
+          const ny = cy + oy;
+          visited[ny * n + nx] = 1;
+          map[(cy * 2 + 1 + oy) * size + cx * 2 + 1 + ox] = 0;
+          map[(ny * 2 + 1) * size + nx * 2 + 1] = 0;
+          stack.push([nx, ny]);
+        }
+        let loops = n;
+        let tries = n * 40;
+        while (loops > 0 && tries-- > 0) {
+          const x = 1 + rand(size - 2);
+          const y = 1 + rand(size - 2);
+          const i = y * size + x;
+          if (!map[i]) continue;
+          const horizontal = !map[i - 1] && !map[i + 1];
+          const vertical = !map[i - size] && !map[i + size];
+          if (horizontal || vertical) {
+            map[i] = 0;
+            loops--;
+          }
+        }
+        for (let i = 0; i < map.length; i++) {
+          if (!map[i]) continue;
+          const r = Math.random();
+          map[i] = r < 0.6 ? 1 : r < 0.9 ? 2 : 3;
+        }
+        return { size, map };
+      }
+
+      function bfs(sx, sy) {
+        const size = game.size;
+        const dist = new Int16Array(size * size).fill(-1);
+        const queue = [sy * size + sx];
+        dist[queue[0]] = 0;
+        for (let q = 0; q < queue.length; q++) {
+          const i = queue[q];
+          const x = i % size;
+          const y = (i - x) / size;
+          for (const [ox, oy] of DIRS) {
+            const nx = x + ox;
+            const ny = y + oy;
+            const j = ny * size + nx;
+            if (tileAt(nx, ny) || dist[j] >= 0) continue;
+            dist[j] = dist[i] + 1;
+            queue.push(j);
+          }
+        }
+        return dist;
+      }
+
+      function setDir() {
+        const p = game.player;
+        p.dx = Math.cos(p.a);
+        p.dy = Math.sin(p.a);
+        p.px = -p.dy * FOV;
+        p.py = p.dx * FOV;
+      }
+
+      function makeEnemy(kind, x, y) {
+        const drone = kind === 'drone';
+        return {
+          kind,
+          x,
+          y,
+          hp: drone ? 2 + (game.level >= 5 ? 1 : 0) : 1 + Math.floor(game.level / 4),
+          r: drone ? 0.3 : 0.28,
+          speed: (drone ? 1.3 : 2.2) + game.level * 0.05,
+          cool: 1 + Math.random(),
+          hitT: 0,
+          awake: false,
+          los: false,
+          losT: Math.random() * 0.2,
+          bob: Math.random() * Math.PI * 2
+        };
+      }
+
+      function buildLevel() {
+        const n = Math.min(4 + game.level, 11);
+        const { size, map } = generateMaze(n);
+        game.size = size;
+        game.map = map;
+        game.seen = new Uint8Array(size * size);
+        game.flowTile = -1;
+        const p = game.player;
+        p.x = 1.5;
+        p.y = 1.5;
+        p.a = map[size + 2] === 0 ? 0 : Math.PI / 2;
+        setDir();
+
+        const dist = bfs(1, 1);
+        const cells = [];
+        for (let y = 1; y < size; y += 2) {
+          for (let x = 1; x < size; x += 2) {
+            cells.push({ x: x + 0.5, y: y + 0.5, d: dist[y * size + x] });
+          }
+        }
+        const exit = cells.reduce((a, b) => (b.d > a.d ? b : a));
+        game.exit = { kind: 'exit', x: exit.x, y: exit.y };
+
+        const far = shuffle(cells.filter((c) => c !== exit && c.d >= 8));
+        const near = shuffle(cells.filter((c) => c !== exit && c.d >= 3 && c.d < 8));
+        const drones = Math.min(2 + game.level, 9);
+        const sentinels = Math.min(game.level - 1, 5);
+        game.enemies = [];
+        for (let i = 0; i < drones + sentinels && far.length; i++) {
+          const c = far.pop();
+          game.enemies.push(makeEnemy(i < drones ? 'drone' : 'sentinel', c.x, c.y));
+        }
+        const spots = shuffle(far.concat(near));
+        game.pickups = [];
+        const ammoCount = 2 + Math.floor(game.level / 2);
+        const healthCount = 1 + (game.level % 2);
+        for (let i = 0; i < ammoCount + healthCount && spots.length; i++) {
+          const c = spots.pop();
+          game.pickups.push({ kind: i < ammoCount ? 'ammo' : 'health', x: c.x, y: c.y });
+        }
+        game.bolts = [];
+        game.pops = [];
+        game.bannerT = 2;
+      }
+
+      function resetGame() {
+        game.score = 0;
+        game.level = 1;
+        game.hp = MAX_HP;
+        game.ammo = 30;
+        game.fireT = 0;
+        game.flashT = 0;
+        game.hurtT = 0;
+        game.gainT = 0;
+        game.touchFire = false;
+        game.pointerFire = false;
+        buildLevel();
+      }
+
+      function startGame() {
+        if (performance.now() - game.overAt < 500) return;
+        resetGame();
+        setState(STATE.PLAYING);
+      }
+
+      function endGame() {
+        game.overAt = performance.now();
+        const score = Math.floor(game.score);
+        if (score > game.best) {
+          game.best = score;
+          saveBest(score);
+        }
+        setState(STATE.OVER);
+      }
+
+      function nextLevel() {
+        game.score += 200 + game.level * 50;
+        game.level++;
+        game.hp = Math.min(MAX_HP, game.hp + 15);
+        game.ammo = Math.min(MAX_AMMO, game.ammo + 10);
+        buildLevel();
+        announce(`Nivel ${game.level}`);
+      }
+
+      function openMenu() {
+        if (optionsDialog.open) return;
+        keys.clear();
+        shell.release();
+        game.touchFire = false;
+        game.pointerFire = false;
+        if (game.state === STATE.PLAYING) setState(STATE.PAUSED);
+        optionsDialog.showModal();
+      }
+
+      function closeMenu() {
+        if (optionsDialog.open) optionsDialog.close();
+      }
+
+      optionsDialog.addEventListener('close', () => {
+        if (game.state === STATE.PAUSED) setState(STATE.PLAYING);
+        document.activeElement?.blur();
+      });
+      optionsDialog.addEventListener('click', (event) => {
+        if (event.target === optionsDialog) closeMenu();
+      });
+      document.getElementById('btn-resume').addEventListener('click', closeMenu);
+      document.getElementById('btn-restart').addEventListener('click', () => {
+        game.overAt = -Infinity;
+        startGame();
+        closeMenu();
+      });
+
+      const KEYMAP = {
+        KeyW: 'fwd',
+        ArrowUp: 'fwd',
+        KeyS: 'back',
+        ArrowDown: 'back',
+        ArrowLeft: 'left',
+        KeyQ: 'left',
+        ArrowRight: 'right',
+        KeyE: 'right',
+        KeyA: 'sl',
+        KeyD: 'sr'
+      };
+
+      document.addEventListener('click', (e) => { if (e.detail) e.target.closest('button')?.blur(); });
+      document.addEventListener('keydown', (event) => {
+        if ((event.key === 'Enter' || event.key === ' ') && event.target.closest?.('button, a, dialog')) return;
+        if (event.ctrlKey || event.metaKey || event.altKey) return;
+        if (event.repeat && ['KeyP', 'Escape', 'Space', 'Enter'].includes(event.code)) { event.preventDefault(); return; }
+        if (optionsDialog.open) return;
+
+        if (KEYMAP[event.code] || event.code === 'Space' || event.code === 'Enter') event.preventDefault();
+        if (KEYMAP[event.code]) keys.add(KEYMAP[event.code]);
+
+        if ((event.code === 'Enter' || event.code === 'Space') && isIdle()) startGame();
+        else if (event.code === 'Space' && game.state === STATE.PLAYING) keys.add('fire');
+
+        if (event.code === 'KeyP' || event.code === 'Escape') openMenu();
+      });
+
+      document.addEventListener('keyup', (event) => {
+        if (KEYMAP[event.code]) keys.delete(KEYMAP[event.code]);
+        if (event.code === 'Space') keys.delete('fire');
+      });
+
+      window.addEventListener('blur', () => {
+        keys.clear();
+        shell.release();
+        game.touchFire = false;
+        game.pointerFire = false;
+        if (game.state === STATE.PLAYING) openMenu();
+      });
+
+      function blocked(x, y, r) {
+        return tileAt(Math.floor(x - r), Math.floor(y - r)) ||
+          tileAt(Math.floor(x + r), Math.floor(y - r)) ||
+          tileAt(Math.floor(x - r), Math.floor(y + r)) ||
+          tileAt(Math.floor(x + r), Math.floor(y + r));
+      }
+
+      function tryMove(o, nx, ny, r) {
+        if (!blocked(nx, o.y, r)) o.x = nx;
+        if (!blocked(o.x, ny, r)) o.y = ny;
+      }
+
+      function lineOfSight(x0, y0, x1, y1) {
+        const d = Math.hypot(x1 - x0, y1 - y0);
+        const steps = Math.ceil(d / 0.1);
+        for (let i = 1; i < steps; i++) {
+          const t = i / steps;
+          if (tileAt(Math.floor(x0 + (x1 - x0) * t), Math.floor(y0 + (y1 - y0) * t))) return false;
+        }
+        return true;
+      }
+
+      function hurt(amount) {
+        if (game.state !== STATE.PLAYING) return;
+        game.hp = Math.max(0, game.hp - amount);
+        game.hurtT = 0.35;
+        if (game.hp === 0) endGame();
+      }
+
+      function fire() {
+        if (game.fireT > 0) return;
+        game.fireT = FIRE_DELAY;
+        if (game.ammo <= 0) return;
+        game.ammo--;
+        game.flashT = 0.07;
+        const p = game.player;
+        let target = null;
+        let nearest = zbuf[RW >> 1];
+        for (const e of game.enemies) {
+          const rx = e.x - p.x;
+          const ry = e.y - p.y;
+          const along = rx * p.dx + ry * p.dy;
+          if (along <= 0 || along >= nearest) continue;
+          if (Math.abs(rx * p.dy - ry * p.dx) < e.r) {
+            target = e;
+            nearest = along;
+          }
+        }
+        if (!target) return;
+        target.hp--;
+        target.hitT = 0.12;
+        target.awake = true;
+        if (target.hp > 0) return;
+        game.score += target.kind === 'drone' ? 50 : 30;
+        game.pops.push({ kind: 'pop', x: target.x, y: target.y, t: 0, color: target.kind === 'drone' ? '#ff2a6d' : '#ffd60a' });
+        game.enemies = game.enemies.filter((e) => e !== target);
+      }
+
+      function updateFlow() {
+        const p = game.player;
+        const tile = Math.floor(p.y) * game.size + Math.floor(p.x);
+        if (tile === game.flowTile) return;
+        game.flowTile = tile;
+        game.flow = bfs(Math.floor(p.x), Math.floor(p.y));
+      }
+
+      function nextStep(e) {
+        const size = game.size;
+        const x = Math.floor(e.x);
+        const y = Math.floor(e.y);
+        const here = game.flow[y * size + x];
+        if (here <= 0) return null;
+        for (const [ox, oy] of DIRS) {
+          const nx = x + ox;
+          const ny = y + oy;
+          if (!tileAt(nx, ny) && game.flow[ny * size + nx] === here - 1) return { x: nx + 0.5, y: ny + 0.5 };
+        }
+        return null;
+      }
+
+      function updateEnemies(dt) {
+        const p = game.player;
+        for (const e of game.enemies) {
+          e.hitT -= dt;
+          e.cool -= dt;
+          e.losT -= dt;
+          e.bob += dt * 3;
+          const dxp = p.x - e.x;
+          const dyp = p.y - e.y;
+          const d = Math.hypot(dxp, dyp);
+          if (e.losT <= 0) {
+            e.los = d < 12 && lineOfSight(e.x, e.y, p.x, p.y);
+            e.losT = 0.2;
+          }
+          const path = game.flow[Math.floor(e.y) * game.size + Math.floor(e.x)];
+          if (!e.awake && (e.los || (path >= 0 && path <= 6))) e.awake = true;
+          if (!e.awake) continue;
+
+          let goal = null;
+          if (e.los && (e.kind === 'sentinel' || d > 3.2)) goal = { x: p.x, y: p.y };
+          else if (!e.los) goal = nextStep(e);
+          if (goal && d > 0.45) {
+            const gx = goal.x - e.x;
+            const gy = goal.y - e.y;
+            const gd = Math.hypot(gx, gy) || 1;
+            const step = Math.min(gd, e.speed * dt);
+            tryMove(e, e.x + (gx / gd) * step, e.y + (gy / gd) * step, 0.2);
+          }
+          for (const o of game.enemies) {
+            if (o === e) continue;
+            const ox = e.x - o.x;
+            const oy = e.y - o.y;
+            const od = Math.hypot(ox, oy);
+            if (od > 0 && od < 0.5) tryMove(e, e.x + (ox / od) * (0.5 - od) * 0.5, e.y + (oy / od) * (0.5 - od) * 0.5, 0.2);
+          }
+
+          if (e.kind === 'drone' && e.los && d < 10 && e.cool <= 0) {
+            const speed = 5 + game.level * 0.2;
+            game.bolts.push({ kind: 'bolt', x: e.x, y: e.y, vx: (dxp / d) * speed, vy: (dyp / d) * speed });
+            e.cool = 1.6 - Math.min(0.8, game.level * 0.08) + Math.random() * 0.6;
+          }
+          if (e.kind === 'sentinel' && d < 0.55 && e.cool <= 0) {
+            hurt(12 + game.level);
+            e.cool = 0.9;
+          }
+        }
+      }
+
+      function updateBolts(dt) {
+        const p = game.player;
+        game.bolts = game.bolts.filter((b) => {
+          b.x += b.vx * dt;
+          b.y += b.vy * dt;
+          if (tileAt(Math.floor(b.x), Math.floor(b.y))) return false;
+          if (Math.hypot(b.x - p.x, b.y - p.y) < 0.3) {
+            hurt(8 + game.level);
+            return false;
+          }
+          return true;
+        });
+      }
+
+      function updatePickups() {
+        const p = game.player;
+        game.pickups = game.pickups.filter((it) => {
+          if (Math.hypot(it.x - p.x, it.y - p.y) > 0.5) return true;
+          if (it.kind === 'ammo') {
+            if (game.ammo >= MAX_AMMO) return true;
+            game.ammo = Math.min(MAX_AMMO, game.ammo + 12);
+          } else {
+            if (game.hp >= MAX_HP) return true;
+            game.hp = Math.min(MAX_HP, game.hp + 25);
+          }
+          game.gainT = 0.3;
+          return false;
+        });
+      }
+
+      function update(dt) {
+        const p = game.player;
+        const fwd = (keys.has('fwd') ? 1 : 0) - (keys.has('back') ? 1 : 0) || -shell.move.y;
+        const turn = (keys.has('right') ? 1 : 0) - (keys.has('left') ? 1 : 0) || shell.move.x * 0.85;
+        const strafe = (keys.has('sr') ? 1 : 0) - (keys.has('sl') ? 1 : 0);
+        p.a += turn * TURN_SPEED * dt;
+        setDir();
+        const vx = (p.dx * fwd - p.dy * strafe) * MOVE_SPEED * dt;
+        const vy = (p.dy * fwd + p.dx * strafe) * MOVE_SPEED * dt;
+        tryMove(p, p.x + vx, p.y + vy, RADIUS);
+        if (fwd || strafe) game.walk += dt * 9;
+
+        game.fireT = Math.max(0, game.fireT - dt);
+        game.flashT = Math.max(0, game.flashT - dt);
+        if (keys.has('fire') || game.touchFire || game.pointerFire) fire();
+
+        updateFlow();
+        updateEnemies(dt);
+        if (game.state !== STATE.PLAYING) return;
+        updateBolts(dt);
+        if (game.state !== STATE.PLAYING) return;
+        updatePickups();
+        game.pops = game.pops.filter((f) => (f.t += dt) < 0.4);
+
+        if (Math.hypot(game.exit.x - p.x, game.exit.y - p.y) < 0.55) nextLevel();
+      }
+
+      function rgb(r, g, b) {
+        return (0xff000000 | (b << 16) | (g << 8) | r) >>> 0;
+      }
+
+      function mix(a, b, t) {
+        return rgb(
+          Math.round(a[0] + (b[0] - a[0]) * t),
+          Math.round(a[1] + (b[1] - a[1]) * t),
+          Math.round(a[2] + (b[2] - a[2]) * t)
+        );
+      }
+
+      const FLOOR_BASE = [];
+      const FLOOR_LINE = [];
+      const CEIL_BASE = [];
+      const CEIL_LINE = [];
+      const ROW_DIST = [];
+      for (let k = 0; k < RH / 2; k++) {
+        const t = k / (RH / 2);
+        const dist = (K / 2) / (k + 0.5);
+        const fade = Math.max(0, 1 - dist / FOG);
+        ROW_DIST.push(dist);
+        const floor = [Math.round(7 + 20 * t), Math.round(1 + 6 * t), Math.round(15 + 30 * t)];
+        const ceil = [Math.round(7 + 6 * t), Math.round(1 + 4 * t), Math.round(15 + 12 * t)];
+        FLOOR_BASE.push(rgb(...floor));
+        FLOOR_LINE.push(mix(floor, [185, 103, 255], fade * 0.6));
+        CEIL_BASE.push(rgb(...ceil));
+        CEIL_LINE.push(mix(ceil, [5, 217, 232], fade * 0.22));
+      }
+
+      function renderPlanes() {
+        const p = game.player;
+        const lx = p.dx - p.px;
+        const ly = p.dy - p.py;
+        const sx = (p.px * 2) / RW;
+        const sy = (p.py * 2) / RW;
+        const half = RH / 2;
+        for (let k = 0; k < half; k++) {
+          const dist = ROW_DIST[k];
+          const thr = Math.min(0.45, 0.03 + dist * 0.012);
+          let fx = p.x + dist * lx;
+          let fy = p.y + dist * ly;
+          const stepX = dist * sx;
+          const stepY = dist * sy;
+          let fi = (half + k) * RW;
+          let ci = (half - 1 - k) * RW;
+          const fb = FLOOR_BASE[k];
+          const fl = FLOOR_LINE[k];
+          const cb = CEIL_BASE[k];
+          const cl = CEIL_LINE[k];
+          for (let x = 0; x < RW; x++) {
+            const line = fx - Math.floor(fx) < thr || fy - Math.floor(fy) < thr;
+            pixels[fi++] = line ? fl : fb;
+            pixels[ci++] = line ? cl : cb;
+            fx += stepX;
+            fy += stepY;
+          }
+        }
+      }
+
+      function renderWalls() {
+        const p = game.player;
+        const size = game.size;
+        const half = RH / 2;
+        for (let x = 0; x < RW; x++) {
+          const cam = (2 * x) / RW - 1;
+          const rx = p.dx + p.px * cam;
+          const ry = p.dy + p.py * cam;
+          let mx = Math.floor(p.x);
+          let my = Math.floor(p.y);
+          const ddx = Math.abs(1 / rx);
+          const ddy = Math.abs(1 / ry);
+          const stepX = rx < 0 ? -1 : 1;
+          const stepY = ry < 0 ? -1 : 1;
+          let sdx = rx < 0 ? (p.x - mx) * ddx : (mx + 1 - p.x) * ddx;
+          let sdy = ry < 0 ? (p.y - my) * ddy : (my + 1 - p.y) * ddy;
+          let side = 0;
+          let cell = 0;
+          for (let guard = 0; guard < 64; guard++) {
+            if (sdx < sdy) {
+              sdx += ddx;
+              mx += stepX;
+              side = 0;
+            } else {
+              sdy += ddy;
+              my += stepY;
+              side = 1;
+            }
+            cell = tileAt(mx, my);
+            if (mx >= 0 && my >= 0 && mx < size && my < size) game.seen[my * size + mx] = 1;
+            if (cell) break;
+          }
+          const dist = Math.max(0.05, side === 0 ? sdx - ddx : sdy - ddy);
+          zbuf[x] = dist;
+          let wx = side === 0 ? p.y + dist * ry : p.x + dist * rx;
+          wx -= Math.floor(wx);
+          const h = K / dist;
+          const top = half - h / 2;
+          const fade = Math.max(0, 1 - dist / FOG) * (side ? 0.72 : 1);
+          const c = WALL_COLORS[cell] || WALL_COLORS[1];
+          const neon = rgb(Math.round(c[0] * fade), Math.round(c[1] * fade), Math.round(c[2] * fade));
+          const band = rgb(Math.round(c[0] * fade * 0.45), Math.round(c[1] * fade * 0.45), Math.round(c[2] * fade * 0.45));
+          const body = rgb(Math.round(7 + c[0] * 0.14 * fade), Math.round(1 + c[1] * 0.14 * fade), Math.round(15 + c[2] * 0.14 * fade));
+          const edgeThr = Math.min(0.1, (1.8 * dist) / K + 0.004);
+          const edge = wx < edgeThr || wx > 1 - edgeThr;
+          const trim = Math.min(3, Math.max(1, h * 0.03));
+          const y0 = Math.max(0, Math.floor(top));
+          const y1 = Math.min(RH - 1, Math.floor(top + h));
+          for (let y = y0; y <= y1; y++) {
+            const v = y - top;
+            let color = body;
+            if (edge || v < trim || h - v < trim) color = neon;
+            else if (Math.abs(v - h / 2) < trim * 0.5) color = band;
+            pixels[y * RW + x] = color;
+          }
+        }
+      }
+
+      function drawEntity(e, cx, cy, r) {
+        ctx.lineWidth = Math.max(1, r * 0.07);
+        ctx.shadowBlur = Math.min(18, r * 0.4);
+        if (e.kind === 'drone' || e.kind === 'sentinel') {
+          const color = e.hitT > 0 ? '#ffffff' : e.kind === 'drone' ? '#ff2a6d' : '#ffd60a';
+          ctx.shadowColor = color;
+          ctx.strokeStyle = color;
+          ctx.fillStyle = '#1a1033';
+          ctx.beginPath();
+          if (e.kind === 'drone') {
+            for (let i = 0; i < 6; i++) {
+              const a = (i * Math.PI) / 3 + Math.PI / 6;
+              ctx.lineTo(cx + Math.cos(a) * r * 0.5, cy + Math.sin(a) * r * 0.42);
+            }
+          } else {
+            const spin = Math.sin(game.time * 6) * r * 0.08;
+            ctx.moveTo(cx - r * 0.45, cy - r * 0.35 + spin);
+            ctx.lineTo(cx + r * 0.45, cy - r * 0.35 - spin);
+            ctx.lineTo(cx, cy + r * 0.45);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.beginPath();
+          if (e.kind === 'drone') {
+            ctx.moveTo(cx - r * 0.5, cy);
+            ctx.lineTo(cx - r * 0.8, cy - r * 0.3);
+            ctx.moveTo(cx + r * 0.5, cy);
+            ctx.lineTo(cx + r * 0.8, cy - r * 0.3);
+          } else {
+            ctx.moveTo(cx - r * 0.6, cy - r * 0.5);
+            ctx.lineTo(cx - r * 0.35, cy - r * 0.2);
+            ctx.moveTo(cx + r * 0.6, cy - r * 0.5);
+            ctx.lineTo(cx + r * 0.35, cy - r * 0.2);
+          }
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(cx, e.kind === 'drone' ? cy : cy - r * 0.08, r * 0.13, 0, Math.PI * 2);
+          ctx.fillStyle = e.kind === 'drone' ? '#05d9e8' : '#ff2a6d';
+          ctx.shadowColor = ctx.fillStyle;
+          ctx.fill();
+        } else if (e.kind === 'bolt') {
+          ctx.shadowColor = '#ff2a6d';
+          ctx.fillStyle = '#ff2a6d';
+          ctx.beginPath();
+          ctx.arc(cx, cy, Math.max(1.5, r * 0.12), 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(cx, cy, Math.max(0.8, r * 0.05), 0, Math.PI * 2);
+          ctx.fill();
+        } else if (e.kind === 'ammo') {
+          ctx.shadowColor = '#05d9e8';
+          ctx.strokeStyle = '#05d9e8';
+          ctx.fillStyle = 'rgba(5, 217, 232, 0.15)';
+          ctx.beginPath();
+          ctx.rect(cx - r * 0.25, cy - r * 0.15, r * 0.5, r * 0.3);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#05d9e8';
+          for (let i = -1; i <= 1; i++) ctx.fillRect(cx + i * r * 0.12 - r * 0.03, cy - r * 0.08, r * 0.06, r * 0.16);
+        } else if (e.kind === 'health') {
+          ctx.shadowColor = '#39ff14';
+          ctx.strokeStyle = '#39ff14';
+          ctx.fillStyle = 'rgba(57, 255, 20, 0.2)';
+          const a = r * 0.08;
+          const b = r * 0.24;
+          ctx.beginPath();
+          ctx.moveTo(cx - a, cy - b);
+          ctx.lineTo(cx + a, cy - b);
+          ctx.lineTo(cx + a, cy - a);
+          ctx.lineTo(cx + b, cy - a);
+          ctx.lineTo(cx + b, cy + a);
+          ctx.lineTo(cx + a, cy + a);
+          ctx.lineTo(cx + a, cy + b);
+          ctx.lineTo(cx - a, cy + b);
+          ctx.lineTo(cx - a, cy + a);
+          ctx.lineTo(cx - b, cy + a);
+          ctx.lineTo(cx - b, cy - a);
+          ctx.lineTo(cx - a, cy - a);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        } else if (e.kind === 'exit') {
+          ctx.shadowColor = '#39ff14';
+          ctx.strokeStyle = '#39ff14';
+          ctx.save();
+          ctx.globalAlpha *= 0.25;
+          ctx.fillStyle = '#39ff14';
+          ctx.fillRect(cx - r * 0.12, cy - r, r * 0.24, r * 2);
+          ctx.restore();
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, r * 0.45, r * 0.6, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([r * 0.15, r * 0.12]);
+          ctx.lineDashOffset = -game.time * r * 0.6;
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, r * 0.3, r * 0.42, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        } else if (e.kind === 'pop') {
+          const t = e.t / 0.4;
+          ctx.shadowColor = e.color;
+          ctx.strokeStyle = e.color;
+          ctx.globalAlpha *= 1 - t;
+          ctx.beginPath();
+          ctx.arc(cx, cy, r * (0.2 + t * 0.6), 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+
+      function entityHeight(e) {
+        if (e.kind === 'drone') return -0.05 + Math.sin(e.bob) * 0.04;
+        if (e.kind === 'sentinel') return 0.12;
+        if (e.kind === 'ammo' || e.kind === 'health') return 0.32 + Math.sin(game.time * 3 + e.x) * 0.03;
+        if (e.kind === 'bolt') return 0.05;
+        return 0;
+      }
+
+      function drawSprites() {
+        const p = game.player;
+        const inv = 1 / (p.px * p.dy - p.dx * p.py);
+        const list = [];
+        const all = [game.exit, ...game.pickups, ...game.enemies, ...game.bolts, ...game.pops];
+        for (const e of all) {
+          const rx = e.x - p.x;
+          const ry = e.y - p.y;
+          const tx = inv * (p.dy * rx - p.dx * ry);
+          const ty = inv * (-p.py * rx + p.px * ry);
+          if (ty < 0.15 || ty > FOG) continue;
+          list.push({ e, tx, ty });
+        }
+        list.sort((a, b) => b.ty - a.ty);
+        for (const { e, tx, ty } of list) {
+          const sx = (RW / 2) * (1 + tx / ty);
+          const size = K / ty;
+          const x0 = Math.max(0, Math.floor(sx - size / 2));
+          const x1 = Math.min(RW - 1, Math.ceil(sx + size / 2));
+          if (x0 > x1) continue;
+          ctx.save();
+          ctx.beginPath();
+          let run = -1;
+          let any = false;
+          for (let c = x0; c <= x1 + 1; c++) {
+            const visible = c <= x1 && zbuf[c] > ty;
+            if (visible && run < 0) run = c;
+            else if (!visible && run >= 0) {
+              ctx.rect(run * PX, 0, (c - run) * PX, HEIGHT);
+              run = -1;
+              any = true;
+            }
+          }
+          if (any) {
+            ctx.clip();
+            ctx.globalAlpha = Math.max(0.2, 1 - ty / FOG);
+            drawEntity(e, sx * PX, (RH / 2 + entityHeight(e) * size) * PX, (size * PX) / 2);
+          }
+          ctx.restore();
+        }
+      }
+
+      function drawWeapon() {
+        const recoil = game.flashT > 0 ? 10 : (game.fireT / FIRE_DELAY) * 6;
+        const bob = Math.sin(game.walk) * 4;
+        const sway = Math.cos(game.walk * 0.5) * 3;
+        const bx = WIDTH / 2 + sway;
+        const by = HEIGHT + recoil + Math.abs(bob);
+        ctx.save();
+        ctx.lineWidth = 2;
+        if (game.flashT > 0) {
+          ctx.shadowColor = '#ffd60a';
+          ctx.shadowBlur = 24;
+          ctx.fillStyle = '#ffd60a';
+          ctx.beginPath();
+          for (let i = 0; i < 10; i++) {
+            const a = (i * Math.PI) / 5;
+            const rr = i % 2 ? 7 : 18;
+            ctx.lineTo(bx + Math.cos(a) * rr, by - 128 + Math.sin(a) * rr);
+          }
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.shadowColor = '#05d9e8';
+        ctx.shadowBlur = 12;
+        ctx.fillStyle = '#1a1033';
+        ctx.strokeStyle = '#05d9e8';
+        ctx.beginPath();
+        ctx.moveTo(bx - 44, by);
+        ctx.lineTo(bx - 28, by - 72);
+        ctx.lineTo(bx - 11, by - 98);
+        ctx.lineTo(bx + 11, by - 98);
+        ctx.lineTo(bx + 28, by - 72);
+        ctx.lineTo(bx + 44, by);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.strokeStyle = '#ff2a6d';
+        ctx.shadowColor = '#ff2a6d';
+        ctx.beginPath();
+        ctx.rect(bx - 7, by - 120, 14, 24);
+        ctx.fill();
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(5, 217, 232, 0.6)';
+        ctx.shadowBlur = 0;
+        ctx.beginPath();
+        ctx.moveTo(bx - 20, by - 60);
+        ctx.lineTo(bx + 20, by - 60);
+        ctx.moveTo(bx - 14, by - 80);
+        ctx.lineTo(bx + 14, by - 80);
+        ctx.stroke();
+        ctx.fillStyle = game.ammo > 0 ? '#39ff14' : '#ff2a6d';
+        ctx.fillRect(bx - 4, by - 46, 8, 8);
+        ctx.restore();
+      }
+
+      function drawCrosshair() {
+        const cx = WIDTH / 2;
+        const cy = HEIGHT / 2;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(5, 217, 232, 0.85)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(cx - 10, cy);
+        ctx.lineTo(cx - 4, cy);
+        ctx.moveTo(cx + 4, cy);
+        ctx.lineTo(cx + 10, cy);
+        ctx.moveTo(cx, cy - 10);
+        ctx.lineTo(cx, cy - 4);
+        ctx.moveTo(cx, cy + 4);
+        ctx.lineTo(cx, cy + 10);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawMinimap() {
+        const size = game.size;
+        const t = Math.max(2, Math.min(6, Math.floor(96 / size)));
+        const ox = 10;
+        const oy = 10;
+        ctx.save();
+        ctx.fillStyle = 'rgba(7, 1, 15, 0.65)';
+        ctx.fillRect(ox - 2, oy - 2, size * t + 4, size * t + 4);
+        for (let y = 0; y < size; y++) {
+          for (let x = 0; x < size; x++) {
+            const i = y * size + x;
+            if (!game.seen[i]) continue;
+            ctx.fillStyle = game.map[i] ? 'rgba(185, 103, 255, 0.75)' : 'rgba(26, 16, 51, 0.9)';
+            ctx.fillRect(ox + x * t, oy + y * t, t, t);
+          }
+        }
+        const ex = Math.floor(game.exit.x);
+        const ey = Math.floor(game.exit.y);
+        if (game.seen[ey * size + ex]) {
+          ctx.fillStyle = '#39ff14';
+          ctx.fillRect(ox + ex * t, oy + ey * t, t, t);
+        }
+        const p = game.player;
+        ctx.fillStyle = '#05d9e8';
+        ctx.strokeStyle = '#05d9e8';
+        ctx.beginPath();
+        ctx.arc(ox + p.x * t, oy + p.y * t, Math.max(1.5, t * 0.4), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(ox + p.x * t, oy + p.y * t);
+        ctx.lineTo(ox + (p.x + p.dx * 1.2) * t, oy + (p.y + p.dy * 1.2) * t);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function neonText(text, x, y, size, color, glow) {
+        ctx.save();
+        ctx.font = 'bold ' + size + 'px "Courier New", monospace';
+        ctx.textAlign = 'center';
+        ctx.shadowColor = color;
+        ctx.shadowBlur = glow || 18;
+        ctx.fillStyle = color;
+        ctx.fillText(text, x, y);
+        ctx.restore();
+      }
+
+      function plainText(text, x, y, size) {
+        ctx.fillStyle = '#eaeaea';
+        ctx.font = size + 'px "Courier New", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(text, x, y);
+      }
+
+      function drawField() {
+        renderPlanes();
+        renderWalls();
+        vctx.putImageData(image, 0, 0);
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(view, 0, 0, WIDTH, HEIGHT);
+        drawSprites();
+
+        if (game.state === STATE.PLAYING || game.state === STATE.PAUSED) {
+          drawWeapon();
+          drawCrosshair();
+          drawMinimap();
+          if (game.hurtT > 0) {
+            ctx.fillStyle = `rgba(255, 42, 109, ${game.hurtT * 0.9})`;
+            ctx.fillRect(0, 0, WIDTH, HEIGHT);
+          }
+          if (game.gainT > 0) {
+            ctx.fillStyle = `rgba(57, 255, 20, ${game.gainT * 0.5})`;
+            ctx.fillRect(0, 0, WIDTH, HEIGHT);
+          }
+          if (game.bannerT > 0) {
+            ctx.save();
+            ctx.globalAlpha = Math.min(1, game.bannerT);
+            neonText(`NIVEL ${game.level}`, WIDTH / 2, 90, 32, '#b967ff');
+            ctx.restore();
+          }
+          if (game.ammo === 0 && Math.floor(game.time * 3) % 2 === 0) {
+            neonText('SIN MUNICIÓN', WIDTH / 2, HEIGHT - 150, 18, '#ff2a6d', 10);
+          }
+        }
+
+        if (game.state === STATE.PLAYING) return;
+
+        ctx.fillStyle = 'rgba(7, 1, 15, 0.6)';
+        ctx.fillRect(0, 0, WIDTH, HEIGHT);
+        const hint = shell.touch ? 'Toca para jugar' : 'Pulsa Enter para jugar';
+
+        if (game.state === STATE.START) {
+          neonText('RAYCASTER NEÓN', WIDTH / 2, HEIGHT / 2 - 30, 40, '#39ff14');
+          plainText('Encuentra el portal y sobrevive', WIDTH / 2, HEIGHT / 2 + 10, 16);
+          plainText(hint, WIDTH / 2, HEIGHT / 2 + 45, 18);
+        }
+
+        if (game.state === STATE.PAUSED) {
+          neonText('PAUSA', WIDTH / 2, HEIGHT / 2, 34, '#05d9e8');
+        }
+
+        if (game.state === STATE.OVER) {
+          neonText('GAME OVER', WIDTH / 2, HEIGHT / 2 - 50, 36, '#ff2a6d');
+          plainText(`Puntuación: ${Math.floor(game.score)}`, WIDTH / 2, HEIGHT / 2 - 5, 18);
+          plainText(`Nivel alcanzado: ${game.level}`, WIDTH / 2, HEIGHT / 2 + 22, 18);
+          plainText(`Récord: ${game.best}`, WIDTH / 2, HEIGHT / 2 + 49, 18);
+          plainText(hint, WIDTH / 2, HEIGHT / 2 + 90, 18);
+        }
+      }
+
+      function loop(timestamp) {
+        const dt = Math.max(0, Math.min(0.05, (timestamp - game.lastTime) / 1000 || 0));
+        game.lastTime = timestamp;
+        const running = !optionsDialog.open;
+
+        if (running) {
+          game.time += dt;
+          game.hurtT = Math.max(0, game.hurtT - dt);
+          game.gainT = Math.max(0, game.gainT - dt);
+          game.bannerT = Math.max(0, game.bannerT - dt);
+        }
+        if (game.state === STATE.PLAYING && running) update(dt);
+        else if (isIdle()) {
+          game.player.a += dt * 0.25;
+          setDir();
+        }
+
+        shell.frame(drawField);
+        requestAnimationFrame(loop);
+      }
+
+      buildLevel();
+      announceState();
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+
+</html>

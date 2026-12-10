@@ -1,21 +1,308 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
+
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Página inicial de pfd1795: ¡Hola, mundo!">
-  <title>pfd1795 | Hola mundo</title>
-  <link rel="stylesheet" href="stylesheets/base.css">
-  <script src="scripts/main.js" defer></script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pfd1795 | Home</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+
+  <meta name="description" content="Desarrollador Web Full Stack especializado en React, Next.js, React Native, PHP, SQL y NoSQL. Creación de aplicaciones web y móviles escalables con experiencia en tecnologías modernas." />
+  <meta name="keywords" content="desarrollador web, full stack developer, React, Next.js, React Native, PHP, JavaScript, TypeScript, SQL, NoSQL, MongoDB, programador, desarrollador frontend, desarrollador backend" />
+  <meta name="author" content="Pablo Diaz" />
+  <meta name="theme-color" content="#191a1b" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="pfd1795 | Pablo Diaz — Desarrollador Web Full Stack" />
+  <meta property="og:description" content="Desarrollador Web Full Stack especializado en React, Next.js, React Native, PHP, SQL y NoSQL. Creación de aplicaciones web y móviles escalables con experiencia en tecnologías modernas." />
+  <meta property="og:url" content="https://pfd1795.github.io/pfd1795/" />
+  <meta property="og:image" content="https://pfd1795.github.io/pfd1795/assets/images/profile.png" />
+  <meta property="og:locale" content="es_ES" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:image" content="https://pfd1795.github.io/pfd1795/assets/images/profile.png" />
+
+  <script src="./scripts/theme-init.js"></script>
+
+  <link rel="stylesheet" href="./stylesheets/base.css" />
+  <link rel="stylesheet" href="./stylesheets/portada.css" />
+
+  <script src="./scripts/main.js" defer type="module"></script>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./assets/icons/icon-192.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 </head>
-<body>
-  <main>
-    <h1>¡Hola, mundo!</h1>
-    <p>Este es el primer commit de mi sitio, hecho con HTML, CSS y JavaScript.</p>
+
+<body id="HomePage" class="body-container">
+  <a class="saltar" href="#contenido" data-lang="skipToContent">Saltar al contenido</a>
+
+  <nav class="navbar">
+    <a href="./index.html" class="logo-link" title="inicio" data-i18n-title="homeTitle">
+      <h1>Pablo Diaz</h1>
+      <h2 data-lang="web-developer">Desarrollador Web</h2>
+    </a>
+
+    <button type="button" class="btn" title="abrir menú" aria-expanded="false" aria-controls="sidebar" data-i18n-title="openMenu">
+      <span data-lang="menu">Menú</span>
+      <img src="./assets/icons/menu.svg" alt="" />
+    </button>
+  </nav>
+
+  <main id="contenido" class="main-layout">
+    <section class="zone-intro" id="inicio">
+      <section class="intro-section">
+        <p class="welcome-text">
+          <strong data-lang="welcomeMessage">¡Hola Mundo!</strong>
+          <br>
+          <span data-lang="introText">Bienvenido a mi sitio web.</span>
+        </p>
+
+        <div class="intro-content">
+          <figure>
+            <img src="./assets/images/profile.png" alt="Foto de perfil" data-i18n-alt="profileAlt" fetchpriority="high" width="1024" height="1024" />
+          </figure>
+
+          <p class="description-text">
+            <span data-lang="greeting">Mi nombre es</span> <strong data-lang="name">Pablo</strong>,
+            <span data-lang="profession">soy programador especializado en desarrollo de páginas web y aplicaciones móviles.</span><br>
+            <span data-lang="commitment">Ofrezco mis servicios en desarrollo de software, aportando ideas y
+              creando soluciones, trabajando en equipo con integridad y respeto,</span><br>
+            <strong data-lang="end">compromiso en cada proyecto.</strong>
+          </p>
+        </div>
+      </section>
+
+      <section class="header-contact">
+        <a href="https://www.linkedin.com/in/pfd-dev/" title="LinkedIn" target="_blank" class="social-link" aria-label="LinkedIn" rel="noopener noreferrer">
+          <span class="social-icon social-icon--linkedin"></span>
+        </a>
+
+        <div class="email-container">
+          <button type="button" class="social-link email-link" title="Copiar correo" aria-label="Copiar correo" data-i18n-title="copyEmail" data-i18n-aria-label="copyEmail">
+            <span class="social-icon social-icon--gmail"></span>
+          </button>
+          <span class="copy-notification" data-lang="copyNotification" role="status" aria-live="polite">¡Correo copiado!</span>
+        </div>
+
+        <a href="https://github.com/pfd1795" title="GitHub" target="_blank" class="social-link" aria-label="GitHub" rel="noopener noreferrer">
+          <span class="social-icon social-icon--github"></span>
+        </a>
+      </section>
+    </section>
+
+    <section class="zone-work-experience" id="experiencia">
+      <header class="header">
+        <h2 data-lang="experienceTitle">Experiencia Laboral</h2>
+      </header>
+
+      <section class="content">
+        <div class="grid-works"></div>
+      </section>
+    </section>
+
+    <section class="zone-studies-courses" id="estudios">
+      <header class="header">
+        <h2 data-lang="studiesTitle">Estudios | Cursos</h2>
+      </header>
+
+      <div class="grid-studies" id="educationContainer"></div>
+    </section>
+
+    <hr class="divider">
+
+    <section class="zone-projects" id="proyectos">
+      <header class="header">
+        <h2 class="title" data-lang="title">Proyectos con Diferentes Tecnologías</h2>
+        <p>
+          <span data-lang="projectSubtitleFirst">He desarrollado diversos proyectos utilizando frameworks y bibliotecas modernas.</span><br />
+          <span data-lang="projectSubtitleSecond">Cada proyecto demuestra diferentes capacidades técnicas.</span>
+        </p>
+      </header>
+
+      <div class="grid-projects"></div>
+    </section>
   </main>
 
-  <footer>
-    <p>&copy; <span id="anio"></span> pfd1795</p>
+  <footer class="footer">
+    <section class="footer-section footer-tech">
+      <h2 class="footer-title" data-lang="footerTechTitle">Tecnologías utilizadas</h2>
+
+      <p class="footer-text" data-lang="footerTechText">
+        Portafolio, enciclopedia, juegos y programas construidos con HTML, CSS y JavaScript vanilla: sin frameworks,
+        sin build step y sin dependencias externas.
+      </p>
+
+      <div class="footer-fundamentals">
+        <div class="tech-item">
+          <figure>
+            <img src="./assets/icons/html.svg" alt="HTML" width="86" height="86">
+          </figure>
+          <p class="tech-name" data-lang="htmlLabel">Maquetación</p>
+        </div>
+
+        <span class="tech-plus" aria-hidden="true">+</span>
+
+        <div class="tech-item">
+          <figure>
+            <img src="./assets/icons/css.svg" alt="CSS" width="86" height="86">
+          </figure>
+          <p class="tech-name" data-lang="cssLabel">Diseño</p>
+        </div>
+
+        <span class="tech-plus" aria-hidden="true">+</span>
+
+        <div class="tech-item">
+          <figure>
+            <img src="./assets/icons/js.svg" alt="JavaScript" width="86" height="86">
+          </figure>
+          <p class="tech-name" data-lang="jsLabel">Programación</p>
+        </div>
+      </div>
+
+      <ul class="footer-chips">
+        <li class="footer-chip">HTML</li>
+        <li class="footer-chip">CSS</li>
+        <li class="footer-chip">JavaScript</li>
+        <li class="footer-chip">ES Modules</li>
+        <li class="footer-chip">CSS Nesting</li>
+        <li class="footer-chip">SVG</li>
+        <li class="footer-chip">Canvas 2D</li>
+        <li class="footer-chip">Dialog API</li>
+        <li class="footer-chip">Intersection Observer</li>
+        <li class="footer-chip">View Transitions</li>
+        <li class="footer-chip">PWA</li>
+        <li class="footer-chip">Service Worker</li>
+        <li class="footer-chip">Web App Manifest</li>
+        <li class="footer-chip">localStorage</li>
+        <li class="footer-chip">Git</li>
+        <li class="footer-chip">GitHub Pages</li>
+        <li class="footer-chip">GitHub Actions</li>
+      </ul>
+    </section>
+
+    <hr class="divider">
+
+    <section class="footer-section footer-ai">
+      <h2 class="footer-title" data-lang="footerAiTitle">Agentes de IA</h2>
+
+      <p class="footer-text" data-lang="footerAiText">
+        Este sitio se desarrolló con la asistencia de los siguientes agentes y modelos de IA:
+      </p>
+
+      <ul class="footer-chips footer-chips--ai">
+        <li class="footer-chip footer-chip--ai">GLM-5.3-Flash</li>
+        <li class="footer-chip footer-chip--ai">Beam Free</li>
+        <li class="footer-chip footer-chip--ai">minimax M3.1 Flash</li>
+        <li class="footer-chip footer-chip--ai">GLM-5.3-Flash Free</li>
+        <li class="footer-chip footer-chip--ai">Big Pickle</li>
+        <li class="footer-chip footer-chip--ai">DeepSeek V4.1 Flash Free</li>
+        <li class="footer-chip footer-chip--ai">Claude Sonnet 5.5</li>
+        <li class="footer-chip footer-chip--ai">Claude Opus 5.5</li>
+      </ul>
+
+      <p class="footer-note" data-lang="footerAiNote">
+        Todo agente o modelo de IA que aporta al proyecto firma en esta sección y en ningún otro lugar
+        del sitio.
+      </p>
+    </section>
+
+    <hr class="divider">
+
+    <p class="credits-text">
+      <span data-lang="creditsText">Los vectores e iconos son de</span>
+      <a href="https://github.com/garudatechnologydevelopers/sketch-icons?ref=svgrepo.com" title="GitHub"
+        target="_blank" rel="noopener noreferrer">github/GarudaTechnology</a>
+      <span data-lang="creditsAnd"> y </span>
+      <a href="https://www.svgrepo.com/author/Garuda%20Technology/" title="svgrepo/GarudaTechnology" target="_blank" rel="noopener noreferrer">svgrepo/GarudaTechnology</a>
+      <span data-lang="creditsLicense"> con la licencia MIT de </span>
+      <a href="https://www.svgrepo.com/" title="SVG Repo" target="_blank" rel="noopener noreferrer">SVG Repo</a>
+      <span data-lang="creditsAndAlso">. Y de </span>
+      <a href="https://fonts.google.com/icons" title="google/icons" target="_blank" rel="noopener noreferrer">google/icons</a>
+    </p>
+
+    <hr class="divider">
+
+    <section class="footer-bottom">
+      <div class="developer-info">
+        <p class="developer-label" data-lang="developedBy">SITIO DESARROLLADO POR</p>
+
+        <a href="https://github.com/pfd1795" title="pfd1795" target="_blank" class="developer-link" rel="noopener noreferrer">pfd1795</a>
+      </div>
+
+      <p class="version-text">Ver. 2.0</p>
+    </section>
   </footer>
+
+  <div class="sidebar-overlay"></div>
+
+  <aside class="sidebar" id="sidebar" aria-label="Menú de navegación" data-i18n-aria-label="menuAria">
+    <header class="sidebar-header">
+      <h2 data-lang="menu">Menú</h2>
+
+      <button type="button" class="btn btn-close" title="cerrar menú" data-i18n-title="closeMenu">
+        <span data-lang="close">Cerrar</span>
+        <img src="./assets/icons/close.svg" alt="" />
+      </button>
+    </header>
+
+    <nav class="sidebar-menu">
+      <div class="sidebar-item--group">
+        <button type="button" class="sidebar-item" data-target="inicio">
+          <img src="./assets/icons/home.svg" alt="" />
+          <span data-lang="home">Inicio</span>
+        </button>
+
+        <button class="sidebar-expand" type="button" aria-expanded="false" aria-controls="sidebar-secciones"
+          title="mostrar secciones" aria-label="mostrar secciones" data-i18n-title="showSections" data-i18n-aria-label="showSections">
+          <img class="sidebar-chevron" src="./assets/icons/chevron_down.svg" alt="" />
+        </button>
+      </div>
+
+      <div class="sidebar-submenu" id="sidebar-secciones">
+        <button type="button" class="sidebar-item sidebar-subitem" data-target="experiencia">
+          <img src="./assets/icons/docs.svg" alt="" />
+          <span data-lang="experienceTitle">Experiencia Laboral</span>
+        </button>
+
+        <button type="button" class="sidebar-item sidebar-subitem" data-target="estudios">
+          <img src="./assets/icons/school.svg" alt="" />
+          <span data-lang="studiesTitle">Estudios | Cursos</span>
+        </button>
+
+        <button type="button" class="sidebar-item sidebar-subitem" data-target="proyectos">
+          <img src="./assets/icons/code.svg" alt="" />
+          <span data-lang="projects">Proyectos</span>
+        </button>
+      </div>
+
+      <a class="sidebar-item" href="./pages/my-studies/index.html">
+        <img src="./assets/icons/menu_book.svg" alt="" />
+        <span data-lang="my-studies">Mis estudios</span>
+      </a>
+
+      <a class="sidebar-item" href="./pages/my-games/index.html">
+        <img src="./assets/icons/gamepad.svg" alt="" />
+        <span data-lang="games">Juegos</span>
+      </a>
+
+      <a class="sidebar-item" href="./pages/my-programs/index.html">
+        <img src="./assets/icons/build.svg" alt="" />
+        <span data-lang="programs">Programas</span>
+      </a>
+    </nav>
+
+    <footer class="sidebar-footer">
+      <button type="button" class="btn btn-settings" title="Abrir configuración" data-i18n-title="openSettings">
+        <span data-lang="settings">Configuración</span>
+        <img src="./assets/icons/setting.svg" alt="" />
+      </button>
+    </footer>
+  </aside>
+
+  <dialog class="modal-dialog" aria-modal="true" aria-labelledby="modal-title">
+    <button type="button" class="btn modal-close" title="Cerrar ventana (Esc)" aria-label="Cerrar ventana" data-i18n-title="closeWindowHint" data-i18n-aria-label="closeWindow">&times;</button>
+    <div class="modal-dialog-body"></div>
+  </dialog>
 </body>
+
 </html>
