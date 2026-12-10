@@ -1,0 +1,91 @@
+# AGENTS.md — `pages/my-games/`
+
+Reglas locales para agentes que trabajan en esta carpeta. Complementa el [`AGENTS.md`](../../AGENTS.md)
+raíz (arquitectura general, estilo de código y convenciones) y la guía completa
+[`pages/my-games/README.md`](./README.md), que es la referencia de integración de juegos.
+
+## Qué es esta carpeta
+
+- `index.html`: la grilla de juegos (chrome del portafolio). Se renderiza desde
+  [`./data/juegos.json`](./data/juegos.json) con `controllers/juegos/`;
+  se monta en `main.js` solo si existe `.juegos-grid`. El buscador es el
+  `scripts/buscador.js` compartido y las tarjetas se generan en `fnJuegos.js`
+  desde el manifiesto. El encabezado usa `.encabezado` (título a la izquierda y
+  buscador a la derecha en escritorio, apilados en móvil), igual que
+  `pages/my-studies/` y `pages/my-programs/`; su layout compartido se toma de
+  `stylesheets/base.css`. La página no lleva texto introductorio.
+- **Tarjetas** (`fnJuegos.js` + `juegos.css`): cada tarjeta muestra solo el título y el botón
+  «Jugar» en una fila (`.juego-card__encabezado`, con padding propio; el botón baja a otra línea
+  solo si no caben) y debajo la portada de borde a borde (`.juego-card__portada`, desde `cover`;
+  placeholder con degradado si falta). La tarjeta no tiene padding. Para el buscador quedan
+  `data-titulo`, `data-descripcion`, `data-claves` (`technologies` + género en el idioma activo) y
+  `data-categoria` (género con la clave estable `genre.es`); año y controles no se renderizan. Sin
+  juegos publicados, la grilla muestra `.juegos-vacio` con la clave `gamesEmpty`. `juegos.css`
+  contiene además el padding vertical de `.juegos-main` y la grilla (una columna, dos desde 768
+  px); el acento del buscador es `--theme-color`.
+- `_template/`: plantilla para juegos nuevos (no aparece en la grilla).
+- `<slug>/`: un juego por carpeta, autocontenido en un único `index.html` (+ `README-juego.md`).
+  Por ser autocontenidas, estas páginas no incluyen `<meta name="keywords">`; la convención SEO
+  del [`AGENTS.md` raíz](../../AGENTS.md#estilo-de-código) las exceptúa.
+
+## Reglas para agentes
+
+1. **No editar el código de un juego** para adaptarlo al chrome del portafolio. Los juegos son
+   estáticos y autocontenidos dentro de este repositorio: todo el código vive en
+   `<slug>/index.html`. Añadir texto de fallback dentro del `<canvas>` es accesibilidad, no
+   adaptación al chrome, y forma parte del canon.
+2. **Canon visual retro-arcade**: todos los juegos comparten paleta neón oscura, tipografía
+   `"Courier New"`, canvas a pantalla completa con la interfaz dibujada por `createShell` (HUD,
+   botón ❚❚, mandos táctiles y barra de botones), un único menú de pausa `<dialog id="options">`
+   y overlay `.scanlines`. Los mandos táctiles van con el movimiento a la izquierda y las
+   acciones a la derecha; los juegos de solo puntero no llevan mandos. Un juego nuevo copia el
+   bloque `createShell`, el teclado y la pausa de [`_template/index.html`](./_template/index.html)
+   (referencia de estilo: [`neon-snake/index.html`](./neon-snake/index.html)); no introduce
+   paletas, botones DOM ni modales propios. El bloque `createShell` es idéntico en todos los
+   juegos: se cambia en la plantilla y se copia a cada juego. La especificación completa está en
+   [`README.md` (sección "Canon visual retro-arcade")](./README.md#canon-visual-retro-arcade).
+3. **El `slug` es el identificador**: carpeta en kebab-case, entrada en el manifiesto y clave de
+   récord `<slug>_best_v1` en `localStorage`. No renombrar slugs publicados sin actualizar los
+   tres. Si un juego cambia de clave de récord, debe migrar la clave antigua automáticamente
+   (copiar el valor a la clave nueva y borrar la antigua al abrir el juego).
+4. **Manifiesto** (`data/juegos.json`): un solo juego por entrada; textos `es`/`en`
+   en el objeto; `status: "published"` solo si el juego está probado; `updatedAt` con fecha ISO
+   `YYYY-MM-DD` del último cambio o `null` si no hay fecha registrada; `cover` con ruta relativa
+   a `pages/my-games/index.html` (por ejemplo `./<slug>/cover.jpg`). Si falta o está
+   vacía, la tarjeta usa placeholder. El filtro de la grilla solo publica entradas con
+   `status: "published"` y slug válido.
+5. **Integración de un juego nuevo**: seguir el paso a paso y el checklist de calidad de
+   [`README.md` (sección "Cómo agregar un juego")](./README.md#cómo-agregar-un-juego), incluyendo
+   comprobar que el `index.html` del juego no carga recursos externos.
+6. **No introducir build, frameworks ni dependencias** en esta grilla ni en los juegos.
+7. **Portadas**: cada juego usa una sola portada en `cover`; la ruta apunta al archivo
+   `pages/my-games/<slug>/cover.jpg` dentro de la carpeta del juego.
+8. **Sin firmas de IA**: un juego no incluye marcas de agua, comentarios-firma, nombres de modelos
+   de IA, código ni recursos propios de un agente. La única firma admitida está en el footer de la
+   portada (`../../index.html`), según la regla del [`AGENTS.md` raíz](../../AGENTS.md#firma-de-agentes-ia-en-el-footer).
+
+## Verificación local
+
+Ver el procedimiento general en el [`AGENTS.md` raíz](../../AGENTS.md#verificación-manual-para-agentes).
+Específico de esta carpeta, tras cualquier cambio:
+
+1. `python3 -m http.server 8000` desde la raíz del repositorio y abrir `http://localhost:8000/pages/my-games/`.
+2. La grilla muestra solo los juegos `published`: título a la izquierda y botón **Jugar** a la
+   derecha en la misma fila, con la portada debajo. El título se toma del manifiesto y la etiqueta
+   del botón de `translations.page[lang]` (`fnJuegos.js` re-renderiza al cambiar ES/EN). Los demás
+   campos permanecen en los atributos `data-*` de la tarjeta para el buscador, pero no se muestran.
+3. Cada tarjeta abre su juego en la misma pestaña (sin `target="_blank"`) y el juego arranca sin
+   errores y guarda su récord con `<slug>_best_v1`; «Atrás» devuelve a la grilla.
+4. Si se tocó el tema, comprobar que la grilla comparte modo/acento con la portada.
+5. Si se tocó un juego, comprobar que sigue el canon visual: paleta neón oscura, `h1.sr-only`,
+   HUD y botón ❚❚ dibujados en el canvas y menú `<dialog id="options">` (se abre con P, Escape,
+   ❚❚, `blur` y al ocultar la pestaña; se cierra con Reanudar, Escape y clic en el backdrop;
+   Salir vuelve a la grilla) y overlay `.scanlines`. El récord anterior se conserva tras la migración de clave (probar con una clave
+   antigua pre-cargada si se cambió la clave).
+6. Si se tocó `createShell` o la interfaz, comprobar en escritorio (1280×800), móvil vertical
+   (390×844) y apaisado (844×390) que no hay scroll, que el campo se ve entero, que los mandos
+   táctiles aparecen solo en táctil (movimiento a la izquierda, acciones a la derecha) y que un
+   toque en ❚❚ deja el menú abierto.
+7. El buscador filtra por título, descripción, tecnología y género y muestra/oculta
+   `#sin-resultados`.
+8. Cada `<canvas>` conserva su `aria-label` y su texto de fallback visible en el DOM.

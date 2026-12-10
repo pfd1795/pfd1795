@@ -1,0 +1,116 @@
+# AGENTS.md — `pages/my-programs/`
+
+Reglas locales para agentes que trabajan en la sección Programas. Complementa el
+[`AGENTS.md`](../../AGENTS.md) raíz (arquitectura general, estilo de código y convenciones).
+
+## Qué es esta carpeta
+
+- `index.html`: índice de la sección con buscador y la grilla de programas; se renderiza
+  desde [`data/herramientas.json`](./data/herramientas.json) con
+  `scripts/controllers/programas/` (se monta en `main.js` solo si existe `.programas-grid`).
+- `programas.css`: estilos específicos de la sección (tarjetas `.programa-card*` y override
+  de acento `--prog-accent` para los componentes de la sección).
+- `<slug>/`: una carpeta por herramienta publicada con su `index.html` autocontenido
+  (`convertidor-de-unidades`, `convertidor-imagenes`, `dj`, `editor-text`,
+  `escaner-dispositivos`, `formateador-json`, `generador-codigo-qr`, `generador-favicons`,
+  `generador-paletas`, `pizarra-dibujo`, `validador-de-yaml`), igual que `pages/my-games/<slug>/`.
+  Cargan `../../../stylesheets/base.css` + `../programas.css`,
+  `../../../scripts/main.js` y `../../../scripts/theme-init.js`, con sidebar y modal de Configuración
+  completos. **Excepción documentada:** `dj/index.html` es una estación de música autocontenida
+  con tema y estilos propios (`dj.css`, `dj.js`); no carga el chrome compartido, usa su propio
+  favicon inline y registra el service worker desde `dj.js`. No replicar esta excepción
+  en herramientas nuevas.
+  Por ser autocontenidas, estas páginas no incluyen `<meta name="keywords">`; la convención SEO
+  del [`AGENTS.md` raíz](../../AGENTS.md#estilo-de-código) las exceptúa.
+- `data/herramientas.json`: manifiesto de la grilla (`version` + `items`, como `juegos.json`,
+  más un array `categories`; las entradas llevan `icon` y `technologies`).
+
+La pizarra de dibujo y los cinco visualizadores de DJ incluyen texto de fallback dentro de
+`<canvas>`; los de DJ llevan además `role="img"` y `aria-label` descriptivo.
+
+El pre-pintado del tema y el buscador son **compartidos**: `scripts/theme-init.js` y
+`scripts/buscador.js` (configurado por `data-attributes` del input `#buscador`); esta carpeta
+no tiene copias propias.
+
+## Reglas para agentes
+
+1. **Contenido solo en español**: los títulos, descripciones, categorías y tecnologías de las
+   tarjetas no se traducen; la interfaz compartida (barra, sidebar, modal) sí cambia ES/EN,
+   incluido el buscador (`aria-label`, placeholder y `#sin-resultados`).
+   Las cadenas de UI generadas en la grilla (`openTool` y `comingSoon`)
+   se toman de `translations.page[lang]`.
+2. **Pre-pintado obligatorio**: toda página nueva debe cargar `scripts/theme-init.js` en el
+   `<head>` antes de pintar (`../../scripts/` desde esta carpeta, `../../../scripts/` desde
+   `<slug>/`), salvo las excepciones documentadas anteriores (`dj/index.html`), que
+   gestionan su propio tema. Es el único script de pre-pintado del sitio: si se añade o cambia una
+   clave de tema, actualizar `theme-init.js` y `scripts/utils/storage.js` a la vez (inventario
+   en el [`ARQUITECTURA.md`](../../docs/ARQUITECTURA.md#inventario-de-claves-de-localstorage)).
+3. **Chrome compartido, no copiado**: las páginas cargan `../../stylesheets/base.css` +
+   `programas.css` (`../../../…` y `../programas.css` desde `<slug>/`), el sidebar con
+   rutas ajustadas (`../../index.html#seccion` desde esta carpeta, `../../../index.html#seccion`
+   desde `<slug>/`) y `../../scripts/main.js` como módulo, para reutilizar el modal de
+   Configuración del portafolio.
+4. **Nombres heredados en español**: las clases de esta carpeta (`buscador__campo`,
+   `programa-card`, `categoria`) conservan español y BEM-like; no renombrar por
+   consistencia con `controllers/` (que usa inglés) ni sin motivo real. El chrome de la
+   grilla (contenedor, encabezado, categorías, listas y «Volver») se toma de `base.css`;
+   `programas.css` conserva la tipografía básica de `main`, las tarjetas y el acento
+   adaptativo `--prog-accent`.
+5. **Rutas relativas**: despliegue en subruta de GitHub Pages; ninguna ruta absoluta
+   (`/images/…`, `/stylesheets/…`).
+6. **Buscador**: el `scripts/buscador.js` compartido opera solo si existe
+   `#buscador`; esta página lo configura con `data-buscador-tarjetas=".programa-card"` y
+   su texto de placeholder. Filtra por término, oculta categorías vacías y usa
+   `#sin-resultados`. Los textos viven en
+   `translations.page[lang]` (claves `searchPrograms*`) y se actualizan con el evento
+   `site:languagechange`.
+7. **Tarjetas**: todas las tarjetas muestran el icono del campo `icon` del manifiesto (con
+   `code.svg` como respaldo) a la izquierda del título, dentro de `.programa-card__cabecera` con
+   `.programa-card__icono`; es decorativo (`alt=""`). La descripción se muestra siempre; las herramientas `wip` añaden
+   `.programa-card__estado` con la etiqueta traducida `comingSoon`. Al implementar una, cambiar su
+   entrada a `status: "published"`: la tarjeta cambia esa etiqueta por el botón `openTool`, que
+   navega en la misma pestaña (estilo `.programa-card__abrir`), sin `target="_blank"`. La
+   categoría, las palabras clave y las tecnologías no se renderizan: quedan en `data-categoria`
+   (id de la categoría) y `data-claves` (`keywords` + `technologies`) para el buscador.
+8. **Herramienta nueva**: crear `<slug>/index.html` (kebab-case, autocontenida,
+   sin recursos externos) y añadir su entrada a `data/herramientas.json` con
+   `status: "published"` solo si está probada.
+9. **Sin firmas de IA**: una tarjeta no incluye marcas de agua, comentarios-firma,
+   nombres de modelos de IA, código ni recursos propios de un agente. La única firma
+   admitida está en el footer de la portada (`../../index.html`), según la regla del
+   [`AGENTS.md` raíz](../../AGENTS.md#firma-de-agentes-ia-en-el-footer).
+
+## Decisiones no deducibles del código
+
+- `generador-paletas/index.html`: los degradados se dibujan después de insertar los artículos en el DOM; un canvas desmontado mide 0 y `dibujarDegradado()` retorna sin pintar.
+- `escaner-dispositivos/index.html`: cada módulo envuelve sus manejadores para que una API ausente no rompa la herramienta ni escriba errores en consola. El overlay de la prueba de color es único y se reutiliza. Cada recurso (cámara, micrófono, GPS, linterna, giroscopio, acelerómetro, NFC y sensores experimentales) se registra en `ESTADO.handles` nada más obtenerlo (el `AudioContext` del VU incluido) y su función de detención incrementa su contador en `ESTADO.turnos`: toda activación la llama antes de pedir el recurso, y toda respuesta asíncrona cuyo turno ya no coincide se descarta deteniendo lo recibido. Un recurso nuevo debe seguir ese patrón y entrar en `LIBERAR`, que usan «Reiniciar», `pagehide` y la reconstrucción de la tarjeta del módulo (solo el de esa tarjeta). El estado del micrófono se informa como máximo cada 600 ms.
+- `escaner-dispositivos/index.html`: los estilos compensan el `width: 100%` que `base.css` impone a los botones, conservando tokens, radios y colores.
+- `editor-text/index.html`: `sanitizarHTML()` reconstruye por lista blanca (etiquetas, atributos, estilos y protocolos) el HTML importado y el autoguardado recuperado, y devuelve un `DocumentFragment` que se inserta con `replaceChildren()`. No volver a filtrar por lista negra ni asignar su resultado con `innerHTML` (reinterpretar el texto reabre la inyección). Solo conserva imágenes `data:` rasterizadas; las remotas se descartan para que abrir un archivo no contacte servidores externos. Una función de formato nueva debe añadir sus etiquetas o estilos a la lista, o se pierden al recargar.
+- `editor-text/index.html`: cada línea de un `.txt` abierto es un `<div style="white-space: pre-wrap">` (con `<br>` si está vacía), no un `<p>`: así se conservan los espacios e `innerText` no duplica los saltos de línea. `textoPlano()` cambia temporalmente el `<br>` de los bloques vacíos por un carácter de ancho cero, porque `innerText` los cuenta como dos líneas. Abrir un archivo sobre un documento con contenido pide confirmación en la propia página (`solicitarApertura()`).
+- `editor-text/index.html`: `prepararLista()` pasa los `<p>` a `<div>` antes de crear una lista (un `<ul>` dentro de `<p>` se reanaliza como párrafos vacíos). Usa `formatBlock` para que siga entrando en deshacer; no sustituirlo por mover nodos a mano. Sin selección, el navegador marca el tamaño elegido al escribir (`<font size="7">` o `<span>` `xxx-large`) y `convertirTamano()` lo traduce a píxeles, sin tocar las marcas que ya existían.
+- `dj.js`: todo proyecto externo (importado, guardado en IndexedDB o autoguardado) pasa por `mergeState()`, que reconstruye el estado campo a campo y acota cada número al rango de su control. Un campo nuevo en `defaultState()` debe añadirse a `mergeState()` (con su rango) o se pierde al cargar; si cambia el rango de un control, cambiar también el de `*_RANGES`. Si el render falla, `applyProject()` restaura el proyecto anterior y el arranque descarta el autoguardado.
+- `dj.js`: todo manejador que cambie `state` debe llamar a `saveSoon()`; `saveNow()` guarda de inmediato en `pagehide` y al ocultarse la pestaña. No volver a depender de `beforeunload`, poco fiable en móvil. `saveNow()`/`loadAutosave()` usan la clave única `nexus-gs-autosave`; `saveNow()` solo escribe si el estado difiere de lo último cargado o guardado en esa pestaña (`lastSaved`), para que una pestaña sin cambios no pise lo guardado por otra. No usar claves por pestaña: la sesión no se restauraría al reabrir.
+- `dj.js`: proyecto nuevo, abrir, importar, demo, vaciar y borrar proyectos, grabaciones o muestras piden `confirm()` antes; una acción nueva que reemplace o borre trabajo debe hacer lo mismo. No lo piden el borrado de automatización, los botones «Reset» ni el clic derecho o el modo «Borrar pad» sobre un pad.
+- `dj.js`: el almacén `samples` de IndexedDB refleja las muestras del proyecto actual. `applyProject()` lo reemplaza en una sola transacción (`db.replaceAll()`) solo después de que el render termine bien; no volver a escribir muestra a muestra durante la carga. Un proyecto sin lista `samples` conserva las actuales.
+- `dj/index.html` usa solo el manifiesto del sitio (`../../../manifest.json`). Eliminado: el segundo manifiesto `data:` de `dj.js`; no reintroducirlo (el navegador usa el primer `rel=manifest`).
+
+## Verificación local
+
+Ver el procedimiento general en el [`AGENTS.md` raíz](../../AGENTS.md#verificación-manual-para-agentes).
+Específico de esta carpeta, tras cualquier cambio:
+
+1. `python3 -m http.server 8000` desde la raíz del repositorio y abrir
+   `http://localhost:8000/pages/my-programs/`.
+2. El tema (modo, acento, fondo, escala) se pinta sin parpadeo y coincide con el del portafolio.
+3. El modal de Configuración funciona desde el footer del sidebar y persiste los cambios.
+4. La grilla renderiza desde `data/herramientas.json`: 11 herramientas publicadas + 5
+   "Próximamente", agrupadas en las categorías del manifiesto.
+5. El buscador filtra por término, tecnología y categoría (aunque esas etiquetas no se muestren
+   en la tarjeta), oculta las categorías vacías y muestra/oculta `#sin-resultados`.
+6. Las 11 herramientas publicadas abren en la misma pestaña, cargan sin errores de consola y
+   «Atrás» devuelve a la grilla.
+7. Enlace "Programas" en el sidebar funciona desde portada, juegos, mis-estudios y artículos.
+8. Al cambiar ES/EN desde el modal, las cadenas de UI generadas en JS se re-renderizan
+   (`Abrir`/`Open` y `Próximamente`/`Coming soon`); las etiquetas del manifiesto siguen en español.
+9. La pizarra y los cinco visualizadores de DJ conservan el texto de fallback dentro de
+   `<canvas>`; los de DJ mantienen `role="img"` y `aria-label`.
