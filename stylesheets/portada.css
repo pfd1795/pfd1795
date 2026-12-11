@@ -25,9 +25,10 @@
       }
     }
     strong {
+      font-family: var(--font-serif);
       font-size: var(--text-3xl);
       font-weight: var(--font-semibold);
-      letter-spacing: var(--tracking-tight);
+      letter-spacing: var(--tracking-normal);
       padding-left: 1em;
       white-space: nowrap;
       @media (min-width: 768px) {
@@ -138,11 +139,11 @@
   }
   .header h2 {
     color: var(--color-text);
+    font-family: var(--font-serif);
     font-size: var(--text-3xl);
-    font-weight: var(--font-bold);
+    font-weight: var(--font-semibold);
     margin-bottom: var(--space-2);
     text-align: center;
-    text-transform: uppercase;
   }
   .content {
     display: flex;
@@ -162,16 +163,20 @@
 .card-work {
   background-color: var(--color-surface);
   border: var(--border-normal) solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-card);
   color: var(--color-text);
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  transition: border-color var(--transition-normal) var(--ease-in-out),
-    box-shadow var(--transition-normal) var(--ease-in-out);
-  &:hover, &.expanded {
-    border-color: var(--theme-color);
-    box-shadow: var(--shadow-md);
+  transition: background-color var(--transition-normal) var(--ease-in-out),
+    border-color var(--transition-normal) var(--ease-in-out);
+  &.expanded {
+    border-color: var(--accent-text);
+  }
+  &:hover {
+    background-color: var(--color-surface);
+    background-color: color-mix(in srgb, var(--theme-color) 5%, var(--color-surface));
+    border-color: var(--accent-text);
   }
 }
 @media (min-width: 768px) {
@@ -191,8 +196,12 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
-  padding: var(--space-4);
+  padding: var(--space-5);
   text-align: left;
+  &:focus-visible {
+    border-radius: calc(var(--radius-card) - var(--border-normal));
+    outline-offset: calc(-2 * var(--border-thick));
+  }
 }
 .card-work:not(.expanded) .card-work__header {
   align-items: center;
@@ -201,7 +210,8 @@
   text-align: center;
 }
 .card-work__company {
-  color: var(--theme-color);
+  color: var(--accent-text);
+  font-family: var(--font-serif);
   font-size: var(--text-lg);
   font-weight: var(--font-semibold);
 }
@@ -225,14 +235,14 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  padding: 0 var(--space-4) var(--space-4);
+  padding: 0 var(--space-5) var(--space-5);
   p {
     line-height: var(--leading-normal);
   }
 }
 .card-work__link {
   align-self: flex-start;
-  color: var(--theme-color);
+  color: var(--accent-text);
   font-weight: var(--font-medium);
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -267,11 +277,11 @@
   }
   .header h2 {
     color: var(--color-text);
+    font-family: var(--font-serif);
     font-size: var(--text-3xl);
-    font-weight: var(--font-bold);
+    font-weight: var(--font-semibold);
     margin-bottom: .5rem;
     text-align: center;
-    text-transform: uppercase;
   }
   .grid-studies {
     display: grid;
@@ -286,24 +296,24 @@
 .card-studies {
   background-color: var(--color-surface);
   border: var(--border-normal) solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-card);
   color: var(--color-text);
   cursor: pointer;
   display: flex;
   flex-direction: column;
   height: 100%;
-  padding: var(--space-4);
+  padding: var(--space-5);
   text-align: left;
-  transition: border-color var(--transition-normal) var(--ease-in-out),
-    box-shadow var(--transition-normal) var(--ease-in-out),
-    transform var(--transition-normal) var(--ease-in-out);
+  transition: background-color var(--transition-normal) var(--ease-in-out),
+    border-color var(--transition-normal) var(--ease-in-out);
   &:hover {
-    border-color: var(--theme-color);
-    box-shadow: var(--shadow-md);
-    transform: translateY(-5px);
+    background-color: var(--color-surface);
+    background-color: color-mix(in srgb, var(--theme-color) 5%, var(--color-surface));
+    border-color: var(--accent-text);
   }
   .card-studies__title {
     display: block;
+    font-family: var(--font-serif);
     font-size: var(--text-lg);
     font-weight: var(--font-semibold);
     line-height: var(--leading-tight);
@@ -330,8 +340,9 @@
     text-align: center;
     .title {
       color: var(--color-text);
+      font-family: var(--font-serif);
       font-size: var(--text-3xl);
-      font-weight: var(--font-bold);
+      font-weight: var(--font-semibold);
       line-height: var(--leading-tight);
     }
     p {
@@ -356,24 +367,19 @@
 .project-card {
   background-color: var(--color-surface);
   border: var(--border-normal) solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
+  border-radius: var(--radius-card);
   overflow: hidden;
-  transition: border-color var(--transition-normal) var(--ease-in-out),
-    box-shadow var(--transition-normal) var(--ease-in-out),
-    transform var(--transition-normal) var(--ease-in-out);
+  transition: background-color var(--transition-normal) var(--ease-in-out),
+    border-color var(--transition-normal) var(--ease-in-out);
   @media (min-width: 768px) {
     max-width: var(--size-sm);
   }
   &:hover {
-    border-color: var(--theme-color);
-    box-shadow: var(--shadow-lg);
-    transform: translateY(-4px);
+    background-color: var(--color-surface);
+    background-color: color-mix(in srgb, var(--theme-color) 5%, var(--color-surface));
+    border-color: var(--accent-text);
     .project-title {
-      color: var(--theme-color);
-    }
-    .project-image {
-      transform: scale(1.1);
+      color: var(--accent-text);
     }
   }
   .project-image-container {
@@ -386,7 +392,6 @@
         width: 100%;
         height: 100%;
         object-fit: cover;
-        transition: transform var(--transition-normal) var(--ease-in-out);
       }
     }
   }
@@ -394,9 +399,10 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
-    padding: var(--space-4);
+    padding: var(--space-5);
     .project-title {
       color: var(--color-text);
+      font-family: var(--font-serif);
       font-size: var(--text-2xl);
       font-weight: var(--font-semibold);
       transition: color var(--transition-normal) var(--ease-in-out);

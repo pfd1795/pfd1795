@@ -63,12 +63,12 @@
 - **Evidencia:** `manifest.json` (`id`, `start_url`, `scope`); sección PWA de `docs/ARQUITECTURA.md`.
 - **Señal anti-regresión:** no borrar `id` ni cambiarlo a `./index.html` sin decisión formal; mantenerlo relativo para que funcione en la subruta de GitHub Pages.
 
-## 10. Selector del icono de ajustes del modal
+## 10. Selector de los iconos invertidos en modo claro
 
-- **Decisión:** la regla que invierte `.settings-icon` se escribe contra `html:not(.dark)`, no contra `body:not(.dark)`.
+- **Decisión:** las reglas que invierten en modo claro los iconos `<img>` con blanco fijo se escriben contra `html:not(.dark)`, no contra `body:not(.dark)`: `.settings-icon` del modal y los iconos del menú lateral (`.sidebar-item img`, `.sidebar-expand img`, `.sidebar-header .btn-close img`).
 - **Por qué:** el modo se pre-pinta en `<html>` (`scripts/theme-init.js`); con `body:not(.dark)` habría una ventana entre el primer pintado y `DOMContentLoaded` en la que el icono aparecería invertido en modo oscuro.
-- **Evidencia:** `stylesheets/base.css` (regla `html:not(.dark) .modal-dialog .settings .settings-icon`).
-- **Señal anti-regresión:** no cambiar el selector al `<body>` para «unificar» con el resto del modal.
+- **Evidencia:** `stylesheets/base.css` (reglas `html:not(.dark) .modal-dialog .settings .settings-icon` y `html:not(.dark) .sidebar-item img`).
+- **Señal anti-regresión:** no cambiar el selector al `<body>` para «unificar» con el resto del modal o del menú; un icono nuevo del chrome con blanco fijo sigue la misma regla. El icono de `.btn-settings` no se invierte: va sobre el fondo de acento del botón.
 
 ## 11. Texto de fallback dentro de los canvas
 
@@ -89,3 +89,17 @@
 - **Decisión:** los comportamientos internos de cada juego que el código no explica (unidades, orden de pasos, formatos de datos, leyendas de niveles) se documentan solo en las «Notas de implementación» de su `pages/my-games/<slug>/README-juego.md`.
 - **Evidencia:** `AGENTS.md` («Documentos de estado y documentos de trabajo», regla «Señal anti-regresión, en presente»); `pages/my-games/README.md` (lista de comprobación de un juego nuevo).
 - **Señal anti-regresión:** leer las «Notas de implementación» del juego antes de tocar su `index.html`; no copiar esas notas a este archivo.
+
+## 14. El service worker valida contra el servidor
+
+- **Decisión:** las tres peticiones de red del service worker (precarga en `install`, navegaciones network-first y revalidación stale-while-revalidate de assets) llevan `cache: 'no-cache'`.
+- **Por qué:** con el modo por defecto, `cache.add(url)` y `fetch(request)` aceptan una copia de la caché HTTP del navegador que este dé por fresca (`max-age=600` en GitHub Pages; heurística de días con `python3 -m http.server`, que no envía `Cache-Control`). Así, subir `CACHE_NAME` puede precargar archivos antiguos, y la revalidación vuelve a guardar la copia antigua encima de la buena, lo que mezcla versiones de archivos que deben llegar juntos (p. ej. `scripts/theme-init.js` y `scripts/utils/themeColors.js`). `no-cache` hace una petición condicional: solo se descarga lo que cambió.
+- **Evidencia:** `service-worker.js` (`install`: `new Request(url, { cache: 'no-cache' })`; `fetch`: `fetch(request, { cache: 'no-cache' })` en las dos ramas); viñeta «PWA» de `docs/ARQUITECTURA.md`.
+- **Señal anti-regresión:** no volver a `cache.add(url)` ni a `fetch(request)` sin modo de caché; no cambiar a `cache: 'reload'`, que descarga todas las URLs precargadas en cada subida de `CACHE_NAME`.
+
+## 15. Lenguaje visual del chrome compartido
+
+- **Decisión:** el chrome compartido (barra, cajón lateral, modal, botones, buscador, aviso flotante y pie), la portada y las tres grillas siguen un lenguaje visual sereno inspirado en claude.ai: superficies planas, radios amplios, títulos serif y espacio generoso. Solo se toma el lenguaje: nada de su logotipo, nombres, fuentes ni marca. Usa únicamente la paleta de `:root` de `stylesheets/base.css`, a través de las variables semánticas, para que el modo, el acento y el fondo de página que el usuario elige en Configuración sigan funcionando en todos los componentes. Los juegos, la DJ y el interior de artículos y herramientas quedan fuera: heredan el chrome sin estilo propio de este lenguaje.
+- **Por qué:** la inspiración no da derecho a la identidad de otra marca, y un color fuera de la paleta no responde al modo ni al acento elegidos.
+- **Evidencia:** `stylesheets/base.css` (`--font-serif`, `--radius-card`, `--radius-dialog`, `--accent-text`); `docs/ARQUITECTURA.md` («Tipografía», «Tarjetas», «Modal», «Barra y menú lateral»).
+- **Señal anti-regresión:** no añadir logotipos, nombres, fuentes ni recursos de marca de claude.ai; no introducir colores fuera de la paleta de `:root`; no extender este lenguaje a los juegos (invariantes 4 y 5), a la DJ (invariante 2) ni al interior de artículos y herramientas.

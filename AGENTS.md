@@ -140,16 +140,15 @@ Cuando una bifurcación, decisión, planificación, resolución o cierre de tare
 
 ### 🧩 Clientes
 
-| Cliente | Cómo recibe estas órdenes | Herramienta de preguntas | Disparador probado |
-| --- | --- | --- | --- |
-| Claude Code | `CLAUDE.md`, que importa `AGENTS.md` | `AskUserQuestion` | Sí |
-| opencode | Lee `AGENTS.md` | `question` | Sin probar |
-| Codex CLI | Lee `AGENTS.md` | Comprobar; si no la tiene, respaldo | Sin probar |
-| Gemini CLI | Solo cuando el mensaje menciona `@AGENTS.md` (no hay `GEMINI.md`) | Comprobar; si no la tiene, respaldo | Sin probar |
-| Otros | Según el cliente: mencionar `@AGENTS.md` al empezar | Si no la tiene, respaldo | — |
+| Cliente | Cómo recibe estas órdenes | Herramienta de preguntas |
+| --- | --- | --- |
+| Claude Code | `CLAUDE.md`, que importa `AGENTS.md` | `AskUserQuestion` |
+| opencode | Lee `AGENTS.md` | `question` |
+| Codex CLI | Lee `AGENTS.md` | Comprobar; si no la tiene, respaldo |
+| Gemini CLI | Solo cuando el mensaje menciona `@AGENTS.md` (no hay `GEMINI.md`) | Comprobar; si no la tiene, respaldo |
+| Otros | Según el cliente: mencionar `@AGENTS.md` al empezar | Si no la tiene, respaldo |
 
 - En Gemini CLI y en cualquier cliente que no lea `AGENTS.md` por su cuenta, toda sesión empieza con `@AGENTS.md`: sin esa mención, el agente no recibe estas órdenes.
-- La columna «Disparador probado» la actualiza el desarrollador (o un agente a su pedido) con `Sí` o `Falla: <qué hace>`.
 
 ---
 
@@ -295,7 +294,7 @@ El proyecto no tiene tests ni linting; los cambios se validan así:
    | Cambio afecta a… | Cargar |
    | --- | --- |
    | `base.css`, `sidebar/`, `main.js`, `theme-init.js`, `utils/storage.js`, `utils/themeBackgrounds.js`, `utils/themeColors.js`, `utils/assets.js` | `/`, `/pages/my-games/`, `/pages/my-studies/`, `/pages/my-programs/` y una subpágina de estudio (p. ej. `/pages/my-studies/css/index.html`) |
-   | `controllers/home/`, `portada.css`, `utils/copyEmail.js` | `/` (portada) |
+   | `controllers/home/`, `portada.css`, `utils/copyEmail.js`, `utils/toast.js` | `/` (portada) |
    | `lang/` | `/` y las tres grillas (`/pages/my-games/`, `/pages/my-studies/`, `/pages/my-programs/`), en ES y EN |
    | `utils/manifest.js` | `/pages/my-games/`, `/pages/my-studies/` y `/pages/my-programs/` |
    | `controllers/juegos/`, `pages/my-games/data/juegos.json`, `juegos.css` | `/pages/my-games/` |
@@ -310,6 +309,7 @@ El proyecto no tiene tests ni linting; los cambios se validan así:
 3. **Checklist funcional en el navegador:**
    - Consola de DevTools sin errores (los módulos ES fallidos se ven ahí).
    - Navegador moderno: módulos ES, `import … with { type: "json" }`, CSS nesting y `<dialog>`; `IntersectionObserver`, `color-mix()` y `@view-transition` son mejoras con respaldo (ver `docs/LIMITACIONES.md`).
+   - Diseño adaptable, en las páginas con chrome compartido: sin scroll horizontal a 320, 375, 768, 1024 y 1440 px de ancho, y objetivos táctiles de al menos 44 px. Las excepciones conocidas están en la sección «Interfaz» de `docs/LIMITACIONES.md`.
    - Sidebar: el scrollspy marca la sección visible; abrir/cerrar deja `inert` solo en el fondo y devuelve el foco al botón que lo abrió.
    - Modal de Configuración: idioma, tamaño de fuente, modo claro/oscuro, acento y fondo de página (dirección/velocidad según tema) persisten tras una recarga dura.
    - Idioma ES/EN: la portada y las tres grillas se re-renderizan con las cadenas correctas (en estudios y programas, títulos, descripciones y categorías siguen en español: ver `docs/LIMITACIONES.md`); las grillas traducen al generarse, mientras que «Ver Proyecto» y el modal de Configuración usan `data-lang` resuelto por `applyTranslations()`.

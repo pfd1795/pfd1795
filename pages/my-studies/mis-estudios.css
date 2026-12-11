@@ -1,9 +1,8 @@
 :root {
-  --enc-accent: var(--theme-color);
+  --enc-accent: var(--accent-text);
   --enc-warning: var(--amber-oscuro);
 }
 html.dark {
-  --enc-accent: var(--theme-color-soft);
   --enc-warning: var(--amber-claro);
 }
 .lectura {
@@ -101,10 +100,6 @@ main :not(pre) > code {
   line-height: var(--leading-relaxed);
   color: var(--color-text-secondary);
 }
-.buscador__campo:focus-visible {
-  border-color: var(--enc-accent);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--enc-accent) 20%, transparent);
-}
 .buscador__mensaje {
   border-left-color: var(--enc-warning);
 }
@@ -116,21 +111,20 @@ main :not(pre) > code {
   padding: var(--space-5);
   background-color: var(--color-surface);
   border: var(--border-normal) solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
-  transition: box-shadow var(--transition-normal) var(--ease-in-out),
-    border-color var(--transition-normal) var(--ease-in-out),
-    transform var(--transition-normal) var(--ease-in-out);
+  border-radius: var(--radius-card);
+  transition: background-color var(--transition-normal) var(--ease-in-out),
+    border-color var(--transition-normal) var(--ease-in-out);
 }
 .estudio-card:hover {
+  background-color: var(--color-surface);
+  background-color: color-mix(in srgb, var(--theme-color) 5%, var(--color-surface));
   border-color: var(--enc-accent);
-  box-shadow: var(--shadow-md);
-  transform: translateY(-2px);
 }
 .estudio-card__titulo {
   margin: 0;
+  font-family: var(--font-serif);
   font-size: var(--text-h4);
-  font-weight: var(--font-bold);
+  font-weight: var(--font-semibold);
   color: var(--color-text);
 }
 .estudio-card__titulo a {

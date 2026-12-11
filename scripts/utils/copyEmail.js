@@ -1,24 +1,6 @@
 import translations from '../lang/translations.json' with { type: 'json' };
 import { currentLanguage } from '../lang/translations.config.js';
-
-let notifyTimer;
-
-function showNotification(message, isError = false) {
-  const notifications = document.querySelectorAll('.copy-notification');
-
-  if (notifications.length === 0) return;
-
-  notifications.forEach((notification) => {
-    notification.textContent = message;
-    notification.classList.toggle('copy-notification--error', isError);
-    notification.classList.add('show');
-  });
-
-  clearTimeout(notifyTimer);
-  notifyTimer = setTimeout(() => {
-    notifications.forEach((notification) => notification.classList.remove('show'));
-  }, 2000);
-}
+import { showToast } from './toast.js';
 
 function fallbackCopy(text) {
   const previousFocus = document.activeElement;
@@ -54,11 +36,11 @@ function fallbackCopy(text) {
 
 function notifyResult(copied, texts) {
   if (copied) {
-    showNotification(texts.copyNotification);
+    showToast(texts.copyNotification, { type: 'success' });
     return;
   }
 
-  showNotification(texts.copyEmailError, true);
+  showToast(texts.copyEmailError, { type: 'error' });
 }
 
 export function copyEmail() {

@@ -22,6 +22,7 @@
 
 - Tema, idioma, fondo, dirección, velocidad y escala se guardan en `localStorage`. Si el navegador lo bloquea, se usan los valores por defecto y no se persiste nada.
 - La escucha de `storage` de `scripts/theme-init.js` no cubre `event.key === null` (`localStorage.clear()` en otra pestaña); sí lo cubren los controladores de `controllers/sidebar/`.
+- DJ: si dos pestañas tienen cambios, el autoguardado conserva la última que guarda (evidencia: clave `nexus-gs-autosave` en `pages/my-programs/dj/dj.js`).
 
 ## Internacionalización
 
@@ -32,21 +33,15 @@
 
 ## Contenido y assets
 
-- Los iconos cargados con `<img>` no heredan el color del texto: el SVG se renderiza como documento independiente y `currentColor` resuelve a negro. Por eso los iconos del menú lateral fijan el blanco en el propio SVG, con `fill="#FFFFFF"` en los de relleno (evidencia: `assets/icons/gamepad.svg`) o `stroke="#FFFFFF"` en los de trazo (evidencia: `assets/icons/build.svg`). No usar `currentColor` en iconos cargados con `<img>`; para un icono que siga el color del tema, usar el patrón `mask` de `.social-icon` (ver `docs/ARQUITECTURA.md`, sección CSS).
+- Los iconos cargados con `<img>` no heredan el color del texto: el SVG se renderiza como documento independiente y `currentColor` resuelve a negro. Por eso los iconos del menú lateral fijan el blanco en el propio SVG, con `fill="#FFFFFF"` en los de relleno (evidencia: `assets/icons/gamepad.svg`) o `stroke="#FFFFFF"` en los de trazo (evidencia: `assets/icons/build.svg`), y en modo claro se invierten con `filter: invert(1)` (invariante 10 de `docs/INVARIANTES.md`). No usar `currentColor` en iconos cargados con `<img>`; para un icono que siga el color del tema, usar el patrón `mask` de `.social-icon` (ver `docs/ARQUITECTURA.md`, sección CSS).
+- Los iconos de las tarjetas de programas (`.programa-card__icono`, `<img>` generado por `scripts/controllers/programas/fnProgramas.js`) llevan blanco fijo (`fill="#FFFFFF"`, p. ej. `assets/icons/code.svg`) y no tienen regla de inversión: en modo claro no se ven sobre `--color-surface` (evidencia: ni `pages/my-programs/programas.css` ni `stylesheets/base.css` aplican `filter: invert(1)` a ese selector).
 - El correo que copia `utils/copyEmail.js` está fijado en el código. Si cambia, hay que actualizarlo ahí, en `copyEmailError` de `scripts/lang/translations.json` (ES y EN) y en la información de contacto.
 - `pages/my-programs/dj/index.html` no tiene enlace propio de vuelta al índice de herramientas (evidencia: sin coincidencias de `Volver` en ese archivo), a diferencia del resto de herramientas; el retorno depende del botón «Atrás» del navegador.
 - Solo `neon-raycaster` tiene fecha registrada en `updatedAt`; las otras 20 entradas de `pages/my-games/data/juegos.json` usan `null` (no se rellenan: ver la regla 4 de `pages/my-games/AGENTS.md`).
 
-## Deuda técnica
+## Interfaz
 
-- **Editor de textos** (`pages/my-programs/editor-text/index.html`): abrir y guardar un `.txt` no siempre devuelve los mismos bytes. Un archivo que solo contiene un salto de línea se abre como documento vacío y se guarda vacío, y los saltos `\r\n` se guardan como `\n` (evidencia: `abrirArchivo` quita el salto final y parte las líneas por `/\r?\n/`; `guardarTXT` descarga `textoPlano()`, que lee el `innerText` del editor, con las líneas separadas por `\n`).
-- **Validador de YAML** (`pages/my-programs/validador-de-yaml/index.html`): validador básico sin dependencias externas; no comprueba anclas, etiquetas ni estilos de flujo avanzados (lo declara la propia interfaz, junto al campo de entrada). Puede no detectar la mezcla de elementos de secuencia y claves-valor en el mismo nivel de indentación. No se sustituye por una librería externa porque el sitio es estático vanilla sin build (evidencia: función `validar()`).
-
-## Sin probar en condiciones reales
-
-- Neon Rhythm: la compensación de latencia de audio no está probada con auriculares Bluetooth (evidencia: `heardTime` en `pages/my-games/neon-rhythm/index.html`).
-- Neon Match-3: los toques no están probados en una pantalla de 390 px (evidencia: `resize` en `pages/my-games/neon-match-3/index.html`).
-- DJ: los controles táctiles `#loopEndBtn` y `#padErase` no están probados en un teléfono real.
-- DJ: la extensión `.m4a`/`.ogg` de la grabación, usada solo si falla la conversión a WAV, no está probada (evidencia: `pages/my-programs/dj/dj.js`).
-- La instalación de la PWA desde la página del DJ no está probada.
-- DJ: si dos pestañas tienen cambios, el autoguardado conserva la última que guarda (evidencia: clave `nexus-gs-autosave` en `pages/my-programs/dj/dj.js`).
+- La portada (`/`) desborda en horizontal en móvil estrecho: medido en Chrome, `scrollWidth` 347 a 320 px (ES, escala 1) y 394 a 375 px (EN, escala 1,15), con más desborde si hay barra de scroll clásica. Lo causan `.intro-section` (`.welcome-text strong` con `padding-left: 1em` y `white-space: nowrap`, y `.welcome-text span` con `nowrap`) y `.grid-studies`, que mantiene 2 columnas también a 320 px (evidencia: `stylesheets/portada.css`).
+- Las píldoras de tecnologías de la portada (`.tech-list li` de `.card-work` y `.tech-badge` de `.project-card`, en `stylesheets/portada.css`) usan `--color-text-secondary` sobre `--color-surface-raised` con `--text-caption`: en modo oscuro (`--dn700` sobre `--dn300`) dan 4,22:1, por debajo de 4,5:1; en claro, 5,6:1.
+- En el modal de educación de la portada, las habilidades salen sin separación («MongoDBExpress.jsReactNode.js…») y, a 320 y 375 px, desbordan `.modal-dialog-body` con scroll horizontal. Evidencia: `ModalEducation()` en `scripts/controllers/home/fnHome.js` une los `<li>` con `join("")`, y en `stylesheets/base.css` la lista anidada en `.modal-dialog` (`ul` y `li`) usa `display: inline`, sobre el que `flex-wrap` y `gap` no actúan.
+- Al navegar entre páginas, Chrome registra a veces en consola `InvalidStateError: Transition was aborted because of invalid state. ViewTransition opt-in disabled` (en Linux, 4 de 7 navegaciones entre `/`, `/pages/my-games/` y `/pages/my-studies/`); la transición se aborta y la página carga igualmente. La causa no está identificada: puede venir del service worker (navegaciones con `fetch(request, { cache: 'no-cache' })` en `service-worker.js`), del cierre del cajón durante la navegación o del navegador (evidencia: `@view-transition { navigation: auto; }` en `stylesheets/base.css`).

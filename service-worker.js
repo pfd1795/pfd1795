@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pwa-cache-v2';
+const CACHE_NAME = 'pwa-cache-v9';
 const PRECACHE_URLS = [
   "./assets/icons/arrow_right.svg",
   "./assets/icons/build.svg",
@@ -60,6 +60,7 @@ const PRECACHE_URLS = [
   "./scripts/utils/storage.js",
   "./scripts/utils/themeBackgrounds.js",
   "./scripts/utils/themeColors.js",
+  "./scripts/utils/toast.js",
   "./pages/my-games/neon-chess/cover.jpg",
   "./pages/my-games/neon-chess/index.html",
   "./pages/my-games/neon-arkanoid/cover.jpg",
@@ -219,7 +220,7 @@ const PRECACHE_URLS = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) =>
-      Promise.allSettled(PRECACHE_URLS.map((url) => cache.add(url)))
+      Promise.allSettled(PRECACHE_URLS.map((url) => cache.add(new Request(url, { cache: 'no-cache' }))))
     ).then((resultados) => {
       const fallidos = resultados.filter((resultado) => resultado.status === 'rejected');
       if (fallidos.length) {
@@ -248,7 +249,7 @@ self.addEventListener('fetch', (event) => {
 
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request)
+      fetch(request, { cache: 'no-cache' })
         .then((response) => {
           if (response && response.status === 200) {
             const copy = response.clone();
@@ -279,7 +280,7 @@ self.addEventListener('fetch', (event) => {
 
   event.respondWith(
     caches.match(request, { ignoreSearch: true }).then((cached) => {
-      const network = fetch(request)
+      const network = fetch(request, { cache: 'no-cache' })
         .then((response) => {
           if (response && response.status === 200 && response.type === 'basic') {
             const copy = response.clone();

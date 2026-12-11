@@ -31,23 +31,21 @@
 .juego-card {
   background-color: var(--color-surface);
   border: var(--border-normal) solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
+  border-radius: var(--radius-card);
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  transition: box-shadow var(--transition-normal) var(--ease-in-out),
-    transform var(--transition-normal) var(--ease-in-out),
-    border-color var(--transition-slow) var(--ease-in-out),
-    background-color var(--transition-slow) var(--ease-in-out);
+  transition: background-color var(--transition-normal) var(--ease-in-out),
+    border-color var(--transition-normal) var(--ease-in-out);
 
   &:hover {
-    box-shadow: var(--shadow-md);
-    transform: translateY(-2px);
+    background-color: var(--color-surface);
+    background-color: color-mix(in srgb, var(--theme-color) 5%, var(--color-surface));
+    border-color: var(--accent-text);
   }
 
   &:focus-within {
-    outline: var(--border-thick) solid var(--theme-color);
+    outline: var(--border-thick) solid var(--accent-text);
     outline-offset: var(--border-thick);
   }
 }
@@ -63,8 +61,9 @@
 
 .juego-card__titulo {
   flex: 1 1 auto;
+  font-family: var(--font-serif);
   font-size: var(--text-h3);
-  font-weight: var(--font-bold);
+  font-weight: var(--font-semibold);
   line-height: var(--leading-tight);
   margin: 0;
   min-width: 0;

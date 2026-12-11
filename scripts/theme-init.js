@@ -76,7 +76,7 @@
     var h = ((Number(tono) % 360) + 360) % 360;
     var s = Math.min(100, Math.max(0, Number(saturacion)));
 
-    return 'hsl(' + h + ' ' + s + '% 70%)';
+    return 'hsl(' + h + ' ' + s + '% 74%)';
   }
 
   function aclarar(valor) {

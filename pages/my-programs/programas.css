@@ -1,8 +1,5 @@
 :root {
-  --prog-accent: var(--theme-color);
-}
-html.dark {
-  --prog-accent: var(--theme-color-soft);
+  --prog-accent: var(--accent-text);
 }
 
 main h1, main h2, main h3 {
@@ -25,11 +22,6 @@ main p {
   color: var(--color-text);
 }
 
-.buscador__campo:focus-visible {
-  border-color: var(--prog-accent);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--prog-accent) 20%, transparent);
-}
-
 .programa-card {
   display: flex;
   flex-direction: column;
@@ -38,16 +30,14 @@ main p {
   padding: var(--space-5);
   background-color: var(--color-surface);
   border: var(--border-normal) solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
-  transition: box-shadow var(--transition-normal) var(--ease-in-out),
-    border-color var(--transition-normal) var(--ease-in-out),
-    transform var(--transition-normal) var(--ease-in-out);
+  border-radius: var(--radius-card);
+  transition: background-color var(--transition-normal) var(--ease-in-out),
+    border-color var(--transition-normal) var(--ease-in-out);
 }
 .programa-card:hover {
+  background-color: var(--color-surface);
+  background-color: color-mix(in srgb, var(--theme-color) 5%, var(--color-surface));
   border-color: var(--prog-accent);
-  box-shadow: var(--shadow-md);
-  transform: translateY(-2px);
 }
 .programa-card__cabecera {
   display: flex;
@@ -61,8 +51,9 @@ main p {
 }
 .programa-card__titulo {
   margin: 0;
+  font-family: var(--font-serif);
   font-size: var(--text-h4);
-  font-weight: var(--font-bold);
+  font-weight: var(--font-semibold);
   color: var(--color-text);
 }
 .programa-card__descripcion {

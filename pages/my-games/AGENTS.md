@@ -22,7 +22,7 @@ raíz (arquitectura general, estilo de código y convenciones) y la guía comple
   `data-categoria` (género con la clave estable `genre.es`); año y controles no se renderizan. Sin
   juegos publicados, la grilla muestra `.juegos-vacio` con la clave `gamesEmpty`. `juegos.css`
   contiene además el padding vertical de `.juegos-main` y la grilla (una columna, dos desde 768
-  px); el acento del buscador es `--theme-color`.
+  px).
 - `_template/`: plantilla para juegos nuevos (no aparece en la grilla).
 - `<slug>/`: un juego por carpeta, autocontenido en un único `index.html` (+ `README-juego.md`).
   Por ser autocontenidas, estas páginas no incluyen `<meta name="keywords">`; la convención SEO
