@@ -333,9 +333,21 @@
         "es": "Git"
       },
       "description": {
-        "es": "Repositorios, commits, ramas y remotos."
+        "es": "Configuración, commits, ramas, remotos y recuperación con reflog."
       },
-      "keywords": "git control de versiones commits ramas merge rebase repositorio remoto github Repositorios, commits, ramas y trabajo con remotos.",
+      "keywords": "git control de versiones configuracion gitconfig commits conventional commits area de preparacion staging ramas merge rebase repositorio remoto https ssh reflog gitignore github Configuración, commits, ramas, remotos y recuperación con reflog.",
+      "category": "cat-versiones",
+      "status": "published"
+    },
+    {
+      "slug": "github",
+      "title": {
+        "es": "GitHub: SSH, gh y Pages"
+      },
+      "description": {
+        "es": "Claves SSH, GitHub CLI, pull requests, Pages y publicar sin filtrar secretos."
+      },
+      "keywords": "github ssh claves ssh ed25519 ssh-keygen ssh-agent known_hosts huella token fine-grained gestor de credenciales varias cuentas firmar commits verified gh github cli pull request ramas protegidas rulesets github pages nojekyll jekyll readme de perfil licencia noreply secret scanning push protection Claves SSH, GitHub CLI, pull requests, Pages y publicar sin filtrar secretos.",
       "category": "cat-versiones",
       "status": "published"
     },

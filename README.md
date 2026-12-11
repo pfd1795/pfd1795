@@ -7,7 +7,7 @@ Portafolio personal, enciclopedia de informática y colección de juegos arcade 
 ## Características
 
 - Portada con experiencia laboral, estudios y proyectos.
-- Enciclopedia de informática en `pages/my-studies/`, con buscador y 42 artículos publicados, todos con versión en inglés.
+- Enciclopedia de informática en `pages/my-studies/`, con buscador y 43 artículos publicados, todos con versión en inglés.
 - Colección de 21 juegos arcade en `pages/my-games/`, con buscador. Cada juego es una página autocontenida con Canvas 2D a pantalla completa, HUD y mandos táctiles dibujados en el propio juego, menú de pausa y récord guardado en el navegador.
 - Sección de programas y herramientas en `pages/my-programs/`, con buscador; algunas herramientas están marcadas como «Próximamente».
 - Configuración persistente: idioma (ES/EN), tamaño de fuente, modo claro/oscuro, color de acento y fondo de página. El tema se aplica antes del primer pintado, sin parpadeo.

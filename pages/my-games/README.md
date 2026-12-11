@@ -114,7 +114,8 @@ Abre `http://localhost:8000/pages/my-games/` y comprueba:
 ### 5. Actualizar la documentación
 
 - Añade la portada del juego al manifiesto en el campo `cover` (ruta relativa a `pages/my-games/index.html`, por ejemplo `./<slug>/cover.jpg`).
-- Añade su fila a la tabla de «Claves de récord» de esta guía.
+- Añade su fila a la tabla de «Claves de récord» de esta guía y, si guarda preferencias propias, a la tabla de claves de preferencias de esa misma sección.
+- Añade el juego a las listas por juego del «Canon visual retro-arcade»: en «Interfaz en el canvas», su tipo de mando (o que es de puntero) y si usa la barra de botones; en «Menú de pausa», sus botones, plegados u opciones reales propios y sus excepciones a la pausa; y en «Pausa, teclado y final de partida», si tiene `flushBest()` y `pagehide`, si le falta `game.overAt` y qué región de estado usa.
 - Añade `./pages/my-games/<slug>/index.html` y su portada a `PRECACHE_URLS` y sube `CACHE_NAME` en `service-worker.js`.
 - Actualiza la cifra de juegos de `README.md`.
 

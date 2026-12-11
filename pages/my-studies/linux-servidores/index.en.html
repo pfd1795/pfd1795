@@ -272,6 +272,7 @@ sudo ufw enable</code></pre>
           <pre><code>ssh-keygen -t ed25519
 ssh-copy-id deploy@servidor
 ssh deploy@servidor</code></pre>
+          <p class="aviso">To use SSH with git on GitHub, see <a href="../github/index.en.html#claves-ssh">GitHub · SSH keys</a>.</p>
           <p>
             The public key is copied to the server and the private key stays on the client machine.
             A <code>~/.ssh/config</code> file allows short names for servers and fixes the user,
@@ -458,6 +459,7 @@ journalctl -p err --since '1 hour ago'</code></pre>
             <li><a href="../redes/index.en.html">Networks</a>: addresses, ports, DNS and connectivity troubleshooting.</li>
             <li><a href="../docker/index.en.html">Docker and containers</a>: the same system seen from process isolation.</li>
             <li><a href="../ci-cd/index.en.html">GitHub Actions and CI/CD</a>: automating checks before publishing.</li>
+            <li><a href="../github/index.en.html">GitHub: SSH, gh and Pages</a>: SSH keys, tokens, gh, pull requests, Pages and publishing without leaking secrets.</li>
           </ul>
         </section>
       </article>

@@ -190,6 +190,7 @@ openssl enc -d -aes-256-cbc -in secreto.enc -out secreto.txt</code></pre>
 ssh-keygen -t ed25519 -C "tu@correo.com"
 # id_ed25519     → clave privada (no la compartas nunca)
 # id_ed25519.pub → clave pública (la publicas en GitHub / servidores)</code></pre>
+          <p class="aviso">Protege siempre la clave privada con frase de contraseña. Más sobre claves SSH en <a href="../github/index.html#claves-ssh">GitHub · Claves SSH</a>.</p>
           <p>
             En la web, HTTPS usa asimétrico solo para <em>establecer</em> la conexión (intercambiar o
             acordar una clave), y entonces cifra todo el resto con simétrico, mucho más rápido. Más
@@ -282,6 +283,7 @@ sudo cat /etc/shadow | head -1   # $6$ = SHA-512 con sal; $y$ = yescrypt</code><
             <li><a href="../terminal/index.html#referencia">Terminal · Referencia rápida</a>: <code>sha256sum</code> y uso general de <code>openssl</code>.</li>
             <li><a href="../sistemas-numericos/index.html">Sistemas numéricos y representación de datos</a>: bytes, hex y codificación que subyacen al cifrado.</li>
             <li><a href="../logica-booleana/index.html">Lógica digital y álgebra de Boole</a>: AND, OR y XOR en el cifrado simétrico y en el hash.</li>
+            <li><a href="../github/index.html">GitHub: SSH, gh y Pages</a>: claves SSH, tokens, gh, pull requests, Pages y publicar sin filtrar secretos.</li>
           </ul>
         </section>
       </article>

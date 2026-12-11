@@ -71,6 +71,18 @@ y aquí solo se conserva el override de acento `--enc-accent`.
    (los artículos ya publicados sin ella se respetan), y —si
    ayudan— diagramas SVG inline con las clases de `mis-estudios.css` (`.diagrama`); nada de
    imágenes remotas ni librerías externas.
+   Los artículos nuevos o ampliados siguen además estos criterios (los publicados sin ellos se
+   respetan):
+   - Nivel progresivo: cada sección empieza por lo esencial, con los comandos y su salida
+     esperada explicada, y puede cerrar con un bloque «Para ir más lejos» (`<h3>`; «Going
+     further» en `index.en.html`) para lectores avanzados.
+   - Ejemplos genéricos (`usuario`, `tu@correo.com`, `mi-proyecto`), nunca datos reales del
+     desarrollador.
+   - Cada comando se comprueba con su ayuda (`-h`, `--help`, `man`) o con la documentación
+     oficial antes de escribirlo.
+   - Los datos que cambian con el tiempo (huellas, versiones, rutas de menús de una web) remiten
+     a la documentación oficial, citada por su nombre y sin enlace externo: ningún artículo
+     enlaza fuera del sitio.
 8. **Traducción al inglés (convención)**: un artículo puede tener una versión en inglés en
    `<slug>/index.en.html`, paralela al `index.html` en español. La versión en inglés
    comparte el mismo chrome (base.css, mis-estudios.css, sidebar, main.js, copiar.js,
@@ -95,7 +107,7 @@ Específico de esta carpeta, tras cualquier cambio:
    `http://localhost:8000/pages/my-studies/`.
 2. El tema (modo, acento, fondo, escala) se pinta sin parpadeo y coincide con el del portafolio.
 3. El modal de Configuración funciona desde el footer del sidebar y persiste los cambios.
-4. La grilla renderiza desde `data/articulos.json`: 42 artículos publicados, agrupados en las categorías del manifiesto.
+4. La grilla renderiza desde `data/articulos.json`: 43 artículos publicados, agrupados en las categorías del manifiesto.
 5. El buscador filtra por término y muestra/oculta `#sin-resultados`.
 6. En `<slug>/index.html` (e `index.en.html`): enlaces de vuelta correctos (`../../index.html`, `../../../index.html`),
    el submenú del sidebar apunta a las secciones de la portada con la profundidad de rutas

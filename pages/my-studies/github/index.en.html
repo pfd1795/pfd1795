@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GitHub: SSH, gh and Pages — Computer science studies</title>
+  <meta name="description" content="GitHub step by step: authentication with tokens and SSH keys, multiple accounts, commit signing, GitHub CLI (gh), pull requests, GitHub Pages, profile, license, noreply email and how not to publish secrets.">
+  <meta name="keywords" content="github ssh claves ssh ed25519 ssh-keygen ssh-agent known_hosts huella token fine-grained gestor de credenciales varias cuentas firmar commits verified gh github cli pull request ramas protegidas rulesets github pages nojekyll jekyll readme de perfil licencia noreply secret scanning push protection Claves SSH, GitHub CLI, pull requests, Pages y publicar sin filtrar secretos.">
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="stylesheet" href="../../../stylesheets/base.css">
+  <link rel="stylesheet" href="../mis-estudios.css">
+  <script src="../../../scripts/theme-init.js"></script>
+  <script src="../../../scripts/main.js" defer type="module"></script>
+  <script src="../js/copiar.js" defer></script>
+  <link rel="manifest" href="../../../manifest.json" />
+  <link rel="apple-touch-icon" href="../../../assets/icons/icon-192.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+</head>
+<body id="HomePage" class="body-container">
+  <a class="saltar" href="#contenido" data-lang="skipToContent">Skip to content</a>
+
+  <nav class="navbar">
+    <a href="../../../index.html" class="logo-link" title="home" data-i18n-title="homeTitle">
+      <span class="navbar-name">Pablo Diaz</span>
+      <h2 data-lang="web-developer">Web Developer</h2>
+    </a>
+
+    <button type="button" class="btn" title="open menu" aria-expanded="false" aria-controls="sidebar" data-i18n-title="openMenu">
+      <span data-lang="menu">Menu</span>
+      <img src="../../../assets/icons/menu.svg" alt="" />
+    </button>
+  </nav>
+
+  <div class="main-content">
+    <main id="contenido" class="contenedor lectura">
+      <p class="volver"><a href="../index.html">← Back to index</a> · <a href="index.html">Versión en español</a></p>
+
+      <article class="estudio">
+        <header class="estudio__cabecera">
+          <p class="estudio__categoria">Version control</p>
+          <h1>GitHub: SSH, gh and Pages</h1>
+          <p class="entrada">
+            GitHub hosts Git repositories and adds what Git does not include: pull requests, automation and site
+            publishing. This article explains how to connect securely, how to work from the terminal with
+            <code>gh</code> and how to publish a website with GitHub Pages.
+          </p>
+        </header>
+
+        <aside class="tl-dr" aria-labelledby="tl-dr-titulo">
+          <h2 class="tl-dr__titulo" id="tl-dr-titulo">In 5 points</h2>
+          <ul>
+            <li>Git is the program that stores the history on your computer; GitHub is a service that hosts copies of those repositories and adds collaboration.</li>
+            <li>From the terminal you identify yourself over HTTPS with a token (preferably <em>fine-grained</em>) or over SSH with a key pair; the private key never leaves your computer.</li>
+            <li><code>gh</code>, GitHub's CLI, signs in, creates repositories, manages pull requests and queries the API without leaving the terminal.</li>
+            <li>GitHub Pages publishes a static site from a branch or with GitHub Actions; at <code>username.github.io/repo</code> you need relative paths.</li>
+            <li>Before publishing: license, <code>noreply</code> email and no secrets. If one leaks, change it: deleting it in a new commit does not remove it from the history.</li>
+          </ul>
+        </aside>
+
+        <nav class="tabla-contenido" aria-labelledby="toc-titulo">
+          <h2 id="toc-titulo">Contents</h2>
+          <ol>
+            <li><a href="#git-y-github">Git versus GitHub</a></li>
+            <li><a href="#autenticacion">Authentication: HTTPS or SSH</a></li>
+            <li><a href="#claves-ssh">SSH keys step by step</a></li>
+            <li><a href="#varias-cuentas">Multiple accounts on the same computer</a></li>
+            <li><a href="#firmar-commits">Signing commits with SSH</a></li>
+            <li><a href="#gh">GitHub CLI (gh)</a></li>
+            <li><a href="#pull-requests">Pull requests with gh</a></li>
+            <li><a href="#pages">GitHub Pages</a></li>
+            <li><a href="#perfil">Profile, license and email</a></li>
+            <li><a href="#antes-de-publicar">Before publishing: secrets</a></li>
+            <li><a href="#buenas-practicas">Best practices</a></li>
+            <li><a href="#referencia">Quick reference</a></li>
+            <li><a href="#ver-tambien">See also</a></li>
+          </ol>
+        </nav>
+
+        <section id="git-y-github" aria-labelledby="git-y-github-titulo">
+          <h2 id="git-y-github-titulo">Git versus GitHub</h2>
+          <p>
+            They are often confused, but they are different things. Git works without internet and without an
+            account; GitHub is one of the services that host Git repositories (there are others, such as GitLab or
+            Bitbucket).
+          </p>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col"></th>
+                <th scope="col">Git</th>
+                <th scope="col">GitHub</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">What it is</th><td>A program you install</td><td>A web service</td></tr>
+              <tr><th scope="row">Where the history lives</th><td>In your project's <code>.git</code> folder</td><td>In a remote copy of the repository</td></tr>
+              <tr><th scope="row">Needs an account</th><td>No</td><td>Yes</td></tr>
+              <tr><th scope="row">What it provides</th><td>Commits, branches, merges, history</td><td>Pull requests, issues, GitHub Actions, GitHub Pages, permissions</td></tr>
+            </tbody>
+          </table>
+          <p>
+            Anyone can see and clone a <strong>public</strong> repository; a <strong>private</strong> one, only you
+            and the people you invite. Visibility can be changed later, but whatever was public may have been copied
+            while it was.
+          </p>
+        </section>
+
+        <section id="autenticacion" aria-labelledby="autenticacion-titulo">
+          <h2 id="autenticacion-titulo">Authentication: HTTPS or SSH</h2>
+          <p>
+            For <code>git push</code> to work, GitHub has to know who you are. The remote's URL decides how (see
+            <a href="../git/index.en.html#remotos">Git · Remote repositories</a>):
+          </p>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col"></th>
+                <th scope="col">HTTPS with a token</th>
+                <th scope="col">SSH with keys</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Remote URL</th><td><code>https://github.com/usuario/repo.git</code></td><td><code>git@github.com:usuario/repo.git</code></td></tr>
+              <tr><th scope="row">What you use</th><td>Your username and, as the password, a personal access token</td><td>A key pair: the private one on your computer and the public one in your account</td></tr>
+              <tr><th scope="row">Where it is created</th><td>On the web: Settings → Developer settings → Personal access tokens</td><td>On your computer with <code>ssh-keygen</code>; the public key is added in Settings → SSH and GPG keys</td></tr>
+              <tr><th scope="row">Expiration</th><td>The token can (and should) expire</td><td>The key does not expire: it is revoked by deleting it from your account</td></tr>
+              <tr><th scope="row">To avoid repeating it</th><td>A credential manager</td><td>The SSH agent</td></tr>
+            </tbody>
+          </table>
+          <p>
+            Over HTTPS, Git asks for a username and password, but the password is not your account's: it is a
+            token. GitHub offers two kinds and recommends <strong>fine-grained</strong> ones whenever possible:
+          </p>
+          <ul>
+            <li><strong>Fine-grained</strong>: limited to the repositories you choose, with individual permissions and an expiration date (<em>Expiration</em>). They are created in Settings → Developer settings → Personal access tokens → Fine-grained tokens.</li>
+            <li><strong>Classic</strong>: works with broad permissions (<em>scopes</em>) and can access every repository you can access.</li>
+          </ul>
+          <p class="aviso">
+            A token is a password: do not paste it into code, a chat or a file in the repository. If it leaks, revoke
+            it on the same page where you created it.
+          </p>
+          <p>
+            To avoid pasting the token on every <code>push</code>, let a <strong>credential manager</strong> store it.
+            GitHub suggests GitHub CLI or Git Credential Manager. With <code>gh</code>:
+          </p>
+          <pre><code>gh auth login        # choose HTTPS and answer Y to "Authenticate Git with your GitHub credentials?"
+gh auth setup-git    # if you had already signed in: Git will use gh as its credential manager</code></pre>
+
+          <h3>Going further</h3>
+          <ul>
+            <li>Fine-grained tokens do not cover everything yet: some operations, such as writing to public repositories you do not own, still require a classic token. The list is on the «Managing your personal access tokens» page of GitHub's documentation.</li>
+            <li>Always set an expiration date and the minimum permissions: if the token leaks, the damage is limited to those repositories and that period.</li>
+            <li>Web menus change over time; if a path does not match, search for the page name on docs.github.com.</li>
+          </ul>
+        </section>
+
+        <section id="claves-ssh" aria-labelledby="claves-ssh-titulo">
+          <h2 id="claves-ssh-titulo">SSH keys step by step</h2>
+          <p>
+            An SSH key is a pair of files. The <strong>private</strong> key stays on your computer and proves who you
+            are; the <strong>public</strong> key is given to GitHub so it can recognise you. Whoever has your private
+            key can impersonate you (the basis is in
+            <a href="../criptografia/index.en.html#asimetrico">Cryptography · Asymmetric encryption</a>).
+          </p>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">File</th>
+                <th scope="col">What it is</th>
+                <th scope="col">Is it shared?</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>~/.ssh/id_ed25519</code></td><td>Private key, with <code>600</code> permissions (only you can read and write it)</td><td>Never</td></tr>
+              <tr><td><code>~/.ssh/id_ed25519.pub</code></td><td>Public key</td><td>Yes: it is the one you paste into GitHub</td></tr>
+            </tbody>
+          </table>
+
+          <p><strong>1. Generate the key.</strong></p>
+          <pre><code>ssh-keygen -t ed25519 -C "tu@correo.com"</code></pre>
+          <p>
+            <code>-t ed25519</code> chooses the key type and <code>-C</code> adds a comment to recognise it (your
+            email or something like «home-laptop»). The program asks where to save it (Enter accepts
+            <code>~/.ssh/id_ed25519</code>) and asks twice for a <strong>passphrase</strong>. When it finishes it shows
+            something like:
+          </p>
+          <pre><code>Generating public/private ed25519 key pair.
+Your identification has been saved in /home/usuario/.ssh/id_ed25519
+Your public key has been saved in /home/usuario/.ssh/id_ed25519.pub
+The key fingerprint is:
+SHA256:XElp07x+SyfFEiDgrxSmJppCoJhzUc7Z6et0ycBdrAI tu@correo.com</code></pre>
+          <p>
+            The <strong>fingerprint</strong> is a short digest of the public key used to compare it without reading
+            all of it; the drawing that follows (<em>randomart</em>) is the same fingerprint as an image.
+          </p>
+          <p class="nota">
+            GitHub's guide now uses <code>ssh-keygen -t ecdsa -b 384</code> as its general example. Ed25519 is also
+            among the types GitHub supports and is the one OpenSSH 10 creates by default: either works.
+          </p>
+          <p>
+            <strong>Why a passphrase?</strong> It encrypts the private key on disk: if someone copies it (from a
+            backup or a stolen laptop), they cannot use it without the passphrase. With the SSH agent you only type it
+            once per session. You can change it later with <code>ssh-keygen -p -f ~/.ssh/id_ed25519</code>.
+          </p>
+
+          <p><strong>2. Check the permissions.</strong> ssh ignores a private key that other users can read:</p>
+          <pre><code>ls -l ~/.ssh                   # the private key must start with -rw-------
+chmod 600 ~/.ssh/id_ed25519    # fix it if it does not</code></pre>
+
+          <p><strong>3. Load it into the agent.</strong> The agent keeps the decrypted key in memory so it does not ask for the passphrase on every connection:</p>
+          <pre><code>eval "$(ssh-agent -s)"         # starts an agent if your session has none
+ssh-add ~/.ssh/id_ed25519      # asks for the passphrase once
+ssh-add -l                     # lists the loaded keys</code></pre>
+          <pre><code>256 SHA256:XElp07x+SyfFEiDgrxSmJppCoJhzUc7Z6et0ycBdrAI tu@correo.com (ED25519)</code></pre>
+          <p>
+            If <code>ssh-add -l</code> answers «Could not open a connection to your authentication agent.», there is
+            no agent; if it answers «The agent has no identities.», there is an agent but no keys. If it already
+            answers without those errors, your session has an agent running and you do not need the
+            <code>eval</code>.
+          </p>
+
+          <p><strong>4. Add the public key to GitHub.</strong> Show the whole line and copy it:</p>
+          <pre><code>cat ~/.ssh/id_ed25519.pub</code></pre>
+          <pre><code>ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAA... tu@correo.com</code></pre>
+          <p>
+            On the web: Settings → SSH and GPG keys → New SSH key. Give it a title that identifies the computer,
+            choose the <em>Authentication</em> type, paste the line and press Add SSH key. If you already use
+            <code>gh</code>, you can upload it from the terminal:
+          </p>
+          <pre><code>gh ssh-key add ~/.ssh/id_ed25519.pub --title "portátil"</code></pre>
+
+          <p><strong>5. Test the connection.</strong></p>
+          <pre><code>ssh -T git@github.com</code></pre>
+          <p>The first time, ssh does not know the server yet and asks:</p>
+          <pre><code>The authenticity of host 'github.com (IP)' can't be established.
+ED25519 key fingerprint is SHA256:&lt;server fingerprint&gt;.
+This key is not known by any other names.
+Are you sure you want to continue connecting (yes/no/[fingerprint])?</code></pre>
+          <p class="aviso">
+            Before answering, compare that fingerprint with the one GitHub publishes on the «GitHub's SSH key
+            fingerprints» page of docs.github.com. If it does not match, answer <code>no</code>: you could be talking
+            to another server. Compare it only with the official source, not with a fingerprint copied from a forum
+            or an article, this one included.
+          </p>
+          <p>
+            You can answer <code>yes</code> or paste the official fingerprint so ssh compares it for you. Then you
+            will see:
+          </p>
+          <pre><code>Warning: Permanently added 'github.com' (ED25519) to the list of known hosts.
+Hi usuario! You've successfully authenticated, but GitHub does not provide shell access.</code></pre>
+          <p>
+            The greeting with your username confirms it works; having no shell access (and the command ending with
+            exit code 1) is normal. The server's key is stored in <code>~/.ssh/known_hosts</code>: on every connection
+            ssh compares it and, if it changes, refuses to connect with the warning «REMOTE HOST IDENTIFICATION HAS
+            CHANGED!». If GitHub officially announces a key change, delete the old one with
+            <code>ssh-keygen -R github.com</code> and verify the new one again.
+          </p>
+
+          <p><strong>6. If you get «Permission denied (publickey)».</strong> GitHub accepted none of the keys ssh offered. Check, in this order:</p>
+          <ul>
+            <li><code>ssh-add -l</code> does not list your key: load it with <code>ssh-add</code>.</li>
+            <li>The public key is not in your account: compare the fingerprint from <code>ssh-add -l -E sha256</code> with those in Settings → SSH and GPG keys.</li>
+            <li>The user is always <code>git</code> (<code>git@github.com</code>), never your username.</li>
+            <li>Do not use <code>sudo</code> with Git: ssh would look for root's keys, not yours.</li>
+            <li>If your key has another name, point to it with <code>ssh -i ~/.ssh/otra_clave -T git@github.com</code> or in <code>~/.ssh/config</code>.</li>
+          </ul>
+          <pre><code>ssh -vT git@github.com         # shows step by step which keys it offers ("Offering public key")</code></pre>
+
+          <h3>Going further</h3>
+          <p>
+            <strong><code>~/.ssh/config</code></strong> sets which key to use with each server. It must have strict
+            permissions (only you can write to it):
+          </p>
+          <pre><code>Host github.com
+    IdentityFile ~/.ssh/id_ed25519
+    IdentitiesOnly yes
+    AddKeysToAgent yes</code></pre>
+          <ul>
+            <li><code>Host</code> groups the following options for that server name; <code>HostName</code> (in the next section) gives the real server when the name is an alias.</li>
+            <li><code>IdentityFile</code> is the key offered; with <code>IdentitiesOnly yes</code>, ssh offers only that one even if the agent holds others.</li>
+            <li><code>AddKeysToAgent yes</code> adds the key to the agent the first time you use it, without a separate <code>ssh-add</code>.</li>
+            <li><strong>One key per computer.</strong> If you lose a laptop, you delete only its key in Settings → SSH and GPG keys and the other computers keep working. Review that list from time to time and immediately delete any key you do not recognise.</li>
+            <li><strong>Rotating a key</strong>: generate a new one, add it, check <code>ssh -T git@github.com</code> and only then delete the old one from your account.</li>
+            <li><strong>Hardware security keys</strong> (FIDO/U2F): with <code>ssh-keygen -t ed25519-sk -C "tu@correo.com"</code> the key lives inside the device and you have to touch it on each use; the <code>~/.ssh/id_ed25519_sk</code> file is useless without it. If the device does not support Ed25519 (<code>invalid format</code> or <code>feature not supported</code> errors), use <code>-t ecdsa-sk</code>.</li>
+          </ul>
+        </section>
+
+        <section id="varias-cuentas" aria-labelledby="varias-cuentas-titulo">
+          <h2 id="varias-cuentas-titulo">Multiple accounts on the same computer</h2>
+          <p>
+            With two accounts (for example, personal and work) you need one key for each and ssh must offer the right
+            one for each repository. GitHub identifies you by the key it receives: if the agent offers the personal
+            key first, you would sign in with the wrong account. The solution is a <strong>host alias</strong> in
+            <code>~/.ssh/config</code>:
+          </p>
+          <pre><code>Host github.com
+    HostName github.com
+    IdentityFile ~/.ssh/id_ed25519
+    IdentitiesOnly yes
+
+Host github-trabajo
+    HostName github.com
+    IdentityFile ~/.ssh/id_ed25519_trabajo
+    IdentitiesOnly yes</code></pre>
+          <p>
+            <code>github-trabajo</code> is a made-up name: ssh translates it to <code>github.com</code>, but with the
+            work key. You use it in the remote's URL instead of <code>github.com</code>:
+          </p>
+          <pre><code>git clone git@github-trabajo:empresa/repo.git                 # clone with the work account
+git remote set-url origin git@github-trabajo:empresa/repo.git # or switch an existing repository
+ssh -T git@github-trabajo                                     # the greeting must name the work account</code></pre>
+          <p>To check what ssh will apply without connecting:</p>
+          <pre><code>ssh -G github-trabajo | grep -E '^(hostname|identityfile) '</code></pre>
+          <pre><code>hostname github.com
+identityfile ~/.ssh/id_ed25519_trabajo</code></pre>
+          <p>
+            The key decides the <em>account</em> you push with; the email shown in each commit is decided by Git. To
+            use the work email in every repository of a folder, combine the alias with <code>includeIf</code>,
+            explained in <a href="../git/index.en.html#configuracion">Git · Recommended initial configuration</a>:
+          </p>
+          <pre><code>[includeIf "gitdir:~/trabajo/"]
+    path = ~/.gitconfig-trabajo</code></pre>
+        </section>
+
+        <section id="firmar-commits" aria-labelledby="firmar-commits-titulo">
+          <h2 id="firmar-commits-titulo">Signing commits with SSH</h2>
+          <p>
+            Anyone can write your name and email in <code>user.name</code> and <code>user.email</code>. A
+            <strong>signature</strong> proves the commit was made by whoever holds your key. Since Git 2.34 you can sign
+            with the same SSH key, without installing GPG:
+          </p>
+          <pre><code>git config --global gpg.format ssh                          # sign with SSH instead of GPG
+git config --global user.signingkey ~/.ssh/id_ed25519.pub   # the public key; the private one must be in the agent
+git config --global commit.gpgsign true                     # sign every commit
+git config --global tag.gpgsign true                        # and every tag</code></pre>
+          <p>
+            Then upload the same public key again, this time as a <strong>signing</strong> key: in Settings → SSH and
+            GPG keys → New SSH key, with the <em>Signing</em> type. To use one key both to authenticate and to sign you
+            have to upload it twice, once of each type. With <code>gh</code>:
+          </p>
+          <pre><code>gh ssh-key add ~/.ssh/id_ed25519.pub --type signing --title "portátil (firma)"</code></pre>
+          <p>On GitHub, each commit shows its verification status:</p>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Status</th>
+                <th scope="col">What it means</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Verified</strong></td><td>The commit is signed and the signature was verified.</td></tr>
+              <tr><td><strong>Unverified</strong></td><td>The commit is signed, but the signature could not be verified.</td></tr>
+              <tr><td>No badge</td><td>The commit is not signed.</td></tr>
+            </tbody>
+          </table>
+          <p>To check signatures on your computer, Git needs a list of keys you trust:</p>
+          <pre><code>echo "tu@correo.com $(cat ~/.ssh/id_ed25519.pub)" &gt;&gt; ~/.ssh/allowed_signers
+git config --global gpg.ssh.allowedSignersFile ~/.ssh/allowed_signers
+git log --show-signature -1</code></pre>
+          <pre><code>Good "git" signature for tu@correo.com with ED25519 key SHA256:XElp07x+SyfFEiDgrxSmJppCoJhzUc7Z6et0ycBdrAI</code></pre>
+          <p>
+            Without that file, Git cannot verify SSH signatures: it warns with «error: gpg.ssh.allowedSignersFile needs
+            to be configured and exist for ssh signature verification» and shows the commit as «No signature».
+          </p>
+
+          <h3>Going further</h3>
+          <p>
+            <strong>Vigilant mode</strong> (in Settings → SSH and GPG keys, option «Flag unsigned commits as
+            unverified») also marks as <em>Unverified</em> the unsigned commits you push, so nobody can pass off a
+            commit with your name as yours. With it enabled the <em>Partially verified</em> status also appears: the
+            signature is valid, but the commit also has another author who uses vigilant mode too, and the signature
+            does not guarantee that person approved it. GitHub warns that you should only enable it if you sign all
+            your commits and tags and use an email address verified in your account as your commit email.
+          </p>
+        </section>
+
+        <section id="gh" aria-labelledby="gh-titulo">
+          <h2 id="gh-titulo">GitHub CLI (gh)</h2>
+          <p>
+            <code>gh</code> brings to the terminal what you would do on the web: signing in, creating and cloning
+            repositories, opening pull requests or querying the API.
+          </p>
+          <p class="aviso">
+            On Debian and Ubuntu, the <code>gh</code> package from the distribution's repositories may not work: the
+            GitHub CLI maintainers warn that the 2.45.x and 2.46.x versions they ship are broken because they use APIs
+            that GitHub retired. Install it from the official repository by following the «Installing gh on Linux and
+            BSD» guide (file <code>docs/install_linux.md</code> in the <code>cli/cli</code> repository); the one for
+            other systems is at cli.github.com.
+          </p>
+          <pre><code>sudo apt update &amp;&amp; sudo apt install gh   # after adding the official repository
+gh --version                              # check which version was installed</code></pre>
+
+          <p><strong>Signing in.</strong></p>
+          <pre><code>gh auth login</code></pre>
+          <p>It asks a few questions; for a personal account that uses SSH:</p>
+          <ol>
+            <li>«Where do you use GitHub?» → <strong>GitHub.com</strong>.</li>
+            <li>«What is your preferred protocol for Git operations on this host?» → <strong>SSH</strong>.</li>
+            <li>«Upload your SSH public key to your GitHub account?» → if you already added it by hand, <strong>Skip</strong>; if not, choose your <code>.pub</code> and gh uploads it.</li>
+            <li>«How would you like to authenticate GitHub CLI?» → <strong>Login with a web browser</strong>: gh shows «First copy your one-time code», you open the browser, paste the code and authorise. At the end you will see «Authentication complete.».</li>
+          </ol>
+          <pre><code>gh auth status</code></pre>
+          <p>
+            It shows which account you are signed in with («Logged in to github.com account usuario»), the Git
+            protocol («Git operations protocol») and the token's permissions («Token scopes»). By default gh requests
+            <code>repo</code>, <code>read:org</code> and <code>gist</code>, the minimum, which cannot be removed. Others
+            are added only when needed and removed afterwards:
+          </p>
+          <pre><code>gh auth refresh -s delete_repo        # add the permission to delete repositories
+gh repo delete usuario/repo-de-prueba # deletes the repository on GitHub; asks for confirmation
+gh auth refresh -r delete_repo        # remove the permission when done</code></pre>
+          <p class="nota">
+            Deleting a public repository does not delete its forks; deleting a private one does. GitHub can restore
+            some deleted repositories within 90 days (in your account: Settings → Repositories → Deleted
+            repositories), but not if they were part of a fork network that is still active: treat it as final.
+          </p>
+
+          <p><strong>Repositories.</strong></p>
+          <pre><code>gh repo create mi-proyecto --public --description "Mi primer sitio" --clone   # create on GitHub and clone
+gh repo create --source=. --public --push    # publish the local repository in the current folder
+gh repo clone usuario/mi-proyecto            # clone with the short name
+gh repo view usuario/mi-proyecto --web       # open it in the browser</code></pre>
+          <p>
+            With <code>--source</code>, the remote repository takes the folder's name and <code>--push</code> uploads
+            the commits you already have. Without arguments, <code>gh repo create</code> asks everything
+            interactively.
+          </p>
+
+          <p><strong>The API.</strong> <code>gh api</code> makes authenticated requests to GitHub's REST API:</p>
+          <pre><code>gh api user --jq .login                         # your username
+gh api repos/usuario/mi-proyecto --jq .visibility   # public or private
+gh run list                                     # latest GitHub Actions runs of the repository</code></pre>
+          <p>
+            <code>--jq</code> filters the response's JSON, <code>-X</code> changes the HTTP method and
+            <code>-f key=value</code> adds fields to the body (adding them switches the method to POST). There is a
+            full example in <a href="#pages">GitHub Pages</a>.
+          </p>
+
+          <h3>Going further</h3>
+          <ul>
+            <li>In automations without a browser, <code>gh</code> takes the token from the <code>GH_TOKEN</code> environment variable, or reads it from standard input with <code>gh auth login --with-token &lt; token.txt</code>.</li>
+            <li>gh stores the token in the system credential store; if there is none, it writes it to a plain text file. <code>gh auth status</code> tells you where it ended up.</li>
+            <li>The <code>{owner}</code> and <code>{repo}</code> placeholders of <code>gh api</code> are filled in with the repository of the current folder: <code>gh api repos/{owner}/{repo}/releases</code>.</li>
+          </ul>
+        </section>
+
+        <section id="pull-requests" aria-labelledby="pull-requests-titulo">
+          <h2 id="pull-requests-titulo">Pull requests with gh</h2>
+          <p>
+            A <strong>pull request</strong> (PR) proposes merging one branch into another and lets someone review it
+            first. The full cycle from the terminal:
+          </p>
+          <pre><code>git switch -c mejora-buscador         # 1) one branch per task
+git commit -am "feat: filtra por categoría"
+git push -u origin mejora-buscador    # 2) publish the branch
+gh pr create --fill                   # 3) open the PR with title and body taken from the commits
+gh pr view --web                      # 4) see it in the browser</code></pre>
+          <p>The reviewer can try it on their computer and respond:</p>
+          <pre><code>gh pr list                            # open PRs
+gh pr checkout 12                     # fetch the branch of PR number 12
+gh pr review 12 --approve             # approve (or --request-changes -b "reason")
+gh pr merge 12 --squash --delete-branch</code></pre>
+          <p>
+            <code>gh pr merge</code> merges in three ways: <code>--merge</code> (merge commit), <code>--squash</code>
+            (all commits into one) or <code>--rebase</code> (the commits one after another, without a merge commit).
+            <code>--delete-branch</code> deletes the local and the remote branch when it finishes.
+          </p>
+          <p>
+            A <strong>draft</strong> PR is for showing unfinished work: it cannot be merged and does not automatically
+            request reviews from the code owners until you mark it as ready:
+          </p>
+          <pre><code>gh pr create --draft --fill
+gh pr ready                           # mark it ready for review</code></pre>
+
+          <h3>Going further</h3>
+          <p>
+            To stop anyone from pushing directly to <code>main</code>, protect it from the repository settings. There
+            are two mechanisms:
+          </p>
+          <ul>
+            <li><strong>Branch protection rules</strong>: by default they block force pushes and branch deletion, and they can require a PR with reviews or passing CI checks. Only one rule applies to each branch.</li>
+            <li><strong>Rulesets</strong>: several can apply to the same branch at once and, if they conflict, the most restrictive version wins. They can be enabled or disabled (<em>Active</em> / <em>Disabled</em>) without deleting them. Common rules: «Require a pull request before merging», «Require status checks to pass before merging» and «Block force pushes».</li>
+          </ul>
+          <p>Both mechanisms work together: every rule that affects the branch is enforced.</p>
+        </section>
+
+        <section id="pages" aria-labelledby="pages-titulo">
+          <h2 id="pages-titulo">GitHub Pages</h2>
+          <p>
+            GitHub Pages publishes a static site (HTML, CSS and JavaScript, without your own server) from a
+            repository. There are two kinds of site:
+          </p>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Kind</th>
+                <th scope="col">Repository</th>
+                <th scope="col">URL</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>User site</td><td>Named exactly <code>usuario.github.io</code>; one per account</td><td><code>https://usuario.github.io</code></td></tr>
+              <tr><td>Project site</td><td>Any name, e.g. <code>mi-proyecto</code>; one per repository</td><td><code>https://usuario.github.io/mi-proyecto</code></td></tr>
+            </tbody>
+          </table>
+          <p class="nota">
+            A project site lives in a subfolder (<code>/mi-proyecto/</code>). An absolute path such as
+            <code>/css/estilos.css</code> would point to <code>usuario.github.io/css/estilos.css</code>, outside the
+            site, and give a 404. Use relative paths: <code>css/estilos.css</code> or <code>../index.html</code>.
+          </p>
+          <p>There are two ways to publish:</p>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col"></th>
+                <th scope="col">From a branch</th>
+                <th scope="col">With GitHub Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">What is published</th><td>The root (<code>/</code>) or the <code>/docs</code> folder of a branch</td><td>Whatever your own workflow generates</td></tr>
+              <tr><th scope="row">When it fits</th><td>The site is ready and you do not need control over the build</td><td>You need a build other than Jekyll or do not want to keep generated files in a branch</td></tr>
+              <tr><th scope="row">Processing</th><td>With Jekyll, unless there is a <code>.nojekyll</code></td><td>Whatever the workflow defines</td></tr>
+            </tbody>
+          </table>
+          <p>
+            To enable it from a branch: in the repository, Settings → Pages → Build and deployment → Source → «Deploy
+            from a branch», and choose the branch and the folder. It can also be enabled through the API (you must be
+            an administrator of the repository):
+          </p>
+          <pre><code>gh api -X POST repos/usuario/mi-proyecto/pages -f "source[branch]=main" -f "source[path]=/"</code></pre>
+          <p>
+            <strong>Following the publication.</strong> After each push, the repository's <strong>Actions</strong> tab
+            shows a run called <em>pages build and deployment</em>, which GitHub creates on its own. When it finishes
+            green, the site is updated; if it fails, the site is not updated and the run's log says why. Changes can
+            take up to 10 minutes to show. <code>gh run list</code> shows the same runs.
+          </p>
+          <p><strong>Why does it give a 404?</strong></p>
+          <ul>
+            <li>Pages is not enabled or the first deployment has not finished: nothing is published at that URL yet.</li>
+            <li>There is no <code>index.html</code> at the root of the published folder, or the content ended up inside a subfolder.</li>
+            <li>The name is not exactly <code>index.html</code>: it is case sensitive, so <code>Index.html</code> will not work.</li>
+            <li>With a free account (GitHub Free), the repository must be public.</li>
+          </ul>
+          <p>
+            <strong>Jekyll and <code>.nojekyll</code>.</strong> When publishing from a branch, GitHub processes the
+            site with Jekyll, which does not publish files or folders whose name starts with <code>_</code>,
+            <code>.</code> or <code>#</code>, ends with <code>~</code> or is inside <code>node_modules</code> or
+            <code>vendor</code>. If your site is already ready-to-serve HTML, an empty <code>.nojekyll</code> file at
+            the root of the published folder disables Jekyll and everything is published as is:
+          </p>
+          <pre><code>touch .nojekyll
+git add .nojekyll &amp;&amp; git commit -m "chore: publica sin Jekyll" &amp;&amp; git push</code></pre>
+          <p class="aviso">
+            The site is public on the internet even if the repository is private (on the plans that allow publishing
+            from private repositories). Do not publish anything you do not want anyone to read.
+          </p>
+
+          <h3>Going further</h3>
+          <p>
+            GitHub now recommends publishing with GitHub Actions. A custom workflow uses three official actions:
+            <code>actions/configure-pages</code> prepares the publication, <code>actions/upload-pages-artifact</code>
+            packages the generated folder and <code>actions/deploy-pages</code> publishes it. The deployment job needs
+            at least the <code>pages: write</code> and <code>id-token: write</code> permissions and the
+            <code>github-pages</code> environment. Each action's version changes: copy the current example from the
+            «Using custom workflows with GitHub Pages» page and read
+            <a href="../ci-cd/index.en.html#github">CI/CD · GitHub Actions in practice</a>.
+          </p>
+        </section>
+
+        <section id="perfil" aria-labelledby="perfil-titulo">
+          <h2 id="perfil-titulo">Profile, license and email</h2>
+          <p>
+            <strong>Profile README.</strong> If you create a <strong>public</strong> repository with the same name as
+            your username (<code>usuario/usuario</code>) and a non-empty <code>README.md</code> at its root, GitHub
+            shows it at the top of your profile. Use it to introduce yourself and link your projects.
+          </p>
+          <p>
+            <strong>License.</strong> A public repository without a license is not free to use: copyright law
+            applies, you keep all rights and nobody may reproduce, distribute or create derivative works from your
+            code. You do not have to choose one, but if you want others to reuse your work, add a <code>LICENSE</code>
+            file at the root. MIT is a common permissive license: it allows using, modifying and redistributing the
+            code as long as the copyright notice is kept. To compare licenses, GitHub maintains choosealicense.com.
+          </p>
+          <pre><code>gh repo create mi-proyecto --public --license mit --clone   # create the repository with an MIT license</code></pre>
+          <p class="nota">
+            The license covers what you publish in the repository, including your data if you upload it. If the
+            project shows your CV, photo or contact details, say so in the README: that data is not to be reused even
+            if the code is free. And whatever should not be public should not be in the repository.
+          </p>
+          <p>
+            <strong><code>noreply</code> email.</strong> Each commit carries the <code>user.email</code> address, and
+            in a public repository anyone can see it. GitHub gives you an address of your own that does not reveal your
+            email: <code>ID+usuario@users.noreply.github.com</code>, where <code>ID</code> is a number of your account
+            (older accounts may have the form <code>usuario@users.noreply.github.com</code>). You can see it in
+            Settings → Emails, after ticking «Keep my email addresses private»:
+          </p>
+          <pre><code>git config --global user.email "123456+usuario@users.noreply.github.com"</code></pre>
+          <p>
+            On that same page, «Block command line pushes that expose my email» makes GitHub reject a push if the
+            latest commit carries your private email. Use the address with the <code>ID</code>: if you ever change
+            your username, your commits stay linked to your account.
+          </p>
+        </section>
+
+        <section id="antes-de-publicar" aria-labelledby="antes-de-publicar-titulo">
+          <h2 id="antes-de-publicar-titulo">Before publishing: secrets</h2>
+          <p>
+            A secret (password, token, private key, <code>.env</code> file) that reaches a public repository is within
+            anyone's reach. GitHub has two defences:
+          </p>
+          <ul>
+            <li><strong>Secret scanning</strong>: looks for exposed credentials across the whole history of public repositories, for free. If it finds one, it creates an alert in the repository; if the secret belongs to a partner provider, it notifies that provider so it can revoke it.</li>
+            <li><strong>Push protection</strong>: instead of warning afterwards, it blocks the push <em>before</em> the secret reaches the repository and explains why. For personal accounts it is enabled by default and stops secrets you are about to push to public repositories. It can be bypassed by giving a reason (it is used in tests, it is a false positive or you will fix it later): only do so if you are sure it is not a real secret.</li>
+          </ul>
+          <p><strong>If a secret leaks:</strong></p>
+          <ol>
+            <li><strong>Revoke or rotate it first</strong>, in the service that issued it: create a new one and invalidate the old one.</li>
+            <li>Deleting it in a new commit <strong>is not enough</strong>: the previous commit stays in the history and in every clone. Even after rewriting the history, it may remain accessible to anyone who knows the commit's hash or has a copy.</li>
+            <li>Rewrite the history only for data that cannot be revoked; GitHub explains how on the «Removing sensitive data from a repository» page.</li>
+          </ol>
+          <p>
+            How to keep secrets out of the code is explained in
+            <a href="../criptografia/index.en.html#secretos">Cryptography · Secret management</a> and in
+            <a href="../seguridad-web/index.en.html#dependencias">Web security · Dependencies and secrets</a>; the review
+            before the first push, in <a href="../git/index.en.html#buenas-practicas">Git · Best practices</a>.
+          </p>
+        </section>
+
+        <section id="buenas-practicas" aria-labelledby="buenas-practicas-titulo">
+          <h2 id="buenas-practicas-titulo">Best practices</h2>
+          <ul>
+            <li>One SSH key per computer, with a passphrase; delete from your account the ones you no longer use.</li>
+            <li>Fine-grained tokens, limited to the repositories you need and with an expiration date.</li>
+            <li>Compare a server's fingerprint only with the one published in the official documentation.</li>
+            <li>Ask <code>gh</code> only for the permissions you need and remove the dangerous ones (<code>delete_repo</code>) when done.</li>
+            <li>Protect <code>main</code> and make changes arrive through pull requests.</li>
+            <li>Before the first public push: license, <code>noreply</code> email and no secrets.</li>
+            <li>On GitHub Pages, relative paths and <code>.nojekyll</code> if the site does not use Jekyll.</li>
+          </ul>
+        </section>
+
+        <section id="referencia" aria-labelledby="referencia-titulo">
+          <h2 id="referencia-titulo">Quick reference</h2>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Command</th>
+                <th scope="col">What it does</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>ssh-keygen -t ed25519 -C "tu@correo.com"</code></td><td>Creates an SSH key pair.</td></tr>
+              <tr><td><code>ssh-add ~/.ssh/id_ed25519</code> / <code>ssh-add -l</code></td><td>Loads a key into the agent / lists the loaded ones.</td></tr>
+              <tr><td><code>ssh -T git@github.com</code></td><td>Tests the SSH connection with GitHub.</td></tr>
+              <tr><td><code>ssh -vT git@github.com</code></td><td>The same, showing which keys it offers.</td></tr>
+              <tr><td><code>ssh-keygen -lf ~/.ssh/id_ed25519.pub</code></td><td>Shows a key's fingerprint.</td></tr>
+              <tr><td><code>ssh-keygen -R github.com</code></td><td>Removes a server's saved keys from <code>known_hosts</code>.</td></tr>
+              <tr><td><code>ssh -G alias</code></td><td>Shows the configuration ssh will apply to a host.</td></tr>
+              <tr><td><code>git config --global gpg.format ssh</code></td><td>Signs commits with SSH.</td></tr>
+              <tr><td><code>git log --show-signature -1</code></td><td>Checks the signature of the latest commit.</td></tr>
+              <tr><td><code>gh auth login</code> / <code>gh auth status</code></td><td>Signs in / shows account, protocol and permissions.</td></tr>
+              <tr><td><code>gh auth refresh -s permiso</code> / <code>-r permiso</code></td><td>Adds / removes a token permission.</td></tr>
+              <tr><td><code>gh auth setup-git</code></td><td>Uses gh as Git's credential manager (HTTPS).</td></tr>
+              <tr><td><code>gh ssh-key add clave.pub --type signing</code></td><td>Uploads a public signing key to your account.</td></tr>
+              <tr><td><code>gh repo create nombre --public --clone</code></td><td>Creates a repository on GitHub and clones it.</td></tr>
+              <tr><td><code>gh repo create --source=. --public --push</code></td><td>Publishes the local repository in the current folder.</td></tr>
+              <tr><td><code>gh repo clone usuario/repo</code></td><td>Clones with the short name.</td></tr>
+              <tr><td><code>gh pr create --fill</code> / <code>--draft</code></td><td>Opens a pull request (or a draft).</td></tr>
+              <tr><td><code>gh pr checkout número</code></td><td>Fetches a pull request's branch.</td></tr>
+              <tr><td><code>gh pr merge número --squash --delete-branch</code></td><td>Merges into a single commit and deletes the branch.</td></tr>
+              <tr><td><code>gh api ruta --jq filtro</code></td><td>Calls the REST API and filters the JSON.</td></tr>
+              <tr><td><code>gh run list</code></td><td>Latest GitHub Actions runs, including the Pages one.</td></tr>
+              <tr><td><code>touch .nojekyll</code></td><td>Publishes on GitHub Pages without Jekyll processing.</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="ver-tambien" aria-labelledby="ver-tambien-titulo">
+          <h2 id="ver-tambien-titulo">See also</h2>
+          <ul class="ver-tambien">
+            <li><a href="../git/index.en.html#remotos">Git · Remote repositories</a>: HTTPS and SSH URLs, <code>clone</code>, <code>push</code> and <code>pull</code>.</li>
+            <li><a href="../ci-cd/index.en.html#github">CI/CD · GitHub Actions in practice</a>: the workflows that can also publish to Pages.</li>
+            <li><a href="../criptografia/index.en.html#asimetrico">Cryptography · Asymmetric encryption</a>: why a key pair works.</li>
+            <li><a href="../linux-servidores/index.en.html#ssh">Linux and servers · Remote access with SSH</a>: SSH to log in to your own servers.</li>
+            <li><a href="../terminal/index.en.html#permisos">Terminal · Permissions</a>: what <code>600</code> and <code>-rw-------</code> mean.</li>
+            <li><a href="../empaquetado-despliegue/index.en.html#publicacion">Packaging and deployment · Release strategies</a>: publishing beyond a static site.</li>
+          </ul>
+        </section>
+      </article>
+
+      <p class="volver"><a href="../index.html">← Back to index</a> · <a href="index.html">Versión en español</a></p>
+    </main>
+  </div>
+
+  <div class="sidebar-overlay"></div>
+
+  <aside class="sidebar" id="sidebar" aria-label="Navigation menu" data-i18n-aria-label="menuAria">
+    <header class="sidebar-header">
+      <h2 data-lang="menu">Menu</h2>
+
+      <button type="button" class="btn btn-close" title="close menu" data-i18n-title="closeMenu">
+        <span data-lang="close">Close</span>
+        <img src="../../../assets/icons/close.svg" alt="" />
+      </button>
+    </header>
+
+    <nav class="sidebar-menu">
+      <div class="sidebar-item--group">
+        <a class="sidebar-item" href="../../../index.html#inicio">
+          <img src="../../../assets/icons/home.svg" alt="" />
+          <span data-lang="home">Home</span>
+        </a>
+
+        <button class="sidebar-expand" type="button" aria-expanded="false" aria-controls="sidebar-secciones"
+          title="show sections" aria-label="show sections" data-i18n-title="showSections" data-i18n-aria-label="showSections">
+          <img class="sidebar-chevron" src="../../../assets/icons/chevron_down.svg" alt="" />
+        </button>
+      </div>
+
+      <div class="sidebar-submenu" id="sidebar-secciones">
+        <a class="sidebar-item sidebar-subitem" href="../../../index.html#experiencia">
+          <img src="../../../assets/icons/docs.svg" alt="" />
+          <span data-lang="experienceTitle">Work Experience</span>
+        </a>
+
+        <a class="sidebar-item sidebar-subitem" href="../../../index.html#estudios">
+          <img src="../../../assets/icons/school.svg" alt="" />
+          <span data-lang="studiesTitle">Studies | Courses</span>
+        </a>
+
+        <a class="sidebar-item sidebar-subitem" href="../../../index.html#proyectos">
+          <img src="../../../assets/icons/code.svg" alt="" />
+          <span data-lang="projects">Projects</span>
+        </a>
+      </div>
+
+      <a class="sidebar-item active" href="../index.html" aria-current="page">
+        <img src="../../../assets/icons/menu_book.svg" alt="" />
+        <span data-lang="my-studies">My studies</span>
+      </a>
+
+      <a class="sidebar-item" href="../../my-games/index.html">
+        <img src="../../../assets/icons/gamepad.svg" alt="" />
+        <span data-lang="games">Games</span>
+      </a>
+      <a class="sidebar-item" href="../../my-programs/index.html">
+        <img src="../../../assets/icons/build.svg" alt="" />
+        <span data-lang="programs">Programs</span>
+      </a>
+    </nav>
+
+    <footer class="sidebar-footer">
+      <button type="button" class="btn btn-settings" title="Open settings" data-i18n-title="openSettings">
+        <span data-lang="settings">Settings</span>
+        <img src="../../../assets/icons/setting.svg" alt="" />
+      </button>
+    </footer>
+  </aside>
+
+  <dialog class="modal-dialog" aria-modal="true" aria-labelledby="modal-title">
+    <button type="button" class="btn modal-close" title="Close window (Esc)" aria-label="Close window" data-i18n-title="closeWindowHint" data-i18n-aria-label="closeWindow">&times;</button>
+    <div class="modal-dialog-body"></div>
+  </dialog>
+</body>
+
+</html>

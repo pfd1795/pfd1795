@@ -188,6 +188,7 @@ openssl enc -d -aes-256-cbc -in secret.enc -out secret.txt</code></pre>
 ssh-keygen -t ed25519 -C "you@email.com"
 # id_ed25519     → private key (never share it)
 # id_ed25519.pub → public key (publish it on GitHub / servers)</code></pre>
+          <p class="aviso">Always protect the private key with a passphrase. More about SSH keys in <a href="../github/index.en.html#claves-ssh">GitHub · SSH keys</a>.</p>
           <p>
             On the web, HTTPS uses asymmetric only to <em>establish</em> the connection (exchange or
             agree on a key), and then encrypts everything else with symmetric, which is much faster.
@@ -275,6 +276,7 @@ sudo cat /etc/shadow | head -1   # $6$ = SHA-512 with salt; $y$ = yescrypt</code
             <li><a href="../terminal/index.en.html#referencia">Terminal · Quick reference</a>: <code>sha256sum</code> and general <code>openssl</code> use.</li>
             <li><a href="../sistemas-numericos/index.en.html">Number systems and data representation</a>: bytes, hex and encoding underlying encryption.</li>
             <li><a href="../logica-booleana/index.en.html">Digital logic and Boolean algebra</a>: AND, OR and XOR in symmetric encryption and hashing.</li>
+            <li><a href="../github/index.en.html">GitHub: SSH, gh and Pages</a>: SSH keys, tokens, gh, pull requests, Pages and publishing without leaking secrets.</li>
           </ul>
         </section>
       </article>

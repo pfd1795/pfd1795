@@ -50,7 +50,9 @@ raíz (arquitectura general, estilo de código y convenciones) y la guía comple
    (copiar el valor a la clave nueva y borrar la antigua al abrir el juego).
 4. **Manifiesto** (`data/juegos.json`): un solo juego por entrada; textos `es`/`en`
    en el objeto; `status: "published"` solo si el juego está probado; `updatedAt` con fecha ISO
-   `YYYY-MM-DD` del último cambio o `null` si no hay fecha registrada; `cover` con ruta relativa
+   `YYYY-MM-DD` del último cambio o `null` si no hay fecha registrada (no rellenar los `null`
+   existentes: ningún script lee el campo y las fechas reales solo saldrían del historial de
+   git); `cover` con ruta relativa
    a `pages/my-games/index.html` (por ejemplo `./<slug>/cover.jpg`). Si falta o está
    vacía, la tarjeta usa placeholder. El filtro de la grilla solo publica entradas con
    `status: "published"` y slug válido.

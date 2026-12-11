@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Git — Estudios de informática</title>
-  <meta name="description" content="Control de versiones con Git: repositorios, commits, ramas, remotos, deshacer cambios y buenas prácticas.">
-  <meta name="keywords" content="git control de versiones commits ramas merge rebase repositorio remoto github Repositorios, commits, ramas y trabajo con remotos.">
+  <meta name="description" content="Control de versiones con Git: configuración inicial, área de preparación, Conventional Commits, ramas, remotos por HTTPS y SSH, recuperar commits con reflog y buenas prácticas.">
+  <meta name="keywords" content="git control de versiones configuracion gitconfig commits conventional commits area de preparacion staging ramas merge rebase repositorio remoto https ssh reflog gitignore github Configuración, commits, ramas, remotos y recuperación con reflog.">
   <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
   <link rel="stylesheet" href="../../../stylesheets/base.css">
   <link rel="stylesheet" href="../mis-estudios.css">
@@ -47,11 +47,24 @@
           </p>
         </header>
 
+        <aside class="tl-dr" aria-labelledby="tl-dr-titulo">
+          <h2 class="tl-dr__titulo" id="tl-dr-titulo">En 5 puntos</h2>
+          <ul>
+            <li>Git guarda instantáneas encadenadas (commits): los cambios pasan de la carpeta de trabajo al área de preparación y de ahí al historial.</li>
+            <li>Configura una sola vez tu identidad, la rama inicial, el editor y cómo une <code>git pull</code> las historias; <code>git config --list --show-origin</code> dice de dónde sale cada valor.</li>
+            <li>Commits pequeños con mensajes claros: Conventional Commits (<code>feat:</code>, <code>fix:</code>…) los vuelve fáciles de leer y de procesar.</li>
+            <li>Un remoto se usa por HTTPS o por SSH; <code>fetch</code> trae cambios sin tocar tu trabajo y <code>pull</code>, además, los integra.</li>
+            <li>Casi nada se pierde: <code>restore</code> y <code>revert</code> deshacen, y <code>git reflog</code> recupera commits tras un <code>reset</code> o un rebase.</li>
+          </ul>
+        </aside>
+
         <nav class="tabla-contenido" aria-labelledby="toc-titulo">
           <h2 id="toc-titulo">Contenido</h2>
           <ol>
             <li><a href="#que-es">¿Qué es y cómo piensa?</a></li>
+            <li><a href="#configuracion">Configuración inicial recomendada</a></li>
             <li><a href="#flujo-basico">Flujo básico</a></li>
+            <li><a href="#mensajes-commit">Mensajes de commit</a></li>
             <li><a href="#ramas">Ramas</a></li>
             <li><a href="#remotos">Repositorios remotos</a></li>
             <li><a href="#deshacer-cambios">Deshacer cambios</a></li>
@@ -81,9 +94,9 @@
               </tr>
             </thead>
             <tbody>
-              <tr><td>Directorio de trabajo</td><td>Los archivos tal como los editas</td><td><code>git add</code></td></tr>
+              <tr><td>Carpeta de trabajo</td><td>Los archivos tal como los editas</td><td><code>git add</code></td></tr>
               <tr><td>Área de preparación (<em>staging</em>)</td><td>Los cambios listos para confirmar</td><td><code>git commit</code></td></tr>
-              <tr><td>Repositorio</td><td>El historial de commits</td><td><code>git push</code> al remoto</td></tr>
+              <tr><td>Historial (repositorio local)</td><td>Los commits confirmados</td><td><code>git push</code> al remoto</td></tr>
             </tbody>
           </table>
           <p class="nota">
@@ -92,13 +105,124 @@
           </p>
         </section>
 
-        <section id="flujo-basico" aria-labelledby="flujo-basico-titulo">
-          <h2 id="flujo-basico-titulo">Flujo básico</h2>
-          <pre><code># Configuración inicial (una sola vez)
+        <section id="configuracion" aria-labelledby="configuracion-titulo">
+          <h2 id="configuracion-titulo">Configuración inicial recomendada</h2>
+          <p>
+            Git lee su configuración en tres niveles. Si una opción aparece en varios, gana el más cercano
+            al repositorio: <code>--local</code> manda sobre <code>--global</code>, y este sobre <code>--system</code>.
+          </p>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Nivel</th>
+                <th scope="col">Archivo</th>
+                <th scope="col">Alcance</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>--system</code></td><td><code>/etc/gitconfig</code></td><td>Todos los usuarios del equipo</td></tr>
+              <tr><td><code>--global</code></td><td><code>~/.gitconfig</code> (o <code>~/.config/git/config</code>)</td><td>Todos tus repositorios</td></tr>
+              <tr><td><code>--local</code></td><td><code>.git/config</code></td><td>Solo este repositorio; es el nivel por defecto al escribir</td></tr>
+            </tbody>
+          </table>
+          <p>Lo esencial se configura una sola vez, a nivel global:</p>
+          <pre><code># Identidad: aparece en cada commit que hagas
 git config --global user.name "Tu Nombre"
 git config --global user.email "tu@correo.com"
 
-# Empezar: crear un repositorio o clonar uno existente
+# Rama inicial de los repositorios nuevos
+git config --global init.defaultBranch main
+
+# Editor para los mensajes de commit
+git config --global core.editor "code --wait"   # o: nano
+
+# Al subir una rama nueva, crear su rama remota sin escribir -u
+git config --global push.autoSetupRemote true
+
+# Al traer cambios, borrar las referencias a ramas eliminadas en el remoto
+git config --global fetch.prune true
+
+# Alias: «git lg» dibuja el historial de todas las ramas
+git config --global alias.lg "log --oneline --graph --decorate --all"
+
+# Comprobar qué vale cada opción y de qué archivo sale
+git config --list --show-origin</code></pre>
+          <p>
+            Con <code>code</code> (VS Code), <code>--wait</code> es imprescindible: sin él, Git lee el mensaje
+            antes de que lo escribas y cancela el commit por mensaje vacío. La salida de
+            <code>--show-origin</code> muestra el archivo delante de cada valor:
+          </p>
+          <pre><code>file:/home/usuario/.gitconfig	user.name=Tu Nombre
+file:/home/usuario/.gitconfig	user.email=tu@correo.com
+file:.git/config	user.email=tu@empresa.com</code></pre>
+          <p>
+            Aquí el correo aparece dos veces y gana el de <code>.git/config</code>, porque es el nivel local.
+          </p>
+          <p>
+            <strong>Cómo une <code>git pull</code> las historias.</strong> Cuando tu rama y la remota tienen
+            commits distintos, Git necesita saber cómo unirlas. Si no se lo has dicho, se detiene con el aviso
+            «Las ramas se han divergido y hay que especificar cómo reconciliarlas» y propone tres opciones:
+          </p>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Opción</th>
+                <th scope="col">Qué hace si las ramas divergen</th>
+                <th scope="col">Cuándo elegirla</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>pull.rebase false</code></td><td>Fusiona: crea un commit de merge que une las dos historias.</td><td>La más sencilla para empezar; el historial refleja lo que pasó.</td></tr>
+              <tr><td><code>pull.ff only</code></td><td>Solo avanza si tu rama no tiene commits propios; si los tiene, se detiene sin cambiar nada («No es posible hacer fast-forward»).</td><td>Ramas que solo sigues, sin trabajo local.</td></tr>
+              <tr><td><code>pull.rebase true</code></td><td>Reaplica tus commits locales encima de los remotos.</td><td>Historial lineal; tus commits locales cambian de hash.</td></tr>
+            </tbody>
+          </table>
+          <pre><code>git config --global pull.rebase false   # elige una de las tres</code></pre>
+          <p>
+            <strong><code>.gitignore</code> global.</strong> Lo que genera tu equipo y no el proyecto
+            (<code>.DS_Store</code>, registros, carpetas del editor) va en un archivo de exclusiones global. Git
+            lo busca por defecto en <code>~/.config/git/ignore</code> (o en <code>$XDG_CONFIG_HOME/git/ignore</code>
+            si esa variable está definida); <code>core.excludesFile</code> solo hace falta para usar otra ruta:
+          </p>
+          <pre><code>mkdir -p ~/.config/git
+printf '.DS_Store\n*.log\n' &gt;&gt; ~/.config/git/ignore
+git check-ignore -v depurar.log     # ¿qué regla lo ignora?
+
+# Solo si prefieres otro archivo:
+git config --global core.excludesFile ~/.gitignore_global</code></pre>
+
+          <h3>Para ir más lejos</h3>
+          <p>
+            <strong>Identidad por carpeta.</strong> Con <code>includeIf</code>, los repositorios de una carpeta
+            cargan un archivo de configuración extra: así usas otro correo en los proyectos de trabajo sin
+            configurarlo repositorio a repositorio. En <code>~/.gitconfig</code> (se abre con
+            <code>git config --global --edit</code>):
+          </p>
+          <pre><code>[includeIf "gitdir:~/trabajo/"]
+    path = ~/.gitconfig-trabajo</code></pre>
+          <p>Y en <code>~/.gitconfig-trabajo</code>:</p>
+          <pre><code>[user]
+    email = tu@empresa.com</code></pre>
+          <p>
+            La barra final de <code>~/trabajo/</code> incluye todas sus subcarpetas. Compruébalo dentro de un
+            repositorio de esa carpeta con <code>git config --show-origin user.email</code>.
+          </p>
+          <pre><code># Conflictos con tres partes: tu versión, la otra y el texto original
+git config --global merge.conflictStyle zdiff3
+
+# Recordar cómo resolviste un conflicto y repetirlo si vuelve a aparecer
+git config --global rerere.enabled true</code></pre>
+          <p>
+            Con <code>zdiff3</code>, cada conflicto añade entre <code>|||||||</code> y <code>=======</code> el texto
+            del ancestro común y saca de la zona en conflicto las líneas iguales en los dos lados, lo que ayuda a
+            ver qué cambió cada rama. <code>rerere</code> (<em>reuse recorded resolution</em>) ahorra trabajo cuando
+            repites un rebase o vuelves a fusionar las mismas ramas.
+          </p>
+        </section>
+
+        <section id="flujo-basico" aria-labelledby="flujo-basico-titulo">
+          <h2 id="flujo-basico-titulo">Flujo básico</h2>
+          <pre><code># Empezar: crear un repositorio o clonar uno existente
 git init mi-proyecto
 git clone https://ejemplo.com/usuario/repo.git
 
@@ -106,8 +230,143 @@ git clone https://ejemplo.com/usuario/repo.git
 git status                     # ¿qué ha cambiado?
 git add index.html             # preparar un archivo concreto
 git add .                      # preparar todos los cambios
-git commit -m "Añade el buscador"   # guardar la instantánea
+git commit -m "feat: añade el buscador"   # guardar la instantánea
 git log --oneline              # ver el historial resumido</code></pre>
+          <p>
+            La identidad (<code>user.name</code> y <code>user.email</code>) se configura antes del primer commit:
+            ver <a href="#configuracion">Configuración inicial recomendada</a>.
+          </p>
+          <p>
+            <strong>Leer <code>git status</code>.</strong> Indica en qué zona está cada archivo. En un repositorio
+            recién creado, con <code>index.html</code> ya preparado y <code>README.md</code> sin preparar:
+          </p>
+          <pre><code>En la rama main
+
+No hay commits todavía
+
+Cambios a ser confirmados:
+  (usa "git rm --cached &lt;archivo&gt;..." para sacar del área de stage)
+	nuevos archivos: index.html
+
+Archivos sin seguimiento:
+  (usa "git add &lt;archivo&gt;..." para incluirlo a lo que será confirmado)
+	README.md</code></pre>
+          <ul>
+            <li><strong>Archivos sin seguimiento</strong>: Git los ve en la carpeta, pero nunca los ha guardado; no entran en ningún commit hasta que haces <code>git add</code>.</li>
+            <li><strong>Cambios no rastreados para el commit</strong>: archivos que Git ya sigue y que modificaste, pero todavía no preparaste.</li>
+            <li><strong>Cambios a ser confirmados</strong>: el contenido del área de preparación, exactamente lo que guardará el próximo <code>git commit</code>.</li>
+          </ul>
+          <p class="nota">
+            Con Git en inglés, las mismas secciones se llaman <em>Untracked files</em>, <em>Changes not staged
+            for commit</em> y <em>Changes to be committed</em>.
+          </p>
+          <p>
+            <strong>Preparar solo una parte.</strong> No hace falta preparar un archivo entero:
+            <code>git add -p</code> recorre los cambios por fragmentos (<em>hunks</em>) y pregunta por cada uno.
+          </p>
+          <pre><code>git add -p app.js              # elegir qué fragmentos preparar
+git diff --staged              # revisar lo que ya está preparado
+git restore --staged app.js    # sacarlo del área sin perder los cambios</code></pre>
+          <p>
+            A cada pregunta «¿Aplicar stage a este fragmento [y,n,q,a,d,e,p,?]?» respondes <code>y</code> (sí),
+            <code>n</code> (no), <code>s</code> (dividirlo en fragmentos más pequeños, cuando se puede),
+            <code>q</code> (salir) o <code>?</code> (ver todas las opciones). Un archivo puede quedar con una
+            parte preparada y otra sin preparar. Antes del primer commit, Git propone
+            <code>git rm --cached &lt;archivo&gt;</code> en lugar de <code>git restore --staged</code>, porque todavía
+            no hay un commit al que volver.
+          </p>
+          <p><strong>El primer commit.</strong> Git responde así:</p>
+          <pre><code>[main (commit-raíz) a1b2c3d] feat: crea la página inicial
+ 1 file changed, 1 insertion(+)
+ create mode 100644 index.html</code></pre>
+          <p>
+            Se lee: rama <code>main</code>; <strong>commit-raíz</strong>, el primero del historial y el único sin
+            commit padre; <code>a1b2c3d</code>, el comienzo del hash que lo identifica; y el título del mensaje.
+            Debajo van los archivos cambiados, las líneas añadidas y <code>create mode 100644</code>, que indica
+            un archivo nuevo con permisos normales (no ejecutable). Los commits siguientes muestran solo
+            <code>[main e4f5a6b]</code>.
+          </p>
+
+          <h3>Para ir más lejos</h3>
+          <pre><code># Preparar todo menos los .md (pathspec con exclusión)
+git add -- . ':(exclude)*.md'
+git add -- . ':!*.md'          # forma corta equivalente
+
+# Estado compacto en dos columnas: área de preparación | carpeta de trabajo
+git status -s</code></pre>
+          <p>
+            <code>--</code> separa las opciones de las rutas, y las comillas simples evitan que la shell interprete
+            <code>!</code> o <code>*</code>. En <code>git status -s</code>, <code>A</code> en la primera columna es un
+            archivo nuevo preparado, <code>??</code> uno sin seguimiento y <code>MM</code> uno con cambios
+            preparados y otros sin preparar.
+          </p>
+        </section>
+
+        <section id="mensajes-commit" aria-labelledby="mensajes-commit-titulo">
+          <h2 id="mensajes-commit-titulo">Mensajes de commit</h2>
+          <p>
+            Un buen mensaje tiene un <strong>título</strong> corto en imperativo que dice qué hace el commit y,
+            si hace falta, un <strong>cuerpo</strong>, separado por una línea en blanco, que explica por qué.
+            <strong>Conventional Commits</strong> añade al título un tipo que hace el historial fácil de filtrar
+            y de procesar con herramientas:
+          </p>
+          <pre><code>tipo(ámbito opcional): descripción
+
+cuerpo opcional
+
+pies opcionales</code></pre>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Tipo</th>
+                <th scope="col">Para qué cambio</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>feat</code></td><td>Una funcionalidad nueva.</td></tr>
+              <tr><td><code>fix</code></td><td>La corrección de un error.</td></tr>
+              <tr><td><code>docs</code></td><td>Solo documentación.</td></tr>
+              <tr><td><code>style</code></td><td>Formato que no cambia el comportamiento (espacios, sangría, puntos y coma).</td></tr>
+              <tr><td><code>refactor</code></td><td>Reorganizar código sin añadir funciones ni corregir errores.</td></tr>
+              <tr><td><code>test</code></td><td>Añadir o corregir pruebas.</td></tr>
+              <tr><td><code>chore</code></td><td>Tareas de mantenimiento que no tocan el código ni las pruebas.</td></tr>
+              <tr><td><code>ci</code></td><td>La configuración de integración continua.</td></tr>
+              <tr><td><code>build</code></td><td>El sistema de construcción o las dependencias.</td></tr>
+              <tr><td><code>perf</code></td><td>Una mejora de rendimiento.</td></tr>
+            </tbody>
+          </table>
+          <p>
+            La especificación solo define <code>feat</code> y <code>fix</code>; los demás son los que recomienda
+            <code>@commitlint/config-conventional</code>, basado en la convención de Angular, y son los más
+            extendidos. El <strong>ámbito</strong>, entre paréntesis, indica la parte del proyecto afectada:
+          </p>
+          <pre><code>git commit -m "feat(estudios): añade el artículo de Git"
+git commit -m "fix: corrige el enlace roto del índice"
+
+# Título y cuerpo: cada -m es un párrafo
+git commit -m "fix(estudios): corrige el enlace" -m "Apuntaba a la versión en inglés."
+
+# Sin -m, Git abre el editor de core.editor
+git commit</code></pre>
+          <p class="nota">
+            En el editor, la primera línea es el título; después va una línea en blanco y luego el cuerpo. Las
+            líneas que empiezan por <code>#</code> se descartan, y si cierras el editor con el mensaje vacío, el
+            commit se cancela.
+          </p>
+
+          <h3>Para ir más lejos</h3>
+          <p>
+            Un cambio <strong>incompatible</strong> (rompe a quien usa la versión anterior) se marca con
+            <code>!</code> justo antes de los dos puntos, con un pie <code>BREAKING CHANGE:</code> o con ambos.
+            Ese pie va siempre en mayúsculas, y <code>BREAKING-CHANGE:</code> es un sinónimo válido; el resto del
+            formato no distingue mayúsculas y minúsculas, aunque conviene ser coherente.
+          </p>
+          <pre><code>git commit -m "feat(api)!: elimina el parámetro page" -m "BREAKING CHANGE: usa cursor en su lugar."</code></pre>
+          <p>
+            Así se puede calcular la versión siguiente con versionado semántico: <code>fix</code> sube el PATCH
+            (1.4.2 → 1.4.3), <code>feat</code> el MINOR (1.4.2 → 1.5.0) y un cambio incompatible, de cualquier
+            tipo, el MAJOR (1.4.2 → 2.0.0). Los demás tipos no cambian la versión por sí solos.
+          </p>
         </section>
 
         <section id="ramas" aria-labelledby="ramas-titulo">
@@ -149,6 +408,64 @@ git fetch                       # traer los cambios SIN fusionarlos aún</code><
             <code>pull</code> es <code>fetch</code> más <code>merge</code> y puede provocar conflictos
             de inmediato.
           </p>
+          <p>Un remoto se identifica por una URL, que puede ser de dos tipos:</p>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Protocolo</th>
+                <th scope="col">Forma de la URL</th>
+                <th scope="col">Cómo te identificas</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>HTTPS</td><td><code>https://github.com/usuario/repo.git</code></td><td>Usuario y un token de acceso, que suele guardar un gestor de credenciales.</td></tr>
+              <tr><td>SSH</td><td><code>git@github.com:usuario/repo.git</code></td><td>Un par de claves: la pública registrada en el servidor y la privada en tu equipo.</td></tr>
+            </tbody>
+          </table>
+          <p>
+            Cómo crear la clave SSH, el token y el gestor de credenciales en GitHub se explica en el artículo
+            <a href="../github/index.html">GitHub: SSH, gh y Pages</a>. Cambiar de protocolo no altera el historial; solo cambia la URL:
+          </p>
+          <pre><code>git remote set-url origin git@github.com:usuario/repo.git
+git remote -v                   # comprobar el cambio</code></pre>
+          <p>Hay dos formas de empezar con un remoto:</p>
+          <pre><code># a) El repositorio ya existe en el servidor: clonarlo
+git clone git@github.com:usuario/repo.git
+cd repo                         # origin ya apunta al servidor
+
+# b) El proyecto ya existe en tu equipo: conectarlo a un repositorio vacío
+cd mi-proyecto
+git init
+git add .
+git commit -m "feat: primera versión"
+git remote add origin git@github.com:usuario/mi-proyecto.git
+git push -u origin main</code></pre>
+          <p>
+            Si clonas un repositorio que todavía no tiene commits, Git avisa con «advertencia: Pareces haber
+            clonado un repositorio sin contenido.». No es un error: la carpeta queda creada y conectada; haz tu
+            primer commit y súbelo con <code>git push -u origin main</code>.
+          </p>
+          <p>
+            <code>git push</code> no sube solo el último commit: sube todos los commits de la rama que el remoto
+            aún no tiene. <code>git status</code> avisa de cuántos son:
+          </p>
+          <pre><code>En la rama main
+Tu rama está adelantada a 'origin/main' por 2 commits.
+  (usa "git push" para publicar tus commits locales)</code></pre>
+
+          <h3>Para ir más lejos</h3>
+          <pre><code>git log --oneline origin/main..main   # los commits que subirá el push
+git push</code></pre>
+          <pre><code>To github.com:usuario/repo.git
+   a1b2c3d..e4f5a6b  main -&gt; main</code></pre>
+          <p>
+            <code>origin/main..main</code> significa «lo que está en <code>main</code> y no en
+            <code>origin/main</code>». <code>origin/main</code> es tu copia local de la rama remota tal como
+            quedó en el último <code>fetch</code> o <code>pull</code>: si alguien subió algo después, no lo
+            verás hasta traerlo. En la salida del push, <code>a1b2c3d..e4f5a6b</code> es el salto de la rama remota
+            desde su commit anterior hasta el nuevo, y <code>* [new branch]</code> indica que la rama no existía
+            en el remoto.
+          </p>
         </section>
 
         <section id="deshacer-cambios" aria-labelledby="deshacer-cambios-titulo">
@@ -171,6 +488,37 @@ git reset --hard a1b2c3d</code></pre>
             Para trabajo local usa <code>restore</code> y <code>reset</code>; para historia ya
             compartida, <code>revert</code>, que no borra nada.
           </p>
+          <p>
+            <strong>Recuperar lo que parecía perdido.</strong> Git anota en el <em>reflog</em> cada movimiento de
+            <code>HEAD</code>: commits, cambios de rama, <code>reset</code>, rebases… Un commit que «desapareció»
+            tras un <code>git reset --hard</code> sigue en el repositorio y se recupera desde ahí:
+          </p>
+          <pre><code>git reset --hard HEAD~2         # ¡ups! descarta los dos últimos commits
+git reflog                      # ver por dónde ha pasado HEAD</code></pre>
+          <pre><code>e4f5a6b HEAD@{0}: reset: moving to HEAD~2
+9c8d7e6 HEAD@{1}: commit: feat: añade la búsqueda
+b2c3d4e HEAD@{2}: commit: feat: añade el índice
+e4f5a6b HEAD@{3}: commit: fix: corrige el enlace</code></pre>
+          <p>
+            La lista va de lo más reciente a lo más antiguo, y <code>HEAD@{1}</code> significa «dónde estaba
+            HEAD un movimiento atrás»: justo antes del reset. Para volver ahí:
+          </p>
+          <pre><code>git reset --hard HEAD@{1}       # deshacer el reset
+git branch rescate 9c8d7e6      # o crear una rama en ese commit sin mover la actual</code></pre>
+          <p>
+            Tras un rebase, la entrada que aparece justo debajo de <code>rebase (start)</code> es tu rama tal como
+            estaba antes. Si acabas de terminar el rebase, <code>ORIG_HEAD</code> también apunta ahí:
+          </p>
+          <pre><code>git reset --hard ORIG_HEAD      # deshacer el rebase recién terminado</code></pre>
+
+          <h3>Para ir más lejos</h3>
+          <ul>
+            <li>El reflog es <strong>local</strong>: no se sube con <code>push</code> ni llega con <code>clone</code>. Solo te salva en el equipo donde ocurrió.</li>
+            <li>Sus entradas caducan: por defecto a los 90 días, o a los 30 si el commit ya no es alcanzable desde ninguna rama (<code>gc.reflogExpire</code> y <code>gc.reflogExpireUnreachable</code>). Recupera pronto.</li>
+            <li>Cada rama tiene su propio reflog: <code>git reflog show mi-rama</code>, y <code>mi-rama@{1}</code> es la posición anterior de esa rama.</li>
+            <li><code>ORIG_HEAD</code> lo sobrescriben también <code>reset</code> y <code>merge</code>: úsalo solo justo después del rebase.</li>
+            <li>Los cambios sin confirmar no pasan por el reflog: lo que descartan <code>git restore</code> o <code>git reset --hard</code> antes de un commit no se recupera con él.</li>
+          </ul>
         </section>
 
         <section id="rebase-conflictos" aria-labelledby="rebase-conflictos-titulo">
@@ -269,12 +617,37 @@ git push -u origin mi-funcion   # 2) publica la rama
           <h2 id="buenas-practicas-titulo">Buenas prácticas</h2>
           <ul>
             <li>Haz commits <strong>pequeños y atómicos</strong>: un cambio lógico por commit.</li>
-            <li>Escribe mensajes en imperativo y descriptivos: «Añade validación del correo».</li>
+            <li>Escribe mensajes en imperativo y descriptivos («Añade validación del correo»), mejor con el formato de <a href="#mensajes-commit">Conventional Commits</a>.</li>
             <li>Ignora archivos generados y secretos con un <code>.gitignore</code>; nunca subas claves.</li>
             <li>Crea una rama por tarea y fusiónala mediante <em>pull request</em> o <em>merge request</em>.</li>
             <li>Antes de trabajar, <code>git pull</code> para partir del estado más reciente.</li>
             <li>Revisa <code>git status</code> y <code>git diff</code> antes de confirmar.</li>
           </ul>
+          <p>
+            <strong>Antes del primer <code>push</code></strong>, sobre todo a un repositorio público, revisa qué vas
+            a publicar. Después es difícil de retirar: queda en el historial y en las copias de quien lo haya
+            clonado.
+          </p>
+          <ul>
+            <li><strong>Secretos</strong>: contraseñas, tokens, claves privadas o archivos <code>.env</code>. Si alguno llegó a un commit, dalo por comprometido y cámbialo: borrarlo en un commit nuevo no lo quita del historial.</li>
+            <li><strong>Datos personales</strong>: teléfonos, direcciones, documentos de identidad o datos de otras personas.</li>
+            <li><strong>Metadatos</strong>: una foto puede llevar en sus datos EXIF la ubicación GPS, la fecha y el modelo de cámara; un PDF guarda autor, programa y fechas, y su contenido puede esconder texto tapado, comentarios o capas.</li>
+            <li>Lo que no deba ser público no entra en el repositorio: guarda el material local en una carpeta ignorada, por ejemplo <code>privado/</code> en el <code>.gitignore</code>.</li>
+          </ul>
+          <pre><code>git ls-files                          # todo lo que Git ya sigue
+git status --ignored                  # incluye lo que se está ignorando
+git check-ignore -v privado/notas.txt # ¿qué regla lo ignora?</code></pre>
+
+          <h3>Para ir más lejos</h3>
+          <pre><code>exiftool foto.jpg               # ver todos los metadatos
+exiftool -all= foto.jpg         # borrarlos (deja una copia foto.jpg_original)
+pdfinfo informe.pdf             # autor, programa y fechas de un PDF</code></pre>
+          <p class="aviso">
+            En un PDF, <code>exiftool</code> no basta: sus cambios se pueden deshacer, porque la información original
+            sigue dentro del archivo. Para publicar un PDF limpio, vuelve a exportarlo desde el documento de origen
+            sin metadatos y revisa el resultado con <code>pdfinfo</code>. Y vigila la copia <code>_original</code>
+            que deja <code>exiftool</code>: no debe acabar en un commit.
+          </p>
         </section>
 
         <section id="referencia" aria-labelledby="referencia-titulo">
@@ -287,17 +660,25 @@ git push -u origin mi-funcion   # 2) publica la rama
               </tr>
             </thead>
             <tbody>
+              <tr><td><code>git config --list --show-origin</code></td><td>Muestra cada opción y el archivo del que sale.</td></tr>
               <tr><td><code>git init</code></td><td>Crea un repositorio en la carpeta actual.</td></tr>
               <tr><td><code>git clone URL</code></td><td>Copia un repositorio remoto.</td></tr>
               <tr><td><code>git status</code></td><td>Muestra el estado de los archivos.</td></tr>
               <tr><td><code>git add</code></td><td>Pasa cambios al área de preparación.</td></tr>
+              <tr><td><code>git add -p</code></td><td>Prepara los cambios fragmento a fragmento.</td></tr>
+              <tr><td><code>git restore --staged archivo</code></td><td>Saca un archivo del área de preparación sin perder los cambios.</td></tr>
+              <tr><td><code>git diff --staged</code></td><td>Muestra lo que entrará en el próximo commit.</td></tr>
               <tr><td><code>git commit -m "..."</code></td><td>Registra una instantánea.</td></tr>
               <tr><td><code>git log --oneline</code></td><td>Historial resumido de commits.</td></tr>
               <tr><td><code>git diff</code></td><td>Diferencias entre zonas de trabajo.</td></tr>
               <tr><td><code>git switch -c rama</code></td><td>Crea y cambia a una rama.</td></tr>
               <tr><td><code>git merge rama</code></td><td>Fusiona una rama en la actual.</td></tr>
               <tr><td><code>git pull</code> / <code>git push</code></td><td>Trae / envía cambios del remoto.</td></tr>
+              <tr><td><code>git remote set-url origin URL</code></td><td>Cambia la URL de un remoto (p. ej. de HTTPS a SSH).</td></tr>
+              <tr><td><code>git log --oneline origin/main..main</code></td><td>Commits locales que el remoto aún no tiene.</td></tr>
               <tr><td><code>git restore</code></td><td>Descarta cambios en archivos.</td></tr>
+              <tr><td><code>git reflog</code></td><td>Historial de movimientos de HEAD; recupera commits «perdidos».</td></tr>
+              <tr><td><code>git check-ignore -v ruta</code></td><td>Indica qué regla de exclusión ignora un archivo.</td></tr>
               <tr><td><code>git rebase principal</code></td><td>Rehace tu rama sobre otra (historial lineal).</td></tr>
               <tr><td><code>git rebase --continue / --abort</code></td><td>Seguir / abandonar un rebase en curso.</td></tr>
               <tr><td><code>git stash push / pop</code></td><td>Guardar / recuperar trabajo sin terminar.</td></tr>
@@ -314,6 +695,7 @@ git push -u origin mi-funcion   # 2) publica la rama
             <li><a href="../terminal/index.html#navegacion">Terminal · Navegación</a>: moverse por las carpetas del repositorio.</li>
             <li><a href="../terminal/index.html#referencia">Terminal · Referencia rápida</a>: comandos de archivos que acompañan a Git.</li>
             <li><a href="../redes/index.html#http">Redes · HTTP</a>: los remotos Git suelen comunicarse por HTTPS o SSH.</li>
+            <li><a href="../github/index.html">GitHub: SSH, gh y Pages</a>: claves SSH, tokens, gh, pull requests, Pages y publicar sin filtrar secretos.</li>
           </ul>
         </section>
       </article>

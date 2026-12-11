@@ -77,10 +77,10 @@
 - **Evidencia:** `pages/my-games/<slug>/index.html`, `pages/my-programs/pizarra-dibujo/index.html` y `pages/my-programs/dj/index.html`.
 - **Señal anti-regresión:** no vaciar los canvas «para limpiar código» ni quitar `role="img"`/`aria-label` a los visualizadores de DJ.
 
-## 12. Excepción SEO de las páginas autocontenidas
+## 12. Excepción SEO de las páginas de juegos y herramientas
 
 - **Decisión:** las páginas de juegos y herramientas (`pages/my-games/<slug>/index.html` y `pages/my-programs/<slug>/index.html`, incluida `dj/index.html`) no incluyen `<meta name="keywords">`; sí lo incluyen la portada, las tres grillas y los artículos en ambas versiones.
-- **Por qué:** son autocontenidas; el manifiesto de juegos no tiene campo `keywords` y el de herramientas no se replica en cada herramienta para no duplicar estado.
+- **Por qué:** los juegos son autocontenidos y no se editan para adaptarlos al portafolio (invariante 4), y su manifiesto no tiene campo `keywords`; el manifiesto de herramientas no se replica en cada herramienta para no duplicar estado.
 - **Evidencia:** `AGENTS.md` § "Estilo de Código" (convención SEO), `pages/my-games/AGENTS.md` y `pages/my-programs/AGENTS.md`.
 - **Señal anti-regresión:** no añadir `<meta name="keywords">` a esas páginas «por completar SEO»; sí mantenerlo en artículos ES/EN con el valor de `articulos.json`.
 

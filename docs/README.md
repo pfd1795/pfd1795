@@ -27,9 +27,10 @@ mantenerlos sincronizados con el código es parte del mantenimiento (ver `AGENTS
 
 - [`pages/my-games/README.md`](../pages/my-games/README.md) — guía para agregar y documentar juegos, manifiesto,
   checklist de calidad y solución de problemas.
-- Documentación por juego: `../pages/my-games/<slug>/README-juego.md`.
+- Documentación por juego: `pages/my-games/<slug>/README-juego.md`.
 
 ## Convenciones
 
 - La documentación describe el estado real del código; los informes, planes y tareas solo se guardan en `docs/informes/`.
-- Las rutas de la documentación son relativas al archivo que las contiene.
+- Los enlaces Markdown son relativos al archivo que los contiene.
+- Las rutas entre comillas invertidas se escriben desde la raíz del repositorio en los documentos de la raíz y de `docs/`, y relativas a su carpeta en los documentos de sección (`AGENTS.md` locales, `pages/my-games/README.md` y `README-juego.md`). Los valores de `src` y `href` se citan tal como aparecen en el HTML.

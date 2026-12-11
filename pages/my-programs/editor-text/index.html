@@ -785,7 +785,8 @@
       };
 
       const guardarTXT = () => {
-        descargar(textoPlano(), nombreBase() + '.txt', 'text/plain;charset=utf-8');
+        const texto = textoPlano();
+        descargar(texto ? texto + '\n' : '', nombreBase() + '.txt', 'text/plain;charset=utf-8');
         mensaje('Documento guardado en tu dispositivo como texto plano (.txt).');
       };
 

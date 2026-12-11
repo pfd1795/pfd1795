@@ -1270,19 +1270,21 @@ async function applyProject(json){
   const keepKb=state.kb;
   state=mergeState(st);
   if(!st.kb)state.kb=keepKb;
+  let descartadas=0;
   if(Array.isArray(st.samples)){
    for(const s of st.samples){
-    if(typeof s?.id!=='string'||typeof s.data!=='string')continue;
+    if(typeof s?.id!=='string'||typeof s.data!=='string'){descartadas++;continue;}
     try{
      const buf=await engine.ctx.decodeAudioData(b642ab(s.data).slice(0));
      const name=String(s.name??'MUESTRA');
      engine.samples.set(s.id,{name,buffer:buf,dur:buf.duration,raw:b642ab(s.data)});nuevas.push({id:s.id,name,data:s.data});
-    }catch(e){}
+    }catch(e){descartadas++;}
    }
   }
   rebuildAll();
   if(Array.isArray(st.samples))db.replaceAll('samples',nuevas).catch(()=>toast('No se pudieron guardar las muestras','err'));
-  toast('Proyecto cargado','ok');
+  if(!descartadas)toast('Proyecto cargado','ok');
+  else toast('Proyecto cargado; '+(descartadas===1?'se descartó 1 muestra que no se pudo leer':'se descartaron '+descartadas+' muestras que no se pudieron leer'),'err');
  }catch(e){
   if(previo){state=previo.state;engine.samples=previo.samples;rebuildAll();}
   toast('No se pudo importar: '+e.message,'err');

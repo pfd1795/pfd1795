@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pwa-cache-v1';
+const CACHE_NAME = 'pwa-cache-v2';
 const PRECACHE_URLS = [
   "./assets/icons/arrow_right.svg",
   "./assets/icons/build.svg",
@@ -130,6 +130,8 @@ const PRECACHE_URLS = [
   "./pages/my-studies/frameworks-frontend/index.en.html",
   "./pages/my-studies/git/index.html",
   "./pages/my-studies/git/index.en.html",
+  "./pages/my-studies/github/index.html",
+  "./pages/my-studies/github/index.en.html",
   "./pages/my-studies/html/index.html",
   "./pages/my-studies/html/index.en.html",
   "./pages/my-studies/http/index.html",

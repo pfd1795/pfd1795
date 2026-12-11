@@ -10,18 +10,19 @@ Reglas locales para agentes que trabajan en la sección Programas. Complementa e
   `scripts/controllers/programas/` (se monta en `main.js` solo si existe `.programas-grid`).
 - `programas.css`: estilos específicos de la sección (tarjetas `.programa-card*` y override
   de acento `--prog-accent` para los componentes de la sección).
-- `<slug>/`: una carpeta por herramienta publicada con su `index.html` autocontenido
+- `<slug>/`: una carpeta por herramienta publicada
   (`convertidor-de-unidades`, `convertidor-imagenes`, `dj`, `editor-text`,
   `escaner-dispositivos`, `formateador-json`, `generador-codigo-qr`, `generador-favicons`,
-  `generador-paletas`, `pizarra-dibujo`, `validador-de-yaml`), igual que `pages/my-games/<slug>/`.
+  `generador-paletas`, `pizarra-dibujo`, `validador-de-yaml`), con un único `index.html` que
+  carga el chrome compartido, sin recursos de otros dominios.
   Cargan `../../../stylesheets/base.css` + `../programas.css`,
   `../../../scripts/main.js` y `../../../scripts/theme-init.js`, con sidebar y modal de Configuración
   completos. **Excepción documentada:** `dj/index.html` es una estación de música autocontenida
   con tema y estilos propios (`dj.css`, `dj.js`); no carga el chrome compartido, usa su propio
   favicon inline y registra el service worker desde `dj.js`. No replicar esta excepción
   en herramientas nuevas.
-  Por ser autocontenidas, estas páginas no incluyen `<meta name="keywords">`; la convención SEO
-  del [`AGENTS.md` raíz](../../AGENTS.md#estilo-de-código) las exceptúa.
+  Las páginas de herramientas, incluida `dj/index.html`, no incluyen `<meta name="keywords">`;
+  la convención SEO del [`AGENTS.md` raíz](../../AGENTS.md#estilo-de-código) las exceptúa.
 - `data/herramientas.json`: manifiesto de la grilla (`version` + `items`, como `juegos.json`,
   más un array `categories`; las entradas llevan `icon` y `technologies`).
 
@@ -72,9 +73,9 @@ no tiene copias propias.
    navega en la misma pestaña (estilo `.programa-card__abrir`), sin `target="_blank"`. La
    categoría, las palabras clave y las tecnologías no se renderizan: quedan en `data-categoria`
    (id de la categoría) y `data-claves` (`keywords` + `technologies`) para el buscador.
-8. **Herramienta nueva**: crear `<slug>/index.html` (kebab-case, autocontenida,
-   sin recursos externos) y añadir su entrada a `data/herramientas.json` con
-   `status: "published"` solo si está probada.
+8. **Herramienta nueva**: crear `<slug>/index.html` (kebab-case, un único archivo con el
+   chrome compartido de las reglas 2 y 3, sin recursos de otros dominios) y añadir su entrada
+   a `data/herramientas.json` con `status: "published"` solo si está probada.
 9. **Sin firmas de IA**: una tarjeta no incluye marcas de agua, comentarios-firma,
    nombres de modelos de IA, código ni recursos propios de un agente. La única firma
    admitida está en el footer de la portada (`../../index.html`), según la regla del
@@ -86,7 +87,7 @@ no tiene copias propias.
 - `escaner-dispositivos/index.html`: cada módulo envuelve sus manejadores para que una API ausente no rompa la herramienta ni escriba errores en consola. El overlay de la prueba de color es único y se reutiliza. Cada recurso (cámara, micrófono, GPS, linterna, giroscopio, acelerómetro, NFC y sensores experimentales) se registra en `ESTADO.handles` nada más obtenerlo (el `AudioContext` del VU incluido) y su función de detención incrementa su contador en `ESTADO.turnos`: toda activación la llama antes de pedir el recurso, y toda respuesta asíncrona cuyo turno ya no coincide se descarta deteniendo lo recibido. Un recurso nuevo debe seguir ese patrón y entrar en `LIBERAR`, que usan «Reiniciar», `pagehide` y la reconstrucción de la tarjeta del módulo (solo el de esa tarjeta). El estado del micrófono se informa como máximo cada 600 ms.
 - `escaner-dispositivos/index.html`: los estilos compensan el `width: 100%` que `base.css` impone a los botones, conservando tokens, radios y colores.
 - `editor-text/index.html`: `sanitizarHTML()` reconstruye por lista blanca (etiquetas, atributos, estilos y protocolos) el HTML importado y el autoguardado recuperado, y devuelve un `DocumentFragment` que se inserta con `replaceChildren()`. No volver a filtrar por lista negra ni asignar su resultado con `innerHTML` (reinterpretar el texto reabre la inyección). Solo conserva imágenes `data:` rasterizadas; las remotas se descartan para que abrir un archivo no contacte servidores externos. Una función de formato nueva debe añadir sus etiquetas o estilos a la lista, o se pierden al recargar.
-- `editor-text/index.html`: cada línea de un `.txt` abierto es un `<div style="white-space: pre-wrap">` (con `<br>` si está vacía), no un `<p>`: así se conservan los espacios e `innerText` no duplica los saltos de línea. `textoPlano()` cambia temporalmente el `<br>` de los bloques vacíos por un carácter de ancho cero, porque `innerText` los cuenta como dos líneas. Abrir un archivo sobre un documento con contenido pide confirmación en la propia página (`solicitarApertura()`).
+- `editor-text/index.html`: cada línea de un `.txt` abierto es un `<div style="white-space: pre-wrap">` (con `<br>` si está vacía), no un `<p>`: así se conservan los espacios e `innerText` no duplica los saltos de línea. `textoPlano()` cambia temporalmente el `<br>` de los bloques vacíos por un carácter de ancho cero, porque `innerText` los cuenta como dos líneas. `abrirArchivo()` quita el salto de línea final del `.txt` y `guardarTXT()` añade siempre uno (salvo con el documento vacío). No cambiarlo por «añadirlo solo si falta»: `textoPlano()` devuelve `a\n` para un archivo `a\n\n`, y se perdería la línea vacía final. Abrir un archivo sobre un documento con contenido pide confirmación en la propia página (`solicitarApertura()`).
 - `editor-text/index.html`: `prepararLista()` pasa los `<p>` a `<div>` antes de crear una lista (un `<ul>` dentro de `<p>` se reanaliza como párrafos vacíos). Usa `formatBlock` para que siga entrando en deshacer; no sustituirlo por mover nodos a mano. Sin selección, el navegador marca el tamaño elegido al escribir (`<font size="7">` o `<span>` `xxx-large`) y `convertirTamano()` lo traduce a píxeles, sin tocar las marcas que ya existían.
 - `dj.js`: todo proyecto externo (importado, guardado en IndexedDB o autoguardado) pasa por `mergeState()`, que reconstruye el estado campo a campo y acota cada número al rango de su control. Un campo nuevo en `defaultState()` debe añadirse a `mergeState()` (con su rango) o se pierde al cargar; si cambia el rango de un control, cambiar también el de `*_RANGES`. Si el render falla, `applyProject()` restaura el proyecto anterior y el arranque descarta el autoguardado.
 - `dj.js`: todo manejador que cambie `state` debe llamar a `saveSoon()`; `saveNow()` guarda de inmediato en `pagehide` y al ocultarse la pestaña. No volver a depender de `beforeunload`, poco fiable en móvil. `saveNow()`/`loadAutosave()` usan la clave única `nexus-gs-autosave`; `saveNow()` solo escribe si el estado difiere de lo último cargado o guardado en esa pestaña (`lastSaved`), para que una pestaña sin cambios no pise lo guardado por otra. No usar claves por pestaña: la sesión no se restauraría al reabrir.

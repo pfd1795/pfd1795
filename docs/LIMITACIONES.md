@@ -35,12 +35,11 @@
 - Los iconos cargados con `<img>` no heredan el color del texto: el SVG se renderiza como documento independiente y `currentColor` resuelve a negro. Por eso los iconos del menú lateral fijan el blanco en el propio SVG, con `fill="#FFFFFF"` en los de relleno (evidencia: `assets/icons/gamepad.svg`) o `stroke="#FFFFFF"` en los de trazo (evidencia: `assets/icons/build.svg`). No usar `currentColor` en iconos cargados con `<img>`; para un icono que siga el color del tema, usar el patrón `mask` de `.social-icon` (ver `docs/ARQUITECTURA.md`, sección CSS).
 - El correo que copia `utils/copyEmail.js` está fijado en el código. Si cambia, hay que actualizarlo ahí, en `copyEmailError` de `scripts/lang/translations.json` (ES y EN) y en la información de contacto.
 - `pages/my-programs/dj/index.html` no tiene enlace propio de vuelta al índice de herramientas (evidencia: sin coincidencias de `Volver` en ese archivo), a diferencia del resto de herramientas; el retorno depende del botón «Atrás» del navegador.
+- Solo `neon-raycaster` tiene fecha registrada en `updatedAt`; las otras 20 entradas de `pages/my-games/data/juegos.json` usan `null` (no se rellenan: ver la regla 4 de `pages/my-games/AGENTS.md`).
 
 ## Deuda técnica
 
-- Al importar o abrir un proyecto en el DJ, una muestra que no decodifica se descarta sin aviso (se muestra «Proyecto cargado») y las muestras anteriores ya se han borrado (evidencia: `applyProject` en `pages/my-programs/dj/dj.js`).
-- El editor de textos pierde el salto de línea final al abrir un `.txt` y volver a guardarlo (evidencia: `abrirArchivo` en `pages/my-programs/editor-text/index.html`).
-- Solo `neon-raycaster` tiene fecha registrada en `updatedAt`; las otras 20 entradas de `pages/my-games/data/juegos.json` usan `null`.
+- **Editor de textos** (`pages/my-programs/editor-text/index.html`): abrir y guardar un `.txt` no siempre devuelve los mismos bytes. Un archivo que solo contiene un salto de línea se abre como documento vacío y se guarda vacío, y los saltos `\r\n` se guardan como `\n` (evidencia: `abrirArchivo` quita el salto final y parte las líneas por `/\r?\n/`; `guardarTXT` descarga `textoPlano()`, que lee el `innerText` del editor, con las líneas separadas por `\n`).
 - **Validador de YAML** (`pages/my-programs/validador-de-yaml/index.html`): validador básico sin dependencias externas; no comprueba anclas, etiquetas ni estilos de flujo avanzados (lo declara la propia interfaz, junto al campo de entrada). Puede no detectar la mezcla de elementos de secuencia y claves-valor en el mismo nivel de indentación. No se sustituye por una librería externa porque el sitio es estático vanilla sin build (evidencia: función `validar()`).
 
 ## Sin probar en condiciones reales

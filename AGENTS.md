@@ -95,11 +95,12 @@ Toda la documentación, salvo `README.md`, está escrita **exclusivamente para a
 `docs/informes/trabajo-pendiente.md` es el **único** plan y registro de tareas del repo. No crear planes ni trackers paralelos.
 
 - **Estados:** `[ ]` pendiente · `[~]` resuelta, por corroborar (la marca el agente al cerrarla) · `[x]` corroborada (la decide solo el desarrollador) · `[-]` descartada, con su motivo (la confirma el desarrollador).
-- **Ninguna tarea se borra** y el plan se conserva, aunque todo esté resuelto, hasta la corroboración final y la decisión del desarrollador.
+- **Ninguna tarea se borra** mientras quede en el plan alguna tarea `[ ]`, `[~]` o `En curso:`; después, solo en el cierre de ciclo.
 - **Fases:** cada tarea nueva entra en la fase temática que corresponda; si ninguna encaja, en «Sin clasificar», que ordena el desarrollador.
 - **En curso:** al empezar a editar, el agente añade bajo la tarea `En curso: <archivos que va tocando>` y la mantiene al día; al cerrarla, la reemplaza por `Cambio:`/`Verificado:`. Si la sesión se corta, la línea avisa a la siguiente que hay cambios a medias en el árbol de trabajo.
 - **Una sola sesión de trabajo por proyecto a la vez.** Otra sesión no toma una tarea con `En curso:`: los guiones 4 y 5 la muestran primero y preguntan `Continuarla (Recomendado)`, `Deshacer sus cambios a mano`, `Dejarla como está`.
-- **Cerradas:** al pasar a `[x]` o `[-]`, la tarea se mueve con todas sus líneas a la sección final «Cerradas», bajo la fase de la que salió. Nada se borra.
+- **Cerradas:** al pasar a `[x]` o `[-]`, la tarea se mueve con todas sus líneas a la sección final «Cerradas», bajo la fase de la que salió. Nada se borra salvo en el cierre de ciclo.
+- **Cierre de ciclo:** cuando no queda ninguna tarea `[ ]`, `[~]` ni `En curso:`, el desarrollador puede vaciar «Cerradas» y borrar los informes de auditoría (lo ofrece el guion 6). Antes, lo que solo exista en las tareas cerradas (decisiones, casos límite, criterios) se lleva a su doc de estado; el rastro de las tareas queda en git si el desarrollador hace commit antes. El plan conserva su encabezado y sus secciones, con «Sin tareas.».
 - **Leer con grep:** para listar o contar, `grep -nE '^\s*- \[ \]'` (o `\[~\]`, o `En curso:`) y abrir solo los bloques necesarios, no el plan entero.
 - **Formato autosuficiente**, para que un agente ligero la resuelva sin leer el informe. La referencia `(informe, N)` solo va si la tarea sale de un informe de auditoría:
 
@@ -141,7 +142,7 @@ Cuando una bifurcación, decisión, planificación, resolución o cierre de tare
 
 | Cliente | Cómo recibe estas órdenes | Herramienta de preguntas | Disparador probado |
 | --- | --- | --- | --- |
-| Claude Code | `CLAUDE.md`, que importa `AGENTS.md` | `AskUserQuestion` | Sin probar |
+| Claude Code | `CLAUDE.md`, que importa `AGENTS.md` | `AskUserQuestion` | Sí |
 | opencode | Lee `AGENTS.md` | `question` | Sin probar |
 | Codex CLI | Lee `AGENTS.md` | Comprobar; si no la tiene, respaldo | Sin probar |
 | Gemini CLI | Solo cuando el mensaje menciona `@AGENTS.md` (no hay `GEMINI.md`) | Comprobar; si no la tiene, respaldo | Sin probar |
@@ -156,7 +157,7 @@ Cuando una bifurcación, decisión, planificación, resolución o cierre de tare
 
 1. **Auditar** (una sesión): una de las tres auditorías del menú escribe su informe y agrega las tareas `[ ]` al plan. Luego se recomienda concluir.
 2. **Resolver** (sesiones nuevas, también con agentes ligeros): `@AGENTS.md` → `Tareas pendientes` → elegir una tarea → procedimiento para resolver una tarea → `[~]`.
-3. **Corroborar**: `@AGENTS.md` → `Tareas pendientes` → `Corroborar tareas resueltas [~]`. El desarrollador decide `[x]` o reabre.
+3. **Corroborar**: `@AGENTS.md` → `Tareas pendientes` → `Corroborar tareas resueltas [~]`. El desarrollador decide `[x]` o reabre; si no queda nada abierto, el guion 6 ofrece el cierre de ciclo.
 
 ---
 
@@ -225,7 +226,7 @@ Localizar con `grep -nE` las tareas `[ ]` y las líneas `En curso:` de `docs/inf
 - Leer `docs/INVARIANTES.md`, `docs/LIMITACIONES.md` y el plan.
 - Si hay una tarea con `En curso:`, resolver eso primero (ver «Plan único de tareas»).
 - Localizar las tareas con `grep -nE`, sin leer el plan entero.
-- Considerar solo tareas `[ ]`, fuera de «Bloqueadas o fuera de alcance» y «Decisiones aceptadas».
+- Considerar solo tareas `[ ]`, fuera de «Bloqueadas o fuera de alcance».
 - Elegir **una** por impacto, dependencias, verificabilidad y posibilidad de cerrarla con verificación por HTTP + docs, y explicar el motivo.
 - Aplicarle el procedimiento para resolver una tarea.
 
@@ -234,6 +235,7 @@ Localizar con `grep -nE` las tareas `[ ]` y las líneas `En curso:` de `docs/inf
 - Localizar con `grep -nE` las tareas `[~]` del plan y contrastar cada una con el código actual: su `Esperado`, su línea `Cambio:` y su `Verificado:`, repitiendo la verificación.
 - Presentar el resultado por tarea y preguntar con la herramienta de preguntas: `Marcar [x] las que pasan (Recomendado)`, `Reabrir las que fallan`, `Revisar una por una`. El agente escribe `[x]` **solo** en las tareas que el desarrollador apruebe en esa respuesta, y añade debajo `Corroborado: <prueba y resultado>`. Una tarea que falla vuelve a `[ ]` con una línea `Falta: <qué no se cumple>`.
 - Las tareas que pasan a `[x]` se mueven con todas sus líneas a «Cerradas», bajo su fase de origen.
+- Si al terminar no queda ninguna tarea `[ ]`, `[~]` ni `En curso:`, ofrecer el cierre de ciclo («Plan único de tareas»): listar lo que solo existe en las tareas cerradas con el doc de estado propuesto para cada cosa, recordar que conviene hacer commit antes y preguntar `Vaciar «Cerradas» y borrar los informes (Recomendado)`, `Vaciar solo «Cerradas»`, `Dejarlo como está`.
 
 #### 7. Otra acción
 
@@ -392,7 +394,7 @@ element?.addEventListener('click', () => {
   - `scripts/theme-init.js`: síncrono, sin `defer`, a propósito para aplicar el tema antes del primer pintado.
   - `scripts/buscador.js` (grillas), `pages/my-studies/js/copiar.js` (artículos) y `pages/my-programs/dj/dj.js` (DJ): con `defer`.
   - Los bloques `<script>` inline de los juegos y de las herramientas de `pages/my-programs/`.
-- **SEO**: meta tags `description` y `keywords` en portada, grillas y artículos; en los artículos, `keywords` se toma del campo `keywords` de `articulos.json` y se replica en `index.html` e `index.en.html`. Se exceptúan las páginas autocontenidas de juegos y herramientas (incluida `pages/my-programs/dj/index.html`).
+- **SEO**: meta tags `description` y `keywords` en portada, grillas y artículos; en los artículos, `keywords` se toma del campo `keywords` de `articulos.json` y se replica en `index.html` e `index.en.html`. Se exceptúan las páginas de juegos y de herramientas (`pages/my-games/<slug>/` y `pages/my-programs/<slug>/`, incluida `pages/my-programs/dj/index.html`).
 
 ```html
 <script src="./scripts/main.js" defer type="module"></script>

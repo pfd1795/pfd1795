@@ -274,6 +274,7 @@ sudo ufw enable</code></pre>
           <pre><code>ssh-keygen -t ed25519
 ssh-copy-id deploy@servidor
 ssh deploy@servidor</code></pre>
+          <p class="aviso">Para usar SSH con git en GitHub, consulta <a href="../github/index.html#claves-ssh">GitHub · Claves SSH</a>.</p>
           <p>
             La clave pública se copia al servidor y la privada se queda en la máquina cliente. Un
             archivo <code>~/.ssh/config</code> permite dar nombres cortos a los servidores y fijar
@@ -462,6 +463,7 @@ journalctl -p err --since '1 hour ago'</code></pre>
             <li><a href="../redes/index.html">Redes</a>: direcciones, puertos, DNS y diagnóstico de conectividad.</li>
             <li><a href="../docker/index.html">Docker y contenedores</a>: el mismo sistema visto desde el aislamiento de procesos.</li>
             <li><a href="../ci-cd/index.html">GitHub Actions y CI/CD</a>: automatizar comprobaciones antes de publicar.</li>
+            <li><a href="../github/index.html">GitHub: SSH, gh y Pages</a>: claves SSH, tokens, gh, pull requests, Pages y publicar sin filtrar secretos.</li>
           </ul>
         </section>
       </article>
