@@ -612,6 +612,66 @@
       "status": "published",
       "updatedAt": "2026-12-09",
       "cover": "./neon-raycaster/cover.jpg"
+    },
+    {
+      "slug": "neon-breach",
+      "title": {
+        "es": "Neon Breach",
+        "en": "Neon Breach"
+      },
+      "description": {
+        "es": "Exploración ciberpunk en primera persona: cruza tu cuarto sobre una ciudad de neón, un escritorio digital y la placa base de tu PC para repeler una invasión de virus.",
+        "en": "First-person cyberpunk exploration: cross your room above a neon city, a digital desktop and your PC's motherboard to repel a virus invasion."
+      },
+      "genre": {
+        "es": "Exploración · primera persona",
+        "en": "Exploration · first person"
+      },
+      "year": 2026,
+      "technologies": [
+        "HTML5",
+        "CSS3",
+        "JavaScript",
+        "WebGL 2",
+        "Web Audio"
+      ],
+      "controls": {
+        "es": "WASD / ratón · clic o F disparar · E usar · palanca y botones táctiles",
+        "en": "WASD / mouse · click or F to shoot · E to use · touch stick and buttons"
+      },
+      "status": "published",
+      "updatedAt": "2026-12-11",
+      "cover": "./neon-breach/cover.jpg"
+    },
+    {
+      "slug": "neon-overdrive",
+      "title": {
+        "es": "Neon Overdrive",
+        "en": "Neon Overdrive"
+      },
+      "description": {
+        "es": "Conducción arcade por una ciudad ciberpunk de noche y bajo la lluvia: elige tu auto en el garaje y derrapa entre neones.",
+        "en": "Arcade driving through a rainy cyberpunk city at night: pick your car in the garage and drift between neon lights."
+      },
+      "genre": {
+        "es": "Conducción · mundo abierto",
+        "en": "Driving · open world"
+      },
+      "year": 2026,
+      "technologies": [
+        "HTML5",
+        "CSS3",
+        "JavaScript",
+        "WebGL 2",
+        "Web Audio"
+      ],
+      "controls": {
+        "es": "W/S o flechas · A/D girar · Espacio derrapar · R volver a la pista · mando · botones táctiles",
+        "en": "W/S or arrows · A/D to steer · Space to drift · R back to track · gamepad · touch buttons"
+      },
+      "status": "published",
+      "updatedAt": "2026-12-11",
+      "cover": "./neon-overdrive/cover.jpg"
     }
   ]
 }

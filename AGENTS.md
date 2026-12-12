@@ -298,6 +298,7 @@ El proyecto no tiene tests ni linting; los cambios se validan así:
    | `lang/` | `/` y las tres grillas (`/pages/my-games/`, `/pages/my-studies/`, `/pages/my-programs/`), en ES y EN |
    | `utils/manifest.js` | `/pages/my-games/`, `/pages/my-studies/` y `/pages/my-programs/` |
    | `controllers/juegos/`, `pages/my-games/data/juegos.json`, `juegos.css` | `/pages/my-games/` |
+   | `pages/my-games/neon-breach/`, `pages/my-games/neon-overdrive/`, `scripts/utils/glb.js` | `/pages/my-games/neon-breach/` y `/pages/my-games/neon-overdrive/` (ver «Verificación local» en `pages/my-games/AGENTS.md`) |
    | `controllers/mis-estudios/` | `/pages/my-studies/` |
    | `controllers/programas/` | `/pages/my-programs/` |
    | `service-worker.js`, `manifest.json` | `/` con DevTools → Application: el SW se activa con el `CACHE_NAME` nuevo, la precarga no avisa de fallos en consola y la página carga sin red |
@@ -426,7 +427,7 @@ Los `AGENTS.md` locales de `pages/my-games/`, `pages/my-studies/` y `pages/my-pr
 | Cambio de código | Docs a actualizar |
 | --- | --- |
 | Entrada nueva en un manifiesto (`pages/my-games/data/juegos.json`, `pages/my-studies/data/articulos.json`, `pages/my-programs/data/herramientas.json`) | Archivo por `slug` en la carpeta de la sección + entrada en el manifiesto + verificación por HTTP |
-| Juego nuevo | `pages/my-games/<slug>/index.html` + `README-juego.md`, entrada en `pages/my-games/data/juegos.json`, canon visual en `pages/my-games/README.md` |
+| Juego nuevo | `pages/my-games/<slug>/index.html` + `README-juego.md` (un juego WebGL 2 reparte el código en varios archivos: invariante 16 de `docs/INVARIANTES.md`), entrada en `pages/my-games/data/juegos.json`, canon visual en `pages/my-games/README.md` (solo Canvas 2D) |
 | Artículo nuevo | `pages/my-studies/<slug>/index.html`, entrada en `pages/my-studies/data/articulos.json` |
 | Herramienta nueva | `pages/my-programs/<slug>/index.html`, entrada en `pages/my-programs/data/herramientas.json` |
 | Cambio en CSS compartido | `stylesheets/base.css` (una sola vez; las hojas de sección no duplican) |
@@ -453,6 +454,6 @@ Al publicar una página nueva, añadir su URL a `PRECACHE_URLS`, subir `CACHE_NA
 - **Sin frameworks ni build**: vanilla JS/CSS únicamente; no introducir bundlers, frameworks ni backend.
 - **GitHub Pages**: rutas relativas y compatibilidad con despliegue estático desde `main`.
 - **Performance**: `loading="lazy"` en imágenes.
-- **Juegos**: un juego nuevo se integra copiando su carpeta a `pages/my-games/<slug>/` según el canon visual retro-arcade (`_template/` como base, `neon-snake/` como referencia), con su entrada en `pages/my-games/data/juegos.json` (`status: "published"` solo si está probado) y su `README-juego.md`; no se edita el juego para adaptarlo al chrome del portafolio.
+- **Juegos**: un juego nuevo se integra copiando su carpeta a `pages/my-games/<slug>/` según el canon visual retro-arcade (`_template/` como base, `neon-snake/` como referencia), con su entrada en `pages/my-games/data/juegos.json` (`status: "published"` solo si está probado) y su `README-juego.md`; no se edita el juego para adaptarlo al chrome del portafolio. Los juegos WebGL 2 (`neon-breach`, `neon-overdrive`) se exceptúan del canon y del `index.html` único, y comparten `scripts/utils/glb.js` (invariante 16 de `docs/INVARIANTES.md`).
 - **Información personal**: no modificar los datos personales del desarrollador.
 - **Carpeta `privado/`**: ignorada por git; es material local del desarrollador. No enlazarla, no citar su contenido en el sitio ni mover archivos fuera de ella sin petición explícita.

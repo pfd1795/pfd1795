@@ -1,0 +1,126 @@
+# Neon Breach
+
+Juego 3D en primera persona, retro neón ciberpunk, con WebGL 2 sin librerías y escenarios creados en
+Blender.
+
+## Historia
+
+Eres un informático hacker que debe atravesar tres niveles para repeler una invasión de virus
+informáticos:
+
+1. **Mundo físico** (`cuarto`): tu habitación de noche, con vista a la ciudad de neón bajo la lluvia.
+2. **Mundo software** (`sistema`): un escritorio digital gigante que flota en el vacío de datos, en cian y
+   violeta. Iconos de píxeles, cascadas de ventanas (terminal, editor, alerta de virus), un mirador, el arco
+   del antivirus con la cuarentena de virus y la barra de tareas como puente hacia «Mi PC».
+3. **Mundo hardware** (`hardware`): la superficie de la placa base dentro del gabinete, en verde PCB, oro y
+   naranja. Hay un bus de cobre que guía, condensadores, un cañón de módulos de RAM, la tarjeta de video
+   y la fuente con ventiladores que giran, un disco duro abierto y el templo del zócalo del procesador con
+   el «kernel». Los componentes infectados tienen virus y grietas magenta.
+
+La ruta es obligatoria: físico → software → hardware → físico liberado (`cuarto-libre`). En el cuarto
+liberado amanece, la estantería ya no guarda virus, el PC muestra «SISTEMA LIMPIO» y, a los pocos segundos,
+aparece el menú final con «Jugar de nuevo» y «Salir». Si se cierra con Escape, se puede seguir
+recorriendo el cuarto; el PC vuelve a abrir el menú final.
+
+## Contenido
+
+- Tres mundos más el final: `cuarto`, `sistema`, `hardware` y `cuarto-libre`.
+- Caminar, correr, saltar, subir escalones, mirar, disparar y usar portales.
+- Sin enemigos, historia ramificada, puntuación ni datos en `localStorage`. Textos de interfaz solo en los menús,
+  en español (los rótulos de píxeles de los escenarios forman parte del modelo).
+
+## Controles
+
+- Teclado y ratón: WASD, ratón o flechas para mirar, clic o F para disparar, Shift, Espacio, E para usar y
+  P o Escape para pausar.
+- Táctil: palanca en el lado izquierdo (a fondo, corre), arrastrar en el derecho para mirar y botones de
+  disparar, saltar y usar. Arrastrar desde un botón también mueve la vista.
+
+## Portales entre mundos
+
+Acércate al objeto indicado, apúntalo (la mira crece y aparece la tecla E) y pulsa **E**:
+
+| Desde | Objeto (`id`) | Hasta |
+|-------|---------------|-------|
+| Mundo físico (`cuarto`) | PC del escritorio (`pc`) | Mundo software (`sistema`) |
+| Mundo software (`sistema`) | Icono gigante «Mi PC» (`mipc`), al final de la barra de tareas | Mundo hardware (`hardware`) |
+| Mundo hardware (`hardware`) | Núcleo «KERNEL» (`kernel`), en el templo del zócalo del procesador | Cuarto liberado (`cuarto-libre`) y final |
+| Cuarto liberado (`cuarto-libre`) | PC (`fin`) | Vuelve a abrir el menú final |
+
+El viaje es un glitch de unos 0,75 s (franjas desplazadas, colores separados y bloques del color del
+destino); el mundo nuevo se carga con la pantalla saturada y aparece mientras el glitch se disuelve. El
+ratón sigue capturado. Con `prefers-reduced-motion`, el glitch se sustituye por un fundido a negro.
+
+## Archivos
+
+| Archivo | Responsabilidad |
+|---------|-----------------|
+| `index.html`, `juego.css` | Lienzo, mira, mandos táctiles, menú `<dialog id="menu">` y menú final `<dialog id="final">` |
+| `js/juego.js` | Estado, bucle, arma, efectos, acciones, pausa, carga de mundos (`loadWorld`), viajes (`travel`) y final (`showEnd`) |
+| `js/motor.js` | `createRenderer(canvas)`: `render()`, `setWorld()` y `setWeapon()`; `null` sin WebGL 2. Piezas animadas y glitch |
+| `js/sombreadores.js` | Código GLSL |
+| `js/fisica.js` | `createPlayer(data)` (movimiento y colisiones) y `createTarget(primitives)` (rayo del disparo) |
+| `js/controles.js` | `createControls()`: teclado, ratón capturado y táctil |
+| `js/sonido.js` | `createSound()`: efectos, viaje, llegada y ambiente sintetizados con Web Audio; `rain()` enciende la lluvia |
+| `mundos/<mundo>.glb` y `.json` | Geometría con luz horneada y datos del mundo |
+| `mundos/arma.glb` | Arma y manos |
+
+El lector de modelos es `../../../scripts/utils/glb.js`, compartido con Neon Overdrive.
+
+## Formato de un mundo (`mundos/<mundo>.json`)
+
+Ejes glTF (Y es la altura; -Z, el norte), metros y colores lineales.
+
+- `modelo`, `inicio` (`posicion`, `giro` en radianes; 0 mira a -Z) y `caida` (altura a la que se vuelve al inicio).
+- `colisiones`: cajas `[minX, minY, minZ, maxX, maxY, maxZ]`.
+- `acciones`: `id`, `centro`, `radio` de puntería y `distancia` máxima. Con `destino` (nombre de un mundo) es un
+  portal y `color` tiñe su glitch; `id: "fin"` abre el menú final.
+- `animaciones` (hasta 15): `centro`, `eje`, `giro` (rad/s) y `flota` (amplitud vertical en metros). Las piezas
+  cuyo material termina en `@a<n>` usan la animación `n`.
+- `lluvia`: enciende el sonido de lluvia. `final`: al llegar, abre el menú final tras unos segundos.
+- `luces`: hasta 8, solo producen reflejos. `ambiente`, `niebla` y `cielo`: atmósfera.
+- `particulas`: trazos que recorren una caja en bucle (la lluvia / flujo de datos).
+
+## Notas de implementación
+
+- **Luz horneada:** la luz difusa está en `COLOR_0`, codificada como `raíz(luz / 4)`; el sombreador la eleva al
+  cuadrado y multiplica por 4. No añadir luces difusas en tiempo real: las de `luces` solo dan brillo.
+- **Un dibujado por mundo:** `pack()` copia cada material en sus vértices (28 bytes) para dibujar todo el mundo
+  en una llamada. Las primitivas sin `COLOR_0` (la ciudad) usan `ambiente`.
+- **Efectos por nombre de material:** los sufijos `@pulso`, `@parpadeo`, `@pantalla` y `@flujo` se leen de
+  `material.name` (p. ej. `nombre@pulso@a3`); se ignora el sufijo `.001` que Blender añade a los nombres
+  repetidos. `@parpadeo` varía por celdas de unos 11 cm: usarlo solo en piezas pequeñas y quietas.
+- **Piezas animadas:** `pack()` guarda en un byte el efecto de brillo (bits 0-2) y la animación + 1 (bits 3-6);
+  el sombreador de vértices gira y hace flotar esas piezas con los datos de `animaciones`. La luz horneada
+  viaja con la pieza y los disparos chocan con su posición de reposo.
+- **Intensidad de los neones:** `glb.js` multiplica `emissiveFactor` por `KHR_materials_emissive_strength`, que es
+  donde Blender guarda el brillo mayor que 1.
+- **Canal alfa de la escena:** guarda la intensidad del brillo, no la transparencia.
+- **Arma:** usa su propia proyección y borra la profundidad antes de dibujarse, para no atravesar paredes.
+- **Disparo:** el rayo prueba todos los triángulos del mundo; las `colisiones` solo frenan al jugador.
+- **Suelo:** al caminar, `snapToGround()` (en `fisica.js`) mantiene al jugador apoyado y le hace bajar sin caer
+  escalones de hasta 0,32 m; desde bordes más altos cae. Sin eso, `grounded` alternaba entre fotogramas y la
+  cámara temblaba. El balanceo de la cámara y del arma (`weapon.bob`) se suaviza al despegar, aterrizar y frenar.
+- **Resolución:** si el juego baja de 45 FPS de forma sostenida, `adapt()` reduce la resolución interna.
+- **Pausa:** perder la captura del ratón, el foco o la visibilidad abre el menú; en pausa no se dibuja.
+- **Cambio de mundo:** `travel(nombre, color)` lanza el glitch y, en su punto máximo, `loadWorld()` carga el nuevo
+  `.json` y `.glb` en caliente, coloca al jugador en `inicio` y borra marcas y chispas. No recarga la página
+  ni suelta el ratón; durante el viaje el jugador no se mueve ni dispara.
+- **Género:** «Exploración · primera persona» en `pages/my-games/data/juegos.json`, igual que su descripción y la
+  `<meta name="description">`. No presentarlo como shooter: el arma dispara, pero no hay enemigos ni puntuación. Si
+  se añaden, revisar el género, la descripción y la meta.
+- **Sin conexión:** todos los archivos del juego, `.glb` incluidos, están en `PRECACHE_URLS`, igual que
+  `../../../scripts/utils/glb.js`, así que el juego entero funciona sin red una vez instalada la PWA. Un archivo nuevo de
+  `js/` o `mundos/` se añade a `PRECACHE_URLS`.
+- **Regenerar los modelos:** las fuentes están fuera del repositorio, en
+  `../../../../modificaciones/diseños-blender/neon-breach/`:
+  `mundo.py` (constructor), `cuarto.py` (con `--libre`, el cuarto liberado), `sistema.py`, `hardware.py` y
+  `arma.py`. No editar a mano los `.glb` ni los `.json` de `mundos/`. Con Blender 5.3.1 (ver
+  `diseños-blender/README.md`), desde `diseños-blender/`:
+
+  ```bash
+  blender -b -P neon-breach/sistema.py
+  blender -b -P neon-breach/cuarto.py -- --libre
+  ```
+
+  Con `-- --muestras=16 --destino=/tmp/prueba` se hace una prueba rápida sin tocar el juego.

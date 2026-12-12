@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#07031a" />
+  <meta name="description" content="Neon Overdrive: conducción arcade en una ciudad ciberpunk de noche y bajo la lluvia, con tres autos para elegir en el garaje." />
+  <title>Neon Overdrive</title>
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg" />
+  <link rel="stylesheet" href="./juego.css" />
+  <link rel="manifest" href="../../../manifest.json" />
+  <link rel="apple-touch-icon" href="../../../assets/icons/icon-192.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <script src="./js/juego.js" defer type="module"></script>
+  <script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('../../../service-worker.js').catch(function () {});
+    });
+  }
+  </script>
+</head>
+
+<body>
+  <h1 class="sr-only">Neon Overdrive</h1>
+
+  <canvas id="juego" aria-label="Neon Overdrive, juego de conducción en tercera persona. Los controles están en el menú de pausa, que se abre con P o Escape.">Tu navegador no admite canvas; no se puede mostrar el juego.</canvas>
+
+  <div class="carga" id="carga" role="progressbar" aria-label="Cargando la ciudad" aria-valuemin="0" aria-valuemax="100"></div>
+  <p class="aviso" id="aviso" role="status"></p>
+
+  <section class="garaje" id="garaje" aria-labelledby="garaje-titulo" hidden>
+    <header class="garaje-cabecera">
+      <p class="garaje-marca">Neon Overdrive</p>
+      <h2 id="garaje-titulo">Garaje</h2>
+      <p class="garaje-lema">Inauguración: todos los autos gratis</p>
+    </header>
+
+    <div class="garaje-auto" aria-live="polite">
+      <p class="garaje-indice" id="auto-indice">1 / 3</p>
+      <h3 class="garaje-nombre" id="auto-nombre">Rayo 86</h3>
+      <p class="garaje-tipo" id="auto-tipo"></p>
+      <p class="garaje-texto" id="auto-texto"></p>
+    </div>
+
+    <dl class="garaje-barras">
+      <dt>Velocidad</dt>
+      <dd><span class="barra" id="barra-velocidad" role="img"></span></dd>
+      <dt>Aceleración</dt>
+      <dd><span class="barra" id="barra-aceleracion" role="img"></span></dd>
+      <dt>Agarre</dt>
+      <dd><span class="barra" id="barra-agarre" role="img"></span></dd>
+    </dl>
+
+    <p class="garaje-precio"><s id="auto-precio">18 000 CR</s> <strong>Gratis</strong></p>
+
+    <div class="garaje-botones">
+      <button class="flecha" id="anterior" type="button" aria-label="Auto anterior">◀</button>
+      <button class="menu-boton" id="elegir" type="button">Elegir y conducir</button>
+      <button class="flecha" id="siguiente" type="button" aria-label="Auto siguiente">▶</button>
+    </div>
+
+    <p class="garaje-ayuda controles-teclado">← → cambiar · Enter elegir · Arrastra para mirar</p>
+    <p class="garaje-ayuda controles-tactiles">Arrastra sobre el auto para mirarlo</p>
+    <a class="garaje-salir" href="../index.html" title="Volver a Juegos">Salir</a>
+  </section>
+
+  <div class="hud" id="hud" aria-hidden="true">
+    <span class="hud-numero" id="kmh">0</span>
+    <span class="hud-unidad">km/h</span>
+    <span class="hud-barra"></span>
+  </div>
+  <p class="consejo controles-teclado" id="consejo" aria-hidden="true">W/S acelerar y frenar · A/D girar · Espacio derrapar · R volver a la pista · P pausa</p>
+
+  <button class="pausa" id="boton-pausa" type="button" aria-label="Pausa">❚❚</button>
+  <button class="reiniciar" id="boton-reiniciar" type="button" aria-label="Volver a la pista">↺</button>
+
+  <div class="mandos">
+    <button class="boton boton--izquierda" id="boton-izquierda" type="button" aria-label="Girar a la izquierda">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+    </button>
+    <button class="boton boton--derecha" id="boton-derecha" type="button" aria-label="Girar a la derecha">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+    </button>
+    <button class="boton boton--acelerar" id="boton-acelerar" type="button" aria-label="Acelerar">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l7-7 7 7M5 20l7-7 7 7" /></svg>
+    </button>
+    <button class="boton boton--frenar" id="boton-frenar" type="button" aria-label="Frenar y marcha atrás">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" /></svg>
+    </button>
+    <button class="boton boton--derrape" id="boton-derrape" type="button" aria-label="Freno de mano">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17c4 0 5-10 9-10h7M15 3l5 4-5 4" /></svg>
+    </button>
+  </div>
+
+  <dialog class="menu" id="menu" aria-labelledby="menu-titulo">
+    <form class="menu-cuerpo" method="dialog">
+      <h2 id="menu-titulo">Pausa</h2>
+      <button class="menu-boton" type="submit" value="reanudar">Reanudar</button>
+      <button class="menu-boton menu-boton--garaje" type="submit" value="garaje">Garaje</button>
+      <a class="menu-boton menu-boton--salir" href="../index.html" title="Volver a Juegos">Salir</a>
+      <dl class="menu-controles controles-teclado">
+        <dt>W o ↑</dt><dd>Acelerar</dd>
+        <dt>S o ↓</dt><dd>Frenar y marcha atrás</dd>
+        <dt>A D o ← →</dt><dd>Girar</dd>
+        <dt>Espacio</dt><dd>Freno de mano (derrape)</dd>
+        <dt>R</dt><dd>Volver a la pista</dd>
+        <dt>P o Escape</dt><dd>Pausa</dd>
+        <dt>Mando</dt><dd>RT y LT, palanca, A derrape, Y volver, Start pausa</dd>
+      </dl>
+      <dl class="menu-controles controles-tactiles">
+        <dt>Izquierda</dt><dd>Girar</dd>
+        <dt>Derecha</dt><dd>Acelerar, frenar y derrapar</dd>
+        <dt>↺</dt><dd>Volver a la pista</dd>
+      </dl>
+    </form>
+  </dialog>
+</body>
+
+</html>

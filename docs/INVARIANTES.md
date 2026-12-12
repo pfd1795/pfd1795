@@ -20,21 +20,21 @@
 
 ## 3. Claves de récord `<slug>_best_v1` y migración
 
-- **Decisión:** cada juego guarda su récord bajo `<slug>_best_v1` en `localStorage`. Los juegos con claves antiguas las migran automáticamente (copian el valor a la clave nueva y borran la antigua al abrir).
+- **Decisión:** cada juego Canvas 2D guarda su récord bajo `<slug>_best_v1` en `localStorage`; los juegos WebGL 2 no guardan nada (invariante 16). Los juegos con claves antiguas las migran automáticamente (copian el valor a la clave nueva y borran la antigua al abrir).
 - **Evidencia:** `docs/ARQUITECTURA.md` («Inventario de claves de `localStorage`»); `pages/my-games/AGENTS.md` (regla del `slug`).
 - **Señal anti-regresión:** no renombrar slugs publicados sin actualizar carpeta, manifiesto y clave; no borrar claves antiguas sin migración.
 
 ## 4. Juegos no se adaptan al chrome del portafolio
 
-- **Decisión:** los juegos son estáticos y autocontenidos en `pages/my-games/<slug>/index.html`; no se editan para adaptarlos al chrome del portafolio.
+- **Decisión:** los juegos son estáticos y autocontenidos en su carpeta `pages/my-games/<slug>/`, en un único `index.html` salvo los juegos WebGL 2 (invariante 16); no se editan para adaptarlos al chrome del portafolio.
 - **Evidencia:** `pages/my-games/AGENTS.md` («Reglas para agentes», regla 1).
 - **Señal anti-regresión:** no modificar el código de un juego para que encaje en el portafolio; el texto de fallback del `<canvas>` es accesibilidad, no chrome (invariante 11).
 
 ## 5. Canon visual retro-arcade y dimensionado de canvas
 
-- **Decisión:** todos los juegos comparten paleta neón oscura, menú de pausa `<dialog id="options">` y overlay `.scanlines`, y dibujan su interfaz (HUD, botón ❚❚, mandos táctiles y barra de botones) en un canvas a pantalla completa con el bloque `createShell`, idéntico en todos. El campo conserva su resolución lógica y se escala y centra. Los mandos táctiles llevan el movimiento a la izquierda y las acciones a la derecha.
+- **Decisión:** todos los juegos Canvas 2D comparten paleta neón oscura, menú de pausa `<dialog id="options">` y overlay `.scanlines`, y dibujan su interfaz (HUD, botón ❚❚, mandos táctiles y barra de botones) en un canvas a pantalla completa con el bloque `createShell`, idéntico en todos. El campo conserva su resolución lógica y se escala y centra. Los mandos táctiles llevan el movimiento a la izquierda y las acciones a la derecha. Los juegos WebGL 2 se exceptúan (invariante 16).
 - **Evidencia:** `pages/my-games/README.md` (secciones "Canon visual retro-arcade", "Interfaz en el canvas" y "Menú de pausa"); `pages/my-games/_template/index.html`.
-- **Señal anti-regresión:** un juego nuevo copia el bloque `createShell` de la plantilla; no introduce paletas, botones DOM, barras ni modales propios ni cambia la resolución lógica para ajustar el tamaño. Un cambio en `createShell` se hace en la plantilla y se copia a todos los juegos. No quitar el `touchend` cancelado del canvas: sin él, el clic sintético de un toque en ❚❚ cierra el menú recién abierto.
+- **Señal anti-regresión:** un juego Canvas 2D nuevo copia el bloque `createShell` de la plantilla; no introduce paletas, botones DOM, barras ni modales propios ni cambia la resolución lógica para ajustar el tamaño. Un cambio en `createShell` se hace en la plantilla y se copia a todos los juegos. No quitar el `touchend` cancelado del canvas: sin él, el clic sintético de un toque en ❚❚ cierra el menú recién abierto.
 
 ## 6. Claves de `localStorage` del sitio
 
@@ -88,7 +88,7 @@
 
 - **Decisión:** los comportamientos internos de cada juego que el código no explica (unidades, orden de pasos, formatos de datos, leyendas de niveles) se documentan solo en las «Notas de implementación» de su `pages/my-games/<slug>/README-juego.md`.
 - **Evidencia:** `AGENTS.md` («Documentos de estado y documentos de trabajo», regla «Señal anti-regresión, en presente»); `pages/my-games/README.md` (lista de comprobación de un juego nuevo).
-- **Señal anti-regresión:** leer las «Notas de implementación» del juego antes de tocar su `index.html`; no copiar esas notas a este archivo.
+- **Señal anti-regresión:** leer las «Notas de implementación» del juego antes de tocar su código; no copiar esas notas a este archivo.
 
 ## 14. El service worker valida contra el servidor
 
@@ -103,3 +103,16 @@
 - **Por qué:** la inspiración no da derecho a la identidad de otra marca, y un color fuera de la paleta no responde al modo ni al acento elegidos.
 - **Evidencia:** `stylesheets/base.css` (`--font-serif`, `--radius-card`, `--radius-dialog`, `--accent-text`); `docs/ARQUITECTURA.md` («Tipografía», «Tarjetas», «Modal», «Barra y menú lateral»).
 - **Señal anti-regresión:** no añadir logotipos, nombres, fuentes ni recursos de marca de claude.ai; no introducir colores fuera de la paleta de `:root`; no extender este lenguaje a los juegos (invariantes 4 y 5), a la DJ (invariante 2) ni al interior de artículos y herramientas.
+
+## 16. Juegos WebGL 2 de varios archivos
+
+- **Decisión:** `neon-breach` y `neon-overdrive` son juegos 3D en WebGL 2 sin librerías y se exceptúan del canon de los juegos Canvas 2D (invariantes 3, 4 y 5):
+  - Reparten el juego en varios archivos de su carpeta: `index.html`, `juego.css`, módulos ES en `js/`, `cover.jpg` y los modelos `.glb` y `.json` de `mundos/` (Neon Breach) o `modelos/` (Neon Overdrive).
+  - El `<canvas id="juego">` solo dibuja la escena. La interfaz (botón ❚❚, mandos táctiles, garaje de Neon Overdrive y menú `<dialog class="menu" id="menu">`) está en el DOM, con la paleta propia de `juego.css`; no usan `createShell`, `<dialog id="options">` ni `.scanlines`.
+  - No guardan nada en `localStorage`, así que no tienen clave `<slug>_best_v1`.
+  - Comparten el lector de modelos `scripts/utils/glb.js`, que `js/juego.js` y `js/motor.js` importan con `'../../../../scripts/utils/glb.js'`.
+  - Todos sus archivos salvo `README-juego.md`, `.glb` incluidos (unos 21 MB), están en `PRECACHE_URLS`.
+  - Cumplen el resto de reglas de los juegos: no cargan el chrome del portafolio ni recursos externos, el canvas lleva `aria-label` y texto de fallback (invariante 11), no llevan `<meta name="keywords">` (invariante 12) y sus reglas internas van en las «Notas de implementación» de su `README-juego.md` (invariante 13).
+- **Por qué:** decisión del desarrollador. Los modelos de Blender son `.glb` binarios que no se embeben en un único `index.html`, y `createShell` dibuja con el contexto 2D del canvas, que no puede convivir con un contexto WebGL 2 en el mismo `<canvas>`.
+- **Evidencia:** `pages/my-games/neon-breach/` y `pages/my-games/neon-overdrive/` (`index.html`, `js/juego.js`, `js/motor.js` y la sección «Archivos» de su `README-juego.md`); `scripts/utils/glb.js` (tabla «Utilidades» de `docs/ARQUITECTURA.md`); `service-worker.js` (`PRECACHE_URLS`); `pages/my-games/_template/index.html` (`createShell`, `getContext('2d')`).
+- **Señal anti-regresión:** no fusionar estos juegos en un único `index.html` ni añadirles `createShell`, `#options` o `.scanlines`; un juego Canvas 2D nuevo sigue el canon (invariante 5). Un archivo nuevo en `js/`, `mundos/` o `modelos/` se añade a `PRECACHE_URLS`. Un cambio en `scripts/utils/glb.js` se prueba en los dos juegos. No crear una sección ni una grilla aparte para los juegos 3D: van en `pages/my-games/<slug>/` y en `pages/my-games/data/juegos.json`, junto a los Canvas 2D.

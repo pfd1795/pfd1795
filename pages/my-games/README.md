@@ -2,7 +2,8 @@
 
 Colección de juegos arcade integrados en el portafolio de **pfd1795**. Todos están hechos con
 HTML5, CSS3 y JavaScript vanilla, se renderizan en `<canvas>` y funcionan sin dependencias,
-CDNs ni conexión a Internet.
+CDNs ni conexión a Internet. La mayoría usan Canvas 2D; `neon-breach` y `neon-overdrive` son 3D en
+WebGL 2.
 
 La página [`index.html`](./index.html) muestra una grilla con todos los juegos publicados y
 reutiliza la barra, el menú lateral y el modal de configuración del portafolio.
@@ -23,17 +24,23 @@ pages/my-games/
     └── README-juego.md     # Documentación del juego
 ```
 
+Los juegos WebGL 2 (`neon-breach/` y `neon-overdrive/`) reparten el juego en `index.html`,
+`juego.css` y módulos ES en `js/`, con sus modelos `.glb` y `.json` en `mundos/` o `modelos/`, e
+importan `../../scripts/utils/glb.js` (invariante 16 de [`docs/INVARIANTES.md`](../../docs/INVARIANTES.md)).
+
 Reglas de la carpeta de un juego:
 
 - El `slug` de la carpeta debe estar en **kebab-case** y solo usar minúsculas, números y guiones
   (`neon-space-invaders`, `neon-racer`). Es el identificador que se usa en el manifiesto.
 - El juego debe ser un **único `index.html`** con su HTML, CSS y JavaScript embebidos, salvo que
-  se acuerde lo contrario.
+  se acuerde lo contrario, como en los juegos WebGL 2.
 - No debe cargar recursos externos, CDNs, fuentes remotas ni APIs.
 - Los assets opcionales (sprites, sonidos) deben vivir dentro de la misma carpeta.
 
-> Los juegos son estáticos y autocontenidos: todo el código vive en `pages/my-games/<slug>/index.html`
-> dentro de este repositorio; no hay directorio externo de desarrollo.
+> Los juegos son estáticos y autocontenidos: todo el código vive en la carpeta del juego (`<slug>/`)
+> dentro de este repositorio, más `../../scripts/utils/glb.js` en los juegos WebGL 2; no hay
+> directorio externo de desarrollo. Las fuentes de Blender de los modelos 3D están fuera del
+> repositorio: ver «Regenerar los modelos» en el `README-juego.md` de cada juego WebGL 2.
 
 ---
 
@@ -61,6 +68,14 @@ grep -nE '(src|href)=' pages/my-games/mi-juego/index.html
 
 No deben aparecer rutas a recursos externos (`http://`, `https://`, `//cdn...`). Las únicas
 rutas aceptables son `data:` o archivos dentro de la propia carpeta.
+
+En un juego de varios archivos, revisar la carpeta entera:
+
+```bash
+grep -rnE '(src|href)=|import |fetch\(' pages/my-games/mi-juego/
+```
+
+Los juegos WebGL 2 importan además `../../../../scripts/utils/glb.js` desde sus módulos de `js/`.
 
 ### 3. Añadir la entrada al manifiesto
 
@@ -109,14 +124,14 @@ Abre `http://localhost:8000/pages/my-games/` y comprueba:
 - El botón **Jugar** abre `pages/my-games/<slug>/index.html` en la misma pestaña; «Atrás» devuelve a la grilla.
 - El juego funciona con teclado y en móvil.
 - No hay errores en la consola ni peticiones 404.
-- El récord se guarda al recargar.
+- Si guarda récord, se conserva al recargar.
 
 ### 5. Actualizar la documentación
 
 - Añade la portada del juego al manifiesto en el campo `cover` (ruta relativa a `pages/my-games/index.html`, por ejemplo `./<slug>/cover.jpg`).
-- Añade su fila a la tabla de «Claves de récord» de esta guía y, si guarda preferencias propias, a la tabla de claves de preferencias de esa misma sección.
-- Añade el juego a las listas por juego del «Canon visual retro-arcade»: en «Interfaz en el canvas», su tipo de mando (o que es de puntero) y si usa la barra de botones; en «Menú de pausa», sus botones, plegados u opciones reales propios y sus excepciones a la pausa; y en «Pausa, teclado y final de partida», si tiene `flushBest()` y `pagehide`, si le falta `game.overAt` y qué región de estado usa.
-- Añade `./pages/my-games/<slug>/index.html` y su portada a `PRECACHE_URLS` y sube `CACHE_NAME` en `service-worker.js`.
+- Si guarda récord, añade su fila a la tabla de «Claves de récord» de esta guía y, si guarda preferencias propias, a la tabla de claves de preferencias de esa misma sección.
+- Si es un juego Canvas 2D, añádelo a las listas por juego del «Canon visual retro-arcade»: en «Interfaz en el canvas», su tipo de mando (o que es de puntero) y si usa la barra de botones; en «Menú de pausa», sus botones, plegados u opciones reales propios y sus excepciones a la pausa; y en «Pausa, teclado y final de partida», si tiene `flushBest()` y `pagehide`, si le falta `game.overAt` y qué región de estado usa.
+- Añade `./pages/my-games/<slug>/index.html` y su portada a `PRECACHE_URLS` (en un juego de varios archivos, todos menos `README-juego.md`) y sube `CACHE_NAME` en `service-worker.js`.
 - Actualiza la cifra de juegos de `README.md`.
 
 ---
@@ -150,6 +165,10 @@ Notas:
 
 ## Checklist de calidad para un juego nuevo
 
+Para un juego Canvas 2D. Un juego WebGL 2 queda exento de las casillas del `index.html` único,
+`createShell`, el menú `<dialog id="options">`, el Game Over, las scanlines y la clave de récord
+(invariante 16 de `docs/INVARIANTES.md`).
+
 - [ ] Todo el código está en un único `index.html` (salvo assets propios).
 - [ ] La jugabilidad, el HUD, el botón ❚❚ y los mandos táctiles se dibujan en `<canvas>` con
       `createShell`; el DOM solo aporta el `h1` oculto, la región de estado y el menú de pausa.
@@ -179,11 +198,12 @@ Notas:
 
 ## Canon visual retro-arcade
 
-Todos los juegos comparten el mismo aspecto: pixel-art neón sobre fondo oscuro, tipografía
+Todos los juegos Canvas 2D comparten el mismo aspecto: pixel-art neón sobre fondo oscuro, tipografía
 `"Courier New", monospace` y la misma interfaz: canvas a pantalla completa con HUD, botón ❚❚ y
 mandos dibujados por `createShell`, y un único menú de pausa. Un juego nuevo la copia de
 [`_template/index.html`](./_template/index.html); [`neon-snake/index.html`](./neon-snake/index.html)
-es la referencia de estilo.
+es la referencia de estilo. Los juegos WebGL 2 (`neon-breach`, `neon-overdrive`) quedan fuera de
+esta sección y de sus listas por juego (invariante 16 de `docs/INVARIANTES.md`).
 
 ### Paleta
 
@@ -212,9 +232,9 @@ Definida como variables CSS en `:root` de cada juego:
 
 ### Interfaz en el canvas (`createShell`)
 
-Todos los juegos y la plantilla incluyen el mismo bloque `<script>` clásico con
+Todos los juegos Canvas 2D y la plantilla incluyen el mismo bloque `<script>` clásico con
 `function createShell(o)`, idéntico byte a byte al de [`_template/index.html`](./_template/index.html).
-Al cambiarlo, se edita en la plantilla y se copia a todos los juegos.
+Al cambiarlo, se edita en la plantilla y se copia a todos los juegos Canvas 2D.
 
 - El `<canvas id="game">` ocupa la pantalla (`position:fixed; inset:0; 100vw × 100dvh`). El
   campo conserva su resolución lógica (`W`×`H`) y se escala y centra; `shell.field` da
@@ -298,7 +318,7 @@ Overlay sutil global: `<div class="scanlines" aria-hidden="true"></div>` justo a
 
 ### Claves de récord
 
-Cada juego guarda su récord en `localStorage` con la clave `<slug>_best_v1`. Los juegos con
+Cada juego Canvas 2D guarda su récord en `localStorage` con la clave `<slug>_best_v1`. Los juegos con
 claves antiguas las migran automáticamente (copian el valor a la clave nueva y borran la
 antigua la primera vez que se abre el juego), así que ningún jugador pierde su récord:
 

@@ -1,0 +1,47 @@
+export const CARS = [
+  {
+    id: 'rayo',
+    name: 'Rayo 86',
+    kind: 'Deportivo de los 80',
+    description: 'Cuña ligera con faros escamoteables. Agarre de sobra y giro nervioso: perfecto para las calles estrechas.',
+    price: '18 000 CR',
+    engine: 'turbo',
+    trail: [1, 0.16, 0.45],
+    stats: { speed: 6, accel: 7, grip: 9 },
+    physics: {
+      maxSpeed: 50, accel: 15, brake: 32, reverseAccel: 9, maxReverse: 12, drag: 0.04,
+      grip: 9.5, slideGrip: 5, driftGrip: 2.6, driftTurn: 1.15,
+      turn: 2.3, steerFalloff: 0.62, steerSpeed: 9, yawResponse: 11, lean: 1,
+    },
+  },
+  {
+    id: 'bestia',
+    name: 'Bestia V8',
+    kind: 'Muscle car ciberpunk',
+    description: 'Compresor a la vista y blindaje negro. Empuja como un tren y la cola se suelta con nada: hay que domarla.',
+    price: '32 000 CR',
+    engine: 'v8',
+    trail: [1, 0.42, 0.05],
+    stats: { speed: 9, accel: 8, grip: 5 },
+    physics: {
+      maxSpeed: 62, accel: 18, brake: 28, reverseAccel: 8, maxReverse: 11, drag: 0.035,
+      grip: 6.5, slideGrip: 3.2, driftGrip: 2, driftTurn: 1.3,
+      turn: 1.95, steerFalloff: 0.66, steerSpeed: 7, yawResponse: 8, lean: 1.4,
+    },
+  },
+  {
+    id: 'espectro',
+    name: 'Espectro',
+    kind: 'Aerodeslizador',
+    description: 'Flota sobre el asfalto mojado con toberas de plasma. Gira en el sitio y se desliza en cada curva.',
+    price: '55 000 CR',
+    engine: 'hover',
+    trail: [0.05, 0.85, 1],
+    stats: { speed: 8, accel: 6, grip: 3 },
+    physics: {
+      maxSpeed: 56, accel: 13, brake: 22, reverseAccel: 10, maxReverse: 14, drag: 0.05,
+      grip: 3.6, slideGrip: 2.6, driftGrip: 1.8, driftTurn: 1.1,
+      turn: 2.5, steerFalloff: 0.5, steerSpeed: 6, yawResponse: 5.5, lean: 0.7, pivot: 0.45,
+    },
+  },
+];

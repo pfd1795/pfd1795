@@ -37,7 +37,7 @@
 - Los iconos de las tarjetas de programas (`.programa-card__icono`, `<img>` generado por `scripts/controllers/programas/fnProgramas.js`) llevan blanco fijo (`fill="#FFFFFF"`, p. ej. `assets/icons/code.svg`) y no tienen regla de inversión: en modo claro no se ven sobre `--color-surface` (evidencia: ni `pages/my-programs/programas.css` ni `stylesheets/base.css` aplican `filter: invert(1)` a ese selector).
 - El correo que copia `utils/copyEmail.js` está fijado en el código. Si cambia, hay que actualizarlo ahí, en `copyEmailError` de `scripts/lang/translations.json` (ES y EN) y en la información de contacto.
 - `pages/my-programs/dj/index.html` no tiene enlace propio de vuelta al índice de herramientas (evidencia: sin coincidencias de `Volver` en ese archivo), a diferencia del resto de herramientas; el retorno depende del botón «Atrás» del navegador.
-- Solo `neon-raycaster` tiene fecha registrada en `updatedAt`; las otras 20 entradas de `pages/my-games/data/juegos.json` usan `null` (no se rellenan: ver la regla 4 de `pages/my-games/AGENTS.md`).
+- Solo `neon-raycaster`, `neon-breach` y `neon-overdrive` tienen fecha registrada en `updatedAt`; las otras 20 entradas de `pages/my-games/data/juegos.json` usan `null` (no se rellenan: ver la regla 4 de `pages/my-games/AGENTS.md`).
 
 ## Interfaz
 
