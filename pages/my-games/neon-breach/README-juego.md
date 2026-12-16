@@ -104,7 +104,11 @@ Ejes glTF (Y es la altura; -Z, el norte), metros y colores lineales.
 - **Resolución:** si el juego baja de 45 FPS de forma sostenida, `adapt()` reduce la resolución interna.
 - **Pausa:** perder la captura del ratón, el foco o la visibilidad abre el menú; en pausa no se dibuja. Al cerrar un
   menú con Escape, `game.captureMouse` evita capturar el ratón hasta el siguiente clic en el lienzo: el navegador
-  suelta con esa misma tecla el ratón recién capturado, y perderlo volvería a abrir la pausa.
+  suelta con esa misma tecla el ratón recién capturado, y perderlo volvería a abrir la pausa. Si se pausa con Escape y
+  se reanuda antes de un segundo, aunque sea con «Reanudar», Chrome rechaza la captura: el ratón se captura con el
+  siguiente clic.
+- **Menú final y tecla E:** `showEnd()` vacía `game.focus` a propósito. `update()` solo repone la clase `con-accion`
+  cuando cambia el objeto apuntado: sin vaciarlo, al cerrar el menú apuntando al PC la tecla E no vuelve a salir.
 - **Audio:** `wakeSound()` crea o reanuda el `AudioContext` al empezar a jugar y con cada clic, toque o tecla durante el
   juego, solo si el navegador ya registró un gesto del usuario (`navigator.userActivation.hasBeenActive`). Escape no
   cuenta como gesto: quien empieza con esa tecla oye el juego desde el siguiente clic o tecla. La pausa y el menú final

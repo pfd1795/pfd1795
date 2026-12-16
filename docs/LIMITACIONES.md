@@ -17,6 +17,7 @@
 
 - Requiere navegadores modernos: módulos ES, import attributes (`with { type: "json" }`), CSS nesting y `<dialog>`.
 - Mejoras progresivas con respaldo: sin `IntersectionObserver`, el scrollspy usa un respaldo por posición al hacer scroll (`scripts/controllers/sidebar/fnSectionNav.js`); sin `color-mix()` ni `@view-transition`, la página sigue funcionando con menor fidelidad visual.
+- Neon Breach (`pages/my-games/neon-breach/`) solo está probado en Chrome de escritorio, con los mandos táctiles simulados. Falta probarlo en Firefox, Safari y móviles físicos.
 
 ## Preferencias y almacenamiento
 
