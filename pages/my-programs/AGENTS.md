@@ -22,7 +22,7 @@ Reglas locales para agentes que trabajan en la sección Programas. Complementa e
   favicon inline y registra el service worker desde `dj.js`. No replicar esta excepción
   en herramientas nuevas.
   Las páginas de herramientas, incluida `dj/index.html`, no incluyen `<meta name="keywords">`;
-  la convención SEO del [`AGENTS.md` raíz](../../AGENTS.md#estilo-de-código) las exceptúa.
+  la convención SEO de [`docs/CONVENCIONES.md`](../../docs/CONVENCIONES.md#estilo-de-código) las exceptúa.
 - `data/herramientas.json`: manifiesto de la grilla (`version` + `items`, como `juegos.json`,
   más un array `categories`; las entradas llevan `icon` y `technologies`).
 
@@ -97,7 +97,7 @@ no tiene copias propias.
 
 ## Verificación local
 
-Ver el procedimiento general en el [`AGENTS.md` raíz](../../AGENTS.md#verificación-manual-para-agentes).
+Ver el procedimiento general en [`docs/VERIFICACION.md`](../../docs/VERIFICACION.md#verificación-manual).
 Específico de esta carpeta, tras cualquier cambio:
 
 1. `python3 -m http.server 8000` desde la raíz del repositorio y abrir

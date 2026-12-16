@@ -100,7 +100,7 @@ y aquí solo se conserva el override de acento `--enc-accent`.
 
 ## Verificación local
 
-Ver el procedimiento general en el [`AGENTS.md` raíz](../../AGENTS.md#verificación-manual-para-agentes).
+Ver el procedimiento general en [`docs/VERIFICACION.md`](../../docs/VERIFICACION.md#verificación-manual).
 Específico de esta carpeta, tras cualquier cambio:
 
 1. `python3 -m http.server 8000` desde la raíz del repositorio y abrir

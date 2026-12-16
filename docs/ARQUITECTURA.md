@@ -1,21 +1,25 @@
 # ARQUITECTURA.md - Estructura, módulos y arquitectura
 
-Documentación para agentes. Complementa [`AGENTS.md`](../AGENTS.md), que contiene las reglas y las
-convenciones. Leer antes de modificar código. Las rutas entre comillas invertidas son relativas a la
+Documentación para agentes. Complementa [`AGENTS.md`](../AGENTS.md), que contiene las reglas, y
+[`CONVENCIONES.md`](./CONVENCIONES.md). Leer antes de modificar código. Las rutas entre comillas invertidas son relativas a la
 raíz del repositorio.
 
 ## Estructura del Proyecto
 
 ```
 ├── README.md               # Introducción y ejecución para personas
-├── AGENTS.md               # Guía técnica para agentes
-├── CLAUDE.md               # Importa AGENTS.md y añade adaptaciones para Claude Code
+├── AGENTS.md               # Reglas, menú y ficha del proyecto para agentes
+├── CLAUDE.md               # Archivo de entrada para Claude Code; importa AGENTS.md
+├── opencode.json           # Permisos de git para opencode
+├── .claude/settings.json   # Permisos de git para Claude Code
 ├── docs/                   # Documentación organizada
 │   ├── README.md           # Índice de la documentación
 │   ├── ARQUITECTURA.md     # Estructura, módulos, manifiestos, claves y arquitectura
+│   ├── CONVENCIONES.md     # Reglas técnicas, estilo de código y mantenimiento
+│   ├── VERIFICACION.md     # Comprobación manual, áreas y qué revisar al auditar
 │   ├── INVARIANTES.md      # Decisiones no deducibles
 │   ├── LIMITACIONES.md     # Limitaciones verificadas
-│   └── informes/           # Informes de auditoría y plan único de tareas
+│   └── guias/              # Una guía por orden del menú o por tema
 ├── index.html              # Entrada principal (portada)
 ├── manifest.json           # Manifiesto de instalación PWA
 ├── service-worker.js       # Precaching y respuestas offline de la PWA

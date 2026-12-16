@@ -28,8 +28,8 @@ raíz (arquitectura general, estilo de código y convenciones) y la guía comple
   autocontenidos en un único `index.html`; `neon-breach/` y `neon-overdrive/`, en WebGL 2, reparten
   el juego en varios archivos y comparten `../../scripts/utils/glb.js` (invariante 16 de
   [`docs/INVARIANTES.md`](../../docs/INVARIANTES.md)). Por ser autocontenidas, estas páginas no
-  incluyen `<meta name="keywords">`; la convención SEO del
-  [`AGENTS.md` raíz](../../AGENTS.md#estilo-de-código) las exceptúa.
+  incluyen `<meta name="keywords">`; la convención SEO de
+  [`docs/CONVENCIONES.md`](../../docs/CONVENCIONES.md#estilo-de-código) las exceptúa.
 
 ## Reglas para agentes
 
@@ -72,7 +72,7 @@ raíz (arquitectura general, estilo de código y convenciones) y la guía comple
 
 ## Verificación local
 
-Ver el procedimiento general en el [`AGENTS.md` raíz](../../AGENTS.md#verificación-manual-para-agentes).
+Ver el procedimiento general en [`docs/VERIFICACION.md`](../../docs/VERIFICACION.md#verificación-manual).
 Específico de esta carpeta, tras cualquier cambio:
 
 1. `python3 -m http.server 8000` desde la raíz del repositorio y abrir `http://localhost:8000/pages/my-games/`.

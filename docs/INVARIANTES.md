@@ -81,13 +81,13 @@
 
 - **Decisión:** las páginas de juegos y herramientas (`pages/my-games/<slug>/index.html` y `pages/my-programs/<slug>/index.html`, incluida `dj/index.html`) no incluyen `<meta name="keywords">`; sí lo incluyen la portada, las tres grillas y los artículos en ambas versiones.
 - **Por qué:** los juegos son autocontenidos y no se editan para adaptarlos al portafolio (invariante 4), y su manifiesto no tiene campo `keywords`; el manifiesto de herramientas no se replica en cada herramienta para no duplicar estado.
-- **Evidencia:** `AGENTS.md` § "Estilo de Código" (convención SEO), `pages/my-games/AGENTS.md` y `pages/my-programs/AGENTS.md`.
+- **Evidencia:** `docs/CONVENCIONES.md` («Estilo de código», convención SEO), `pages/my-games/AGENTS.md` y `pages/my-programs/AGENTS.md`.
 - **Señal anti-regresión:** no añadir `<meta name="keywords">` a esas páginas «por completar SEO»; sí mantenerlo en artículos ES/EN con el valor de `articulos.json`.
 
 ## 13. Reglas internas de los juegos
 
 - **Decisión:** los comportamientos internos de cada juego que el código no explica (unidades, orden de pasos, formatos de datos, leyendas de niveles) se documentan solo en las «Notas de implementación» de su `pages/my-games/<slug>/README-juego.md`.
-- **Evidencia:** `AGENTS.md` («Documentos de estado y documentos de trabajo», regla «Señal anti-regresión, en presente»); `pages/my-games/README.md` (lista de comprobación de un juego nuevo).
+- **Evidencia:** `docs/CONVENCIONES.md` («Dónde se escribe una decisión»); `pages/my-games/README.md` (lista de comprobación de un juego nuevo).
 - **Señal anti-regresión:** leer las «Notas de implementación» del juego antes de tocar su código; no copiar esas notas a este archivo.
 
 ## 14. El service worker valida contra el servidor
