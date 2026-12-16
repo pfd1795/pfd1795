@@ -111,8 +111,12 @@ Ejes glTF (Y es la altura; -Z, el norte), metros y colores lineales.
     lentitud no depende de la imagen (por ejemplo, un navegador limitado a 30 FPS): vuelve al paso inicial y no lo
     repite mientras la velocidad no empeore un 20 % ni se recupere. Se compara al final y no en cada paso, porque la
     sincronización con la pantalla puede ocultar la mejora de un solo paso.
-  - Tras 4 tramos seguidos sin lentitud sube un paso. Si después de subir hay que volver a bajar, la espera se duplica:
-    sin eso, un equipo lento subiría y bajaría sin parar.
+  - Tras 4 tramos seguidos sin empeorar sube un paso, aunque siga por debajo de 45 FPS. Subir solo cuando va rápido
+    dejaría la imagen a la mitad con un tope de 30 FPS: basta una lentitud de un segundo para que parezca que bajarla
+    sirvió. Chrome pone ese tope al ahorrar energía, con la batería al 20 % o menos.
+  - Si subir empeora la velocidad, vuelve ese único paso y la espera se duplica: sin eso, un equipo lento subiría y
+    bajaría sin parar. Aguantar una espera entera en la resolución inicial la reduce a la mitad: sin eso, unas pocas
+    lentitudes pasajeras dejarían la imagen borrosa el resto de la partida.
 - **Pausa:** perder la captura del ratón, el foco o la visibilidad abre el menú; en pausa no se dibuja. Al cerrar un
   menú con Escape, `game.captureMouse` evita capturar el ratón hasta el siguiente clic en el lienzo: el navegador
   suelta con esa misma tecla el ratón recién capturado, y perderlo volvería a abrir la pausa. Si se pausa con Escape y

@@ -102,29 +102,36 @@ export function createResolution() {
   let raised = false;
   let descent = null;
 
-  function raise() {
+  function raise(average) {
     descent = null;
     calm += 1;
 
     if (calm < patience) return;
 
     calm = 0;
-    tolerated = 0;
+
+    if (average <= SLOW_FRAME) tolerated = 0;
 
     if (level > 0) {
       level -= 1;
       raised = true;
+    } else {
+      raised = false;
+      patience = Math.max(CALM_SAMPLES, patience / 2);
     }
   }
 
   function lower(average) {
     calm = 0;
 
-    if (average < tolerated) return;
+    if (raised) {
+      raised = false;
+      patience *= 2;
+      level += 1;
+      return;
+    }
 
     if (!descent) {
-      if (raised) patience *= 2;
-      raised = false;
       tolerated = 0;
       descent = { level, average };
     }
@@ -162,8 +169,8 @@ export function createResolution() {
       elapsed = 0;
       frames = 0;
 
-      if (average > SLOW_FRAME) lower(average);
-      else raise();
+      if (average > SLOW_FRAME && average >= tolerated) lower(average);
+      else raise(average);
     },
   };
 }
