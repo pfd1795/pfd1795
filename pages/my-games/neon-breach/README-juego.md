@@ -57,7 +57,7 @@ ratón sigue capturado. Con `prefers-reduced-motion`, el glitch se sustituye por
 |---------|-----------------|
 | `index.html`, `juego.css` | Lienzo, mira, mandos táctiles, menú `<dialog id="menu">` y menú final `<dialog id="final">` |
 | `js/juego.js` | Estado, bucle, arma, efectos, acciones, pausa, carga de mundos (`loadWorld`), viajes (`travel`) y final (`showEnd`) |
-| `js/motor.js` | `createRenderer(canvas)`: `render()`, `setWorld()` y `setWeapon()`; `null` sin WebGL 2. Piezas animadas y glitch |
+| `js/motor.js` | `createRenderer(canvas)`: `render()`, `setWorld()` y `setWeapon()`; devuelve `null` sin WebGL 2 y lanza un error si un sombreador no se puede preparar. Piezas animadas y glitch |
 | `js/sombreadores.js` | Código GLSL |
 | `js/fisica.js` | `createPlayer(data)` (movimiento y colisiones) y `createTarget(primitives)` (rayo del disparo) |
 | `js/controles.js` | `createControls()`: teclado, ratón capturado y táctil |
@@ -118,6 +118,9 @@ Ejes glTF (Y es la altura; -Z, el norte), metros y colores lineales.
   `.json` y `.glb` en caliente, coloca al jugador en `inicio` y borra marcas y chispas. No recarga la página
   ni suelta el ratón; durante el viaje el jugador no se mueve ni dispara. Si la carga falla, el jugador sigue donde
   estaba y el aviso «No se pudo cargar el nivel.» queda visible hasta que empieza otro viaje.
+- **Fallos de arranque:** `start()` crea el motor dentro de un `try` y muestra un aviso distinto en cada caso: sin
+  WebGL 2, con sombreadores que no se pueden preparar o con archivos que no cargan. Crearlo fuera deja la barra de
+  carga para siempre si falla un sombreador.
 - **Género:** «Exploración · primera persona» en `pages/my-games/data/juegos.json`, igual que su descripción y la
   `<meta name="description">`. No presentarlo como shooter: el arma dispara, pero no hay enemigos ni puntuación. Si
   se añaden, revisar el género, la descripción y la meta.
