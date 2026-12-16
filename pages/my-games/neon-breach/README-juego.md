@@ -107,7 +107,9 @@ Ejes glTF (Y es la altura; -Z, el norte), metros y colores lineales.
   suelta con esa misma tecla el ratón recién capturado, y perderlo volvería a abrir la pausa.
 - **Audio:** `wakeSound()` crea o reanuda el `AudioContext` al empezar a jugar y con cada clic, toque o tecla durante el
   juego, solo si el navegador ya registró un gesto del usuario (`navigator.userActivation.hasBeenActive`). Escape no
-  cuenta como gesto: quien empieza con esa tecla oye el juego desde el siguiente clic o tecla.
+  cuenta como gesto: quien empieza con esa tecla oye el juego desde el siguiente clic o tecla. La pausa y el menú final
+  suspenden el audio. Reanudarlo tarda unos milisegundos, así que `play()` (en `sonido.js`) espera a `waking`: sin esa
+  espera, «Jugar de nuevo» pierde el sonido del viaje.
 - **Cambio de mundo:** `travel(nombre, color)` lanza el glitch y, en su punto máximo, `loadWorld()` carga el nuevo
   `.json` y `.glb` en caliente, coloca al jugador en `inicio` y borra marcas y chispas. No recarga la página
   ni suelta el ratón; durante el viaje el jugador no se mueve ni dispara.

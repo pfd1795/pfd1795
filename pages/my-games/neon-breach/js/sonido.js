@@ -5,6 +5,7 @@ export function createSound() {
   let noise = null;
   let rainGain = null;
   let raining = true;
+  let waking = Promise.resolve();
 
   function envelope(volume, duration, delay = 0) {
     const gain = context.createGain();
@@ -73,7 +74,7 @@ export function createSound() {
     if (!Context) return;
 
     if (context) {
-      context.resume();
+      if (context.state !== 'running') waking = context.resume();
       return;
     }
 
@@ -89,7 +90,8 @@ export function createSound() {
     ambience();
   }
 
-  function play(effect) {
+  async function play(effect) {
+    await waking;
     if (context?.state === 'running') effect();
   }
 

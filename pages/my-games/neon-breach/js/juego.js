@@ -229,6 +229,7 @@ function showEnd() {
   document.body.classList.remove('jugando', 'con-accion');
   controls.release();
   controls.unlock();
+  sound.stop();
   endMenu.showModal();
 }
 
