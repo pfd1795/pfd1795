@@ -226,6 +226,7 @@ function showEnd() {
 
   game.playing = false;
   game.endTimer = 0;
+  game.focus = null;
   document.body.classList.remove('jugando', 'con-accion');
   controls.release();
   controls.unlock();
