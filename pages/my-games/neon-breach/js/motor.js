@@ -10,8 +10,12 @@ const VERTEX_BYTES = 28;
 const SPRITE_FLOATS = 10;
 const MAX_SPRITES = 512;
 const MAX_PIXEL_RATIO = 1.5;
-const MIN_SCALE = 0.5;
+const SCALES = [1, 0.85, 0.7, 0.55, 0.5];
 const SLOW_FRAME = 1 / 45;
+const SAMPLE_TIME = 1.5;
+const CALM_SAMPLES = 4;
+const USEFUL_GAIN = 0.9;
+const WORSE_FRAME = 1.2;
 const NEAR = 0.05;
 const FAR = 260;
 const WEAPON_FIELD = 0.95;
@@ -87,6 +91,83 @@ function packAnimations(list) {
   };
 }
 
+export function createResolution() {
+  const last = SCALES.length - 1;
+  let level = 0;
+  let elapsed = 0;
+  let frames = 0;
+  let calm = 0;
+  let patience = CALM_SAMPLES;
+  let tolerated = 0;
+  let raised = false;
+  let descent = null;
+
+  function raise() {
+    descent = null;
+    calm += 1;
+
+    if (calm < patience) return;
+
+    calm = 0;
+    tolerated = 0;
+
+    if (level > 0) {
+      level -= 1;
+      raised = true;
+    }
+  }
+
+  function lower(average) {
+    calm = 0;
+
+    if (average < tolerated) return;
+
+    if (!descent) {
+      if (raised) patience *= 2;
+      raised = false;
+      tolerated = 0;
+      descent = { level, average };
+    }
+
+    descent.average = Math.max(descent.average, average);
+
+    if (level < last) {
+      level += 1;
+      return;
+    }
+
+    if (average < descent.average * USEFUL_GAIN) {
+      tolerated = average * WORSE_FRAME;
+    } else {
+      tolerated = descent.average * WORSE_FRAME;
+      raised = descent.level < last;
+      level = descent.level;
+    }
+
+    descent = null;
+  }
+
+  return {
+    get scale() { return SCALES[level]; },
+    adapt(delta) {
+      if (!delta) return;
+
+      elapsed += delta;
+      frames += 1;
+
+      if (elapsed < SAMPLE_TIME) return;
+
+      const average = elapsed / frames;
+
+      elapsed = 0;
+      frames = 0;
+
+      if (average > SLOW_FRAME) lower(average);
+      else raise();
+    },
+  };
+}
+
 export function createRenderer(canvas) {
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' });
 
@@ -98,8 +179,7 @@ export function createRenderer(canvas) {
   let targets = null;
   let world = null;
   let weapon = null;
-  let scale = 1;
-  let slowTime = 0;
+  const resolution = createResolution();
 
   function createProgram(vertexSource, fragmentSource) {
     const program = gl.createProgram();
@@ -250,7 +330,7 @@ export function createRenderer(canvas) {
   }
 
   function resize() {
-    const ratio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO) * scale;
+    const ratio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO) * resolution.scale;
     const width = Math.max(1, Math.round(canvas.clientWidth * ratio));
     const height = Math.max(1, Math.round(canvas.clientHeight * ratio));
 
@@ -260,15 +340,6 @@ export function createRenderer(canvas) {
     canvas.height = height;
     deleteTargets();
     targets = createTargets(width, height);
-  }
-
-  function adapt(delta) {
-    slowTime = delta > SLOW_FRAME ? slowTime + delta : Math.max(0, slowTime - delta * 2);
-
-    if (slowTime > 1.5 && scale > MIN_SCALE) {
-      scale = Math.max(MIN_SCALE, scale - 0.15);
-      slowTime = 0;
-    }
   }
 
   function use(name) {
@@ -472,7 +543,7 @@ export function createRenderer(canvas) {
   function render(frame, delta) {
     if (!resources || !world || gl.isContextLost()) return;
 
-    adapt(delta);
+    resolution.adapt(delta);
     resize();
 
     const view = camera(frame.camera);

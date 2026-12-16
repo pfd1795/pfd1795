@@ -57,7 +57,7 @@ ratón sigue capturado. Con `prefers-reduced-motion`, el glitch se sustituye por
 |---------|-----------------|
 | `index.html`, `juego.css` | Lienzo, mira, mandos táctiles, menú `<dialog id="menu">` y menú final `<dialog id="final">` |
 | `js/juego.js` | Estado, bucle, arma, efectos, acciones, pausa, carga de mundos (`loadWorld`), viajes (`travel`) y final (`showEnd`) |
-| `js/motor.js` | `createRenderer(canvas)`: `render()`, `setWorld()` y `setWeapon()`; devuelve `null` sin WebGL 2 y lanza un error si un sombreador no se puede preparar. Piezas animadas y glitch |
+| `js/motor.js` | `createRenderer(canvas)`: `render()`, `setWorld()` y `setWeapon()`; devuelve `null` sin WebGL 2 y lanza un error si un sombreador no se puede preparar. Piezas animadas y glitch. `createResolution()`: resolución interna según la velocidad |
 | `js/sombreadores.js` | Código GLSL |
 | `js/fisica.js` | `createPlayer(data)` (movimiento y colisiones) y `createTarget(primitives)` (rayo del disparo) |
 | `js/controles.js` | `createControls()`: teclado, ratón capturado y táctil |
@@ -101,7 +101,14 @@ Ejes glTF (Y es la altura; -Z, el norte), metros y colores lineales.
 - **Suelo:** al caminar, `snapToGround()` (en `fisica.js`) mantiene al jugador apoyado y le hace bajar sin caer
   escalones de hasta 0,32 m; desde bordes más altos cae. Sin eso, `grounded` alternaba entre fotogramas y la
   cámara temblaba. El balanceo de la cámara y del arma (`weapon.bob`) se suaviza al despegar, aterrizar y frenar.
-- **Resolución:** si el juego baja de 45 FPS de forma sostenida, `adapt()` reduce la resolución interna.
+- **Resolución:** `createResolution()` mide la velocidad media en tramos de 1,5 s y elige la resolución interna entre los
+  pasos de `SCALES`:
+  - Por debajo de 45 FPS baja un paso por tramo. Si en el último el tiempo por fotograma no mejoró al menos un 10 %, la
+    lentitud no depende de la imagen (por ejemplo, un navegador limitado a 30 FPS): vuelve al paso inicial y no lo
+    repite mientras la velocidad no empeore un 20 % ni se recupere. Se compara al final y no en cada paso, porque la
+    sincronización con la pantalla puede ocultar la mejora de un solo paso.
+  - Tras 4 tramos seguidos sin lentitud sube un paso. Si después de subir hay que volver a bajar, la espera se duplica:
+    sin eso, un equipo lento subiría y bajaría sin parar.
 - **Pausa:** perder la captura del ratón, el foco o la visibilidad abre el menú; en pausa no se dibuja. Al cerrar un
   menú con Escape, `game.captureMouse` evita capturar el ratón hasta el siguiente clic en el lienzo: el navegador
   suelta con esa misma tecla el ratón recién capturado, y perderlo volvería a abrir la pausa. Si se pausa con Escape y
