@@ -112,7 +112,8 @@ Ejes glTF (Y es la altura; -Z, el norte), metros y colores lineales.
   espera, «Jugar de nuevo» pierde el sonido del viaje.
 - **Cambio de mundo:** `travel(nombre, color)` lanza el glitch y, en su punto máximo, `loadWorld()` carga el nuevo
   `.json` y `.glb` en caliente, coloca al jugador en `inicio` y borra marcas y chispas. No recarga la página
-  ni suelta el ratón; durante el viaje el jugador no se mueve ni dispara.
+  ni suelta el ratón; durante el viaje el jugador no se mueve ni dispara. Si la carga falla, el jugador sigue donde
+  estaba y el aviso «No se pudo cargar el nivel.» queda visible hasta que empieza otro viaje.
 - **Género:** «Exploración · primera persona» en `pages/my-games/data/juegos.json`, igual que su descripción y la
   `<meta name="description">`. No presentarlo como shooter: el arma dispara, pero no hay enemigos ni puntuación. Si
   se añaden, revisar el género, la descripción y la meta.

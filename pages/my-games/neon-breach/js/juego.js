@@ -185,6 +185,7 @@ function travel(name, color = CYAN) {
 
   game.travel = { name, color, phase: 'out', time: 0 };
   game.endTimer = 0;
+  notice.classList.remove('visible');
   sound.teleport();
 }
 
