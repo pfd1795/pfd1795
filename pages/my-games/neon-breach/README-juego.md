@@ -98,6 +98,9 @@ Ejes glTF (Y es la altura; -Z, el norte), metros y colores lineales.
 - **Canal alfa de la escena:** guarda la intensidad del brillo, no la transparencia.
 - **Arma:** usa su propia proyección y borra la profundidad antes de dibujarse, para no atravesar paredes.
 - **Disparo:** el rayo prueba todos los triángulos del mundo; las `colisiones` solo frenan al jugador.
+- **Disparo con el ratón:** usa `mousedown` y `mouseup` del botón izquierdo. No usar `pointerdown`: el navegador no lo
+  repite si ya hay otro botón pulsado, y con el derecho sujeto no se podría disparar. El clic que captura el ratón no
+  dispara.
 - **Suelo:** al caminar, `snapToGround()` (en `fisica.js`) mantiene al jugador apoyado y le hace bajar sin caer
   escalones de hasta 0,32 m; desde bordes más altos cae. Sin eso, `grounded` alternaba entre fotogramas y la
   cámara temblaba. El balanceo de la cámara y del arma (`weapon.bob`) se suaviza al despegar, aterrizar y frenar.

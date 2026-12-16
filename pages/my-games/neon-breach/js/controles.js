@@ -118,7 +118,6 @@ export function createControls(canvas, { stick, buttons, isPlaying, onPause, onR
     if (event.pointerType === 'mouse') {
       showTouch(false);
       if (!isLocked()) lock();
-      else if (event.button === 0) mouseFire = true;
       return;
     }
 
@@ -148,8 +147,12 @@ export function createControls(canvas, { stick, buttons, isPlaying, onPause, onR
     });
   });
 
-  window.addEventListener('mouseup', () => {
-    mouseFire = false;
+  canvas.addEventListener('mousedown', (event) => {
+    if (event.button === 0 && isLocked() && isPlaying()) mouseFire = true;
+  });
+
+  window.addEventListener('mouseup', (event) => {
+    if (event.button === 0) mouseFire = false;
   });
 
   Object.entries(buttons).forEach(([key, button]) => {
