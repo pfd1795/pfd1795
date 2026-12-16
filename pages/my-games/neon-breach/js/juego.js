@@ -378,13 +378,17 @@ function run() {
   game.frame = requestAnimationFrame(tick);
 }
 
+function wakeSound() {
+  if (game.playing && navigator.userActivation?.hasBeenActive !== false) sound.start();
+}
+
 function play() {
   if (!game.ready || game.playing) return;
 
   game.playing = true;
   playButton.textContent = 'Reanudar';
   document.body.classList.add('jugando');
-  sound.start();
+  wakeSound();
   if (game.captureMouse) controls.lock();
   game.captureMouse = true;
   run();
@@ -474,6 +478,7 @@ menu.addEventListener('click', (event) => {
 });
 playButton.addEventListener('click', () => menu.close());
 document.getElementById('boton-pausa').addEventListener('click', pause);
+['pointerdown', 'pointerup', 'keydown'].forEach((type) => document.addEventListener(type, wakeSound, true));
 window.addEventListener('blur', pause);
 window.addEventListener('resize', run);
 canvas.addEventListener('webglcontextrestored', run);

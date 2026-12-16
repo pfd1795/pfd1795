@@ -105,6 +105,9 @@ Ejes glTF (Y es la altura; -Z, el norte), metros y colores lineales.
 - **Pausa:** perder la captura del ratón, el foco o la visibilidad abre el menú; en pausa no se dibuja. Al cerrar un
   menú con Escape, `game.captureMouse` evita capturar el ratón hasta el siguiente clic en el lienzo: el navegador
   suelta con esa misma tecla el ratón recién capturado, y perderlo volvería a abrir la pausa.
+- **Audio:** `wakeSound()` crea o reanuda el `AudioContext` al empezar a jugar y con cada clic, toque o tecla durante el
+  juego, solo si el navegador ya registró un gesto del usuario (`navigator.userActivation.hasBeenActive`). Escape no
+  cuenta como gesto: quien empieza con esa tecla oye el juego desde el siguiente clic o tecla.
 - **Cambio de mundo:** `travel(nombre, color)` lanza el glitch y, en su punto máximo, `loadWorld()` carga el nuevo
   `.json` y `.glb` en caliente, coloca al jugador en `inicio` y borra marcas y chispas. No recarga la página
   ni suelta el ratón; durante el viaje el jugador no se mueve ni dispara.
