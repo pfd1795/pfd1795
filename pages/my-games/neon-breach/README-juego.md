@@ -32,7 +32,7 @@ recorriendo el cuarto; el PC vuelve a abrir el menú final.
 ## Controles
 
 - Teclado y ratón: WASD, ratón o flechas para mirar, clic o F para disparar, Shift, Espacio, E para usar y
-  P o Escape para pausar.
+  P o Escape para pausar y reanudar.
 - Táctil: palanca en el lado izquierdo (a fondo, corre), arrastrar en el derecho para mirar y botones de
   disparar, saltar y usar. Arrastrar desde un botón también mueve la vista.
 
@@ -102,7 +102,9 @@ Ejes glTF (Y es la altura; -Z, el norte), metros y colores lineales.
   escalones de hasta 0,32 m; desde bordes más altos cae. Sin eso, `grounded` alternaba entre fotogramas y la
   cámara temblaba. El balanceo de la cámara y del arma (`weapon.bob`) se suaviza al despegar, aterrizar y frenar.
 - **Resolución:** si el juego baja de 45 FPS de forma sostenida, `adapt()` reduce la resolución interna.
-- **Pausa:** perder la captura del ratón, el foco o la visibilidad abre el menú; en pausa no se dibuja.
+- **Pausa:** perder la captura del ratón, el foco o la visibilidad abre el menú; en pausa no se dibuja. Al cerrar un
+  menú con Escape, `game.captureMouse` evita capturar el ratón hasta el siguiente clic en el lienzo: el navegador
+  suelta con esa misma tecla el ratón recién capturado, y perderlo volvería a abrir la pausa.
 - **Cambio de mundo:** `travel(nombre, color)` lanza el glitch y, en su punto máximo, `loadWorld()` carga el nuevo
   `.json` y `.glb` en caliente, coloca al jugador en `inicio` y borra marcas y chispas. No recarga la página
   ni suelta el ratón; durante el viaje el jugador no se mueve ni dispara.

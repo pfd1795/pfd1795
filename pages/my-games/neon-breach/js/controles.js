@@ -10,7 +10,7 @@ const KEYS = {
   ShiftLeft: 'run', ShiftRight: 'run', Space: 'jump', KeyF: 'fire', KeyE: 'action',
 };
 
-export function createControls(canvas, { stick, buttons, isPlaying, onPause }) {
+export function createControls(canvas, { stick, buttons, isPlaying, onPause, onResume }) {
   const held = new Set();
   const pressed = new Set();
   const look = [0, 0];
@@ -75,7 +75,12 @@ export function createControls(canvas, { stick, buttons, isPlaying, onPause }) {
   }
 
   document.addEventListener('keydown', (event) => {
-    if (!isPlaying() || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+
+    if (!isPlaying()) {
+      if (event.code === 'KeyP' && !event.repeat) onResume();
+      return;
+    }
 
     if (event.code === 'KeyP' || event.code === 'Escape') {
       event.preventDefault();

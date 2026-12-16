@@ -35,6 +35,7 @@ const sound = createSound();
 const game = {
   playing: false,
   ready: false,
+  captureMouse: true,
   time: 0,
   last: 0,
   frame: 0,
@@ -59,6 +60,7 @@ const controls = createControls(canvas, {
   },
   isPlaying: () => game.playing,
   onPause: pause,
+  onResume: () => menu.close(),
 });
 
 const add = (a, b, amount = 1) => a.map((value, i) => value + b[i] * amount);
@@ -383,7 +385,8 @@ function play() {
   playButton.textContent = 'Reanudar';
   document.body.classList.add('jugando');
   sound.start();
-  controls.lock();
+  if (game.captureMouse) controls.lock();
+  game.captureMouse = true;
   run();
 }
 
@@ -455,6 +458,9 @@ async function start() {
   run();
 }
 
+[menu, endMenu].forEach((dialog) => {
+  dialog.addEventListener('cancel', () => { game.captureMouse = false; });
+});
 menu.addEventListener('close', play);
 endMenu.addEventListener('close', () => {
   const again = endMenu.returnValue === 'otra';
