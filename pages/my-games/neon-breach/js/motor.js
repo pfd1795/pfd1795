@@ -560,7 +560,7 @@ export function createRenderer(canvas) {
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE);
     gl.depthMask(false);
-    drawParticles(view, frame.time);
+    drawParticles(view, frame.time * frame.motion);
     drawSprites(view.viewProjection, (add) => frame.drawWorldSprites(add, view));
     gl.depthMask(true);
     gl.disable(gl.BLEND);

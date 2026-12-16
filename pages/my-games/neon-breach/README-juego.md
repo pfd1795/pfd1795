@@ -49,7 +49,8 @@ Acércate al objeto indicado, apúntalo (la mira crece y aparece la tecla E) y p
 
 El viaje es un glitch de unos 0,75 s (franjas desplazadas, colores separados y bloques del color del
 destino); el mundo nuevo se carga con la pantalla saturada y aparece mientras el glitch se disuelve. El
-ratón sigue capturado. Con `prefers-reduced-motion`, el glitch se sustituye por un fundido a negro.
+ratón sigue capturado. Con `prefers-reduced-motion`, el glitch se sustituye por un fundido a negro y la lluvia y
+las partículas se ven quietas.
 
 ## Archivos
 
