@@ -85,7 +85,7 @@ Sugiere cerrar al terminar un lote o un área, si el programa resumió la conver
 - **Áreas:** Núcleo y PWA, Juegos, Estudios, Programas y Documentación. Un solo juego, artículo o herramienta también puede ser un área.
 - **Crítico:** que el sitio deje de abrir, que se publique algo privado o que se borre contenido del usuario, como un juego o un artículo.
 - **Cómo se comprueba:** no hay pruebas automáticas. Se sirve el sitio por HTTP y se sigue `docs/VERIFICACION.md`.
-- **Cuándo se sube:** subir es publicar, porque GitHub Pages publica la raíz de `main`, documentación incluida. Se sube solo lo corroborado, también al cerrar la sesión.
+- **Cuándo se sube:** subir es publicar, porque GitHub Pages publica la raíz de `main`, documentación incluida. Se sube solo lo corroborado, también al cerrar la sesión. Si el lote cambia archivos de `PRECACHE_URLS`, sube antes `CACHE_NAME` en `service-worker.js`, una sola vez por lote: `git diff origin/main -- service-worker.js` muestra si ya se hizo.
 - **Comando de estado:**
 
   ```bash

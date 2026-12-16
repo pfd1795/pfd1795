@@ -12,6 +12,7 @@
 - Es obligatorio servir por HTTP. `file://` bloquea los módulos ES y la importación de JSON por CORS.
 - GitHub Pages publica el repositorio en una subruta; todas las rutas deben ser relativas.
 - No hay configuración por entorno ni variables de entorno.
+- Quien ya visitó el sitio sigue recibiendo los scripts, estilos y datos anteriores en la primera visita tras publicar, aunque suba `CACHE_NAME`; desde la segunda, todo es de la versión nueva. El service worker responde con la copia guardada y el nuevo se instala con esa primera visita ya abierta (evidencia: escucha `fetch` de `service-worker.js`, `return cached || network`). Si `CACHE_NAME` no sube, la mezcla sigue después: lo que no se pidió en esa visita queda en la versión anterior.
 
 ## Compatibilidad de navegador
 
