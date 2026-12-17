@@ -52,7 +52,7 @@ Estados: `[ ]` abierta · `[~]` resuelta, por corroborar · `[x]` cerrada · `[-
 
 ## Relevo
 
-Sección única al principio de `estado.md`, de pocas líneas. Cada sesión la reemplaza, no la acumula.
+Sección única al principio de `estado.md`, de pocas líneas. Cada sesión la escribe de nuevo: no agregues texto al anterior. **Hecho** y **Corroborado** cuentan solo esa sesión.
 
 - **Hecho**, **Corroborado**, **Siguiente paso**, **Plan sugerido** y **Pendiente del usuario** (aprobaciones, respuestas, fechas).
 - Incluye decisiones con su motivo y caminos descartados que el siguiente necesite. No el razonamiento completo.

@@ -16,7 +16,7 @@
 ## Hacer
 
 6. Añade bajo la tarea `En curso: <archivos, lo hecho y el siguiente paso>` y mantenla al día: un corte por cuota no avisa.
-7. Haz el cambio y actualiza los documentos que afecta.
+7. Haz el cambio y actualiza los documentos que afecta. Antes de escribir en cualquier documento, abre `documentacion.md`.
 8. Compruébalo como indica la ficha.
 9. Si corriges algo crítico o un fallo grave, deja una prueba automática que falle con el error y pase al arreglarlo. Si el proyecto no tiene pruebas automáticas, deja escritos los pasos para repetirla en `Verificar:`.
 

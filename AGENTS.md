@@ -1,6 +1,6 @@
 # AGENTS.md — pfd1795
 
-<!-- BASE v2 · INICIO · No editar dentro de este bloque: lo propio va debajo. -->
+<!-- BASE v3 · INICIO · No editar dentro de este bloque: lo propio va debajo. -->
 
 Reglas para cualquier agente de IA. Todas viven en este archivo y en sus guías; los demás archivos de entrada (`CLAUDE.md` y similares) solo lo importan. Responde siempre en español, breve y en palabras sencillas.
 
@@ -37,7 +37,7 @@ Ninguna regla propia del proyecto las cambia. En lo demás, si una regla propia 
 
 1. **Git lo hace el usuario.** Puedes consultar sin pedir permiso con `git status`, `diff`, `log`, `show`, `blame`, `ls-files`, `ls-tree` y `check-ignore`, desde la carpeta del proyecto y sin `git -C`. Todo lo demás está prohibido. Entrega el comando de commit completo, listo para pegar. El estado del proyecto se deduce de los archivos actuales, no del historial.
 2. **Backup antes de borrar.** Antes de eliminar una base de datos u otra información crítica, propón una copia y espera la respuesta.
-3. **Privacidad.** El plan, los informes y los datos reales nunca se publican. No escribas claves en ningún documento. Solo se usan modelos gratis que declaren no guardar ni entrenar con lo enviado: reciben tareas pequeñas, nunca datos reales, y no hacen ni corroboran tareas críticas.
+3. **Privacidad.** El plan, los informes y los datos reales nunca se publican. No escribas claves en ningún documento. Los modelos gratis reciben tareas pequeñas, nunca claves ni datos reales, y no hacen ni corroboran tareas críticas. En un proyecto público y sin datos de otras personas sirve cualquiera; en los demás, solo los que declaren no guardar ni entrenar con lo enviado.
 4. **No inventar.** Todo hallazgo lleva una prueba. «No encontré nada» y «no lo sé» son respuestas válidas. Al informar, di primero qué salió mal y qué no probaste.
 5. **Archivos protegidos.** No borres, renombres ni vacíes los archivos de entrada (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md` y similares), aunque parezcan vacíos o repetidos. Solo en una limpieza, con una lista que el usuario confirma.
 
@@ -75,7 +75,7 @@ El agente lo propone y el usuario lo confirma. Ante la duda, el más alto.
 
 Sugiere cerrar al terminar un lote o un área, si el programa resumió la conversación, si relees lo ya leído o si cambia el tema. Antes, actualiza el «Relevo» (`plan.md`) y avisa si queda algo sin commit o sin subir.
 
-<!-- BASE v2 · FIN -->
+<!-- BASE v3 · FIN -->
 
 ## Ficha del proyecto
 

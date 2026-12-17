@@ -14,7 +14,8 @@ Retomar donde quedó la sesión anterior.
    6. Tareas `[ ]`, primero los fallos graves.
    7. Limpiar, si el área no tiene tareas `[ ]` ni `[~]`.
    8. Auditar la siguiente área.
-5. Di en una línea qué vas a hacer y por qué, abre su guía y empieza, sin una segunda pregunta. El visto bueno que pide esa guía antes de cambiar el proyecto o de limpiar se mantiene.
-6. Pregunta, con la recomendada primero, solo si hay una tarea con `En curso:`, si depende de algo pendiente del usuario o si hay dos caminos razonables.
+5. Abre la guía de lo elegido antes de proponer o hacer nada: por ejemplo, `hacer.md` para una tarea `[ ]`.
+6. Di en una línea qué vas a hacer y por qué, y empieza, sin una segunda pregunta. El visto bueno que pide esa guía antes de cambiar el proyecto o de limpiar se mantiene.
+7. Pregunta, con la recomendada primero, solo si hay una tarea con `En curso:`, si depende de algo pendiente del usuario o si hay dos caminos razonables.
 
 Si lo siguiente es corroborar o filtrar algo hecho en esta misma sesión, sugiere cerrar y seguir en otra.
