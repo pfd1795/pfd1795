@@ -112,9 +112,6 @@ export function createSound() {
     step: (running) => play(() => hiss('lowpass', running ? 420 : 320, 0.07, running ? 0.2 : 0.12)),
     jump: () => play(() => tone('triangle', 170, 300, 0.12, 0.06)),
     land: (force) => play(() => hiss('lowpass', 240, 0.14, 0.15 + force * 0.25)),
-    action: () => play(() => [330, 495, 660, 990].forEach((frequency, i) => {
-      tone('square', frequency, frequency, 0.16, 0.05, i * 0.07);
-    })),
     rain(on) {
       raining = on;
       if (rainGain) rainGain.gain.setTargetAtTime(on ? 0.035 : 0, context.currentTime, 0.4);

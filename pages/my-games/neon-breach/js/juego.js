@@ -172,12 +172,7 @@ function act() {
     return;
   }
 
-  if (game.focus.id === 'fin') {
-    showEnd();
-    return;
-  }
-
-  sound.action();
+  if (game.focus.id === 'fin') showEnd();
 }
 
 function travel(name, color = CYAN) {
