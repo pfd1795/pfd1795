@@ -143,7 +143,7 @@ Ejes glTF (Y es la altura; -Z, el norte), metros y colores lineales.
   `../../../scripts/utils/glb.js`, así que el juego entero funciona sin red una vez instalada la PWA. Un archivo nuevo de
   `js/` o `mundos/` se añade a `PRECACHE_URLS`.
 - **Regenerar los modelos:** las fuentes están fuera del repositorio, en
-  `../../../../modificaciones/diseños-blender/neon-breach/`:
+  `../../../../../modificaciones/diseños-blender/neon-breach/`:
   `mundo.py` (constructor), `cuarto.py` (con `--libre`, el cuarto liberado), `sistema.py`, `hardware.py` y
   `arma.py`. No editar a mano los `.glb` ni los `.json` de `mundos/`. Con Blender 5.3.1 (ver
   `diseños-blender/README.md`), desde `diseños-blender/`:

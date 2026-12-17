@@ -175,7 +175,7 @@ delanteras) y se escala con su radio.
   el temblor, y no hay desenfoque de velocidad.
 - **Regenerar los modelos:**
   - Las fuentes están fuera del repositorio, en
-    `../../../../modificaciones/diseños-blender/neon-overdrive/`: `base.py` (amplía el constructor de
+    `../../../../../modificaciones/diseños-blender/neon-overdrive/`: `base.py` (amplía el constructor de
     `neon-breach/mundo.py`), `autos.py` y `ciudad.py`.
   - No se editan a mano los `.glb` ni los `.json` de `modelos/`.
   - Se ejecutan desde `diseños-blender/`:
