@@ -85,7 +85,7 @@ Sugiere cerrar al terminar un lote o un área, si el programa resumió la conver
 - **Carpeta del plan:** `privado/plan/`. Git la ignora: no tiene respaldo en GitHub ni vuelve atrás con un commit. El «Relevo» lleva en «Pendiente del usuario» la fecha de la próxima copia.
 - **Áreas:** Núcleo y PWA, Juegos, Estudios, Programas y Documentación. Un solo juego, artículo o herramienta también puede ser un área.
 - **Crítico:** que el sitio deje de abrir, que se publique algo privado o que se borre contenido del usuario, como un juego o un artículo.
-- **Cómo se comprueba:** no hay pruebas automáticas. Se sirve el sitio por HTTP y se sigue `docs/VERIFICACION.md`.
+- **Cómo se comprueba:** no hay pruebas automáticas generales; los juegos WebGL 2 tienen un programa de pruebas local y su uso está en `privado/plan/pruebas/LEEME.md`. Se sirve el sitio por HTTP y se sigue `docs/VERIFICACION.md`.
 - **Cuándo se sube:** subir es publicar, porque GitHub Pages publica la raíz de `main`, documentación incluida. Se sube solo lo corroborado, también al cerrar la sesión. Si el lote cambia archivos de `PRECACHE_URLS`, sube antes `CACHE_NAME` en `service-worker.js`, una sola vez por lote: `git diff origin/main -- service-worker.js` muestra si ya se hizo.
 - **Comando de estado:**
 
