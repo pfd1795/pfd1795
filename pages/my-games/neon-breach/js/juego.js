@@ -428,6 +428,7 @@ async function loadWorld(name, fade = true) {
   game.data = data;
   game.raycast = createTarget(primitives);
   game.player = createPlayer(data);
+  weapon.steps = 0;
   game.focus = null;
   if (fade) game.fade = 1;
   Object.keys(effects).forEach((kind) => { effects[kind] = []; });

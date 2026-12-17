@@ -133,9 +133,11 @@ Ejes glTF (Y es la altura; -Z, el norte), metros y colores lineales.
   suspenden el audio. Reanudarlo tarda unos milisegundos, así que `play()` (en `sonido.js`) espera a `waking`: sin esa
   espera, «Jugar de nuevo» pierde el sonido del viaje.
 - **Cambio de mundo:** `travel(nombre, color)` lanza el glitch y, en su punto máximo, `loadWorld()` carga el nuevo
-  `.json` y `.glb` en caliente, coloca al jugador en `inicio` y borra marcas y chispas. No recarga la página
-  ni suelta el ratón; durante el viaje el jugador no se mueve ni dispara. Si la carga falla, el jugador sigue donde
-  estaba y el aviso «No se pudo cargar el nivel.» queda visible hasta que empieza otro viaje.
+  `.json` y `.glb` en caliente, coloca al jugador en `inicio` y borra marcas y chispas. También pone a cero
+  `weapon.steps`, porque el jugador nuevo empieza con `stride` en 0: si no coinciden, suena un paso al llegar sin
+  moverse. No recarga la página ni suelta el ratón; durante el viaje el jugador no se mueve ni dispara. Si la carga
+  falla, el jugador sigue donde estaba y el aviso «No se pudo cargar el nivel.» queda visible hasta que empieza otro
+  viaje.
 - **Fallos de arranque:** `start()` crea el motor dentro de un `try` y muestra un aviso distinto en cada caso: sin
   WebGL 2, con sombreadores que no se pueden preparar o con archivos que no cargan. Crearlo fuera deja la barra de
   carga para siempre si falla un sombreador.
