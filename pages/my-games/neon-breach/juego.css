@@ -139,6 +139,7 @@ body {
 }
 
 .tecla {
+  background: rgb(7 3 26 / 0.85);
   border: 2px solid var(--verde);
   border-radius: 0.35rem;
   box-shadow: 0 0 10px rgb(57 255 20 / 0.6);
