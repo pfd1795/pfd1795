@@ -87,7 +87,7 @@ export function createPlayer(data) {
     velocity[1] = 0;
   }
 
-  function snapToGround() {
+  function snapToGround(height) {
     const { position } = player;
     const [x, y, z] = position;
     const floor = boxes.reduce((top, box) => (
@@ -98,7 +98,7 @@ export function createPlayer(data) {
 
     if (floor === -Infinity || hits(next)) return;
 
-    player.climb += next[1] - y;
+    player.climb += next[1] - height;
     position[1] = next[1];
     player.velocity[1] = 0;
     player.grounded = true;
@@ -134,9 +134,12 @@ export function createPlayer(data) {
     velocity[1] -= GRAVITY * delta;
     moveSideways(0, velocity[0] * delta);
     moveSideways(2, velocity[2] * delta);
+
+    const height = player.position[1];
+
     moveVertically(velocity[1] * delta);
 
-    if (wasGrounded && !player.grounded && velocity[1] <= 0) snapToGround();
+    if (wasGrounded && !player.grounded && velocity[1] <= 0) snapToGround(height);
 
     if (player.grounded) player.stride += Math.hypot(velocity[0], velocity[2]) * delta;
 

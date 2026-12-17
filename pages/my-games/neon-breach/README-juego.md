@@ -103,8 +103,11 @@ Ejes glTF (Y es la altura; -Z, el norte), metros y colores lineales.
   repite si ya hay otro botón pulsado, y con el derecho sujeto no se podría disparar. El clic que captura el ratón no
   dispara.
 - **Suelo:** al caminar, `snapToGround()` (en `fisica.js`) mantiene al jugador apoyado y le hace bajar sin caer
-  escalones de hasta 0,32 m; desde bordes más altos cae. Sin eso, `grounded` alternaba entre fotogramas y la
-  cámara temblaba. El balanceo de la cámara y del arma (`weapon.bob`) se suaviza al despegar, aterrizar y frenar.
+  escalones de hasta 0,32 m; desde bordes más altos cae. Sin eso, `grounded` alterna entre fotogramas y la
+  cámara tiembla. Recibe la altura anterior a la caída del paso, y `climb` suma solo la diferencia con ella: contar
+  desde la altura ya caída hace temblar la cámara con el jugador quieto, porque en los pasos algo menores de 1/120 s
+  cae casi 1 mm sin tocar el suelo y se le vuelve a subir. El balanceo de la cámara y del arma (`weapon.bob`) se
+  suaviza al despegar, aterrizar y frenar.
 - **Resolución:** `createResolution()` mide la velocidad media en tramos de 1,5 s y elige la resolución interna entre los
   pasos de `SCALES`:
   - Por debajo de 45 FPS baja un paso por tramo. Si en el último el tiempo por fotograma no mejoró al menos un 10 %, la
