@@ -9,7 +9,8 @@ Corroborar la búsqueda antes de corregir nada. La hace una sesión distinta de 
    - `Filtro: unido al <número>`, si es el mismo fallo.
    - `Filtro: descartado, <motivo>`.
 4. Por cada confirmado, escribe una tarea `[ ]` en el archivo del área, con el formato de `plan.md` y el riesgo propuesto. Los graves van primero.
-5. No corrijas nada en esta sesión.
+5. Un dato nuevo sobre un hallazgo confirmado va en su tarea. Del informe solo cambia la línea `Filtro:`.
+6. No corrijas nada en esta sesión.
 
 ## Al terminar
 

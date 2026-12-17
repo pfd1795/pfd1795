@@ -20,4 +20,4 @@ La hace una sesión distinta de la que resolvió la tarea. Si fuiste tú, dilo y
 5. Di primero qué falló y después qué pasó.
 6. Si la carpeta del plan está en git, entrega el commit de lo anotado.
 7. Cuando toque subir según la ficha, entrega el comando `git push`. Lo ejecuta el usuario.
-8. Actualiza el «Relevo». Con lo corroborado ya subido, el siguiente paso es `limpiar`.
+8. Actualiza el «Relevo». Con lo corroborado ya subido, el siguiente paso es `hacer` si el área tiene tareas `[ ]`; si no, `limpiar`.

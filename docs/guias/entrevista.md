@@ -10,7 +10,7 @@ Para un proyecto con la ficha vacía. No se escribe código hasta que el usuario
    | Guarda datos | Crítico: borrar, migrar o alterar datos. Cómo se hace y se restaura una copia |
    | Maneja dinero | Crítico: cálculos, cobros y saldos |
    | Tiene usuarios | Crítico: acceso, permisos y datos personales |
-   | Es público | Carpeta del plan en `privado/plan/`, que git ignora, y cuándo toca copiarla |
+   | Es público | Carpeta del plan en `privado/plan/`, que git ignora, cuándo toca copiarla y la sección «Copia» de `estado.md` |
    | Se publica al subir | Se sube solo lo corroborado, también al cerrar la sesión |
 
    Si no se publica al subir, al cerrar la sesión se sube también lo que falte corroborar, marcado como tal, para tener respaldo.

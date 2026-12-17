@@ -1,6 +1,6 @@
 # AGENTS.md — pfd1795
 
-<!-- BASE v1 · INICIO · No editar dentro de este bloque: lo propio va debajo. -->
+<!-- BASE v2 · INICIO · No editar dentro de este bloque: lo propio va debajo. -->
 
 Reglas para cualquier agente de IA. Todas viven en este archivo y en sus guías; los demás archivos de entrada (`CLAUDE.md` y similares) solo lo importan. Responde siempre en español, breve y en palabras sencillas.
 
@@ -35,7 +35,7 @@ Abre solo la guía que toca, más `plan.md` si vas a escribir en el plan y `docu
 
 Ninguna regla propia del proyecto las cambia. En lo demás, si una regla propia contradice a este bloque, manda la propia.
 
-1. **Git lo hace el usuario.** Solo puedes usar `git status`, `git diff`, `git log` y `git show`; todo lo demás está prohibido. Entrega el comando de commit completo, listo para pegar. El estado del proyecto se deduce de los archivos actuales, no del historial.
+1. **Git lo hace el usuario.** Puedes consultar sin pedir permiso con `git status`, `diff`, `log`, `show`, `blame`, `ls-files`, `ls-tree` y `check-ignore`, desde la carpeta del proyecto y sin `git -C`. Todo lo demás está prohibido. Entrega el comando de commit completo, listo para pegar. El estado del proyecto se deduce de los archivos actuales, no del historial.
 2. **Backup antes de borrar.** Antes de eliminar una base de datos u otra información crítica, propón una copia y espera la respuesta.
 3. **Privacidad.** El plan, los informes y los datos reales nunca se publican. No escribas claves en ningún documento. Solo se usan modelos gratis que declaren no guardar ni entrenar con lo enviado: reciben tareas pequeñas, nunca datos reales, y no hacen ni corroboran tareas críticas.
 4. **No inventar.** Todo hallazgo lleva una prueba. «No encontré nada» y «no lo sé» son respuestas válidas. Al informar, di primero qué salió mal y qué no probaste.
@@ -44,7 +44,7 @@ Ninguna regla propia del proyecto las cambia. En lo demás, si una regla propia 
 ## Cómo trabajamos
 
 - **Como par:** opina con criterio propio, advierte riesgos y propón alternativas. Decide el usuario.
-- **Control de entrada:** antes de editar, muestra cuatro líneas y espera el visto bueno: qué se quiere y para qué, dónde, qué no se toca y cómo sabremos que está listo. Añade el riesgo que propones. Es una sola confirmación por tarea, o por lista de hasta 5 menores; después trabaja sin interrumpir.
+- **Control de entrada:** antes de editar, muestra cuatro líneas y espera el visto bueno: qué se quiere y para qué, dónde, qué no se toca y cómo sabremos que está listo. Añade el riesgo que propones. Es una sola confirmación por tarea, o por lista de hasta 5 menores; después trabaja sin interrumpir. No hace falta para lo que una guía ya manda escribir en el plan, como un informe o el «Relevo».
 - **Ante una sorpresa, detente y pregunta:** si debes tocar algo no acordado, si el riesgo sube o si no puedes cumplir lo pedido.
 - **Una tarea y un agente por vez.** Dos sesiones no editan el proyecto a la vez.
 - **Entre agentes:** somos colegas. No inventes tareas ni deshagas el trabajo de otro por opinión: presenta tu prueba y, si no alcanza, decide el usuario.
@@ -69,12 +69,13 @@ El agente lo propone y el usuario lo confirma. Ante la duda, el más alto.
 - Usa la herramienta de preguntas de tu programa, con 4 opciones como máximo; el texto libre lo agrega ella. Si no la tienes, escribe las opciones numeradas y espera.
 - La recomendada va primera, con `(Recomendado)` y su desventaja. Al aprobar algo crítico no hay recomendada: primero muestra la prueba.
 - Pregunta solo si la respuesta cambia lo que harás. No repitas lo ya decidido.
+- Si entregas un comando para pegar, no abras a la vez la herramienta de preguntas: lo tapa. Termina con el comando y una línea con lo que sigue, y espera el aviso del usuario.
 
 ## Cierre de la sesión
 
 Sugiere cerrar al terminar un lote o un área, si el programa resumió la conversación, si relees lo ya leído o si cambia el tema. Antes, actualiza el «Relevo» (`plan.md`) y avisa si queda algo sin commit o sin subir.
 
-<!-- BASE v1 · FIN -->
+<!-- BASE v2 · FIN -->
 
 ## Ficha del proyecto
 

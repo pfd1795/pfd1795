@@ -2,7 +2,7 @@
 
 ## Circuito
 
-Cada vuelta abarca una sola área y se completa antes de pasar a otra.
+Cada vuelta abarca una sola área y se completa antes de pasar a otra. Los pasos 3 a 5 se repiten por lotes; se limpia una vez, al terminar el área.
 
 | Paso | Qué se hace | Quién | Guía |
 | --- | --- | --- | --- |
@@ -29,13 +29,15 @@ Están en la carpeta del plan que indica la ficha. No se crean otros planes.
 
 Si falta `estado.md`, avisa al usuario y no crees otro plan.
 
+Si git ignora la carpeta del plan, `estado.md` lleva una sección «Copia» con dos comandos: el que pega el usuario para copiarla fuera del proyecto y el que ejecuta el agente para comprobar que la copia es idéntica.
+
 ## Tareas
 
 Estados: `[ ]` abierta · `[~]` resuelta, por corroborar · `[x]` cerrada · `[-]` descartada, con su motivo; la confirma el usuario.
 
 ```markdown
 - [ ] (normal) <Qué cambiar, en imperativo>. (informe, 4)
-  Dónde: `archivo:línea` o símbolo.
+  Dónde: `archivo`, símbolo.
   Esperado: <resultado>.
   Verificar: <comando o pasos>.
 ```
@@ -43,6 +45,7 @@ Estados: `[ ]` abierta · `[~]` resuelta, por corroborar · `[x]` cerrada · `[-
 - Riesgo entre paréntesis: `crítica`, `normal` o `menor`. Añade `, grave` si corrige un fallo grave.
 - `(informe, N)` va solo si sale de un hallazgo.
 - Se entiende sin leer el informe, y abarca un cambio acotado.
+- `Dónde:` cita el símbolo y no el número de línea, que cambia con cada edición. Si no hay símbolo, cita un texto que se pueda buscar. En los informes sí va la línea.
 - Líneas que se agregan después, con la misma sangría: `En curso:`, `Cambio:`, `Verificado:`, `Corroborado:` y `Falta:`.
 - Una tarea cerrada no se borra hasta la limpieza.
 - Otra sesión no toma una tarea con `En curso:` sin preguntar.

@@ -33,4 +33,4 @@
     ```
 
     El commit es un punto de retorno, no una aprobación.
-12. Pregunta si seguir con otra tarea o cerrar la sesión.
+12. Termina el mensaje con ese comando y una línea con lo que recomiendas después: otra tarea o cerrar la sesión. Espera el aviso del usuario.
