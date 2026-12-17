@@ -101,9 +101,11 @@ Específico de esta carpeta, tras cualquier cambio:
    abrir `http://<IP del equipo>:8000/pages/my-games/<slug>/` desde la misma red; ahí el service
    worker no se registra porque la página no es un contexto seguro, y eso no afecta a los mandos.
    En CDP, Escape se envía con `nativeVirtualKeyCode: 27`: sin él, Chrome no suelta el ratón y los
-   fallos de la pausa no aparecen. Para empezar Neon Breach en el cuarto final, responder a la
-   petición de `mundos/cuarto.json` con el contenido de `mundos/cuarto-libre.json`, sin tocar los
-   archivos.
+   fallos de la pausa no aparecen. Tras soltar el ratón con Escape, Chrome rechaza capturarlo otra
+   vez durante algo más de un segundo: a los 1100 ms falla y a los 1500 ms funciona. Hay que esperar
+   unos 2 segundos antes de repetir Escape; una prueba que no espera pasa aunque haya fallo. Para
+   empezar Neon Breach en el cuarto final, responder a la petición de `mundos/cuarto.json` con el
+   contenido de `mundos/cuarto-libre.json`, sin tocar los archivos.
 8. El buscador filtra por título, descripción, tecnología y género y muestra/oculta
    `#sin-resultados`.
 9. Cada `<canvas>` conserva su `aria-label` y su texto de fallback visible en el DOM.
