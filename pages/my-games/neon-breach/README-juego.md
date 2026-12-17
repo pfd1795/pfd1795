@@ -127,6 +127,8 @@ Ejes glTF (Y es la altura; -Z, el norte), metros y colores lineales.
   siguiente clic.
 - **Menú final y tecla E:** `showEnd()` vacía `game.focus` a propósito. `update()` solo repone la clase `con-accion`
   cuando cambia el objeto apuntado: sin vaciarlo, al cerrar el menú apuntando al PC la tecla E no vuelve a salir.
+- **Fondo de la tecla E:** `.tecla` (en `juego.css`) lleva un fondo oscuro casi opaco. No quitarlo: la tecla es verde y
+  en `hardware` cae sobre el núcleo blanco, donde sin ese fondo el contraste es de 1,4:1 (con él, 10,4:1).
 - **Audio:** `wakeSound()` crea o reanuda el `AudioContext` al empezar a jugar y con cada clic, toque o tecla durante el
   juego, solo si el navegador ya registró un gesto del usuario (`navigator.userActivation.hasBeenActive`). Escape no
   cuenta como gesto: quien empieza con esa tecla oye el juego desde el siguiente clic o tecla. La pausa y el menú final
