@@ -204,6 +204,8 @@ delanteras) y se escala con su radio.
 - **Teclado y pausa:**
   - La pausa es un `<dialog>`: Escape la cierra por sí mismo y un oyente aparte hace que P también la cierre.
   - La pulsación que abre la pausa no llega al oyente que la cierra.
+  - En pausa solo se dibuja si `game.redraw` es `true`: lo ponen el cambio de tamaño de la ventana y la recuperación del
+    contexto gráfico (`webglcontextrestored`). Sin lo segundo, el menú quedaría sobre un fondo negro.
   - Enter y Espacio sobre un botón o un enlace del garaje no se cuentan como «elegir»: el botón ya se
     pulsa solo, Enter sobre «Salir», que es un enlace, lo abre, y Espacio sobre «Salir» no hace nada.
 - **Movimiento reducido:** con `prefers-reduced-motion` se detienen las animaciones, la plataforma, las ondas, las

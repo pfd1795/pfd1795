@@ -710,6 +710,7 @@ window.addEventListener('resize', () => {
   measureGarage();
   game.redraw = true;
 });
+canvas.addEventListener('webglcontextrestored', () => { game.redraw = true; });
 window.addEventListener('blur', pause);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
