@@ -93,7 +93,6 @@ uniform float uClip;
 uniform sampler2D uReflection;
 uniform vec2 uViewport;
 uniform float uReflect;
-uniform float uRain;
 uniform vec4 uGlowPosition;
 uniform vec3 uGlowColor;
 uniform vec4 uHeadPosition;
@@ -176,7 +175,7 @@ void main() {
   if (vEffect == 6 && normal.y > 0.5) {
     if (roughness > 0.3) {
       float puddle = smoothstep(0.48, 0.7, noise(vPosition.xz * 0.09) * 0.7 + noise(vPosition.xz * 0.37) * 0.3);
-      wet = mix(0.32, 0.9, puddle) * uRain;
+      wet = mix(0.32, 0.9, puddle);
       roughness = mix(roughness, 0.06, wet);
       albedo *= 1.0 - 0.5 * wet;
     } else {
@@ -231,7 +230,7 @@ void main() {
   if (wet > 0.0 && uReflect > 0.0) {
     vec2 uv = gl_FragCoord.xy / uViewport;
     vec2 ripple = vec2(noise(vPosition.xz * 2.3 + uTime * 1.7), noise(vPosition.zx * 2.1 - uTime * 1.3)) - 0.5;
-    uv += ripple * 0.008 * uMotion * (vAlbedo.a > 0.3 ? uRain : 0.15);
+    uv += ripple * 0.008 * uMotion * (vAlbedo.a > 0.3 ? 1.0 : 0.15);
     vec4 mirror = texture(uReflection, uv);
     vec3 reflected = -log(1.0 - min(pow(mirror.rgb, vec3(2.2)), vec3(0.96))) / 1.5;
     float amount = wet * (0.35 + 0.65 * pow(1.0 - ndv, 2.0)) * uReflect;
@@ -377,20 +376,9 @@ out vec4 outColor;
 
 void main() {
   vec2 p = vCoordinate.xy;
-  float shape;
-
-  if (vCoordinate.z < 0.5) {
-    shape = pow(max(1.0 - length(p), 0.0), 1.6);
-  } else if (vCoordinate.z < 1.5) {
-    float r = length(p);
-    shape = smoothstep(0.16, 0.0, abs(r - 0.62)) + 0.9 * smoothstep(0.34, 0.0, r);
-  } else if (vCoordinate.z < 2.5) {
-    shape = pow(max(1.0 - abs(p.y), 0.0), 1.5);
-  } else {
-    float angle = atan(p.y, p.x);
-    float ray = 0.45 + 0.55 * pow(abs(cos(angle * 3.0)), 5.0);
-    shape = pow(max(1.0 - length(p) / ray, 0.0), 1.1) * 1.4;
-  }
+  float shape = vCoordinate.z < 0.5
+    ? pow(max(1.0 - length(p), 0.0), 1.6)
+    : pow(max(1.0 - abs(p.y), 0.0), 1.5);
 
   vec3 color = mix(vColor.rgb, vec3(1.0), clamp(shape - 0.65, 0.0, 1.0)) * shape * vColor.a;
   outColor = vec4(color, shape * vColor.a * 0.8);

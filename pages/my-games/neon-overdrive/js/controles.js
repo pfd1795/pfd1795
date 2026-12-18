@@ -6,7 +6,7 @@ const KEYS = {
   Space: 'handbrake', KeyR: 'reset', Enter: 'choose', NumpadEnter: 'choose',
 };
 
-const PAD = { a: 0, b: 1, y: 3, lt: 6, rt: 7, start: 9, up: 12, down: 13, left: 14, right: 15 };
+const PAD = { a: 0, b: 1, y: 3, lt: 6, rt: 7, start: 9, left: 14, right: 15 };
 
 function deadZone(value) {
   const size = Math.abs(value);

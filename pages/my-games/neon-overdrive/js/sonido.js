@@ -166,7 +166,7 @@ export function createSound() {
       kind = ENGINES[type] ? type : 'turbo';
       if (context) buildEngine();
     },
-    update({ ratio = 0, throttle = 0, drift = 0, on = true }) {
+    update({ ratio = 0, throttle = 0, drift = 0 }) {
       if (!context || context.state !== 'running' || !engine) return;
 
       const { spec } = engine;
@@ -177,13 +177,13 @@ export function createSound() {
         ramp(oscillator.frequency, frequency * (i ? spec.ratio : 1), 0.03);
       });
       ramp(engine.filter.frequency, spec.cutoff[0] + (spec.cutoff[1] - spec.cutoff[0]) * Math.min(1, rpm * 0.7 + throttle * 0.3));
-      ramp(engine.gain.gain, on ? spec.volume * (0.6 + 0.4 * throttle + 0.2 * rpm) : 0, 0.08);
+      ramp(engine.gain.gain, spec.volume * (0.6 + 0.4 * throttle + 0.2 * rpm), 0.08);
       ramp(engine.whistle.frequency, frequency * (spec.whistle || 1) * 1.5);
-      ramp(engine.whistleGain.gain, on && spec.whistle ? throttle * rpm * 0.012 : 0, 0.1);
+      ramp(engine.whistleGain.gain, spec.whistle ? throttle * rpm * 0.012 : 0, 0.1);
       ramp(engine.air.filter.frequency, (kind === 'hover' ? 380 : 500) + Math.abs(ratio) * 1800);
-      ramp(engine.air.gain.gain, on ? (kind === 'hover' ? 0.03 + Math.abs(ratio) * 0.07 : Math.abs(ratio) ** 2 * 0.06) : 0, 0.1);
+      ramp(engine.air.gain.gain, kind === 'hover' ? 0.03 + Math.abs(ratio) * 0.07 : Math.abs(ratio) ** 2 * 0.06, 0.1);
       ramp(skid.filter.frequency, kind === 'hover' ? 700 : 1500 + drift * 500);
-      ramp(skid.gain.gain, on ? drift * (kind === 'hover' ? 0.05 : 0.09) : 0, 0.06);
+      ramp(skid.gain.gain, drift * (kind === 'hover' ? 0.05 : 0.09), 0.06);
     },
     impact: (force) => play(() => {
       const volume = Math.min(0.35, 0.05 + force * 0.012);

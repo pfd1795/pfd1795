@@ -31,7 +31,7 @@ const IDENTITY = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
 const NO_GLOW = { position: [0, -1000, 0], range: 1, color: [0, 0, 0] };
 const NO_SHELTER = [[0, 0, 0], [0, 0, 0]];
 
-export const SPRITE = { dot: 0, ring: 1, beam: 2, star: 3 };
+export const SPRITE = { dot: 0, beam: 1 };
 
 function perspective(fieldOfView, aspect, near, far) {
   const f = 1 / Math.tan(fieldOfView / 2);
@@ -543,7 +543,6 @@ export function createRenderer(canvas) {
     gl.uniform1f(uniforms.uMirror, mirrored ? -1 : 1);
     gl.uniform1f(uniforms.uClip, mirrored ? height + 0.03 : -1e9);
     gl.uniform1f(uniforms.uReflect, !mirrored && reflections ? 1 : 0);
-    gl.uniform1f(uniforms.uRain, frame.rain ?? 1);
     gl.uniform2f(uniforms.uViewport, targets.scene.width, targets.scene.height);
     gl.uniform1i(uniforms.uReflection, REFLECTION_UNIT);
     gl.activeTexture(gl.TEXTURE0 + REFLECTION_UNIT);

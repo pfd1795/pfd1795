@@ -515,7 +515,6 @@ function draw(delta) {
     speed: clamp((speed - 26) / 30, 0, 1),
     focus: pose.position,
     reflectHeight: reflectHeight(pose),
-    rain: 1,
     shelter: shelter(),
     objects,
     car: carLights(pose, body),

@@ -60,7 +60,7 @@ La pausa ofrece Reanudar, Garaje (cambiar de auto) y Salir.
 | `index.html`, `juego.css` | Lienzo, panel del garaje, HUD de velocidad, mandos táctiles y menú de pausa `<dialog id="menu">` |
 | `js/juego.js` | Estados (`garage`, `driving`, `paused`), bucle, cámaras del garaje y de persecución, matrices del auto y las ruedas, estelas, chispas y carga |
 | `js/autos.js` | `CARS`: catálogo del garaje con textos, barras, color de estela, tipo de motor y parámetros de la física |
-| `js/motor.js` | `createRenderer(canvas)`: `render()`, `setWorld()`, `addModel()` y `quality`; devuelve `null` sin WebGL 2 y lanza un error si un sombreador no se puede preparar. `start()` (en `juego.js`) lo crea dentro de un `try` y muestra un aviso en cada caso. `createQuality()`: escalón de calidad según la velocidad |
+| `js/motor.js` | `createRenderer(canvas)`: `render()`, `setWorld()`, `addModel()` y `quality`; devuelve `null` sin WebGL 2 y lanza un error si un sombreador no se puede preparar. `start()` (en `juego.js`) lo crea dentro de un `try` y muestra un aviso en cada caso. `createQuality()`: escalón de calidad según la velocidad. El juego no usa `quality`: sirve para fijar o leer la calidad al hacer pruebas |
 | `js/sombreadores.js` | Código GLSL |
 | `js/fisica.js` | `createTrack(datos)` (suelos, muros, rejilla espacial y el rayo que usan la cámara y «Volver a la pista») y `createCar(spec, forma, pista, inicio)` |
 | `js/controles.js` | `createControls()`: teclado, botones táctiles y mando |
@@ -88,6 +88,8 @@ Ejes glTF (Y es la altura y -Z, el norte), en metros y con colores lineales.
 - `animaciones`: hasta 15.
 - `particulas`: con `sigue: true`, la lluvia acompaña a la cámara sin despegarse del mundo.
 - `ambiente`, `niebla` y `cielo`: los mismos campos que en Neon Breach.
+- `lluvia`: el juego no lo lee y aquí llueve siempre. Lo escribe el constructor de Neon Breach, donde enciende el
+  sonido de la lluvia.
 
 ## Formato de un auto (`modelos/<auto>.json`)
 
