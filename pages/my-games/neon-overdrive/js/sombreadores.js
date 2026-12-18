@@ -306,6 +306,8 @@ uniform vec3 uVelocity;
 uniform float uTime;
 uniform vec2 uShape;
 uniform float uFollow;
+uniform vec3 uShelterMin;
+uniform vec3 uShelterMax;
 out float vAcross;
 out float vAlong;
 out float vFade;
@@ -314,15 +316,24 @@ float hash(float n) {
   return fract(sin(n) * 43758.5453);
 }
 
+bool sheltered(vec3 point) {
+  return all(greaterThan(point, uShelterMin)) && all(lessThan(point, uShelterMax));
+}
+
 void main() {
   float id = float(gl_InstanceID);
   vec3 seed = vec3(hash(id * 12.71 + 1.0), hash(id * 7.13 + 2.0), hash(id * 3.97 + 3.0));
   vec3 base = uFollow > 0.5 ? uEye - uSize * 0.5 : uOrigin;
   vec3 travel = seed * uSize + uVelocity * uTime * (0.8 + 0.4 * seed.x);
   vec3 center = base + mod(travel - base, uSize);
+  vec3 direction = normalize(uVelocity);
+  vec3 reach = direction * uShape.x * 0.5;
+  if (sheltered(center - reach) || sheltered(center + reach)) {
+    gl_Position = vec4(0.0, 0.0, 2.0, 1.0);
+    return;
+  }
   vec3 edge = abs(center - base - uSize * 0.5) / uSize;
   vFade = uFollow > 0.5 ? 1.0 - smoothstep(0.3, 0.5, max(edge.x, max(edge.y, edge.z))) : 1.0;
-  vec3 direction = normalize(uVelocity);
   vec3 side = normalize(cross(direction, uEye - center));
   vAcross = float(gl_VertexID & 1) * 2.0 - 1.0;
   vAlong = float(gl_VertexID >> 1);

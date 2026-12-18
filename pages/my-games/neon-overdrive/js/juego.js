@@ -16,6 +16,8 @@ const TRAIL_LIFE = 1.3;
 const TRAIL_STEP = 0.45;
 const SPARK_LIFE = 0.5;
 const TIP_TIME = 7;
+const STORE = [15, 25];
+const STORE_TOP = 9.15;
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('juego');
@@ -480,11 +482,20 @@ function drawSprites(addSprite, view, pose, body) {
 
 function reflectHeight(pose) {
   const { centro, piso } = game.data.garaje;
-  const inside = Math.abs(pose.position[0] - centro[0]) < 15 && Math.abs(pose.position[2] - centro[2]) < 25;
+  const inside = Math.abs(pose.position[0] - centro[0]) < STORE[0] && Math.abs(pose.position[2] - centro[2]) < STORE[1];
 
   if (inside) return piso;
 
   return pose.ground > 5 ? pose.ground : game.data.reflejo ?? 0;
+}
+
+function shelter() {
+  const { centro, piso } = game.data.garaje;
+
+  return [
+    [centro[0] - STORE[0], piso, centro[2] - STORE[1]],
+    [centro[0] + STORE[0], STORE_TOP, centro[2] + STORE[1]],
+  ];
 }
 
 function draw(delta) {
@@ -505,6 +516,7 @@ function draw(delta) {
     focus: pose.position,
     reflectHeight: reflectHeight(pose),
     rain: 1,
+    shelter: shelter(),
     objects,
     car: carLights(pose, body),
     drawSprites: (addSprite, view) => drawSprites(addSprite, view, pose, body),

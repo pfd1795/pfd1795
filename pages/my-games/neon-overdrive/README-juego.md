@@ -124,6 +124,11 @@ delanteras) y se escala con su radio.
   - El suelo `@mojado` lee esa textura con ondas de lluvia y efecto Fresnel.
   - El plano está a 0 m en la calle, al nivel de la autopista cuando el auto va por ella y al nivel del suelo
     del garaje dentro de la tienda.
+- **Lluvia bajo techo:** la lluvia (`particulas` con `sigue`) acompaña a la cámara y no sabe del techo, así
+  que el sombreador de partículas no dibuja ninguna con una punta dentro de la tienda. La caja la arma
+  `shelter()` (en `juego.js`): `garaje.centro` ± `STORE` (15 m en x y 25 m en z, la misma zona que usa el
+  reflejo), desde `garaje.piso` hasta `STORE_TOP` (9,15 m, la cara de abajo del techo). Por el frente abierto
+  se ve llover en la calle. Si `ciudad.py` cambia la tienda, hay que cambiar esas constantes.
 - **Luz del auto:** el neón de bajos, los faros (un cono) y la sombra son uniforms que se suman a la luz
   horneada. Las carrocerías pulidas reflejan un entorno procedural (cielo y franjas de neón).
 - **Física arcade:**

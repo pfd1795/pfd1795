@@ -29,6 +29,7 @@ const FAR = 1800;
 const REFLECTION_UNIT = 5;
 const IDENTITY = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
 const NO_GLOW = { position: [0, -1000, 0], range: 1, color: [0, 0, 0] };
+const NO_SHELTER = [[0, 0, 0], [0, 0, 0]];
 
 export const SPRITE = { dot: 0, ring: 1, beam: 2, star: 3 };
 
@@ -591,7 +592,7 @@ export function createRenderer(canvas) {
     drawBackground(view, true, frame.time);
   }
 
-  function drawParticles(view, time) {
+  function drawParticles(view, time, shelter = NO_SHELTER) {
     if (!world.data.particulas.length) return;
 
     const uniforms = use('particle');
@@ -599,6 +600,8 @@ export function createRenderer(canvas) {
     gl.uniformMatrix4fv(uniforms.uViewProjection, false, view.viewProjection);
     gl.uniform3fv(uniforms.uEye, view.eye);
     gl.uniform1f(uniforms.uTime, time);
+    gl.uniform3fv(uniforms.uShelterMin, shelter[0]);
+    gl.uniform3fv(uniforms.uShelterMax, shelter[1]);
     gl.bindVertexArray(resources.empty);
     world.data.particulas.forEach(({ origen, tam, velocidad, color, cantidad, largo, grosor, sigue }) => {
       gl.uniform3fv(uniforms.uOrigin, origen);
@@ -710,7 +713,7 @@ export function createRenderer(canvas) {
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE);
     gl.depthMask(false);
-    drawParticles(view, frame.time);
+    drawParticles(view, frame.time, frame.shelter);
     drawSprites(view, frame.drawSprites);
     gl.depthMask(true);
     gl.disable(gl.BLEND);
