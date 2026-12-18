@@ -62,7 +62,7 @@ La pausa ofrece Reanudar, Garaje (cambiar de auto) y Salir.
 | `js/autos.js` | `CARS`: catálogo del garaje con textos, barras, color de estela, tipo de motor y parámetros de la física |
 | `js/motor.js` | `createRenderer(canvas)`: `render()`, `setWorld()`, `addModel()` y `quality`; devuelve `null` sin WebGL 2 y lanza un error si un sombreador no se puede preparar. `start()` (en `juego.js`) lo crea dentro de un `try` y muestra un aviso en cada caso. `createQuality()`: escalón de calidad según la velocidad |
 | `js/sombreadores.js` | Código GLSL |
-| `js/fisica.js` | `createTrack(datos)` (suelos, muros, rejilla espacial y rayo de la cámara) y `createCar(spec, forma, pista, inicio)` |
+| `js/fisica.js` | `createTrack(datos)` (suelos, muros, rejilla espacial y el rayo que usan la cámara y «Volver a la pista») y `createCar(spec, forma, pista, inicio)` |
 | `js/controles.js` | `createControls()`: teclado, botones táctiles y mando |
 | `js/sonido.js` | `createSound()`: motor según el auto, derrape, golpes, lluvia y avisos del garaje, sintetizados con Web Audio |
 | `modelos/ciudad.glb` y `.json` | Ciudad con luz horneada y sus datos |
@@ -138,7 +138,11 @@ delanteras) y se escala con su radio.
 - **Volver a la pista (R):**
   - El auto reaparece en el último punto seguro: sobre la calzada o la autopista, en marcha y sin choques
     recientes.
-  - Queda alineado con la calle (90°) o con la autopista (45°).
+  - Queda alineado con la calle (90°) o con la autopista (45°), en el sentido en que iba.
+  - Si así quedan menos de 15 m libres delante del morro (`CLEAR`), mira hacia la dirección con más espacio de esas
+    4 u 8, medida con `track.raycast()`; ante un empate, la más cercana al sentido en que iba. Guardar el punto
+    solo con el rumbo ya alineado no sirve: también se llega recto contra un muro.
+  - La dirección se elige al guardar el punto, así que el primero, `inicio` de `ciudad.json`, conserva su giro.
   - Al caer por debajo de `caida`, vuelve solo.
 - **Cámara:**
   - Persigue al auto y, en los derrapes, mira hacia donde va.

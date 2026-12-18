@@ -6,6 +6,7 @@ const SNAP_DOWN = 0.4;
 const SAFE_INTERVAL = 0.5;
 const ELEVATED = 5;
 const WALL_TURN = 0.5;
+const CLEAR = 15;
 
 const key = (ix, iz) => `${ix},${iz}`;
 
@@ -226,6 +227,29 @@ export function createCar(spec, shape, track, start) {
   let quiet = 0;
   let lastForward = 0;
 
+  function room(yaw) {
+    const [x, y, z] = car.position;
+
+    return track.raycast([x, y + 0.6, z], [-Math.sin(yaw), 0, -Math.cos(yaw)], 60) - shape.largo / 2;
+  }
+
+  function aim(yaw, step) {
+    let best = { yaw, room: room(yaw) };
+
+    if (best.room >= CLEAR) return yaw;
+
+    const count = Math.round((Math.PI * 2) / step);
+
+    for (let k = 1; k < count; k += 1) {
+      const option = yaw + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * step;
+      const free = room(option);
+
+      if (free > best.room) best = { yaw: option, room: free };
+    }
+
+    return best.yaw;
+  }
+
   function collide() {
     const fx = -Math.sin(car.yaw);
     const fz = -Math.cos(car.yaw);
@@ -383,7 +407,7 @@ export function createCar(spec, shape, track, start) {
         safeTimer = 0;
         const step = car.position[1] > ELEVATED ? Math.PI / 4 : Math.PI / 2;
 
-        safe = { position: [...car.position], yaw: Math.round(car.yaw / step) * step };
+        safe = { position: [...car.position], yaw: aim(Math.round(car.yaw / step) * step, step) };
       }
 
       if (car.position[1] < start.caida) this.reset();
