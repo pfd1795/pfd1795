@@ -42,7 +42,7 @@ export function createControls({ buttons, isActive, onPause }) {
 
     const key = KEYS[event.code];
 
-    if (!key || (event.target instanceof HTMLButtonElement && ['choose', 'handbrake'].includes(key))) return;
+    if (!key || (event.target instanceof Element && event.target.closest('button, a') && ['choose', 'handbrake'].includes(key))) return;
 
     event.preventDefault();
     showTouch(false);
