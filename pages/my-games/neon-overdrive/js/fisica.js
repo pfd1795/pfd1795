@@ -5,6 +5,7 @@ const STEP_UP = 0.6;
 const SNAP_DOWN = 0.4;
 const SAFE_INTERVAL = 0.5;
 const ELEVATED = 5;
+const WALL_TURN = 0.5;
 
 const key = (ix, iz) => `${ix},${iz}`;
 
@@ -239,10 +240,15 @@ export function createCar(spec, shape, track, start) {
 
         if (!hit) return;
 
-        car.position[0] += hit.x - cx;
-        car.position[2] += hit.z - cz;
-
+        const end = Math.sign(offset);
+        const dx = hit.x - cx;
+        const dz = hit.z - cz;
         const [nx, nz] = hit.normal;
+
+        car.position[0] += dx;
+        car.position[2] += dz;
+        car.yaw += end * (fz * dx - fx * dz) * (WALL_TURN / reach);
+
         const into = car.velocity[0] * nx + car.velocity[1] * nz;
 
         if (into >= 0) return;
@@ -251,7 +257,7 @@ export function createCar(spec, shape, track, start) {
         car.velocity[1] -= nz * into * 1.25;
         car.velocity = car.velocity.map((value) => value * (1 - Math.min(0.5, -into * 0.02)));
         car.impact = Math.max(car.impact, -into);
-        if (offset !== 0) car.yaw += Math.sign(offset) * (fx * nz - fz * nx) * Math.min(0.08, -into * 0.004);
+        car.yaw += end * (fz * nx - fx * nz) * Math.min(0.08, -into * 0.004);
         quiet = 0;
       });
     }

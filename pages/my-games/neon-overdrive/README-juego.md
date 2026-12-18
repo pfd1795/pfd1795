@@ -131,7 +131,10 @@ delanteras) y se escala con su radio.
   - El freno de mano y los deslizamientos fuertes bajan el agarre, y así nacen los derrapes.
   - La capacidad de giro disminuye con la velocidad.
   - Se simula en subpasos de 1/120 s.
-  - El auto choca como tres círculos contra los muros y rebota un poco.
+  - El auto choca como tres círculos (morro, centro y cola) contra los muros y rebota un poco.
+  - El muro que toca el morro o la cola también gira el auto, para separar ese extremo (`WALL_TURN` y el giro por
+    golpe de `collide()`). Sin ese giro, o con el signo contrario, el auto se atraviesa en los huecos estrechos,
+    queda trabado y puede pasar al otro lado de una pared.
 - **Volver a la pista (R):**
   - El auto reaparece en el último punto seguro: sobre la calzada o la autopista, en marcha y sin choques
     recientes.
