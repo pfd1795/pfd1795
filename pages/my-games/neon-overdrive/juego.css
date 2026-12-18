@@ -316,6 +316,27 @@ body {
   .garaje-texto {
     font-size: 0.82rem;
   }
+
+  .garaje-botones {
+    background: linear-gradient(transparent, var(--panel) 0.6rem);
+    bottom: -1rem;
+    margin: -0.6rem -1rem;
+    padding: 0.6rem 1rem;
+    position: sticky;
+  }
+
+  .garaje-salir {
+    display: grid;
+    margin-block: calc((1lh - 44px) / 2);
+    min-height: 44px;
+    padding-inline: 1rem;
+    place-content: center;
+
+    &:hover,
+    &:focus-visible {
+      outline-offset: -11px;
+    }
+  }
 }
 
 @media (max-height: 520px) and (min-aspect-ratio: 4/5) {
@@ -528,6 +549,43 @@ body {
   height: 64px;
   right: calc(var(--borde-x) + 10px);
   width: 64px;
+}
+
+@media (max-width: 359px) {
+  .hud-numero {
+    font-size: 1.7rem;
+  }
+
+  .hud-unidad {
+    font-size: 0.8rem;
+  }
+
+  .boton {
+    height: 60px;
+    width: 60px;
+  }
+
+  .boton--derecha {
+    left: calc(var(--borde-x) + 68px);
+  }
+
+  .boton--acelerar {
+    height: 72px;
+    width: 72px;
+  }
+
+  .boton--frenar {
+    height: 56px;
+    right: calc(var(--borde-x) + 80px);
+    width: 56px;
+  }
+
+  .boton--derrape {
+    bottom: calc(var(--borde-abajo) + 84px);
+    height: 56px;
+    right: calc(var(--borde-x) + 8px);
+    width: 56px;
+  }
 }
 
 .menu {
