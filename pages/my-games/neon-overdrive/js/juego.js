@@ -96,6 +96,7 @@ const controls = createControls({
   },
   isActive: () => game.mode === 'driving' || game.mode === 'garage',
   onPause: pause,
+  onPad: startSound,
 });
 
 const currentCar = () => CARS[game.selected];
@@ -207,6 +208,11 @@ function drive() {
   controls.release();
   sound.choose();
   document.activeElement?.blur();
+}
+
+function startSound() {
+  if (navigator.userActivation?.hasBeenActive === false) return;
+  if (game.mode === 'garage' || game.mode === 'driving') sound.start();
 }
 
 function pause() {
@@ -700,10 +706,7 @@ canvas.addEventListener('pointermove', (event) => {
 canvas.addEventListener('contextmenu', (event) => event.preventDefault());
 
 ['pointerdown', 'pointerup', 'keydown'].forEach((type) => {
-  document.addEventListener(type, () => {
-    if (navigator.userActivation?.hasBeenActive === false) return;
-    if (game.mode === 'garage' || game.mode === 'driving') sound.start();
-  }, true);
+  document.addEventListener(type, startSound, true);
 });
 
 window.addEventListener('resize', () => {

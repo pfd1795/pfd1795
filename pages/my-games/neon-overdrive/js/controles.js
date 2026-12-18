@@ -14,7 +14,7 @@ function deadZone(value) {
   return size < DEAD_ZONE ? 0 : Math.sign(value) * ((size - DEAD_ZONE) / (1 - DEAD_ZONE));
 }
 
-export function createControls({ buttons, isActive, onPause }) {
+export function createControls({ buttons, isActive, onPause, onPad }) {
   const held = new Set();
   const pressed = new Set();
   const padBefore = [];
@@ -94,7 +94,10 @@ export function createControls({ buttons, isActive, onPause }) {
     padBefore.length = 0;
     padBefore.push(...now);
 
-    if (fresh.size) showTouch(false);
+    if (fresh.size) {
+      showTouch(false);
+      onPad();
+    }
 
     return fresh;
   }

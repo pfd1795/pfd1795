@@ -188,11 +188,15 @@ delanteras) y se escala con su radio.
 - **Carga:** `fetchBytes()` muestra el progreso con `content-length`. Si el servidor comprime, esa cabecera da el
   tamaño comprimido: el progreso se limita a 1 y la descarga se lee igualmente hasta el final.
 - **Audio:**
-  - El `AudioContext` se crea o se reanuda solo tras un gesto del usuario: el oyente de `pointerdown`,
-    `pointerup` y `keydown` en fase de captura (garaje y conducción) y el cierre de la pausa (`resume()` o la
-    vuelta al garaje).
-  - Ese oyente no arranca el sonido mientras `navigator.userActivation.hasBeenActive` sea `false`. Con el dedo,
+  - El `AudioContext` se crea o se reanuda solo tras un gesto del usuario: `startSound()`, en el garaje y al
+    conducir, y el cierre de la pausa (`resume()` o la vuelta al garaje). A `startSound()` la llaman el oyente de
+    `pointerdown`, `pointerup` y `keydown`, en fase de captura, y `onPad`, que avisa de cada botón del mando recién
+    pulsado.
+  - `startSound()` no hace nada mientras `navigator.userActivation.hasBeenActive` sea `false`. Con el dedo,
     `pointerdown` no cuenta como activación y la activación llega con `pointerup`; Escape tampoco cuenta.
+  - Con el mando, Chrome activa la página dentro de `navigator.getGamepads()` si un botón pasa de 0,9. La palanca no
+    cuenta, y un gatillo pulsado a medias tampoco. Basta con avisar al pulsar, porque para salir del garaje hace falta
+    A o Start, que valen 1.
   - No llamar a `sound.start()` desde `enterGarage()` ni durante la carga: Chrome avisa «The AudioContext was not
     allowed to start».
   - Al volver de otra pestaña, `sound.wake()` reanuda el contexto si ya existe.
