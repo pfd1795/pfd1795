@@ -108,9 +108,9 @@ function measureGarage() {
   const width = window.innerWidth;
   const height = window.innerHeight;
 
-  game.garage.offset = rect.top > height * 0.3
-    ? [0, (height / 2 - rect.top / 2) / (height / 2)]
-    : [(rect.left / 2 - width / 2) / (width / 2), 0];
+  game.garage.offset = rect.left > width / 4
+    ? [(rect.left / 2 - width / 2) / (width / 2), 0]
+    : [0, (height / 2 - rect.top / 2) / (height / 2)];
 }
 
 function showCar(index, announce = true) {

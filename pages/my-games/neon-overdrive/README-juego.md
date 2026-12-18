@@ -156,7 +156,10 @@ delanteras) y se escala con su radio.
   - Un rayo contra los muros evita que atraviese edificios.
   - El campo de visión se abre con la velocidad.
   - En vertical se aleja más, porque el campo horizontal es estrecho.
-  - En el garaje se aleja lo necesario para que el auto quepa en el hueco que deja el panel.
+  - En el garaje se aleja lo necesario para que el auto quepa en el hueco que deja el panel. `measureGarage()` sabe
+    de qué lado está el panel por su borde izquierdo: si empieza pasado el primer cuarto del ancho, está a la derecha;
+    si no, abajo. No decidirlo por su altura: centrado en una ventana alta (desde unos 1 330 px) empieza tan abajo como
+    el panel inferior, y el auto quedaría arriba sobre un suelo vacío.
 - **Calidad adaptativa:** `createQuality()` (en `motor.js`) parte de `createResolution()` de Neon Breach. Mide la
   velocidad media en tramos de 1,5 s y elige uno de los siete escalones de `QUALITY`, de más a menos costoso:
   antialiasing 4×; 2×, que es lo que más alivia a las GPU integradas; resolución interna al 85, 70, 55 y 50 %, y
