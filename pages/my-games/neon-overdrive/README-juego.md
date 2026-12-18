@@ -159,8 +159,11 @@ delanteras) y se escala con su radio.
     pantalla puede ocultar la mejora de un solo escalón. No quedarse en el último: con el ahorro de energía de
     Chrome (tope de 30 FPS), la mejora del antialiasing hace parecer útil toda la bajada y la imagen quedaría
     borrosa.
-  - Si ese es el de partida, la lentitud no depende de la imagen: vuelve a él y no baja otra vez mientras el tiempo
-    por fotograma no crezca un 20 %.
+  - Desde ahí no baja otra vez mientras el tiempo por fotograma no crezca un 20 % (lo tolerado). Si se quedó en el de
+    partida, la lentitud no depende de la imagen.
+  - Lo tolerado deja de valer en cuanto un tramo va al menos un 10 % más rápido que el escalón más rápido de la
+    bajada: lo que frenaba ya no está, como el tope de 30 FPS al quitarlo, y por debajo de 45 FPS vuelve a bajar. Sin
+    eso, si el 4× iba más lento que el tope, una UHD 620 se queda en 2× a 36 FPS y no baja al escalón que va a 47.
   - Tras 4 tramos seguidos sin empeorar sube un escalón, aunque siga por debajo de 45 FPS. Si después va por debajo
     de 45 FPS y peor que lo tolerado, o más de un 10 % más lento que antes de subir, vuelve y la espera se duplica.
     Aguantar una espera entera arriba del todo, a 45 FPS o más, la reduce a la mitad.

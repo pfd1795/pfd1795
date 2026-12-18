@@ -113,6 +113,7 @@ export function createQuality() {
   let patience = CALM_SAMPLES;
   let doubt = CALM_SAMPLES;
   let tolerated = 0;
+  let fastest = 0;
   let raised = 0;
   let probe = 0;
   let descent = null;
@@ -124,6 +125,7 @@ export function createQuality() {
 
     level = descent.start + chosen;
     tolerated = (chosen ? averages[chosen] : Math.max(...averages)) * WORSE_FRAME;
+    fastest = best;
     descent = null;
   }
 
@@ -144,6 +146,8 @@ export function createQuality() {
 
   function measure(average) {
     const slow = average > SLOW_FRAME;
+
+    if (tolerated && average < fastest * USEFUL_GAIN) tolerated = 0;
 
     if (probe) {
       const helped = !slow || average < probe * USEFUL_GAIN;
