@@ -615,9 +615,17 @@ function fail(message) {
   notice.classList.add('visible');
 }
 
-const renderer = createRenderer(canvas);
+let renderer = null;
 
 async function start() {
+  try {
+    renderer = createRenderer(canvas);
+  } catch (error) {
+    console.error(error);
+    fail('No se pudieron preparar los gráficos. Actualiza el navegador o el controlador de la tarjeta gráfica y recarga la página.');
+    return;
+  }
+
   if (!renderer) {
     fail('Este juego necesita WebGL 2 y tu navegador no lo ofrece.');
     return;

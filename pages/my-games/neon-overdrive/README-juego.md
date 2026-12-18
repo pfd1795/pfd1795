@@ -60,7 +60,7 @@ La pausa ofrece Reanudar, Garaje (cambiar de auto) y Salir.
 | `index.html`, `juego.css` | Lienzo, panel del garaje, HUD de velocidad, mandos táctiles y menú de pausa `<dialog id="menu">` |
 | `js/juego.js` | Estados (`garage`, `driving`, `paused`), bucle, cámaras del garaje y de persecución, matrices del auto y las ruedas, estelas, chispas y carga |
 | `js/autos.js` | `CARS`: catálogo del garaje con textos, barras, color de estela, tipo de motor y parámetros de la física |
-| `js/motor.js` | `createRenderer(canvas)`: `render()`, `setWorld()`, `addModel()` y `quality`; `null` sin WebGL 2 |
+| `js/motor.js` | `createRenderer(canvas)`: `render()`, `setWorld()`, `addModel()` y `quality`; devuelve `null` sin WebGL 2 y lanza un error si un sombreador no se puede preparar. `start()` (en `juego.js`) lo crea dentro de un `try` y muestra un aviso en cada caso |
 | `js/sombreadores.js` | Código GLSL |
 | `js/fisica.js` | `createTrack(datos)` (suelos, muros, rejilla espacial y rayo de la cámara) y `createCar(spec, forma, pista, inicio)` |
 | `js/controles.js` | `createControls()`: teclado, botones táctiles y mando |
