@@ -588,7 +588,7 @@ export function createRenderer(canvas) {
     gl.clear(gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.DEPTH_TEST);
     drawMeshes(sceneUniforms(view, frame, lightCount, 'reflection'), frame);
-    drawBackground(view, true, frame.time);
+    drawBackground(view, true, frame.time * frame.motion);
   }
 
   function drawParticles(view, time, shelter = NO_SHELTER) {
@@ -707,12 +707,12 @@ export function createRenderer(canvas) {
     gl.clear(gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.DEPTH_TEST);
     drawMeshes(sceneUniforms(view, frame, lightCount, 'main'), frame);
-    drawBackground(view, false, frame.time);
+    drawBackground(view, false, frame.time * frame.motion);
 
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE);
     gl.depthMask(false);
-    drawParticles(view, frame.time, frame.shelter);
+    drawParticles(view, frame.time * frame.motion, frame.shelter);
     drawSprites(view, frame.drawSprites);
     gl.depthMask(true);
     gl.disable(gl.BLEND);

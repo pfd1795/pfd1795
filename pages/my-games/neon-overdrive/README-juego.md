@@ -203,8 +203,9 @@ delanteras) y se escala con su radio.
   - La pulsación que abre la pausa no llega al oyente que la cierra.
   - Enter y Espacio sobre un botón o un enlace del garaje no se cuentan como «elegir»: el botón ya se
     pulsa solo, Enter sobre «Salir», que es un enlace, lo abre, y Espacio sobre «Salir» no hace nada.
-- **Movimiento reducido:** con `prefers-reduced-motion` se detienen las animaciones, la plataforma, las ondas y
-  el temblor, y no hay desenfoque de velocidad.
+- **Movimiento reducido:** con `prefers-reduced-motion` se detienen las animaciones, la plataforma, las ondas, las
+  nubes y el temblor, y no hay desenfoque de velocidad. La lluvia se ve quieta, como en Neon Breach: con el auto
+  parado, la imagen no cambia.
 - **Regenerar los modelos:**
   - Las fuentes están fuera del repositorio, en
     `../../../../../modificaciones/diseños-blender/neon-overdrive/`: `base.py` (amplía el constructor de
