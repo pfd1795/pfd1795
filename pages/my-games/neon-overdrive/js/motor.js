@@ -10,7 +10,20 @@ const SPRITE_FLOATS = 10;
 const MAX_SPRITES = 768;
 const MAX_PIXEL_RATIO = 1.5;
 const MIN_SCALE = 0.5;
+const QUALITY = [
+  { samples: 4, scale: 1, reflections: true },
+  { samples: 2, scale: 1, reflections: true },
+  { samples: 2, scale: 0.85, reflections: true },
+  { samples: 2, scale: 0.7, reflections: true },
+  { samples: 2, scale: 0.55, reflections: true },
+  { samples: 2, scale: 0.5, reflections: true },
+  { samples: 2, scale: 0.5, reflections: false },
+];
 const SLOW_FRAME = 1 / 45;
+const SAMPLE_TIME = 1.5;
+const CALM_SAMPLES = 4;
+const USEFUL_GAIN = 0.9;
+const WORSE_FRAME = 1.2;
 const NEAR = 0.2;
 const FAR = 1800;
 const REFLECTION_UNIT = 5;
@@ -91,6 +104,122 @@ function mirror(height) {
   return [1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1, 0, 0, 2 * height, 0, 1];
 }
 
+export function createQuality() {
+  const last = QUALITY.length - 1;
+  let level = 0;
+  let elapsed = 0;
+  let frames = 0;
+  let calm = 0;
+  let patience = CALM_SAMPLES;
+  let doubt = CALM_SAMPLES;
+  let tolerated = 0;
+  let raised = 0;
+  let probe = 0;
+  let descent = null;
+
+  function settle() {
+    const averages = descent.averages.slice(descent.start);
+    const best = Math.min(...averages);
+    const chosen = averages.findIndex((average) => average * USEFUL_GAIN <= best);
+
+    level = descent.start + chosen;
+    tolerated = (chosen ? averages[chosen] : Math.max(...averages)) * WORSE_FRAME;
+    descent = null;
+  }
+
+  function lower(average) {
+    calm = 0;
+    raised = 0;
+
+    if (!descent) {
+      tolerated = 0;
+      descent = { start: level, averages: [] };
+    }
+
+    descent.averages[level] = average;
+
+    if (level < last) level += 1;
+    else settle();
+  }
+
+  function measure(average) {
+    const slow = average > SLOW_FRAME;
+
+    if (probe) {
+      const helped = !slow || average < probe * USEFUL_GAIN;
+
+      probe = 0;
+
+      if (!helped) {
+        level -= 1;
+        doubt *= 2;
+        return;
+      }
+
+      tolerated = 0;
+      doubt = CALM_SAMPLES;
+    }
+
+    if (slow && raised && (average >= tolerated || average > raised / USEFUL_GAIN)) {
+      raised = 0;
+      calm = 0;
+      level += 1;
+      patience *= 2;
+      return;
+    }
+
+    if (slow && average >= tolerated) {
+      lower(average);
+      return;
+    }
+
+    descent = null;
+    calm += 1;
+
+    if (level === 0 && slow) {
+      if (calm < doubt) return;
+
+      calm = 0;
+      raised = 0;
+      probe = average;
+      level = 1;
+      return;
+    }
+
+    if (calm < patience) return;
+
+    calm = 0;
+
+    if (!slow) tolerated = 0;
+
+    if (level > 0) {
+      raised = average;
+      level -= 1;
+    } else {
+      raised = 0;
+      patience = Math.max(CALM_SAMPLES, patience / 2);
+    }
+  }
+
+  return {
+    get step() { return QUALITY[level]; },
+    adapt(delta) {
+      if (!delta) return;
+
+      elapsed += delta;
+      frames += 1;
+
+      if (elapsed < SAMPLE_TIME) return;
+
+      const average = elapsed / frames;
+
+      elapsed = 0;
+      frames = 0;
+      measure(average);
+    },
+  };
+}
+
 export function createRenderer(canvas) {
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' });
 
@@ -104,8 +233,8 @@ export function createRenderer(canvas) {
   let resources = null;
   let targets = null;
   let world = null;
+  const quality = createQuality();
   let scale = 1;
-  let slowTime = 0;
   let reflections = true;
   let adaptive = true;
   let samples = 4;
@@ -286,19 +415,19 @@ export function createRenderer(canvas) {
   }
 
   function adapt(delta) {
-    slowTime = delta > SLOW_FRAME ? slowTime + delta : Math.max(0, slowTime - delta * 2);
+    if (!adaptive) return;
 
-    if (!adaptive || slowTime < 1.5) return;
+    quality.adapt(delta);
 
-    slowTime = 0;
-    if (samples > 2) {
-      samples = 2;
+    const { step } = quality;
+
+    if (step.samples !== samples) {
+      samples = step.samples;
       deleteTargets();
-    } else if (scale > MIN_SCALE) {
-      scale = Math.max(MIN_SCALE, scale - 0.15);
-    } else {
-      reflections = false;
     }
+
+    scale = step.scale;
+    reflections = step.reflections;
   }
 
   function use(name) {

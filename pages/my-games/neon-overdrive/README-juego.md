@@ -60,7 +60,7 @@ La pausa ofrece Reanudar, Garaje (cambiar de auto) y Salir.
 | `index.html`, `juego.css` | Lienzo, panel del garaje, HUD de velocidad, mandos táctiles y menú de pausa `<dialog id="menu">` |
 | `js/juego.js` | Estados (`garage`, `driving`, `paused`), bucle, cámaras del garaje y de persecución, matrices del auto y las ruedas, estelas, chispas y carga |
 | `js/autos.js` | `CARS`: catálogo del garaje con textos, barras, color de estela, tipo de motor y parámetros de la física |
-| `js/motor.js` | `createRenderer(canvas)`: `render()`, `setWorld()`, `addModel()` y `quality`; devuelve `null` sin WebGL 2 y lanza un error si un sombreador no se puede preparar. `start()` (en `juego.js`) lo crea dentro de un `try` y muestra un aviso en cada caso |
+| `js/motor.js` | `createRenderer(canvas)`: `render()`, `setWorld()`, `addModel()` y `quality`; devuelve `null` sin WebGL 2 y lanza un error si un sombreador no se puede preparar. `start()` (en `juego.js`) lo crea dentro de un `try` y muestra un aviso en cada caso. `createQuality()`: escalón de calidad según la velocidad |
 | `js/sombreadores.js` | Código GLSL |
 | `js/fisica.js` | `createTrack(datos)` (suelos, muros, rejilla espacial y rayo de la cámara) y `createCar(spec, forma, pista, inicio)` |
 | `js/controles.js` | `createControls()`: teclado, botones táctiles y mando |
@@ -146,14 +146,28 @@ delanteras) y se escala con su radio.
   - El campo de visión se abre con la velocidad.
   - En vertical se aleja más, porque el campo horizontal es estrecho.
   - En el garaje se aleja lo necesario para que el auto quepa en el hueco que deja el panel.
-- **Calidad adaptativa:** si el juego baja de 45 FPS de forma sostenida, `adapt()` (en `motor.js`) recorta la
-  calidad por escalones:
-  1. Pasa el antialiasing de 4× a 2×, que es lo que más pesa en las GPU integradas.
-  2. Baja la resolución interna.
-  3. Quita los reflejos.
+- **Calidad adaptativa:** `createQuality()` (en `motor.js`) parte de `createResolution()` de Neon Breach. Mide la
+  velocidad media en tramos de 1,5 s y elige uno de los siete escalones de `QUALITY`, de más a menos costoso:
+  antialiasing 4×; 2×, que es lo que más alivia a las GPU integradas; resolución interna al 85, 70, 55 y 50 %, y
+  sin reflejos.
+  - Por debajo de 45 FPS baja un escalón por tramo. Al llegar al último, se queda en el primero que ya iba al menos
+    al 90 % de la velocidad del mejor. Se compara al final y no en cada paso, porque la sincronización con la
+    pantalla puede ocultar la mejora de un solo escalón. No quedarse en el último: con el ahorro de energía de
+    Chrome (tope de 30 FPS), la mejora del antialiasing hace parecer útil toda la bajada y la imagen quedaría
+    borrosa.
+  - Si ese es el de partida, la lentitud no depende de la imagen: vuelve a él y no baja otra vez mientras el tiempo
+    por fotograma no crezca un 20 %.
+  - Tras 4 tramos seguidos sin empeorar sube un escalón, aunque siga por debajo de 45 FPS. Si después va por debajo
+    de 45 FPS y peor que lo tolerado, o más de un 10 % más lento que antes de subir, vuelve y la espera se duplica.
+    Aguantar una espera entera arriba del todo, a 45 FPS o más, la reduce a la mitad.
+  - Arriba del todo y por debajo de 45 FPS, cada cierto tiempo prueba el 2× durante un tramo. Si el tiempo por
+    fotograma no baja al menos un 10 %, vuelve y la espera hasta la próxima prueba se duplica; si baja, la espera
+    vuelve a 4 tramos. Sin esa prueba, al quitar el tope de 30 FPS una UHD 620 quedaría en 4× a 29 FPS. La prueba
+    tiene su propia espera: si duplicara la de subir, tras una lentitud pasajera la imagen tardaría minutos en
+    volver.
 
-  Con una Intel UHD 620 a 1280 × 720, el juego va a unos 42 FPS con la calidad máxima y a 54 con 2× de
-  antialiasing.
+  Con una Intel UHD 620 a 1280 × 720, en el garaje, el juego va a 29 FPS con la calidad máxima, a 36 con 2× y a 47
+  con 2× y el 85 % de resolución: ahí lo normal es ese tercer escalón.
 - **Carga:** `fetchBytes()` muestra el progreso con `content-length`. Si el servidor comprime, esa cabecera da el
   tamaño comprimido: el progreso se limita a 1 y la descarga se lee igualmente hasta el final.
 - **Audio:**
