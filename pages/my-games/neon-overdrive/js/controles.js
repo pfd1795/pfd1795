@@ -15,10 +15,12 @@ function deadZone(value) {
 }
 
 export function createControls({ buttons, isActive, onPause, onPad }) {
-  const held = new Set();
+  const held = new Map();
   const pressed = new Set();
   const padBefore = [];
   let stickBefore = 0;
+
+  const holds = (action) => [...held.values()].includes(action);
 
   function showTouch(visible) {
     document.body.classList.toggle('tactil', visible);
@@ -48,10 +50,10 @@ export function createControls({ buttons, isActive, onPause, onPad }) {
     showTouch(false);
     if (!event.repeat) pressed.add(key);
     if (key === 'handbrake' && !event.repeat) pressed.add('choose');
-    held.add(key);
+    held.set(event.code, key);
   });
 
-  document.addEventListener('keyup', (event) => held.delete(KEYS[event.code]));
+  document.addEventListener('keyup', (event) => held.delete(event.code));
 
   document.addEventListener('pointerdown', (event) => {
     if (event.pointerType === 'touch') showTouch(true);
@@ -65,12 +67,12 @@ export function createControls({ buttons, isActive, onPause, onPad }) {
       button.setPointerCapture(event.pointerId);
       button.classList.add('pulsado');
       pressed.add(key);
-      held.add(key);
+      held.set(button, key);
     });
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((type) => {
       button.addEventListener(type, () => {
         button.classList.remove('pulsado');
-        held.delete(key);
+        held.delete(button);
       });
     });
     button.addEventListener('contextmenu', (event) => event.preventDefault());
@@ -108,13 +110,13 @@ export function createControls({ buttons, isActive, onPause, onPad }) {
       const gamepad = pad();
       const fresh = padPresses(gamepad);
       const button = (i) => gamepad?.buttons[i]?.value ?? 0;
-      const axis = (positive, negative) => Number(held.has(positive)) - Number(held.has(negative));
+      const axis = (positive, negative) => Number(holds(positive)) - Number(holds(negative));
       const steer = axis('right', 'left') + deadZone(gamepad?.axes[0] ?? 0) + button(PAD.right) - button(PAD.left);
       const input = {
         steer: Math.max(-1, Math.min(1, steer)),
-        throttle: Math.min(1, Number(held.has('throttle')) + button(PAD.rt)),
-        brake: Math.min(1, Number(held.has('brake')) + button(PAD.lt)),
-        handbrake: held.has('handbrake') || button(PAD.a) > 0.5,
+        throttle: Math.min(1, Number(holds('throttle')) + button(PAD.rt)),
+        brake: Math.min(1, Number(holds('brake')) + button(PAD.lt)),
+        handbrake: holds('handbrake') || button(PAD.a) > 0.5,
         reset: pressed.has('reset') || fresh.has(PAD.y),
       };
 

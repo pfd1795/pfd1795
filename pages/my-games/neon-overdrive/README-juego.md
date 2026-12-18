@@ -211,6 +211,8 @@ delanteras) y se escala con su radio.
   objetivos, carreras ni puntuación. Si se añaden, revisar el género y la descripción de `juegos.json` y la
   `<meta name="description">`.
 - **Teclado y pausa:**
+  - `held` (en `controles.js`) guarda qué tecla o botón mantiene cada acción. No guardar solo la acción: con W y ↑
+    pulsadas, soltar una cortaría el acelerador.
   - La pausa es un `<dialog>`: Escape la cierra por sí mismo y un oyente aparte hace que P también la cierre.
   - La pulsación que abre la pausa no llega al oyente que la cierra.
   - En pausa solo se dibuja si `game.redraw` es `true`: lo ponen el cambio de tamaño de la ventana y la recuperación del
