@@ -1,8 +1,10 @@
 # Neon Overdrive
 
 Juego de conducción arcade en tercera persona, retro neón ciberpunk, con WebGL 2 sin librerías y modelos
-creados en Blender. Comparte el motor y la estética de Neon Breach. Es conducción libre por la ciudad, sin
-objetivos, carreras, tráfico, misiones ni puntuación.
+creados en Blender. Es conducción libre por la ciudad, sin objetivos, carreras, tráfico, misiones ni puntuación.
+
+Sigue la estética de Neon Breach y su motor parte del de ese juego, pero cada uno tiene su propio `js/motor.js`:
+solo comparten `scripts/utils/glb.js`. Un fallo del motor se revisa en los dos juegos.
 
 ## Contenido
 
@@ -160,6 +162,9 @@ delanteras) y se escala con su radio.
     de qué lado está el panel por su borde izquierdo: si empieza pasado el primer cuarto del ancho, está a la derecha;
     si no, abajo. No decidirlo por su altura: centrado en una ventana alta (desde unos 1 330 px) empieza tan abajo como
     el panel inferior, y el auto quedaría arriba sobre un suelo vacío.
+- **Garaje en móvil vertical:** la fila de botones queda fija al pie del panel (`position: sticky`), porque en
+  pantallas bajas el texto no cabe en el 54 % del alto y el botón principal quedaría fuera. La zona de toque de
+  «Salir» mide 44 px de alto; el margen negativo evita que el panel crezca.
 - **Calidad adaptativa:** `createQuality()` (en `motor.js`) parte de `createResolution()` de Neon Breach. Mide la
   velocidad media en tramos de 1,5 s y elige uno de los siete escalones de `QUALITY`, de más a menos costoso:
   antialiasing 4×; 2×, que es lo que más alivia a las GPU integradas; resolución interna al 85, 70, 55 y 50 %, y
