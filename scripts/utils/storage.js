@@ -9,7 +9,19 @@ const STORAGE_KEY_PSYCHEDELIC_SPEED = 'psychedelic-speed';
 const STORAGE_KEY_FONT_SCALE = 'font-scale';
 const STORAGE_KEY_LANGUAGE = 'language';
 
+const unsavedItems = new Map();
+
+window.addEventListener('storage', ({ key }) => {
+  if (key === null) {
+    unsavedItems.clear();
+  } else {
+    unsavedItems.delete(key);
+  }
+});
+
 function getStorageItem(key, defaultValue = null) {
+  if (unsavedItems.has(key)) return unsavedItems.get(key);
+
   try {
     const item = localStorage.getItem(key);
     return item ?? defaultValue;
@@ -22,9 +34,11 @@ function getStorageItem(key, defaultValue = null) {
 function setStorageItem(key, value) {
   try {
     localStorage.setItem(key, value);
+    unsavedItems.delete(key);
     return true;
   } catch (error) {
     console.warn('Error saving to localStorage:', error);
+    unsavedItems.set(key, String(value));
     return false;
   }
 }

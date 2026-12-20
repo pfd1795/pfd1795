@@ -24,7 +24,7 @@
 
 ## Preferencias y almacenamiento
 
-- Tema, idioma, fondo, dirección, velocidad y escala se guardan en `localStorage`. Si el navegador lo bloquea, se usan los valores por defecto y no se persiste nada.
+- Tema, idioma, fondo, dirección, velocidad y escala se guardan en `localStorage`. Si el navegador lo bloquea o está lleno, `utils/storage.js` recuerda los cambios en memoria y Configuración los muestra bien, pero se pierden al recargar o cambiar de página: ahí vuelve lo último guardado o, si no hay nada, los valores por defecto.
 - La escucha de `storage` de `scripts/theme-init.js` no cubre `event.key === null` (`localStorage.clear()` en otra pestaña); sí lo cubren los controladores de `controllers/sidebar/`.
 - DJ: si dos pestañas tienen cambios, el autoguardado conserva la última que guarda (evidencia: clave `nexus-gs-autosave` en `pages/my-programs/dj/dj.js`).
 
