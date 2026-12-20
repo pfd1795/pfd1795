@@ -33,17 +33,27 @@ export default function sectionNav() {
   };
 
   if ("IntersectionObserver" in window) {
+    const reachedSections = new Set();
+    let activeSection = null;
+
     const observer = new IntersectionObserver(
       (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        entries.forEach(({ target, isIntersecting }) => {
+          if (isIntersecting) {
+            reachedSections.add(target);
+          } else {
+            reachedSections.delete(target);
+          }
+        });
 
-        if (visible) {
-          setActive(visible.target.id);
+        const current = sections.filter((section) => reachedSections.has(section)).pop();
+
+        if (current && current !== activeSection) {
+          activeSection = current;
+          setActive(current.id);
         }
       },
-      { rootMargin: "-45% 0px -50% 0px", threshold: 0 }
+      { rootMargin: "100000px 0px -50% 0px", threshold: 0 }
     );
 
     sections.forEach((section) => observer.observe(section));
