@@ -293,6 +293,19 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+async function buscarPagina(request) {
+  const directa = await caches.match(request, { ignoreSearch: true });
+  if (directa) return directa;
+
+  const carpeta = new URL(request.url);
+  const conBarra = carpeta.pathname.endsWith('/');
+  if (!conBarra) carpeta.pathname += '/';
+
+  const indice = await caches.match(new URL('./index.html', carpeta).href, { ignoreSearch: true });
+  if (!indice) return null;
+  return conBarra ? indice : Response.redirect(carpeta.href, 302);
+}
+
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
@@ -304,24 +317,21 @@ self.addEventListener('fetch', (event) => {
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request, { cache: 'no-cache' })
-        .then((response) => {
-          if (response && response.status === 200) {
+        .then(async (response) => {
+          if (response.status === 200) {
             const copy = response.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+          }
+          if (response.status === 429 || response.status >= 500) {
+            return (await buscarPagina(request)) ?? response;
           }
           return response;
         })
         .catch(async () => {
-          const directa = await caches.match(request, { ignoreSearch: true });
-          if (directa) return directa;
+          const guardada = await buscarPagina(request);
+          if (guardada) return guardada;
 
           const base = new URL(request.url);
-          if (!base.pathname.endsWith('/')) {
-            const carpeta = new URL(base.href);
-            carpeta.pathname += '/';
-            const indice = new URL('./index.html', carpeta).href;
-            if (await caches.match(indice, { ignoreSearch: true })) return Response.redirect(carpeta.href, 302);
-          }
           const encontrada = await caches.match(new URL('./index.html', base.href).href, { ignoreSearch: true });
           if (encontrada) return encontrada;
           const portada = new URL('./index.html', self.registration.scope).href;
