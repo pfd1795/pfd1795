@@ -254,14 +254,31 @@ const PRECACHE_URLS = [
   "./stylesheets/portada.css",
 ];
 
+async function precargar(cache, url) {
+  const request = new Request(url, { cache: 'no-cache' });
+  const response = await fetch(request);
+
+  if (response.ok) {
+    await cache.put(request, response);
+    return;
+  }
+
+  if (response.status !== 404 && response.status !== 410) {
+    throw new Error(`${url}: ${response.status}`);
+  }
+
+  console.warn(`[SW] No existe ${url}`);
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) =>
-      Promise.allSettled(PRECACHE_URLS.map((url) => cache.add(new Request(url, { cache: 'no-cache' }))))
+      Promise.allSettled(PRECACHE_URLS.map((url) => precargar(cache, url)))
     ).then((resultados) => {
       const fallidos = resultados.filter((resultado) => resultado.status === 'rejected');
       if (fallidos.length) {
         console.warn(`[SW] No se pudieron precachear ${fallidos.length} URLs:`, fallidos.map((r) => r.reason));
+        throw new Error('[SW] Instalación incompleta: sigue la versión anterior');
       }
       return self.skipWaiting();
     })
