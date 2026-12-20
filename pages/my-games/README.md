@@ -128,7 +128,7 @@ Abre `http://localhost:8000/pages/my-games/` y comprueba:
 
 ### 5. Actualizar la documentación
 
-- Añade la portada del juego al manifiesto en el campo `cover` (ruta relativa a `pages/my-games/index.html`, por ejemplo `./<slug>/cover.jpg`).
+- Añade la portada del juego al manifiesto en el campo `cover` (ruta relativa a `pages/my-games/index.html`, por ejemplo `./<slug>/cover.jpg`). Es un JPG de 960 px de ancho y calidad 85, de unos 135 KB como máximo: todas se descargan al abrir cualquier página del sitio, y la tarjeta no las muestra a más de 718 px.
 - Si guarda récord, añade su fila a la tabla de «Claves de récord» de esta guía y, si guarda preferencias propias, a la tabla de claves de preferencias de esa misma sección.
 - Si es un juego Canvas 2D, añádelo a las listas por juego del «Canon visual retro-arcade»: en «Interfaz en el canvas», su tipo de mando (o que es de puntero) y si usa la barra de botones; en «Menú de pausa», sus botones, plegados u opciones reales propios y sus excepciones a la pausa; y en «Pausa, teclado y final de partida», si tiene `flushBest()` y `pagehide`, si le falta `game.overAt` y qué región de estado usa.
 - Añade `./pages/my-games/<slug>/index.html` y su portada a `PRECACHE_URLS` (en un juego de varios archivos, todos menos `README-juego.md`) y sube `CACHE_NAME` en `service-worker.js`.

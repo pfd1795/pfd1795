@@ -93,9 +93,9 @@
 ## 14. El service worker valida contra el servidor
 
 - **Decisión:** las tres peticiones de red del service worker (precarga en `install`, navegaciones network-first y revalidación stale-while-revalidate de assets) llevan `cache: 'no-cache'`.
-- **Por qué:** con el modo por defecto, `cache.add(url)` y `fetch(request)` aceptan una copia de la caché HTTP del navegador que este dé por fresca (`max-age=600` en GitHub Pages; heurística de días con `python3 -m http.server`, que no envía `Cache-Control`). Así, subir `CACHE_NAME` puede precargar archivos antiguos, y la revalidación vuelve a guardar la copia antigua encima de la buena, lo que mezcla versiones de archivos que deben llegar juntos (p. ej. `scripts/theme-init.js` y `scripts/utils/themeColors.js`). `no-cache` hace una petición condicional: solo se descarga lo que cambió.
+- **Por qué:** con el modo por defecto, `cache.add(url)` y `fetch(request)` aceptan una copia de la caché HTTP del navegador que este dé por fresca (`max-age=600` en GitHub Pages; heurística de días con `python3 -m http.server`, que no envía `Cache-Control`). Así, subir `CACHE_NAME` puede precargar archivos antiguos, y la revalidación vuelve a guardar la copia antigua encima de la buena, lo que mezcla versiones de archivos que deben llegar juntos (p. ej. `scripts/theme-init.js` y `scripts/utils/themeColors.js`). `no-cache` hace una petición condicional: si el `ETag` del archivo es el mismo, el servidor responde 304 sin mandarlo. En GitHub Pages cada publicación cambia el `ETag` de todos los archivos, así que la primera petición después de publicar los baja enteros aunque no hayan cambiado.
 - **Evidencia:** `service-worker.js` (`precargar()`: `new Request(url, { cache: 'no-cache' })`; `fetch`: `fetch(request, { cache: 'no-cache' })` en las dos ramas); viñeta «PWA» de `docs/ARQUITECTURA.md`.
-- **Señal anti-regresión:** no volver a `cache.add(url)` ni a `fetch(request)` sin modo de caché; no cambiar a `cache: 'reload'`, que descarga todas las URLs precargadas en cada subida de `CACHE_NAME`.
+- **Señal anti-regresión:** no volver a `cache.add(url)` ni a `fetch(request)` sin modo de caché; no cambiar a `cache: 'reload'`, que baja cada archivo entero en todas las peticiones, aunque no haya una publicación nueva.
 
 ## 15. Lenguaje visual del chrome compartido
 
