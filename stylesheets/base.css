@@ -369,9 +369,15 @@ html.dark {
 }
 
 html.has-page-theme:not(.dark) {
-  --page-scrim: linear-gradient(hsl(220 13% 95% / 0.45), hsl(220 13% 95% / 0.45));
-  --color-text-secondary: hsl(220 4% 28%);
+  --page-scrim: linear-gradient(hsl(220 13% 95% / 0.55), hsl(220 13% 95% / 0.55));
+  --color-text-secondary: hsl(220 6% 16%);
   --color-text-disabled: hsl(220 5% 40%);
+}
+
+html.has-page-theme.dark,
+html.has-page-theme body.dark {
+  --page-scrim: linear-gradient(hsl(220 4% 10% / 0.4), hsl(220 4% 10% / 0.4));
+  --color-text-secondary: hsl(220 5% 82%);
 }
 
 @view-transition {

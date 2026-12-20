@@ -19,9 +19,9 @@
   var DURACIONES = { lento: '180s', normal: '30s', rapido: '10s' };
   var ESCALAS = [0.85, 1, 1.15];
 
-  var ARCOIRIS = 'linear-gradient(90deg, var(--red-normal), var(--amber-normal), ' +
-    'var(--green-normal), var(--cyan-normal), var(--blue-normal), ' +
-    'var(--violet-normal), var(--pink-normal), var(--red-normal))';
+  var ARCOIRIS = 'linear-gradient(90deg, var(--bg-theme-red), var(--bg-theme-amber), ' +
+    'var(--bg-theme-green), var(--bg-theme-cyan), var(--bg-theme-blue), ' +
+    'var(--bg-theme-violet), var(--bg-theme-pink), var(--bg-theme-red))';
 
   var raiz = document.documentElement;
 

@@ -53,9 +53,9 @@ const DIRECTION_KEYS = GRADIENT_DIRECTIONS.map((direction) => direction.key);
 const SPEED_KEYS = PSYCHEDELIC_SPEEDS.map((speed) => speed.key);
 
 const RAINBOW_GRADIENT =
-  'linear-gradient(90deg, var(--red-normal), var(--amber-normal), ' +
-  'var(--green-normal), var(--cyan-normal), var(--blue-normal), ' +
-  'var(--violet-normal), var(--pink-normal), var(--red-normal))';
+  'linear-gradient(90deg, var(--bg-theme-red), var(--bg-theme-amber), ' +
+  'var(--bg-theme-green), var(--bg-theme-cyan), var(--bg-theme-blue), ' +
+  'var(--bg-theme-violet), var(--bg-theme-pink), var(--bg-theme-red))';
 
 export function isBackgroundTheme(value) {
   return THEME_KEYS.includes(value);
