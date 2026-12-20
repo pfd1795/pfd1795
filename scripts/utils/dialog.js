@@ -77,6 +77,14 @@ function CloseModalDialog() {
   }
 }
 
+function isOutsideDialog(dialog, { target, clientX, clientY }) {
+  if (target !== dialog) return false;
+
+  const { left, right, top, bottom } = dialog.getBoundingClientRect();
+
+  return clientX < left || clientX > right || clientY < top || clientY > bottom;
+}
+
 export function InitModalDialog() {
   const dialog = document.querySelector('.modal-dialog');
 
@@ -89,13 +97,14 @@ export function InitModalDialog() {
 
   btnClose?.addEventListener('click', CloseModalDialog);
 
+  let pressedOutside = false;
+
+  dialog.addEventListener('pointerdown', (e) => {
+    pressedOutside = isOutsideDialog(dialog, e);
+  });
+
   dialog.addEventListener('click', (e) => {
-    if (e.target !== dialog) return;
-
-    const { left, right, top, bottom } = dialog.getBoundingClientRect();
-    const outside = e.clientX < left || e.clientX > right || e.clientY < top || e.clientY > bottom;
-
-    if (outside) {
+    if (pressedOutside && isOutsideDialog(dialog, e)) {
       CloseModalDialog();
     }
   });
