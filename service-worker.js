@@ -316,14 +316,14 @@ self.addEventListener('fetch', (event) => {
           if (directa) return directa;
 
           const base = new URL(request.url);
-          const candidatas = [
-            new URL('./index.html', base.href).href,
-            new URL(base.pathname.replace(/\/?$/, '/') + 'index.html', base.href).href
-          ];
-          for (const url of candidatas) {
-            const encontrada = await caches.match(url, { ignoreSearch: true });
-            if (encontrada) return encontrada;
+          if (!base.pathname.endsWith('/')) {
+            const carpeta = new URL(base.href);
+            carpeta.pathname += '/';
+            const indice = new URL('./index.html', carpeta).href;
+            if (await caches.match(indice, { ignoreSearch: true })) return Response.redirect(carpeta.href, 302);
           }
+          const encontrada = await caches.match(new URL('./index.html', base.href).href, { ignoreSearch: true });
+          if (encontrada) return encontrada;
           const portada = new URL('./index.html', self.registration.scope).href;
           if (base.origin + base.pathname === portada) return Response.error();
           return Response.redirect(portada, 302);
