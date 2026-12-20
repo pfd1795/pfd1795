@@ -129,7 +129,8 @@ delanteras) y se escala con su radio.
   - El plano está a 0 m en la calle, al nivel de la autopista cuando el auto va por ella y al nivel del suelo
     del garaje dentro de la tienda.
 - **Lluvia bajo techo:** la lluvia (`particulas` con `sigue`) acompaña a la cámara y no sabe del techo, así
-  que el sombreador de partículas no dibuja ninguna con una punta dentro de la tienda. La caja la arma
+  que el sombreador de partículas no dibuja ninguna con una punta dentro de la tienda. No mirar solo el centro:
+  el trazo mide 0,75 m y, con el centro sobre el techo, asoma por debajo. La caja la arma
   `shelter()` (en `juego.js`): `garaje.centro` ± `STORE` (15 m en x y 25 m en z, la misma zona que usa el
   reflejo), desde `garaje.piso` hasta `STORE_TOP` (9,15 m, la cara de abajo del techo). Por el frente abierto
   se ve llover en la calle. Si `ciudad.py` cambia la tienda, hay que cambiar esas constantes.
@@ -143,7 +144,8 @@ delanteras) y se escala con su radio.
   - El auto choca como tres círculos (morro, centro y cola) contra los muros y rebota un poco.
   - El muro que toca el morro o la cola también gira el auto, para separar ese extremo (`WALL_TURN` y el giro por
     golpe de `collide()`). Sin ese giro, o con el signo contrario, el auto se atraviesa en los huecos estrechos,
-    queda trabado y puede pasar al otro lado de una pared.
+    queda trabado y puede pasar al otro lado de una pared. Deshacer el giro cuando el morro y la cola reciben
+    empujes opuestos no basta: el auto sigue quedando trabado a veces.
 - **Volver a la pista (R):**
   - El auto reaparece en el último punto seguro: sobre la calzada o la autopista, en marcha y sin choques
     recientes.
@@ -221,7 +223,8 @@ delanteras) y se escala con su radio.
     pulsa solo, Enter sobre «Salir», que es un enlace, lo abre, y Espacio sobre «Salir» no hace nada.
 - **Movimiento reducido:** con `prefers-reduced-motion` se detienen las animaciones, la plataforma, las ondas, las
   nubes y el temblor, y no hay desenfoque de velocidad. La lluvia se ve quieta, como en Neon Breach: con el auto
-  parado, la imagen no cambia.
+  parado, la imagen no cambia; al conducir, las gotas quedan fijas en la ciudad y pasan junto a la cámara. No
+  ocultar la lluvia con la preferencia activa: es decisión del desarrollador que se siga viendo.
 - **Regenerar los modelos:**
   - Las fuentes están fuera del repositorio, en
     `../../../../../modificaciones/diseños-blender/neon-overdrive/`: `base.py` (amplía el constructor de
