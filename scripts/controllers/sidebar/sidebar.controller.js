@@ -90,8 +90,8 @@ export default function SidebarController() {
     item.addEventListener("click", () => {
       const target = document.getElementById(item.dataset.target);
 
-      target?.scrollIntoView({ behavior: "smooth", block: "start" });
       closeMenu();
+      target?.scrollIntoView({ block: "start" });
     });
   });
 
