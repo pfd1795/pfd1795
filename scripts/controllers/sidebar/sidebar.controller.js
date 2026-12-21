@@ -5,6 +5,7 @@ import fontSize from "../../controllers/sidebar/fnFontScale.js";
 import sectionLanguage from "../../controllers/sidebar/fnChangeLanguage.js";
 import sectionNav from "../../controllers/sidebar/fnSectionNav.js";
 import { openSettingsModal } from "../../controllers/settings/settings.controller.js";
+import { keepScrollbarSpace, releaseScrollbarSpace } from "../../utils/scrollLock.js";
 
 export default function SidebarController() {
   const overlay = document.querySelector(".sidebar-overlay");
@@ -41,7 +42,9 @@ export default function SidebarController() {
 
     sidebar.classList.add("active");
     overlay.classList.add("active");
-    document.body.style.overflow = "hidden";
+    keepScrollbarSpace(() => {
+      document.body.style.overflow = "hidden";
+    });
     openButton?.setAttribute("aria-expanded", "true");
 
     if (submenu?.querySelector(".sidebar-item.active")) {
@@ -60,6 +63,7 @@ export default function SidebarController() {
     sidebar.classList.remove("active");
     overlay.classList.remove("active");
     document.body.style.overflow = "";
+    releaseScrollbarSpace();
     openButton?.setAttribute("aria-expanded", "false");
     setBackgroundInert(false);
     setSidebarInert(true);

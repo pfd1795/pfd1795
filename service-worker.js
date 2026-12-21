@@ -57,6 +57,7 @@ const PRECACHE_URLS = [
   "./scripts/utils/copyEmail.js",
   "./scripts/utils/dialog.js",
   "./scripts/utils/manifest.js",
+  "./scripts/utils/scrollLock.js",
   "./scripts/utils/storage.js",
   "./scripts/utils/themeBackgrounds.js",
   "./scripts/utils/themeColors.js",

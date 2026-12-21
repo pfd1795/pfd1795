@@ -1,6 +1,17 @@
-function setModalState(isOpen) {
+import { keepScrollbarSpace, releaseScrollbarSpace } from './scrollLock.js';
+
+function toggleModalClasses(isOpen) {
   document.body.classList.toggle('modal-open', isOpen);
   document.body.classList.toggle('modal-closed', !isOpen);
+}
+
+function setModalState(isOpen) {
+  if (isOpen) {
+    keepScrollbarSpace(() => toggleModalClasses(true));
+  } else {
+    toggleModalClasses(false);
+    releaseScrollbarSpace();
+  }
 }
 
 function OpenModalDialog() {
