@@ -1,9 +1,18 @@
 :root {
   --enc-accent: var(--accent-text);
+  --enc-enlace: var(--enc-accent);
+  --enc-categoria: var(--enc-accent);
   --enc-warning: var(--amber-oscuro);
 }
 html.dark {
   --enc-warning: var(--amber-claro);
+}
+html.has-page-theme {
+  --enc-enlace: var(--color-text);
+  --enc-categoria: var(--color-text-secondary);
+}
+.nota, .aviso, .tl-dr, .tabla {
+  --enc-enlace: var(--enc-accent);
 }
 .lectura {
   max-width: var(--content-list);
@@ -34,7 +43,7 @@ main p {
   color: var(--color-text);
 }
 main a {
-  color: var(--enc-accent);
+  color: var(--enc-enlace);
   text-decoration: underline;
   text-underline-offset: 0.15rem;
   transition: color var(--transition-fast) var(--ease-in-out);
@@ -175,7 +184,7 @@ main :not(pre) > code {
   font-weight: var(--font-semibold);
   letter-spacing: var(--tracking-wide);
   text-transform: uppercase;
-  color: var(--enc-accent);
+  color: var(--enc-categoria);
 }
 .estudio header h1 {
   margin-top: var(--space-2);

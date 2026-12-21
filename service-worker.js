@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pwa-cache-v17';
+const CACHE_NAME = 'pwa-cache-v18';
 const PRECACHE_URLS = [
   "./assets/icons/arrow_right.svg",
   "./assets/icons/build.svg",
