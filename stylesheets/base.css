@@ -28,8 +28,14 @@ body {
   }
 
   body {
-    background-color: white !important;
+    background: white !important;
     color: black !important;
+  }
+
+  .navbar,
+  .sidebar,
+  .sidebar-overlay {
+    display: none !important;
   }
 }
 
@@ -344,28 +350,30 @@ code {
   --content-detail: 50.5rem;
 }
 
-body.dark,
-html.dark {
-  --color-background: var(--dn100);
-  --color-surface: var(--dn200);
-  --color-surface-raised: var(--dn300);
-  --color-border: var(--dn300);
-  --color-text: var(--dn900);
-  --color-text-secondary: var(--dn700);
-  --color-text-disabled: var(--dn600);
-  --modal-scrollbar-track: var(--dn100);
-  --modal-scrollbar-thumb: var(--dn600);
-  --modal-scrollbar-thumb-hover: var(--dn700);
-  --accent-text: var(--theme-color-soft);
-  --neutral-background-soft: var(--dn100);
-  --bg-theme-blue: var(--blue-oscuro);
-  --bg-theme-red: var(--red-oscuro);
-  --bg-theme-green: var(--green-oscuro);
-  --bg-theme-amber: var(--amber-oscuro);
-  --bg-theme-cyan: var(--cyan-oscuro);
-  --bg-theme-pink: var(--pink-oscuro);
-  --bg-theme-violet: var(--violet-oscuro);
-  --bg-theme-orange: var(--orange-oscuro);
+@media screen {
+  body.dark,
+  html.dark {
+    --color-background: var(--dn100);
+    --color-surface: var(--dn200);
+    --color-surface-raised: var(--dn300);
+    --color-border: var(--dn300);
+    --color-text: var(--dn900);
+    --color-text-secondary: var(--dn700);
+    --color-text-disabled: var(--dn600);
+    --modal-scrollbar-track: var(--dn100);
+    --modal-scrollbar-thumb: var(--dn600);
+    --modal-scrollbar-thumb-hover: var(--dn700);
+    --accent-text: var(--theme-color-soft);
+    --neutral-background-soft: var(--dn100);
+    --bg-theme-blue: var(--blue-oscuro);
+    --bg-theme-red: var(--red-oscuro);
+    --bg-theme-green: var(--green-oscuro);
+    --bg-theme-amber: var(--amber-oscuro);
+    --bg-theme-cyan: var(--cyan-oscuro);
+    --bg-theme-pink: var(--pink-oscuro);
+    --bg-theme-violet: var(--violet-oscuro);
+    --bg-theme-orange: var(--orange-oscuro);
+  }
 }
 
 html.has-page-theme:not(.dark) {
@@ -374,10 +382,12 @@ html.has-page-theme:not(.dark) {
   --color-text-disabled: hsl(220 5% 40%);
 }
 
-html.has-page-theme.dark,
-html.has-page-theme body.dark {
-  --page-scrim: linear-gradient(hsl(220 4% 10% / 0.4), hsl(220 4% 10% / 0.4));
-  --color-text-secondary: hsl(220 5% 82%);
+@media screen {
+  html.has-page-theme.dark,
+  html.has-page-theme body.dark {
+    --page-scrim: linear-gradient(hsl(220 4% 10% / 0.4), hsl(220 4% 10% / 0.4));
+    --color-text-secondary: hsl(220 5% 82%);
+  }
 }
 
 @view-transition {
@@ -924,7 +934,7 @@ html:not(.dark) .modal-dialog .settings .settings-icon {
   flex: 0 0 auto;
   grid-template-columns: repeat(3, 1fr);
   margin-left: auto;
-  width: min(55%, 10em);
+  width: max(160px, 10em);
 }
 .modal-dialog .settings .color-option,
 .modal-dialog .settings .theme-option {
@@ -963,7 +973,7 @@ html:not(.dark) .modal-dialog .settings .settings-icon {
   flex: 0 0 auto;
   grid-template-columns: repeat(3, 1fr);
   margin-left: auto;
-  width: min(55%, 10em);
+  width: max(160px, 10em);
 }
 .modal-dialog .settings .settings-row--speed,
 .modal-dialog .settings .settings-row--font {
@@ -993,7 +1003,7 @@ html:not(.dark) .modal-dialog .settings .settings-icon {
   grid-template-columns: repeat(3, 1fr);
   justify-items: center;
   margin-left: auto;
-  width: min(55%, 10em);
+  width: max(160px, 10em);
 }
 .modal-dialog .settings .direction-option,
 .modal-dialog .settings .speed-option,
@@ -1018,9 +1028,9 @@ html:not(.dark) .modal-dialog .settings .settings-icon {
   }
 }
 .modal-dialog .settings .direction-option {
-  height: 2em;
+  height: max(44px, 2em);
   padding: 0;
-  width: 2em;
+  width: max(44px, 2em);
 }
 .modal-dialog .settings .direction-icon {
   fill: currentColor;
@@ -1029,13 +1039,14 @@ html:not(.dark) .modal-dialog .settings .settings-icon {
 .modal-dialog .settings .font-scale-option {
   font-size: var(--text-xs);
   font-weight: var(--font-semibold);
-  height: 2.25em;
+  height: max(44px, 2.25em);
+  min-width: 44px;
   padding: 0 var(--space-2);
   width: auto;
 }
 .modal-dialog .settings .font-scale-option {
   padding: 0;
-  width: 2.75em;
+  width: max(44px, 2.75em);
   span {
     line-height: 1;
   }
@@ -1057,6 +1068,8 @@ html:not(.dark) .modal-dialog .settings .settings-icon {
   font-size: var(--text-xs);
   font-weight: var(--font-bold);
   letter-spacing: .05em;
+  min-height: 44px;
+  min-width: 44px;
   padding: .35em .9em;
   transition: background-color var(--transition-fast) var(--ease-in-out),
     color var(--transition-fast) var(--ease-in-out);
@@ -1070,8 +1083,11 @@ html:not(.dark) .modal-dialog .settings .settings-icon {
   color: var(--theme-color-contrast);
 }
 .modal-dialog .switch {
+  align-items: center;
   cursor: pointer;
   display: inline-flex;
+  min-height: 44px;
+  min-width: 44px;
   position: relative;
   width: auto;
 }
@@ -1233,7 +1249,8 @@ html.dark .toast {
     box-shadow var(--transition-fast) var(--ease-in-out);
 }
 .buscador__campo::placeholder {
-  color: var(--color-text-disabled);
+  color: var(--color-text-secondary);
+  opacity: 1;
 }
 .buscador__campo:focus-visible {
   outline: none;
@@ -1294,6 +1311,11 @@ html.dark .buscador__mensaje {
   .btn {
     min-height: max(44px, 2.75em);
     width: auto;
+  }
+  @media (forced-colors: active) and (prefers-color-scheme: light) {
+    .btn img {
+      filter: invert(1);
+    }
   }
   @media (max-width: 767px) {
     padding: var(--space-3) var(--space-container);

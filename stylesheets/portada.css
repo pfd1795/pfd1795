@@ -121,6 +121,15 @@
   .social-icon--linkedin { --icon: url('../assets/icons/linkedin.svg'); }
   .social-icon--gmail { --icon: url('../assets/icons/gmail.svg'); }
   .social-icon--github { --icon: url('../assets/icons/github.svg'); }
+  @media (forced-colors: active) {
+    .social-icon {
+      background-color: LinkText;
+      forced-color-adjust: none;
+    }
+    .email-link .social-icon {
+      background-color: ButtonText;
+    }
+  }
   .email-container {
     display: inline-block;
     position: relative;
@@ -388,6 +397,7 @@
     overflow: hidden;
     border-bottom: var(--border-normal) solid var(--color-border);
     figure {
+      height: 100%;
       .project-image {
         width: 100%;
         height: 100%;
