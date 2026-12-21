@@ -24,7 +24,7 @@ export default function SidebarController() {
   }
 
   function setBackgroundInert(inert) {
-    document.querySelectorAll('.navbar, .main-layout, .main-content, .footer, .modal-dialog')
+    document.querySelectorAll('.saltar, .navbar, .main-layout, .main-content, .footer, .modal-dialog')
       .forEach((element) => {
         element.inert = inert;
       });
