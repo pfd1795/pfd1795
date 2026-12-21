@@ -115,7 +115,7 @@ Al publicar o modificar un juego, escribe en `updatedAt` la fecha ISO del cambio
 Desde la raíz del repositorio:
 
 ```bash
-python3 -m http.server 8000
+python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
 Abre `http://localhost:8000/pages/my-games/` y comprueba:
@@ -389,7 +389,7 @@ manifiesto.
 | --- | --- | --- |
 | La grilla está vacía | El manifiesto no tiene entradas `published` o el `slug` es inválido | Revisa `data/juegos.json` y la consola. |
 | El botón Jugar da 404 | La carpeta no coincide con el `slug` | Renombra la carpeta o corrige el `slug`. |
-| El juego no carga | Se abrió con `file://` | Sirve el sitio por HTTP (`python3 -m http.server`). |
+| El juego no carga | Se abrió con `file://` | Sirve el sitio por HTTP (`python3 -m http.server 8000 --bind 127.0.0.1`). |
 | El juego se ve roto | Rutas relativas incorrectas o recursos externos | Usa rutas dentro de `pages/my-games/<slug>/` y evita CDNs. |
 | El récord de otro juego aparece | Clave de `localStorage` repetida | Usa una clave única por juego. |
 | No cambia de idioma | Faltan claves ES/EN en el manifiesto | Completa `title`, `description`, `genre` y `controls`. |

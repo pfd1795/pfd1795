@@ -75,7 +75,7 @@ raíz (arquitectura general, estilo de código y convenciones) y la guía comple
 Ver el procedimiento general en [`docs/VERIFICACION.md`](../../docs/VERIFICACION.md#verificación-manual).
 Específico de esta carpeta, tras cualquier cambio:
 
-1. `python3 -m http.server 8000` desde la raíz del repositorio y abrir `http://localhost:8000/pages/my-games/`.
+1. `python3 -m http.server 8000 --bind 127.0.0.1` desde la raíz del repositorio y abrir `http://localhost:8000/pages/my-games/`.
 2. La grilla muestra solo los juegos `published`: título a la izquierda y botón **Jugar** a la
    derecha en la misma fila, con la portada debajo. El título se toma del manifiesto y la etiqueta
    del botón de `translations.page[lang]` (`fnJuegos.js` re-renderiza al cambiar ES/EN). Los demás

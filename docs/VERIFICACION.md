@@ -8,9 +8,10 @@ la comprobación es manual.
 No requiere build ni instalación de dependencias. Es **obligatorio** servir el sitio por HTTP: abrir `index.html` con `file://` no funciona porque los módulos ES y la importación de JSON quedan bloqueados por CORS.
 
 ```bash
-python3 -m http.server 8000
-npx serve .
+python3 -m http.server 8000 --bind 127.0.0.1
 ```
+
+`--bind 127.0.0.1` hace que solo responda a este equipo. Sin él, cualquiera en la misma red puede leer la carpeta entera, incluido lo que git ignora. Para probar en un móvil hay que usar `--bind 0.0.0.0`; ciérralo al terminar.
 
 Luego abrir `http://localhost:8000/` (o el puerto que corresponda).
 
@@ -23,7 +24,7 @@ Se publica el contenido completo del repositorio, documentación incluida.
 
 ## Verificación manual
 
-1. **Servir por HTTP** (`python3 -m http.server 8000` → `http://localhost:8000/`).
+1. **Servir por HTTP** (`python3 -m http.server 8000 --bind 127.0.0.1` → `http://localhost:8000/`).
 
 2. **Páginas a cargar según lo modificado:**
 

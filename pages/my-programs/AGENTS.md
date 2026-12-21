@@ -100,7 +100,7 @@ no tiene copias propias.
 Ver el procedimiento general en [`docs/VERIFICACION.md`](../../docs/VERIFICACION.md#verificación-manual).
 Específico de esta carpeta, tras cualquier cambio:
 
-1. `python3 -m http.server 8000` desde la raíz del repositorio y abrir
+1. `python3 -m http.server 8000 --bind 127.0.0.1` desde la raíz del repositorio y abrir
    `http://localhost:8000/pages/my-programs/`.
 2. El tema (modo, acento, fondo, escala) se pinta sin parpadeo y coincide con el del portafolio.
 3. El modal de Configuración funciona desde el footer del sidebar y persiste los cambios.

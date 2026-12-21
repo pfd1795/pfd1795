@@ -20,11 +20,7 @@ Portafolio personal, enciclopedia de informática y colección de juegos arcade 
 No hay que instalar dependencias ni ejecutar un build. Sirve el directorio por HTTP:
 
 ```bash
-# Opción 1
-python3 -m http.server 8000
-
-# Opción 2
-npx serve .
+python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
 Luego abre `http://localhost:8000/`.
