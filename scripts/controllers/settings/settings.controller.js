@@ -64,7 +64,7 @@ function buildSpeedOptions(lang, selectedSpeed) {
     const label = text(lang, labelKey);
     const isSelected = key === selectedSpeed;
 
-    return `<button type="button" class="speed-option${isSelected ? " selected" : ""}" data-speed="${key}" title="${label}" aria-label="${label}" data-i18n-title="${labelKey}" data-i18n-aria-label="${labelKey}" aria-pressed="${isSelected}">${label}</button>`;
+    return `<button type="button" class="speed-option${isSelected ? " selected" : ""}" data-speed="${key}" title="${label}" aria-label="${label}" data-lang="${labelKey}" data-i18n-title="${labelKey}" data-i18n-aria-label="${labelKey}" aria-pressed="${isSelected}">${label}</button>`;
   }).join("");
 }
 
