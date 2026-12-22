@@ -255,7 +255,9 @@ const PRECACHE_URLS = [
   "./stylesheets/portada.css",
 ];
 
-async function precargar(cache, url) {
+const ESPERAS_REINTENTO = [1000, 3000];
+
+async function guardar(cache, url) {
   const request = new Request(url, { cache: 'no-cache' });
   const response = await fetch(request);
 
@@ -265,10 +267,27 @@ async function precargar(cache, url) {
   }
 
   if (response.status !== 404 && response.status !== 410) {
-    throw new Error(`${url}: ${response.status}`);
+    const error = new Error(`${url}: ${response.status}`);
+    error.definitivo = response.status !== 429 && response.status < 500;
+    throw error;
   }
 
   console.warn(`[SW] No existe ${url}`);
+}
+
+async function precargar(cache, url) {
+  for (const espera of ESPERAS_REINTENTO) {
+    try {
+      await guardar(cache, url);
+      return;
+    } catch (error) {
+      if (error.definitivo || error.name === 'QuotaExceededError') throw error;
+    }
+
+    await new Promise((resolve) => setTimeout(resolve, espera));
+  }
+
+  await guardar(cache, url);
 }
 
 self.addEventListener('install', (event) => {

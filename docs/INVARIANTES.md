@@ -94,7 +94,7 @@
 
 - **Decisión:** las tres peticiones de red del service worker (precarga en `install`, navegaciones network-first y revalidación stale-while-revalidate de assets) llevan `cache: 'no-cache'`.
 - **Por qué:** con el modo por defecto, `cache.add(url)` y `fetch(request)` aceptan una copia de la caché HTTP del navegador que este dé por fresca (`max-age=600` en GitHub Pages; heurística de días con `python3 -m http.server`, que no envía `Cache-Control`). Así, subir `CACHE_NAME` puede precargar archivos antiguos, y la revalidación vuelve a guardar la copia antigua encima de la buena, lo que mezcla versiones de archivos que deben llegar juntos (p. ej. `scripts/theme-init.js` y `scripts/utils/themeColors.js`). `no-cache` hace una petición condicional: si el `ETag` del archivo es el mismo, el servidor responde 304 sin mandarlo. En GitHub Pages cada publicación cambia el `ETag` de todos los archivos, así que la primera petición después de publicar los baja enteros aunque no hayan cambiado.
-- **Evidencia:** `service-worker.js` (`precargar()`: `new Request(url, { cache: 'no-cache' })`; `fetch`: `fetch(request, { cache: 'no-cache' })` en las dos ramas); viñeta «PWA» de `docs/ARQUITECTURA.md`.
+- **Evidencia:** `service-worker.js` (`guardar()`: `new Request(url, { cache: 'no-cache' })`; `fetch`: `fetch(request, { cache: 'no-cache' })` en las dos ramas); viñeta «PWA» de `docs/ARQUITECTURA.md`.
 - **Señal anti-regresión:** no volver a `cache.add(url)` ni a `fetch(request)` sin modo de caché; no cambiar a `cache: 'reload'`, que baja cada archivo entero en todas las peticiones, aunque no haya una publicación nueva.
 
 ## 15. Lenguaje visual del chrome compartido
@@ -119,7 +119,7 @@
 
 ## 17. La instalación del service worker falla si la precarga queda incompleta
 
-- **Decisión:** si una URL de `PRECACHE_URLS` no se puede descargar o guardar, `install` termina con error y el service worker nuevo no se activa. Solo se toleran las respuestas 404 y 410, con un aviso en consola.
-- **Por qué:** al activarse, el service worker borra la caché anterior. Si la nueva quedó incompleta por un corte, quien tenía el sitio para usar sin conexión lo pierde. Con el error, sigue la versión anterior entera y el navegador repite la instalación en otra visita. El 404 se tolera porque repetirla no lo arregla: un solo archivo mal escrito en la lista impediría actualizar a todos.
-- **Evidencia:** `service-worker.js` (`precargar()` y las escuchas `install` y `activate`).
-- **Señal anti-regresión:** no quitar el `throw` de `install` ni volver a avisar solo en consola; no cambiar `precargar()` por `cache.add()`, que no distingue un 404 de un 503.
+- **Decisión:** si una URL de `PRECACHE_URLS` no se puede descargar o guardar, `install` termina con error y el service worker nuevo no se activa. Antes se reintenta hasta dos veces, tras 1 s y 3 s, si falla la red o el servidor responde 429 o 500 y superiores. Solo se toleran las respuestas 404 y 410, con un aviso en consola y sin reintentos.
+- **Por qué:** al activarse, el service worker borra la caché anterior. Si la nueva quedó incompleta por un corte, quien tenía el sitio para usar sin conexión lo pierde. Con el error, sigue la versión anterior entera y el navegador repite la instalación en otra visita. El 404 se tolera porque repetirla no lo arregla: un solo archivo mal escrito en la lista impediría actualizar a todos. Los reintentos evitan que un fallo pasajero de un solo archivo deje la visita sin copia. La falta de espacio no se reintenta: volvería a bajar gran parte del sitio para fallar igual.
+- **Evidencia:** `service-worker.js` (`guardar()`, `precargar()`, `ESPERAS_REINTENTO` y las escuchas `install` y `activate`).
+- **Señal anti-regresión:** no quitar el `throw` de `install` ni volver a avisar solo en consola; no cambiar `guardar()` por `cache.add()`, que no distingue un 404 de un 503.
