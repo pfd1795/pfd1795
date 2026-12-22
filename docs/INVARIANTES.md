@@ -65,10 +65,10 @@
 
 ## 10. Selector de los iconos invertidos en modo claro
 
-- **Decisión:** las reglas que invierten en modo claro los iconos `<img>` con blanco fijo se escriben contra `html:not(.dark)`, no contra `body:not(.dark)`: `.settings-icon` del modal y los iconos del menú lateral (`.sidebar-item img`, `.sidebar-expand img`, `.sidebar-header .btn-close img`).
-- **Por qué:** el modo se pre-pinta en `<html>` (`scripts/theme-init.js`); con `body:not(.dark)` habría una ventana entre el primer pintado y `DOMContentLoaded` en la que el icono aparecería invertido en modo oscuro.
-- **Evidencia:** `stylesheets/base.css` (reglas `html:not(.dark) .modal-dialog .settings .settings-icon` y `html:not(.dark) .sidebar-item img`).
-- **Señal anti-regresión:** no cambiar el selector al `<body>` para «unificar» con el resto del modal o del menú; un icono nuevo del chrome con blanco fijo sigue la misma regla. El icono de `.btn-settings` no se invierte: va sobre el fondo de acento del botón.
+- **Decisión:** las reglas que invierten en modo claro los iconos `<img>` con blanco fijo se escriben contra `html:not(.dark)`, no contra `body:not(.dark)`: `.settings-icon` del modal y los iconos del menú lateral (`.sidebar-item img`, `.sidebar-expand img`, `.sidebar-header .btn-close img`). En alto contraste (`forced-colors: active`) la inversión sigue a `prefers-color-scheme` y no al modo del sitio.
+- **Por qué:** el modo se pre-pinta en `<html>` (`scripts/theme-init.js`); con `body:not(.dark)` habría una ventana entre el primer pintado y `DOMContentLoaded` en la que el icono aparecería invertido en modo oscuro. En alto contraste, el navegador pone el fondo de sus propios colores, sin mirar el modo del sitio: si la inversión siguiera al modo, saldrían iconos negros sobre negro o blancos sobre blanco.
+- **Evidencia:** `stylesheets/base.css` (reglas `html:not(.dark) .modal-dialog .settings .settings-icon` y `html:not(.dark) .sidebar-item img`, y los dos bloques `@media (forced-colors: active) and (prefers-color-scheme: …)` que las siguen).
+- **Señal anti-regresión:** no cambiar el selector al `<body>` para «unificar» con el resto del modal o del menú; un icono nuevo del chrome con blanco fijo sigue la misma regla y se añade a los dos bloques de alto contraste. El icono de `.btn-settings` no se invierte con el modo, porque va sobre el fondo de acento del botón; solo en alto contraste claro, donde ese fondo desaparece.
 
 ## 11. Texto de fallback dentro de los canvas
 

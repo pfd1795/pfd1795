@@ -1506,6 +1506,23 @@ html:not(.dark) .sidebar-expand img,
 html:not(.dark) .sidebar-header .btn-close img {
   filter: invert(1);
 }
+@media (forced-colors: active) and (prefers-color-scheme: dark) {
+  html:not(.dark) .modal-dialog .settings .settings-icon,
+  html:not(.dark) .sidebar-item img,
+  html:not(.dark) .sidebar-expand img,
+  html:not(.dark) .sidebar-header .btn-close img {
+    filter: none;
+  }
+}
+@media (forced-colors: active) and (prefers-color-scheme: light) {
+  .modal-dialog .settings .settings-icon,
+  .sidebar-item img,
+  .sidebar-expand img,
+  .sidebar-header .btn-close img,
+  .sidebar-footer .btn-settings img {
+    filter: invert(1);
+  }
+}
 .sidebar-footer {
   border-top: var(--border-normal) solid var(--color-border);
   padding: var(--space-4);
