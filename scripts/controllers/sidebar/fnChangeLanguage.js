@@ -124,10 +124,7 @@ function changeLanguage(lang, { rerender = true, persist = true } = {}) {
   updateModeText();
 
   if (rerender) {
-    const expandedHeader = document.querySelector('.card-work.expanded .card-work__header');
-    const expandedPanelId = expandedHeader?.getAttribute('aria-controls') ?? null;
-
-    reloadHomeContent(expandedPanelId);
+    reloadHomeContent();
     reloadGamesContent();
     reloadEstudiosContent();
     reloadProgramasContent();

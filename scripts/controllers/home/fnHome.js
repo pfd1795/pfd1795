@@ -3,126 +3,22 @@ import { ICONS_URL } from '../../utils/assets.js';
 import { currentLanguage } from '../../lang/translations.config.js';
 import translations from '../../lang/translations.json' with { type: 'json' };
 
-export function GridWorkExperience(expandedPanelId = null) {
+export function GridWorkExperience() {
   const container = document.querySelector('.grid-works');
 
   if (!container) return;
 
   const lang = currentLanguage;
-  const homeTexts = translations.home[lang];
 
-  container.innerHTML = '';
-  container.classList.remove('grid-works--expanded');
-  container.style.removeProperty('--works-collapsed');
-
-  const setPanelState = (card, isOpen) => {
-    const panel = card.querySelector('.card-work__details');
-
-    if (!panel) return;
-
-    panel.inert = !isOpen;
-    panel.setAttribute('aria-hidden', String(!isOpen));
-  };
-
-  const collapseCard = (card) => {
-    card.classList.remove('expanded');
-    card.querySelector('.card-work__header')?.setAttribute('aria-expanded', 'false');
-    setPanelState(card, false);
-  };
-
-  const applyLayout = (expandedCard) => {
-    const cards = Array.from(container.querySelectorAll('.card-work'));
-
-    cards.forEach((card) => {
-      card.classList.remove('card-work--left', 'card-work--right', 'card-work--expanded');
-    });
-
-    if (!expandedCard) {
-      container.classList.remove('grid-works--expanded');
-      container.style.removeProperty('--works-collapsed');
-      return;
-    }
-
-    const expandedSide = cards.indexOf(expandedCard) % 2 === 0 ? 'left' : 'right';
-    const otherSide = expandedSide === 'left' ? 'right' : 'left';
-
-    container.classList.add('grid-works--expanded');
-    container.style.setProperty('--works-collapsed', String(cards.length - 1));
-
-    cards.forEach((card) => {
-      if (card === expandedCard) {
-        card.classList.add('card-work--expanded', `card-work--${expandedSide}`);
-      } else {
-        card.classList.add(`card-work--${otherSide}`);
-      }
-    });
-  };
-
-  let restoredCard = null;
-
-  (translations.workExperience ?? []).forEach((work) => {
-    const article = document.createElement('article');
-    article.className = 'card-work';
-
-    const panelId = `work-panel-${work.id}`;
-    const techList = (work.technologies ?? []).map((tech) => `<li>${tech}</li>`).join('');
-
-    article.innerHTML = `
-      <button class="card-work__header" type="button" aria-expanded="false" aria-controls="${panelId}">
-        <span class="card-work__company">${work.company}</span>
-        <span class="card-work__role">${work.role[lang]}</span>
-      </button>
-
-      <div class="card-work__details" id="${panelId}" inert aria-hidden="true">
-        <div class="card-work__clip">
-          <div class="card-work__body">
-            <p><strong>${homeTexts.descriptionLabel}</strong> ${work.description[lang]}</p>
-
-            <p><strong>${homeTexts.employmentTypeLabel}</strong> ${work.employmentType[lang]}</p>
-
-            <div>
-              <strong>${homeTexts.technologiesUsedLabel}</strong>
-              <ul class="tech-list">${techList}</ul>
-            </div>
-
-            <a class="card-work__link" href="${work.link}" title="${work.company}" target="_blank" rel="noopener noreferrer">${homeTexts.visitWebsiteLabel}</a>
-          </div>
-        </div>
-      </div>
-    `;
-
-    const header = article.querySelector('.card-work__header');
-
-    header.addEventListener('click', () => {
-      const isOpen = article.classList.contains('expanded');
-
-      container.querySelectorAll('.card-work.expanded').forEach(collapseCard);
-
-      if (isOpen) {
-        applyLayout(null);
-      } else {
-        article.classList.add('expanded');
-        header.setAttribute('aria-expanded', 'true');
-        setPanelState(article, true);
-        applyLayout(article);
-      }
-    });
-
-    container.appendChild(article);
-
-    if (expandedPanelId && panelId === expandedPanelId) {
-      article.classList.add('expanded');
-      header.setAttribute('aria-expanded', 'true');
-      setPanelState(article, true);
-      restoredCard = article;
-    }
-  });
-
-  if (restoredCard) {
-    applyLayout(restoredCard);
-  }
+  container.innerHTML = (translations.workExperience ?? []).map((work) => `
+    <article class="card-work">
+      <h3 class="card-work__company">
+        <a class="card-work__link" href="${work.link}" title="${work.company}" target="_blank" rel="noopener noreferrer">${work.company}</a>
+      </h3>
+      <p class="card-work__role">${work.role[lang]}</p>
+    </article>
+  `).join('');
 }
-
 
 function ModalEducation(idEducation = 0) {
   const selectedEducation = (translations.educations ?? []).find(edu => edu.id === idEducation);
@@ -227,8 +123,8 @@ export function GridProjects() {
   }
 }
 
-export function reloadHomeContent(expandedPanelId = null) {
-  GridWorkExperience(expandedPanelId);
+export function reloadHomeContent() {
+  GridWorkExperience();
   GridEducation();
   GridProjects();
 }
