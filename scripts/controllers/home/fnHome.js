@@ -1,4 +1,3 @@
-import { ModalDialog } from '../../utils/dialog.js';
 import { ICONS_URL } from '../../utils/assets.js';
 import { currentLanguage } from '../../lang/translations.config.js';
 import translations from '../../lang/translations.json' with { type: 'json' };
@@ -20,71 +19,23 @@ export function GridWorkExperience() {
   `).join('');
 }
 
-function ModalEducation(idEducation = 0) {
-  const selectedEducation = (translations.educations ?? []).find(edu => edu.id === idEducation);
-
-  if (selectedEducation) {
-    const skillsList = (selectedEducation.skills ?? []).map(skill => `<li>${skill}</li>`).join("");
-    const lang = currentLanguage;
-    const homeTexts = translations.home[lang];
-
-    const institutionHtml = selectedEducation.link
-      ? `<a href="${selectedEducation.link}" title="${selectedEducation.title[lang]}" target="_blank" rel="noopener noreferrer">
-            ${selectedEducation.institution}
-          </a>`
-      : `${selectedEducation.institution}`;
-
-    const content = document.createElement('section');
-
-    content.innerHTML = `
-      <header class="modal-header">
-        <h2 id="modal-title">${selectedEducation.title[lang]}</h2>
-        <h3>${institutionHtml}</h3>
-      </header>
-
-      <hr class="divider">
-
-      <section>
-        <div>      
-          <h4>${homeTexts.descriptionLabel}</h4>
-          <p>${selectedEducation.description[lang]}</p>
-        </div>
-
-        <div>
-          <h4>${homeTexts.skillsLabel}</h4>
-          <ul>${skillsList}</ul>
-        </div>
-      </section>
-    `;
-
-    ModalDialog(content);
-  }
-}
-
 export function GridEducation() {
-  const container = document.getElementById('educationContainer');
+  const container = document.querySelector('.grid-studies');
 
-  if (container) {
-    container.innerHTML = '';
+  if (!container) return;
 
-    const lang = currentLanguage;
+  const lang = currentLanguage;
 
-    (translations.educations ?? []).forEach((edu) => {
-      const article = document.createElement('button');
-      article.className = 'card-studies';
-      article.type = 'button';
-      article.setAttribute('aria-haspopup', 'dialog');
-
-      article.innerHTML = `
-        <span class="card-studies__title">${edu.title[lang]}</span>
-        <span class="card-studies__institution">${edu.institution}</span>
-      `;
-
-      article.addEventListener('click', () => ModalEducation(edu.id));
-
-      container.appendChild(article);
-    });
-  }
+  container.innerHTML = (translations.educations ?? []).map((edu) => `
+    <article class="card-studies">
+      <h3 class="card-studies__title">${edu.title[lang]}</h3>
+      <p class="card-studies__institution">
+        ${edu.link
+          ? `<a class="card-studies__link" href="${edu.link}" title="${edu.institution}" target="_blank" rel="noopener noreferrer">${edu.institution}</a>`
+          : edu.institution}
+      </p>
+    </article>
+  `).join('');
 }
 
 export function GridProjects() {

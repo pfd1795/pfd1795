@@ -273,16 +273,6 @@
       }
     }
   ],
-  "home": {
-    "es": {
-      "descriptionLabel": "Descripción:",
-      "skillsLabel": "Habilidades Adquiridas:"
-    },
-    "en": {
-      "descriptionLabel": "Description:",
-      "skillsLabel": "Skills Acquired:"
-    }
-  },
   "educations": [
     {
       "id": 1,
@@ -291,18 +281,6 @@
         "en": "Cybersecurity"
       },
       "institution": "CISCO Networking Academy",
-      "description": {
-        "es": "Curso completo sobre fundamentos de ciberseguridad, cubriendo conceptos esenciales de protección de redes, identificación de amenazas, y mejores prácticas para mantener la seguridad de sistemas informáticos. Incluye módulos sobre criptografía, seguridad de endpoints, y respuesta a incidentes.",
-        "en": "Complete course on cybersecurity fundamentals, covering essential concepts of network protection, threat identification, and best practices for maintaining computer system security. Includes modules on cryptography, endpoint security, and incident response."
-      },
-      "skills": [
-        "Network Security",
-        "Data Protection",
-        "Threat Identification",
-        "Basic Cryptography",
-        "Vulnerability Analysis",
-        "Incident Response"
-      ],
       "link": "https://www.netacad.com/courses/cybersecurity"
     },
     {
@@ -311,20 +289,7 @@
         "es": "Inglés - Nivel Intermedio Avanzado",
         "en": "English - Upper Intermediate Level"
       },
-      "institution": "Centro Universitario de Idiomas",
-      "description": {
-        "es": "Programa intensivo de inglés enfocado en habilidades comunicativas para entornos profesionales y técnicos. Desarrollo de competencias en lectura de documentación técnica, redacción de informes, y comunicación oral en contextos laborales del sector tecnológico.",
-        "en": "Intensive English program focused on communicative skills for professional and technical environments. Development of competencies in reading technical documentation, report writing, and oral communication in technology sector work contexts."
-      },
-      "skills": [
-        "Technical English",
-        "Oral Communication",
-        "Professional Writing",
-        "Reading Comprehension",
-        "Presentations in English",
-        "IT Vocabulary"
-      ],
-      "link": ""
+      "institution": "Centro Universitario de Idiomas"
     },
     {
       "id": 3,
@@ -333,18 +298,6 @@
         "en": "Argentina Program 4.0"
       },
       "institution": "CESSI Argentina",
-      "description": {
-        "es": "Programa nacional de formación en programación y desarrollo de software. Incluye fundamentos de programación, estructuras de datos, algoritmos, y desarrollo web con tecnologías modernas. Enfoque práctico con proyectos reales y trabajo colaborativo.",
-        "en": "National training program in programming and software development. Includes programming fundamentals, data structures, algorithms, and web development with modern technologies. Practical approach with real projects and collaborative work."
-      },
-      "skills": [
-        "Programming Fundamentals",
-        "Data Structures",
-        "Algorithms",
-        "Web Development",
-        "Teamwork",
-        "Agile Methodologies"
-      ],
       "link": "https://www.argentina.gob.ar/economia/conocimiento/argentina-programa"
     },
     {
@@ -354,21 +307,6 @@
         "en": "MERN Stack Web Developer"
       },
       "institution": "Rolling Code School",
-      "description": {
-        "es": "Bootcamp intensivo de desarrollo web full stack utilizando el stack MERN (MongoDB, Express, React, Node.js). Desarrollo de aplicaciones web completas desde cero, incluyendo diseño de bases de datos, APIs RESTful, autenticación, y despliegue en producción. Proyectos individuales y grupales con metodologías ágiles.",
-        "en": "Intensive full stack web development bootcamp using the MERN stack (MongoDB, Express, React, Node.js). Development of complete web applications from scratch, including database design, RESTful APIs, authentication, and production deployment. Individual and group projects with agile methodologies."
-      },
-      "skills": [
-        "MongoDB",
-        "Express.js",
-        "React",
-        "Node.js",
-        "JavaScript ES6+",
-        "RESTful APIs",
-        "JWT Authentication",
-        "Git & GitHub",
-        "Cloud Deployment"
-      ],
       "link": "https://rollingcodeschool.com/"
     },
     {
@@ -377,19 +315,7 @@
         "es": "Inglés - Nivel Intermedio",
         "en": "English - Intermediate Level"
       },
-      "institution": "Universidad Tecnológica Nacional",
-      "description": {
-        "es": "Curso académico de inglés con enfoque en comprensión de textos técnicos y científicos. Desarrollo de habilidades de lectura y escritura para entornos académicos y profesionales, con énfasis en terminología técnica del área de ingeniería y tecnología.",
-        "en": "Academic English course focused on comprehension of technical and scientific texts. Development of reading and writing skills for academic and professional environments, with emphasis on technical terminology in the engineering and technology field."
-      },
-      "skills": [
-        "Technical Text Comprehension",
-        "Advanced Grammar",
-        "Academic Writing",
-        "Technical Vocabulary",
-        "Basic Conversation"
-      ],
-      "link": ""
+      "institution": "Universidad Tecnológica Nacional"
     },
     {
       "id": 6,
@@ -397,21 +323,7 @@
         "es": "Técnico en Computadoras",
         "en": "Computer Technician"
       },
-      "institution": "Universidad Tecnológica Nacional",
-      "description": {
-        "es": "Carrera técnica enfocada en el mantenimiento, reparación y configuración de equipos informáticos. Incluye conocimientos de hardware, sistemas operativos, redes locales, y soporte técnico. Formación práctica en diagnóstico y resolución de problemas, instalación de software, y administración básica de sistemas.",
-        "en": "Technical career focused on maintenance, repair, and configuration of computer equipment. Includes knowledge of hardware, operating systems, local networks, and technical support. Practical training in diagnostics and troubleshooting, software installation, and basic systems administration."
-      },
-      "skills": [
-        "Hardware Maintenance",
-        "Operating System Installation",
-        "Network Configuration",
-        "Technical Support",
-        "Problem Diagnostics",
-        "PC Assembly",
-        "Systems Administration"
-      ],
-      "link": ""
+      "institution": "Universidad Tecnológica Nacional"
     }
   ]
 }

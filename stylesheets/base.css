@@ -820,53 +820,6 @@ body.modal-closed {
       text-align: center;
       text-wrap: balance;
     }
-    h3 {
-      font-family: var(--font-serif);
-      font-size: var(--text-xl);
-      font-weight: var(--font-semibold);
-      text-align: center;
-      text-wrap: balance;
-      a {
-        color: var(--accent-text);
-        text-decoration: underline;
-        transition: color var(--transition-normal) var(--ease-in-out);
-        &:hover {
-          text-decoration-thickness: 2px;
-        }
-      }
-    }
-  }
-
-  section {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-    p {
-      display: inline;
-      line-height: var(--leading-relaxed);
-    }
-    h4 {
-      background-color: var(--theme-color);
-      border-radius: var(--radius-md);
-      color: var(--theme-color-contrast);
-      display: inline;
-      font-size: var(--text-sm);
-      font-weight: var(--font-semibold);
-      margin-right: var(--space-2);
-      padding: var(--space-1) var(--space-2);
-      text-transform: uppercase;
-      width: fit-content;
-    }
-    ul {
-      align-items: center;
-      display: inline;
-      flex-wrap: wrap;
-      font-weight: var(--font-bold);
-      gap: var(--space-1);
-      li {
-        display: inline;
-      }
-    }
   }
 }
 

@@ -9,7 +9,7 @@ import { reloadProgramasContent } from "../../controllers/programas/fnProgramas.
 
 const VALID_LANGUAGES = ["es", "en"];
 
-const LANGUAGE_SECTIONS = ["page", "introSection", "home", "header"];
+const LANGUAGE_SECTIONS = ["page", "introSection", "header"];
 
 function buildTranslationIndex(lang) {
   const index = new Map();
