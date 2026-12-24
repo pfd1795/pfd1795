@@ -192,7 +192,9 @@ Para un juego Canvas 2D. Un juego WebGL 2 queda exento de las casillas del `inde
 - [ ] La entrada del manifiesto tiene `updatedAt` con la fecha ISO del cambio (o `null` si no hay fecha registrada).
 - [ ] Sigue el canon visual retro-arcade (sección siguiente): paleta neón oscura, menú de
       pausa con `<dialog>`, scanlines CRT y clave de récord `<slug>_best_v1`.
-- [ ] Copia sin cambios el bloque `createShell` de la plantilla (sección "Interfaz en el canvas").
+- [ ] Copia sin cambios los bloques `createShell` y `createAudio` de la plantilla (secciones
+      "Interfaz en el canvas" y "Audio").
+- [ ] Tiene música y efectos propios, y con las dos barras de volumen en 0 no suena nada.
 
 ---
 
@@ -262,6 +264,31 @@ Al cambiarlo, se edita en la plantilla y se copia a todos los juegos Canvas 2D.
   menú. El canvas cancela `touchend` para que el clic sintético de un toque no caiga en el
   fondo del menú recién abierto y lo cierre.
 
+### Audio (`createAudio`)
+
+La plantilla y neon-snake incluyen un segundo bloque `<script>` clásico con `function createAudio(o)`,
+idéntico byte a byte al de [`_template/index.html`](./_template/index.html). Se cambia en la plantilla
+y se copia a los juegos que lo usan. Todo se genera con Web Audio, sin archivos.
+
+- **Barras:** el bloque busca en «Opciones» del menú `#vol-music` y `#vol-sfx` (`<input type="range">`
+  de 0 a 10, cada una en su `.vol-row`) y escribe el número en el elemento que las sigue. Al
+  moverlas suena una muestra: dos segundos de música o el efecto `sample`.
+- **Volumen:** común a todos los juegos (invariante 19 de
+  [`docs/INVARIANTES.md`](../../docs/INVARIANTES.md)). Empieza en 4 para la música y 7 para los efectos.
+- **Música:** `music.bpm`, `music.steps` (pasos por tiempo, 2 si falta) y `music.tracks`. Una pista
+  con `wave` lleva en `notes` números MIDI, con 0 como silencio, y `hold` es la duración en pasos. Una
+  pista sin `wave` es de percusión y lleva una cadena: `k` bombo, `s` caja, `h` platillo y `-`
+  silencio. Cada pista se repite al llegar a su propio final.
+- **Efectos:** `sfx` da a cada nombre una lista de sonidos `[tipo, frecuencia, retraso, duración,
+  volumen, frecuencia final]`, con tiempos en segundos y la última opcional. El tipo es una onda
+  (`square`, `sine`…) o un filtro (`lowpass`, `bandpass`, `highpass`), que suena a ruido.
+- **Uso:** `audio.music(activa)` en cada cambio de estado, solo activa al jugar; `audio.rewind()` al
+  empezar una partida; `audio.play(nombre, tono, fuerza)` para un efecto. `tono` y `fuerza`
+  multiplican la frecuencia y el volumen, y valen 1 si faltan. El mismo efecto no se repite antes de
+  30 ms.
+- El audio se crea con el primer gesto del visitante, porque el navegador lo bloquea antes. Un efecto
+  pedido antes de ese gesto espera hasta un segundo. Al ocultar la pestaña se suspende.
+
 ### Menú de pausa
 
 Único `<dialog id="options" aria-labelledby="options-title">`, con título «Pausa» y el nombre
@@ -274,8 +301,8 @@ del juego:
 - Plegados en `<details>`: Cómo jugar, Controles y Opciones. neon-chess y neon-checkers
   añaden «Partida» (modo, dificultad y color, aplicados en la siguiente partida). Las opciones
   no implementadas se marcan «próximamente»; tienen opciones reales el silencio de
-  neon-arkanoid, neon-match-3, neon-maze, neon-pool y neon-rhythm (`#btn-sfx`) y las de
-  neon-snake.
+  neon-arkanoid, neon-match-3, neon-maze, neon-pool y neon-rhythm (`#btn-sfx`), y neon-snake, con
+  las barras de volumen y la velocidad incremental.
 - Se abre con P, Escape, ❚❚, la pérdida de foco de la ventana (`blur`) y al ocultar la pestaña
   (`visibilitychange`); se cierra con Reanudar, Escape (nativo) o clic en el backdrop.
 - El estado de pausa solo existe con el menú abierto: abrirlo pausa si se estaba jugando y el
@@ -352,10 +379,12 @@ del sitio:
 
 | Juego | Clave de preferencias | Contenido |
 | --- | --- | --- |
-| neon-snake | `neon-snake_settings_v1` (migra `snake_settings_v1`) | Opciones del menú de pausa |
+| neon-snake | `neon-snake_settings_v1` (migra `snake_settings_v1`) | Velocidad incremental |
 | neon-maze | `neon-maze_sfx_v1` | Efectos de sonido activos o silenciados |
 | neon-pool | `neon-pool_sfx_v1` | Efectos de sonido activos o silenciados |
 | neon-rhythm | `neon-rhythm_sfx_v1` | Efectos de sonido activos o silenciados |
+
+El volumen no es una clave de cada juego: los que usan `createAudio` comparten `juegos_volumen_v1`.
 
 `neon-chess` y `neon-checkers` guardan sus ajustes (modo, dificultad y color) dentro de la propia
 clave de récord.
@@ -365,7 +394,8 @@ clave de récord.
 ## Usar la plantilla
 
 `_template/` contiene un esqueleto funcional que ya cumple el estándar: canvas a pantalla
-completa con `createShell` (HUD, ❚❚ y mandos), estados, menú de pausa y récord persistente.
+completa con `createShell` (HUD, ❚❚ y mandos), `createAudio` (música, efectos y volumen), estados,
+menú de pausa y récord persistente.
 
 ```bash
 cp -r pages/my-games/_template pages/my-games/mi-juego
@@ -373,7 +403,7 @@ cp -r pages/my-games/_template pages/my-games/mi-juego
 
 Después:
 
-1. Cambia el título, los colores y la lógica de juego en `index.html`.
+1. Cambia el título, los colores, la lógica de juego, la música y los efectos en `index.html`.
 2. Cambia `BEST_KEY` (`template_best_v1`) por `<slug>_best_v1`.
 3. Sustituye el contenido de `README-juego.md`.
 4. Añade la entrada al manifiesto.

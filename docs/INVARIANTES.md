@@ -130,3 +130,10 @@
 - **Por qué:** el autor rehace sus proyectos dentro de este sitio, en Juegos y Programas. Es una decisión suya, no un hueco por completar.
 - **Evidencia:** `index.html` (`#experiencia`, `#estudios` y `#sidebar-secciones`); `scripts/controllers/home/fnHome.js` (`GridWorkExperience`, `GridEducation`).
 - **Señal anti-regresión:** no añadir a la portada ni al menú una sección «Proyectos» ni tarjetas de proyectos externos.
+
+## 19. El volumen es común a los juegos
+
+- **Decisión:** los juegos con `createAudio` comparten una sola clave, `juegos_volumen_v1`, con el volumen de la música y el de los efectos, de 0 a 10. Empieza en 4 y 7. La música y los efectos se generan con Web Audio, sin archivos de audio, y cada juego tiene su propia melodía.
+- **Por qué:** decisión del desarrollador: el visitante ajusta el volumen una vez y vale en todos. Un archivo de audio necesitaría licencia y pesaría en la precarga, que baja el sitio entero al abrir cualquier página.
+- **Evidencia:** `pages/my-games/_template/index.html` (`createAudio`, `KEY`); `docs/ARQUITECTURA.md` («Inventario de claves de `localStorage`»); `pages/my-games/README.md` («Audio»).
+- **Señal anti-regresión:** no crear una clave de volumen o de silencio por juego ni añadir archivos de audio. Un cambio en `createAudio` se hace en la plantilla y se copia a los juegos que lo usan.

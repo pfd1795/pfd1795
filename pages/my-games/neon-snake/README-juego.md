@@ -26,7 +26,7 @@ Snake clásico con estética arcade neón sobre tema oscuro, desarrollado ínteg
 
 - D-pad a la izquierda o deslizar sobre el tablero: mover la serpiente.
 - Tocar la pantalla: empezar la partida.
-- ❚❚ abre el menú de pausa (Reanudar, Reiniciar, Salir, Cómo jugar, Controles y Opciones con velocidad incremental, música y efectos).
+- ❚❚ abre el menú de pausa (Reanudar, Reiniciar, Salir, Cómo jugar, Controles y Opciones con las barras de volumen y la velocidad incremental).
 
 ## Arquitectura
 
@@ -40,18 +40,17 @@ Archivo único `index.html` con tres bloques:
   - Cola de direcciones (máximo 2) que evita giros de 180°.
   - Colisiones de pared y cuerpo; comida generada solo en celdas libres.
   - Renderizado Canvas 2D con brillos neón (`shadowBlur`) y textos parpadeantes.
-  - Audio sintetizado con Web Audio API: `STEP = 60 / 138 / 2` equivale a una corchea a 138 BPM.
-    El contexto se habilita con un gesto del usuario y el cambio de la opción de efectos reproduce
-    un sonido de muestra.
+  - Música y efectos con `createAudio`, el bloque común de la plantilla (sección «Audio» de
+    `pages/my-games/README.md`). La melodía va a 138 BPM, en corcheas, y dura 16 compases.
 
 ## Persistencia
 
 - `localStorage` con clave `neon-snake_best_v1` guarda el récord; `snake_best_v1` se migra
-  automáticamente. Las preferencias viven en `neon-snake_settings_v1` y migran desde
-  `snake_settings_v1`.
+  automáticamente. La velocidad incremental vive en `neon-snake_settings_v1` y migra desde
+  `snake_settings_v1`. El volumen es común a los juegos, en `juegos_volumen_v1`.
 - Acceso envuelto en try/catch para navegadores con almacenamiento bloqueado.
 - Sin servidores ni almacenamiento externo.
 
 ## Notas de implementación
 
-- El menú de pausa (Opciones) permite desactivar la velocidad incremental, la música y los efectos de sonido; en táctil también se controla deslizando sobre el tablero.
+- El menú de pausa (Opciones) permite desactivar la velocidad incremental y ajustar la música y los efectos de 0 a 10; en táctil también se controla deslizando sobre el tablero.

@@ -42,10 +42,11 @@ raíz (arquitectura general, estilo de código y convenciones) y la guía comple
    botón ❚❚, mandos táctiles y barra de botones), un único menú de pausa `<dialog id="options">`
    y overlay `.scanlines`. Los mandos táctiles van con el movimiento a la izquierda y las
    acciones a la derecha; los juegos de solo puntero no llevan mandos. Un juego Canvas 2D nuevo copia el
-   bloque `createShell`, el teclado y la pausa de [`_template/index.html`](./_template/index.html)
+   bloque `createShell`, el bloque `createAudio`, el teclado y la pausa de [`_template/index.html`](./_template/index.html)
    (referencia de estilo: [`neon-snake/index.html`](./neon-snake/index.html)); no introduce
    paletas, botones DOM ni modales propios. El bloque `createShell` es idéntico en todos los
-   juegos Canvas 2D: se cambia en la plantilla y se copia a cada juego. La especificación completa está en
+   juegos Canvas 2D: se cambia en la plantilla y se copia a cada juego. `createAudio` también, en los
+   juegos que ya lo usan ([`README.md` (sección "Audio")](./README.md#audio-createaudio)). La especificación completa está en
    [`README.md` (sección "Canon visual retro-arcade")](./README.md#canon-visual-retro-arcade).
    Los juegos WebGL 2 se exceptúan del canon (invariante 16 de `docs/INVARIANTES.md`).
 3. **El `slug` es el identificador**: carpeta en kebab-case, entrada en el manifiesto y clave de
@@ -92,7 +93,10 @@ Específico de esta carpeta, tras cualquier cambio:
    (390×844) y apaisado (844×390) que no hay scroll, que el campo se ve entero, que los mandos
    táctiles aparecen solo en táctil (movimiento a la izquierda, acciones a la derecha) y que un
    toque en ❚❚ deja el menú abierto.
-7. Si se tocó un juego WebGL 2 o `../../scripts/utils/glb.js`, abrir `neon-breach/` y
+7. Si se tocó `createAudio`, la música o los efectos, comprobar que las barras responden a teclado,
+   ratón y táctil, que el volumen se conserva al recargar y al abrir otro juego que lo use, que con las
+   dos en 0 no suena nada y que la música calla en pausa y al ocultar la pestaña.
+8. Si se tocó un juego WebGL 2 o `../../scripts/utils/glb.js`, abrir `neon-breach/` y
    `neon-overdrive/`: cargan sin 404 ni errores en consola, el jugador se mueve o conduce y P abre
    y cierra la pausa. En Chrome headless, WebGL 2 necesita `--headless=new --use-angle=vulkan
    --enable-features=Vulkan`. Los mandos táctiles se pulsan con toques reales o con
@@ -106,6 +110,6 @@ Específico de esta carpeta, tras cualquier cambio:
    unos 2 segundos antes de repetir Escape; una prueba que no espera pasa aunque haya fallo. Para
    empezar Neon Breach en el cuarto final, responder a la petición de `mundos/cuarto.json` con el
    contenido de `mundos/cuarto-libre.json`, sin tocar los archivos.
-8. El buscador filtra por título, descripción, tecnología y género y muestra/oculta
+9. El buscador filtra por título, descripción, tecnología y género y muestra/oculta
    `#sin-resultados`.
-9. Cada `<canvas>` conserva su `aria-label` y su texto de fallback visible en el DOM.
+10. Cada `<canvas>` conserva su `aria-label` y su texto de fallback visible en el DOM.
