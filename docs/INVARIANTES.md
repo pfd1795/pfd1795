@@ -123,3 +123,10 @@
 - **Por qué:** al activarse, el service worker borra la caché anterior. Si la nueva quedó incompleta por un corte, quien tenía el sitio para usar sin conexión lo pierde. Con el error, sigue la versión anterior entera y el navegador repite la instalación en otra visita. El 404 se tolera porque repetirla no lo arregla: un solo archivo mal escrito en la lista impediría actualizar a todos. Los reintentos evitan que un fallo pasajero de un solo archivo deje la visita sin copia. La falta de espacio no se reintenta: volvería a bajar gran parte del sitio para fallar igual.
 - **Evidencia:** `service-worker.js` (`guardar()`, `precargar()`, `ESPERAS_REINTENTO` y las escuchas `install` y `activate`).
 - **Señal anti-regresión:** no quitar el `throw` de `install` ni volver a avisar solo en consola; no cambiar `guardar()` por `cache.add()`, que no distingue un 404 de un 503.
+
+## 18. La portada no muestra proyectos externos
+
+- **Decisión:** ni la portada ni el menú tienen una sección «Proyectos», y no muestran ni enlazan proyectos del autor alojados fuera de este sitio. Sí se nombran las tecnologías que conoce, y se enlazan los sitios de sus trabajos y estudios y sus perfiles de GitHub y LinkedIn.
+- **Por qué:** el autor rehace sus proyectos dentro de este sitio, en Juegos y Programas. Es una decisión suya, no un hueco por completar.
+- **Evidencia:** `index.html` (`#experiencia`, `#estudios` y `#sidebar-secciones`); `scripts/controllers/home/fnHome.js` (`GridWorkExperience`, `GridEducation`).
+- **Señal anti-regresión:** no añadir a la portada ni al menú una sección «Proyectos» ni tarjetas de proyectos externos.
