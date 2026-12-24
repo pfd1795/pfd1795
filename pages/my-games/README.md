@@ -267,8 +267,8 @@ Al cambiarlo, se edita en la plantilla y se copia a todos los juegos Canvas 2D.
 ### Audio (`createAudio`)
 
 La plantilla, neon-arkanoid, neon-dodge-arena, neon-dungeon-crawler, neon-match-3, neon-maze,
-neon-platformer, neon-pool, neon-raycaster, neon-rhythm, neon-snake, neon-space-invaders y
-neon-tower-defense incluyen un segundo bloque `<script>` clásico con `function createAudio(o)`,
+neon-platformer, neon-pool, neon-racer, neon-rally, neon-raycaster, neon-rhythm, neon-snake,
+neon-space-invaders y neon-tower-defense incluyen un segundo bloque `<script>` clásico con `function createAudio(o)`,
 idéntico byte a byte al de [`_template/index.html`](./_template/index.html). Se cambia en la plantilla
 y se copia a los juegos que lo usan. Todo se genera con Web Audio, sin archivos.
 

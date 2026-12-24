@@ -57,7 +57,7 @@ aceleración. Funciona sin conexión, sin frameworks ni recursos externos.
 - ◀ ▶ a la izquierda: girar (mantener pulsado).
 - GAS, FRENO y TURBO a la derecha; FRENO a alta velocidad provoca el derrape.
 - Tocar la pista para empezar.
-- ❚❚ arriba a la derecha del HUD abre el menú de pausa (Reanudar, Reiniciar, Salir, Cómo jugar, Controles y Opciones).
+- ❚❚ arriba a la derecha del HUD abre el menú de pausa (Reanudar, Reiniciar, Salir, Cómo jugar, Controles y Opciones con las barras de volumen).
 
 ## Arquitectura
 
@@ -75,7 +75,10 @@ aceleración. Funciona sin conexión, sin frameworks ni recursos externos.
 - Récord en localStorage con la clave única neon-rally_best_v1 (patrón <slug>_best_v1).
 - Se actualiza en vivo al superar el récord y se muestra aviso de "¡NUEVO RÉCORD!" en los resultados finales.
 - Acceso envuelto en try/catch (degrada sin error si el almacenamiento está bloqueado).
+- El volumen es común a los juegos, en `juegos_volumen_v1`.
 
 ## Notas de implementación
 
+- Música y efectos con `createAudio` (sección «Audio» de `pages/my-games/README.md`), a 122 BPM. La música sigue durante la cuenta atrás.
+- El choque con un rival solo suena si el golpe es fuerte (más de 40 de velocidad), para no repetirse al rozar.
 - Física: `TURN_RATE` en rad/s; `GRIP` es el agarre lateral normal, `GRIP_DRIFT` al derrapar y `GRIP_OFF` fuera de pista; `DRIFT_LAT` es la velocidad lateral que cuenta como derrape.

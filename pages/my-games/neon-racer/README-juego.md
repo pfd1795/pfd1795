@@ -27,7 +27,7 @@ Juego de carreras arcade clásico con estética neón sobre tema oscuro, desarro
 
 - ◀ ▶ a la izquierda: mover (mantener pulsado).
 - Tocar la pantalla: empezar la partida.
-- ❚❚ arriba a la derecha del HUD abre el menú de pausa (Reanudar, Reiniciar, Salir, Cómo jugar, Controles y Opciones).
+- ❚❚ arriba a la derecha del HUD abre el menú de pausa (Reanudar, Reiniciar, Salir, Cómo jugar, Controles y Opciones con las barras de volumen).
 
 ## Arquitectura
 
@@ -47,10 +47,13 @@ Archivo único `index.html` con tres bloques:
 - `localStorage` con clave `neon-racer_best_v1` guarda el récord (la clave
   antigua `racer_best_v1` se migra automáticamente).
 - Acceso envuelto en try/catch para navegadores con almacenamiento bloqueado.
+- El volumen es común a los juegos, en `juegos_volumen_v1`.
 - Sin servidores ni almacenamiento externo.
 
 ## Notas de implementación
 
+- Música y efectos con `createAudio` (sección «Audio» de `pages/my-games/README.md`), a 150 BPM.
+- `GEAR` es cuánta velocidad separa un cambio de marcha del siguiente: solo es sonido, no cambia la conducción.
 - La generación de tráfico nunca ocupa el último carril libre de la parte alta.
 - El `keyup` se procesa aunque el menú de pausa esté abierto, para liberar teclas mantenidas.
 - Los botones del menú sueltan el foco tras un clic de puntero para no capturar Espacio/Enter.
