@@ -207,12 +207,13 @@ function drive() {
   tip.classList.add('visible');
   controls.release();
   sound.choose();
+  startSound();
   document.activeElement?.blur();
 }
 
 function startSound() {
   if (navigator.userActivation?.hasBeenActive === false) return;
-  if (game.mode === 'garage' || game.mode === 'driving') sound.start();
+  if (game.mode === 'garage' || game.mode === 'driving') sound.start(game.mode === 'driving');
 }
 
 function pause() {
@@ -229,7 +230,7 @@ function resume() {
   game.mode = 'driving';
   game.last = performance.now();
   document.body.classList.add('conduciendo');
-  sound.start();
+  sound.start(true);
 }
 
 function addSparks(position, direction) {
@@ -675,7 +676,7 @@ menu.addEventListener('close', () => {
   menu.returnValue = '';
   if (choice === 'garaje') {
     enterGarage();
-    sound.start();
+    sound.start(false);
   } else {
     resume();
   }
@@ -716,12 +717,7 @@ window.addEventListener('resize', () => {
 canvas.addEventListener('webglcontextrestored', () => { game.redraw = true; });
 window.addEventListener('blur', pause);
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) {
-    pause();
-    sound.stop();
-  } else if (game.mode !== 'paused') {
-    sound.wake();
-  }
+  if (document.hidden) pause();
 });
 document.addEventListener('keydown', (event) => {
   if (game.mode === 'paused' && event.code === 'KeyP' && !event.repeat) menu.close();

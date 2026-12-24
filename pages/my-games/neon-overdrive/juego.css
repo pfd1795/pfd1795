@@ -650,6 +650,28 @@ body {
   color: var(--rosa);
 }
 
+.menu-volumen {
+  align-items: center;
+  color: var(--texto);
+  display: grid;
+  font-size: 0.9rem;
+  gap: 0 0.75rem;
+  grid-template-columns: auto 1fr 1.5rem;
+
+  input {
+    accent-color: var(--verde);
+    cursor: pointer;
+    height: 2.75rem;
+    margin: 0;
+    min-width: 0;
+    width: 100%;
+  }
+
+  span {
+    text-align: right;
+  }
+}
+
 .menu-controles {
   color: var(--tenue);
   display: grid;

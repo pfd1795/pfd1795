@@ -1,3 +1,4 @@
+const AMBIENCE = 0.75;
 const GEARS = [0, 0.16, 0.34, 0.54, 0.76, 1.01];
 const ENGINES = {
   turbo: { base: 46, range: 3.4, waves: ['square', 'sawtooth'], ratio: 2, cutoff: [500, 2600], volume: 0.05, whistle: 14 },
@@ -5,8 +6,35 @@ const ENGINES = {
   hover: { base: 72, range: 2.6, waves: ['triangle', 'sine'], ratio: 2.01, cutoff: [700, 2400], volume: 0.06, whistle: 0 },
 };
 
+const ROOTS = [45, 41, 36, 43];
+const CHORDS = [[57, 60, 64], [57, 60, 65], [55, 60, 64], [55, 59, 62]];
+
 export function createSound() {
-  const Context = window.AudioContext ?? window.webkitAudioContext;
+  const audio = window.createAudio({
+    sample: 'impact',
+    music: {
+      bpm: 112,
+      tracks: [
+        { wave: 'sawtooth', vol: 0.3, hold: 1.8, notes: [
+          76, 0, 0, 0, 74, 0, 72, 0, 69, 0, 0, 0, 72, 0, 0, 0, 67, 0, 0, 0, 72, 0, 74, 0, 74, 0, 0, 0, 71, 0, 0, 0,
+          76, 0, 0, 0, 79, 0, 76, 0, 81, 0, 0, 0, 77, 0, 76, 0, 76, 0, 0, 74, 0, 0, 72, 0, 74, 0, 0, 0, 0, 0, 0, 0,
+          ...Array(32).fill(0),
+        ] },
+        { wave: 'sawtooth', vol: 0.42, hold: 0.9, notes: ROOTS.flatMap((root) => [root, root, root + 12, root, root, root + 12, root, root + 12]) },
+        { wave: 'square', vol: 0.13, hold: 0.7, notes: CHORDS.flatMap(([a, b, c]) => [0, a, 0, b, 0, c, 0, b]) },
+        { vol: 1.2, notes: 'k-h-s-h-k-hks-hh' },
+      ],
+    },
+    sfx: {
+      impact: [['lowpass', 700, 0, 0.25, 1.1], ['triangle', 140, 0, 0.2, 0.7, 40]],
+      crash: [['highpass', 3000, 0, 0.18, 0.4]],
+      land: [['lowpass', 260, 0, 0.18, 1.6], ['sine', 90, 0, 0.16, 0.6, 35]],
+      select: [['square', 520, 0, 0.08, 0.25, 780], ['square', 780, 0.06, 0.08, 0.2, 1040]],
+      choose: [330, 440, 660, 880].map((frequency, i) => ['square', frequency, i * 0.07, 0.18, 0.25]),
+      reset: [['sawtooth', 1400, 0, 0.4, 0.25, 160], ['bandpass', 2400, 0, 0.35, 0.3]],
+    },
+  });
+  const bar = document.getElementById('vol-sfx');
   let context = null;
   let output = null;
   let noise = null;
@@ -15,41 +43,6 @@ export function createSound() {
   let kind = 'turbo';
 
   const ramp = (param, value, time = 0.05) => param.setTargetAtTime(value, context.currentTime, time);
-
-  function envelope(volume, duration, delay = 0) {
-    const gain = context.createGain();
-    const start = context.currentTime + delay;
-
-    gain.gain.setValueAtTime(volume, start);
-    gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
-    gain.connect(output);
-
-    return gain;
-  }
-
-  function tone(type, from, to, duration, volume, delay = 0) {
-    const oscillator = context.createOscillator();
-    const start = context.currentTime + delay;
-
-    oscillator.type = type;
-    oscillator.frequency.setValueAtTime(from, start);
-    oscillator.frequency.exponentialRampToValueAtTime(to, start + duration);
-    oscillator.connect(envelope(volume, duration, delay));
-    oscillator.start(start);
-    oscillator.stop(start + duration);
-  }
-
-  function hiss(filterType, frequency, duration, volume) {
-    const source = context.createBufferSource();
-    const filter = context.createBiquadFilter();
-
-    source.buffer = noise;
-    filter.type = filterType;
-    filter.frequency.value = frequency;
-    source.connect(filter).connect(envelope(volume, duration));
-    source.start(0, Math.random());
-    source.stop(context.currentTime + duration);
-  }
 
   function loopNoise(type, frequency, q) {
     const source = context.createBufferSource();
@@ -123,16 +116,19 @@ export function createSound() {
     engine = { spec, filter, gain, oscillators, whistle, whistleGain, air };
   }
 
-  function start() {
-    if (!Context) return;
+  function fade(on) {
+    if (!context) return;
 
-    if (context) {
-      context.resume();
-      return;
-    }
+    const now = context.currentTime;
 
-    context = new Context();
-    output = context.createDynamicsCompressor();
+    output.gain.cancelScheduledValues(now);
+    output.gain.setValueAtTime(output.gain.value, now);
+    output.gain.linearRampToValueAtTime(on ? AMBIENCE * (Number(bar.value) / 10) ** 2 : 0, now + 0.03);
+  }
+
+  function build() {
+    output = context.createGain();
+    output.gain.value = 0;
     output.connect(context.destination);
     noise = context.createBuffer(1, context.sampleRate * 2, context.sampleRate);
 
@@ -145,8 +141,16 @@ export function createSound() {
     buildEngine();
   }
 
-  function play(effect) {
-    if (context?.state === 'running') effect();
+  function start(driving) {
+    const opened = context ? null : audio.open();
+
+    if (opened) {
+      context = opened.ac;
+      build();
+    }
+
+    audio.music(driving);
+    fade(true);
   }
 
   function revolutions(ratio, throttle) {
@@ -160,8 +164,10 @@ export function createSound() {
 
   return {
     start,
-    stop: () => context?.suspend(),
-    wake: () => context?.resume(),
+    stop() {
+      audio.music(false);
+      fade(false);
+    },
     car(type) {
       kind = ENGINES[type] ? type : 'turbo';
       if (context) buildEngine();
@@ -185,27 +191,18 @@ export function createSound() {
       ramp(skid.filter.frequency, kind === 'hover' ? 700 : 1500 + drift * 500);
       ramp(skid.gain.gain, drift * (kind === 'hover' ? 0.05 : 0.09), 0.06);
     },
-    impact: (force) => play(() => {
-      const volume = Math.min(0.35, 0.05 + force * 0.012);
+    impact(force) {
+      const strength = Math.min(1, 0.14 + force * 0.034);
 
-      hiss('lowpass', 700, 0.25, volume);
-      tone('triangle', 140, 40, 0.2, volume * 0.8);
-      if (force > 12) hiss('highpass', 3000, 0.18, volume * 0.5);
-    }),
-    land: (force) => play(() => {
-      hiss('lowpass', 260, 0.18, 0.1 + force * 0.25);
-      tone('sine', 90, 35, 0.16, 0.12 * force);
-    }),
-    select: () => play(() => {
-      tone('square', 520, 780, 0.08, 0.05);
-      tone('square', 780, 1040, 0.08, 0.04, 0.06);
-    }),
-    choose: () => play(() => [330, 440, 660, 880].forEach((frequency, i) => {
-      tone('square', frequency, frequency * 1.01, 0.18, 0.05, i * 0.07);
-    })),
-    reset: () => play(() => {
-      tone('sawtooth', 1400, 160, 0.4, 0.05);
-      hiss('bandpass', 2400, 0.35, 0.06);
-    }),
+      audio.play('impact', 1, strength);
+      if (force > 12) audio.play('crash', 1, strength);
+    },
+    land: (force) => audio.play('land', 1, 0.3 + force * 0.7),
+    select: () => audio.play('select'),
+    choose() {
+      audio.rewind();
+      audio.play('choose');
+    },
+    reset: () => audio.play('reset'),
   };
 }

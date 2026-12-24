@@ -188,8 +188,8 @@ leen además a través de `utils/storage.js`.
 | `language` | `es` \| `en` | `fnChangeLanguage` | `fnChangeLanguage`, `settings.controller.js` | `es` |
 | `pfd1795-programas-editor-textos` | autoguardado del editor de textos | `pages/my-programs/editor-text/` | la propia herramienta | — |
 | `nexus-gs-autosave` | estado JSON de la estación DJ (sin samples) | `pages/my-programs/dj/dj.js` | la propia herramienta | — |
-| `<slug>_best_v1` | número u objeto JSON (récord del juego; algunos juegos guardan `{record, bestLevel}` o un mapa por canción) | cada juego Canvas 2D en `pages/my-games/<slug>/` (los WebGL 2 no guardan nada) | el propio juego | — (propio de cada juego) |
-| `juegos_volumen_v1` | JSON `{music, sfx}`, dos enteros de 0 a 10 | `createAudio` de los juegos que lo usan | los mismos juegos | `{music: 4, sfx: 7}` |
+| `<slug>_best_v1` | número u objeto JSON (récord del juego; algunos juegos guardan `{record, bestLevel}` o un mapa por canción) | cada juego Canvas 2D en `pages/my-games/<slug>/` (los WebGL 2 no tienen récord) | el propio juego | — (propio de cada juego) |
+| `juegos_volumen_v1` | JSON `{music, sfx}`, dos enteros de 0 a 10 | `createAudio` de cada juego | los mismos juegos; en los WebGL 2, también `js/sonido.js`, a través de la barra | `{music: 4, sfx: 7}` |
 
 Las claves antiguas que cada juego migra están en `pages/my-games/README.md` (sección «Claves de
 récord»). Además del récord, algunos juegos guardan preferencias propias con el patrón

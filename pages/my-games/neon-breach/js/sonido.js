@@ -1,50 +1,50 @@
+const AMBIENCE = 1;
+const CHORDS = [[50, 57, 62], [48, 55, 60], [46, 53, 58], [45, 52, 61], [50, 57, 62], [53, 57, 60], [55, 58, 62], [57, 61, 64]];
+const ROOTS = [38, 36, 34, 33, 38, 41, 43, 45];
+
 export function createSound() {
-  const Context = window.AudioContext ?? window.webkitAudioContext;
+  const audio = window.createAudio({
+    sample: 'shot',
+    music: {
+      bpm: 80,
+      tracks: [
+        { wave: 'triangle', vol: 0.3, hold: 3, notes: [
+          74, 0, 0, 0, 69, 0, 0, 0, 76, 0, 0, 74, 0, 0, 72, 0, 74, 0, 0, 0, 70, 0, 0, 0, 69, 0, 0, 0, 0, 0, 0, 0,
+          65, 0, 0, 0, 69, 0, 0, 0, 77, 0, 0, 76, 0, 0, 72, 0, 70, 0, 0, 0, 67, 0, 69, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+          ...Array(64).fill(0),
+        ] },
+        { wave: 'square', vol: 0.06, hold: 1.6, notes: CHORDS.flatMap(([a, b, c]) => [a, 0, b, c, 0, b, c, b]) },
+        { wave: 'triangle', vol: 0.5, hold: 5, notes: ROOTS.flatMap((root) => [root, 0, 0, 0, 0, root, 0, 0]) },
+        { vol: 0.4, notes: 'k---h---s---h-h-' },
+      ],
+    },
+    sfx: {
+      shot: [['sawtooth', 1500, 0, 0.17, 0.32, 110], ['square', 420, 0, 0.12, 0.2, 60], ['highpass', 2600, 0, 0.07, 0.3]],
+      impact: [['bandpass', 3200, 0, 0.12, 0.9], ['triangle', 900, 0, 0.1, 0.6, 180]],
+      step: [['lowpass', 320, 0, 0.07, 2]],
+      jump: [['triangle', 170, 0, 0.12, 0.35, 300]],
+      land: [['lowpass', 240, 0, 0.14, 2.4]],
+      teleport: [
+        ['sawtooth', 90, 0, 0.75, 0.35, 1600], ['square', 45, 0, 0.75, 0.2, 700], ['bandpass', 2200, 0, 0.8, 0.5],
+        ...[0.1, 0.28, 0.46, 0.6].map((delay) => ['square', 1200 + delay * 2000, delay, 0.06, 0.25, 300]),
+      ],
+      arrive: [['triangle', 1700, 0, 0.55, 0.4, 180], ['sine', 880, 0.1, 0.25, 0.2, 1320], ['highpass', 3200, 0, 0.35, 0.3]],
+    },
+  });
+  const bar = document.getElementById('vol-sfx');
   let context = null;
   let output = null;
-  let noise = null;
   let rainGain = null;
   let raining = true;
-  let waking = Promise.resolve();
-
-  function envelope(volume, duration, delay = 0) {
-    const gain = context.createGain();
-    const start = context.currentTime + delay;
-
-    gain.gain.setValueAtTime(volume, start);
-    gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
-    gain.connect(output);
-
-    return gain;
-  }
-
-  function tone(type, from, to, duration, volume, delay = 0) {
-    const oscillator = context.createOscillator();
-    const start = context.currentTime + delay;
-
-    oscillator.type = type;
-    oscillator.frequency.setValueAtTime(from, start);
-    oscillator.frequency.exponentialRampToValueAtTime(to, start + duration);
-    oscillator.connect(envelope(volume, duration, delay));
-    oscillator.start(start);
-    oscillator.stop(start + duration);
-  }
-
-  function hiss(filterType, frequency, duration, volume) {
-    const source = context.createBufferSource();
-    const filter = context.createBiquadFilter();
-
-    source.buffer = noise;
-    filter.type = filterType;
-    filter.frequency.value = frequency;
-    source.connect(filter).connect(envelope(volume, duration));
-    source.start(0, Math.random());
-    source.stop(context.currentTime + duration);
-  }
 
   function ambience() {
+    const noise = context.createBuffer(1, context.sampleRate * 2, context.sampleRate);
+    const samples = noise.getChannelData(0);
     const rain = context.createBufferSource();
     const rainFilter = context.createBiquadFilter();
+
+    for (let i = 0; i < samples.length; i += 1) samples[i] = Math.random() * 2 - 1;
+
     rainGain = context.createGain();
     rain.buffer = noise;
     rain.loop = true;
@@ -70,62 +70,47 @@ export function createSound() {
     });
   }
 
-  function start() {
-    if (!Context) return;
+  function fade(on) {
+    if (!context) return;
 
-    if (context) {
-      if (context.state !== 'running') waking = context.resume();
-      return;
-    }
+    const now = context.currentTime;
 
-    context = new Context();
-    output = context.createDynamicsCompressor();
-    output.connect(context.destination);
-    noise = context.createBuffer(1, context.sampleRate * 2, context.sampleRate);
-
-    const samples = noise.getChannelData(0);
-
-    for (let i = 0; i < samples.length; i += 1) samples[i] = Math.random() * 2 - 1;
-
-    ambience();
+    output.gain.cancelScheduledValues(now);
+    output.gain.setValueAtTime(output.gain.value, now);
+    output.gain.linearRampToValueAtTime(on ? AMBIENCE * (Number(bar.value) / 10) ** 2 : 0, now + 0.03);
   }
 
-  async function play(effect) {
-    await waking;
-    if (context?.state === 'running') effect();
+  function start() {
+    const opened = context ? null : audio.open();
+
+    if (opened) {
+      context = opened.ac;
+      output = context.createGain();
+      output.gain.value = 0;
+      output.connect(context.destination);
+      ambience();
+    }
+
+    audio.music(true);
+    fade(true);
   }
 
   return {
     start,
-    stop: () => context?.suspend(),
-    shot: () => play(() => {
-      tone('sawtooth', 1500, 110, 0.17, 0.16);
-      tone('square', 420, 60, 0.12, 0.1);
-      hiss('highpass', 2600, 0.07, 0.12);
-    }),
-    impact: (distance) => play(() => {
-      const volume = 0.16 / (1 + distance * 0.25);
-
-      hiss('bandpass', 3200, 0.12, volume);
-      tone('triangle', 900, 180, 0.1, volume);
-    }),
-    step: (running) => play(() => hiss('lowpass', running ? 420 : 320, 0.07, running ? 0.2 : 0.12)),
-    jump: () => play(() => tone('triangle', 170, 300, 0.12, 0.06)),
-    land: (force) => play(() => hiss('lowpass', 240, 0.14, 0.15 + force * 0.25)),
+    stop() {
+      audio.music(false);
+      fade(false);
+    },
+    shot: () => audio.play('shot'),
+    impact: (distance) => audio.play('impact', 1, 1 / (1 + distance * 0.25)),
+    step: (running) => audio.play('step', running ? 1.3 : 1, running ? 1.6 : 1),
+    jump: () => audio.play('jump'),
+    land: (force) => audio.play('land', 1, 0.6 + force),
     rain(on) {
       raining = on;
       if (rainGain) rainGain.gain.setTargetAtTime(on ? 0.035 : 0, context.currentTime, 0.4);
     },
-    teleport: () => play(() => {
-      tone('sawtooth', 90, 1600, 0.75, 0.07);
-      tone('square', 45, 700, 0.75, 0.04);
-      hiss('bandpass', 2200, 0.8, 0.1);
-      [0.1, 0.28, 0.46, 0.6].forEach((delay) => tone('square', 1200 + delay * 2000, 300, 0.06, 0.05, delay));
-    }),
-    arrive: () => play(() => {
-      tone('triangle', 1700, 180, 0.55, 0.08);
-      tone('sine', 880, 1320, 0.25, 0.04, 0.1);
-      hiss('highpass', 3200, 0.35, 0.06);
-    }),
+    teleport: () => audio.play('teleport'),
+    arrive: () => audio.play('arrive'),
   };
 }

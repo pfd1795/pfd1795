@@ -640,7 +640,7 @@
         "en": "WASD / mouse · click or F to shoot · E to use · touch stick and buttons"
       },
       "status": "published",
-      "updatedAt": "2026-12-17",
+      "updatedAt": "2026-12-24",
       "cover": "./neon-breach/cover.jpg"
     },
     {
@@ -670,7 +670,7 @@
         "en": "W/S or arrows · A/D to steer · Space to drift · R back to track · gamepad · touch buttons"
       },
       "status": "published",
-      "updatedAt": "2026-12-18",
+      "updatedAt": "2026-12-24",
       "cover": "./neon-overdrive/cover.jpg"
     }
   ]

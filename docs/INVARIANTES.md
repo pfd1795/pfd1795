@@ -20,7 +20,7 @@
 
 ## 3. Claves de récord `<slug>_best_v1` y migración
 
-- **Decisión:** cada juego Canvas 2D guarda su récord bajo `<slug>_best_v1` en `localStorage`; los juegos WebGL 2 no guardan nada (invariante 16). Los juegos con claves antiguas las migran automáticamente (copian el valor a la clave nueva y borran la antigua al abrir).
+- **Decisión:** cada juego Canvas 2D guarda su récord bajo `<slug>_best_v1` en `localStorage`; los juegos WebGL 2 no tienen récord (invariante 16). Los juegos con claves antiguas las migran automáticamente (copian el valor a la clave nueva y borran la antigua al abrir).
 - **Evidencia:** `docs/ARQUITECTURA.md` («Inventario de claves de `localStorage`»); `pages/my-games/AGENTS.md` (regla del `slug`).
 - **Señal anti-regresión:** no renombrar slugs publicados sin actualizar carpeta, manifiesto y clave; no borrar claves antiguas sin migración.
 
@@ -109,7 +109,8 @@
 - **Decisión:** `neon-breach` y `neon-overdrive` son juegos 3D en WebGL 2 sin librerías y se exceptúan del canon de los juegos Canvas 2D (invariantes 3, 4 y 5):
   - Reparten el juego en varios archivos de su carpeta: `index.html`, `juego.css`, módulos ES en `js/`, `cover.jpg` y los modelos `.glb` y `.json` de `mundos/` (Neon Breach) o `modelos/` (Neon Overdrive).
   - El `<canvas id="juego">` solo dibuja la escena. La interfaz (botón ❚❚, mandos táctiles, garaje de Neon Overdrive y menú `<dialog class="menu" id="menu">`) está en el DOM, con la paleta propia de `juego.css`; no usan `createShell`, `<dialog id="options">` ni `.scanlines`.
-  - No guardan nada en `localStorage`, así que no tienen clave `<slug>_best_v1`.
+  - No tienen récord ni clave `<slug>_best_v1`: en `localStorage` solo leen y escriben el volumen común, `juegos_volumen_v1` (invariante 19).
+  - Llevan el bloque `createAudio` de la plantilla en su `index.html`, y las barras de volumen en `#menu`. Los sonidos continuos (lluvia, motor) están en `js/sonido.js`.
   - Comparten el lector de modelos `scripts/utils/glb.js`, que `js/juego.js` y `js/motor.js` importan con `'../../../../scripts/utils/glb.js'`.
   - Todos sus archivos salvo `README-juego.md`, `.glb` incluidos (unos 21 MB), están en `PRECACHE_URLS`.
   - Cumplen el resto de reglas de los juegos: no cargan el chrome del portafolio ni recursos externos, el canvas lleva `aria-label` y texto de fallback (invariante 11), no llevan `<meta name="keywords">` (invariante 12) y sus reglas internas van en las «Notas de implementación» de su `README-juego.md` (invariante 13).
@@ -133,7 +134,7 @@
 
 ## 19. El volumen es común a los juegos
 
-- **Decisión:** los juegos con `createAudio` comparten una sola clave, `juegos_volumen_v1`, con el volumen de la música y el de los efectos, de 0 a 10. Empieza en 4 y 7. La música y los efectos se generan con Web Audio, sin archivos de audio, y cada juego tiene su propia melodía.
+- **Decisión:** todos los juegos llevan `createAudio` y comparten una sola clave, `juegos_volumen_v1`, con el volumen de la música y el de los efectos, de 0 a 10. Empieza en 4 y 7. La música y los efectos se generan con Web Audio, sin archivos de audio, y cada juego tiene su propia melodía.
 - **Por qué:** decisión del desarrollador: el visitante ajusta el volumen una vez y vale en todos. Un archivo de audio necesitaría licencia y pesaría en la precarga, que baja el sitio entero al abrir cualquier página.
 - **Evidencia:** `pages/my-games/_template/index.html` (`createAudio`, `KEY`); `docs/ARQUITECTURA.md` («Inventario de claves de `localStorage`»); `pages/my-games/README.md` («Audio»).
 - **Señal anti-regresión:** no crear una clave de volumen o de silencio por juego ni añadir archivos de audio. Un cambio en `createAudio` se hace en la plantilla y se copia a los juegos que lo usan.

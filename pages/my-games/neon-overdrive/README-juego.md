@@ -32,7 +32,8 @@ solo comparten `scripts/utils/glb.js`. Un fallo del motor se revisa en los dos j
   - Estelas de neón al derrapar y chispas al chocar.
   - Desenfoque radial a gran velocidad.
 
-Los textos de la interfaz solo están en español y no se guarda nada en `localStorage`.
+Los textos de la interfaz solo están en español. En `localStorage` solo usa el volumen común a los juegos,
+`juegos_volumen_v1`.
 
 ## Controles
 
@@ -53,7 +54,7 @@ Los textos de la interfaz solo están en español y no se guarda nada en `localS
   - Acelerar, frenar y derrapar a la derecha.
   - ↺ y pausa, arriba a la derecha.
 
-La pausa ofrece Reanudar, Garaje (cambiar de auto) y Salir.
+La pausa ofrece Reanudar, Garaje (cambiar de auto), Salir y las barras de volumen de la música y de los efectos.
 
 ## Archivos
 
@@ -66,7 +67,7 @@ La pausa ofrece Reanudar, Garaje (cambiar de auto) y Salir.
 | `js/sombreadores.js` | Código GLSL |
 | `js/fisica.js` | `createTrack(datos)` (suelos, muros, rejilla espacial y el rayo que usan la cámara y «Volver a la pista») y `createCar(spec, forma, pista, inicio)` |
 | `js/controles.js` | `createControls()`: teclado, botones táctiles y mando |
-| `js/sonido.js` | `createSound()`: motor según el auto, derrape, golpes, lluvia y avisos del garaje, sintetizados con Web Audio |
+| `js/sonido.js` | `createSound()`: música, golpes y avisos con `createAudio`; motor según el auto, derrape y lluvia propios, con Web Audio |
 | `modelos/ciudad.glb` y `.json` | Ciudad con luz horneada y sus datos |
 | `modelos/<auto>.glb` y `.json` | Cada auto y su forma |
 
@@ -195,6 +196,11 @@ delanteras) y se escala con su radio.
 - **Carga:** `fetchBytes()` muestra el progreso con `content-length`. Si el servidor comprime, esa cabecera da el
   tamaño comprimido: el progreso se limita a 1 y la descarga se lee igualmente hasta el final.
 - **Audio:**
+  - La música, a 112 BPM, y los golpes y avisos van en `createAudio`, el bloque común de `index.html` (sección «Audio»
+    de `pages/my-games/README.md`). El motor, el derrape, la lluvia y el zumbido son sonidos continuos, que ese bloque
+    no admite: los crea `sonido.js` en el mismo `AudioContext` (`audio.open()`), con una salida propia que lee la barra
+    de efectos. `AMBIENCE` es su volumen con la barra en 10.
+  - La música solo suena al conducir y empieza de nuevo al salir del garaje. En el garaje no hay barras para bajarla.
   - El `AudioContext` se crea o se reanuda solo tras un gesto del usuario: `startSound()`, en el garaje y al
     conducir, y el cierre de la pausa (`resume()` o la vuelta al garaje). A `startSound()` la llaman el oyente de
     `pointerdown`, `pointerup` y `keydown`, en fase de captura, y `onPad`, que avisa de cada botón del mando recién
@@ -206,7 +212,8 @@ delanteras) y se escala con su radio.
     A o Start, que valen 1.
   - No llamar a `sound.start()` desde `enterGarage()` ni durante la carga: Chrome avisa «The AudioContext was not
     allowed to start».
-  - Al volver de otra pestaña, `sound.wake()` reanuda el contexto si ya existe.
+  - La pausa calla la música y los sonidos continuos sin suspender el contexto, para que las barras den su muestra. Al
+    ocultar la pestaña lo suspende `createAudio`, que también lo reanuda al volver.
 - **Sin conexión:** todos los archivos del juego, `.glb` incluidos, están en `PRECACHE_URLS`, igual que
   `../../../scripts/utils/glb.js`. Un archivo nuevo de `js/` o `modelos/` se añade a `PRECACHE_URLS`.
 - **Género:** «Conducción · mundo abierto» en `pages/my-games/data/juegos.json`, porque es conducción libre sin

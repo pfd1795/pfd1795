@@ -26,13 +26,15 @@ recorriendo el cuarto; el PC vuelve a abrir el menú final.
 
 - Tres mundos más el final: `cuarto`, `sistema`, `hardware` y `cuarto-libre`.
 - Caminar, correr, saltar, subir escalones, mirar, disparar y usar portales.
-- Sin enemigos, historia ramificada, puntuación ni datos en `localStorage`. Textos de interfaz solo en los menús,
+- Sin enemigos, historia ramificada ni puntuación. En `localStorage` solo usa el volumen común a los juegos,
+  `juegos_volumen_v1`. Textos de interfaz solo en los menús,
   en español (los rótulos de píxeles de los escenarios forman parte del modelo).
 
 ## Controles
 
 - Teclado y ratón: WASD, ratón o flechas para mirar, clic o F para disparar, Shift, Espacio, E para usar y
   P o Escape para pausar y reanudar.
+- El menú de pausa tiene las barras de volumen de la música y de los efectos.
 - Táctil: palanca en el lado izquierdo (a fondo, corre), arrastrar en el derecho para mirar y botones de
   disparar, saltar y usar. Arrastrar desde un botón también mueve la vista.
 
@@ -62,7 +64,7 @@ las partículas se ven quietas.
 | `js/sombreadores.js` | Código GLSL |
 | `js/fisica.js` | `createPlayer(data)` (movimiento y colisiones) y `createTarget(primitives)` (rayo del disparo) |
 | `js/controles.js` | `createControls()`: teclado, ratón capturado y táctil |
-| `js/sonido.js` | `createSound()`: efectos, viaje, llegada y ambiente sintetizados con Web Audio; `rain()` enciende la lluvia |
+| `js/sonido.js` | `createSound()`: música y efectos con `createAudio`, y ambiente propio con Web Audio; `rain()` enciende la lluvia |
 | `mundos/<mundo>.glb` y `.json` | Geometría con luz horneada y datos del mundo |
 | `mundos/arma.glb` | Arma y manos |
 
@@ -129,11 +131,16 @@ Ejes glTF (Y es la altura; -Z, el norte), metros y colores lineales.
   cuando cambia el objeto apuntado: sin vaciarlo, al cerrar el menú apuntando al PC la tecla E no vuelve a salir.
 - **Fondo de la tecla E:** `.tecla` (en `juego.css`) lleva un fondo oscuro casi opaco. No quitarlo: la tecla es verde y
   en `hardware` cae sobre el núcleo blanco, donde sin ese fondo el contraste es de 1,4:1 (con él, 10,4:1).
-- **Audio:** `wakeSound()` crea o reanuda el `AudioContext` al empezar a jugar y con cada clic, toque o tecla durante el
-  juego, solo si el navegador ya registró un gesto del usuario (`navigator.userActivation.hasBeenActive`). Escape no
-  cuenta como gesto: quien empieza con esa tecla oye el juego desde el siguiente clic o tecla. La pausa y el menú final
-  suspenden el audio. Reanudarlo tarda unos milisegundos, así que `play()` (en `sonido.js`) espera a `waking`: sin esa
-  espera, «Jugar de nuevo» pierde el sonido del viaje.
+- **Audio:**
+  - La música, a 80 BPM, y los efectos van en `createAudio`, el bloque común de `index.html` (sección «Audio» de
+    `pages/my-games/README.md`). La lluvia y el zumbido son sonidos continuos, que ese bloque no admite: los crea
+    `sonido.js` en el mismo `AudioContext` (`audio.open()`), con una salida propia que lee la barra de efectos.
+    `AMBIENCE` es su volumen con la barra en 10.
+  - `wakeSound()` arranca el sonido al empezar a jugar y con cada clic, toque o tecla durante el juego, solo si el
+    navegador ya registró un gesto del usuario (`navigator.userActivation.hasBeenActive`). Escape no cuenta como gesto:
+    quien empieza con esa tecla oye el juego desde el siguiente clic o tecla.
+  - La pausa y el menú final callan la música y el ambiente, pero no suspenden el contexto: las barras dan su muestra
+    con el menú abierto.
 - **Cambio de mundo:** `travel(nombre, color)` lanza el glitch y, en su punto máximo, `loadWorld()` carga el nuevo
   `.json` y `.glb` en caliente, coloca al jugador en `inicio` y borra marcas y chispas. También pone a cero
   `weapon.steps`, porque el jugador nuevo empieza con `stride` en 0: si no coinciden, suena un paso al llegar sin
