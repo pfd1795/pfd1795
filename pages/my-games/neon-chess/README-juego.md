@@ -38,7 +38,7 @@ conexión.
 
 - Tocar una pieza y luego el destino.
 - Tocar el tablero en la portada o al final de la partida para empezar.
-- ❚❚ abre el menú de pausa: Reanudar, ↶ Deshacer jugada, Nueva partida, Salir y, plegados, Partida (modo, dificultad y color), Cómo jugar, Controles y Opciones.
+- ❚❚ abre el menú de pausa: Reanudar, ↶ Deshacer jugada, Nueva partida, Salir y, plegados, Partida (modo, dificultad y color), Cómo jugar, Controles y Opciones, con las barras de volumen.
 
 ## Arquitectura
 
@@ -62,10 +62,13 @@ Todo vive en `index.html`, organizado en secciones:
 racha actual, mejor racha y los ajustes del menú (modo, dificultad y color). Las
 claves antiguas `ajedrez-arcade-v1` y `ajedrez_best_v1` se migran automáticamente a la nueva
 la primera vez que se abre el juego. Si el almacenamiento no está disponible, el juego
-funciona igualmente sin récord.
+funciona igualmente sin récord. El volumen es común a los juegos, en `juegos_volumen_v1`.
 
 ## Notas de implementación
 
+- Música y efectos con `createAudio` (sección «Audio» de `pages/my-games/README.md`), a 72 BPM.
+- La IA ocupa el hilo principal mientras piensa. La música se programa con adelanto y no suele
+  notarse, pero en Difícil y con un procesador lento puede retrasarse hasta unos 0,2 s.
 - La persistencia solo acepta datos con forma válida y valores de ajustes conocidos: un JSON corrupto no debe romper el juego ni dejar a la IA sin horizonte.
 - Al pausar no se toca `anim`: el bucle sigue corriendo y `afterResolve()` resuelve el movimiento en curso una sola vez.
 - Con el panel de coronación abierto (`promoPending`) no se deshace, P no hace nada y Escape cancela la coronación; ❚❚, la pérdida de foco y el cambio de pestaña sí pausan (`pauseGame`), conservan `promoPending`, y el panel vuelve a mostrarse al reanudar.

@@ -266,10 +266,10 @@ Al cambiarlo, se edita en la plantilla y se copia a todos los juegos Canvas 2D.
 
 ### Audio (`createAudio`)
 
-La plantilla, neon-arkanoid, neon-dodge-arena, neon-dungeon-crawler, neon-match-3, neon-maze,
-neon-platformer, neon-pool, neon-racer, neon-rally, neon-raycaster, neon-rhythm, neon-snake,
-neon-space-invaders y neon-tower-defense incluyen un segundo bloque `<script>` clásico con `function createAudio(o)`,
-idéntico byte a byte al de [`_template/index.html`](./_template/index.html). Se cambia en la plantilla
+La plantilla, neon-arkanoid, neon-checkers, neon-chess, neon-dodge-arena, neon-dungeon-crawler,
+neon-match-3, neon-maze, neon-platformer, neon-pool, neon-racer, neon-rally, neon-raycaster,
+neon-rhythm, neon-snake, neon-space-invaders, neon-tic-tac-toe y neon-tower-defense incluyen un
+segundo bloque `<script>` clásico con `function createAudio(o)`, idéntico byte a byte al de [`_template/index.html`](./_template/index.html). Se cambia en la plantilla
 y se copia a los juegos que lo usan. Todo se genera con Web Audio, sin archivos.
 
 - **Barras:** el bloque busca en «Opciones» del menú `#vol-music` y `#vol-sfx` (`<input type="range">`
@@ -285,7 +285,7 @@ y se copia a los juegos que lo usan. Todo se genera con Web Audio, sin archivos.
   volumen, frecuencia final]`, con tiempos en segundos y la última opcional. El tipo es una onda
   (`square`, `sine`…) o un filtro (`lowpass`, `bandpass`, `highpass`), que suena a ruido.
 - **Uso:** `audio.music(activa)` en cada cambio de estado, solo activa al jugar; `audio.rewind()` al
-  empezar una partida; `audio.play(nombre, tono, fuerza)` para un efecto. `tono` y `fuerza`
+  empezar una partida, salvo en neon-tic-tac-toe; `audio.play(nombre, tono, fuerza)` para un efecto. `tono` y `fuerza`
   multiplican la frecuencia y el volumen, y valen 1 si faltan. El mismo efecto no se repite antes de
   30 ms.
 - **Estado repartido:** salvo la plantilla, neon-snake y neon-rhythm, los juegos cambian de estado en

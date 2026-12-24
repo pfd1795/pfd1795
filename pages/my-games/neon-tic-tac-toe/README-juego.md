@@ -23,7 +23,7 @@ vertical o diagonal.
 - Teclado: teclas 1 a 9 (disposición telefónica: 1 arriba a la
   izquierda, 9 abajo a la derecha).
 - Enter o Espacio: iniciar o jugar otra vez.
-- P o Esc, o ❚❚ arriba a la derecha del HUD: abrir el menú de pausa.
+- P o Esc, o ❚❚ arriba a la derecha del HUD: abrir el menú de pausa, con las barras de volumen en Opciones.
 
 ## Arquitectura
 
@@ -37,4 +37,11 @@ bucle principal usa `requestAnimationFrame`.
 
 `localStorage` guarda el total de victorias en la clave `neon-tic-tac-toe_best_v1` (las
 claves antiguas `tateti_neon_record` y `ta-te-ti_best_v1` se migran automáticamente). Si el
-almacenamiento no está disponible, el juego sigue funcionando.
+almacenamiento no está disponible, el juego sigue funcionando. El volumen es común a los juegos, en
+`juegos_volumen_v1`.
+
+## Notas de implementación
+
+- Música y efectos con `createAudio` (sección «Audio» de `pages/my-games/README.md`), a 104 BPM.
+- No se llama a `audio.rewind()`: las partidas son tan cortas que la melodía no pasaría del principio.
+  Cada partida sigue donde quedó la anterior.

@@ -85,7 +85,7 @@
         "en": "Click / touch · Arrows + Enter (keyboard) · U undo · Esc pause"
       },
       "status": "published",
-      "updatedAt": null,
+      "updatedAt": "2026-12-24",
       "cover": "./neon-chess/cover.jpg"
     },
     {
@@ -114,7 +114,7 @@
         "en": "Click / touch · U undo · Esc pause"
       },
       "status": "published",
-      "updatedAt": null,
+      "updatedAt": "2026-12-24",
       "cover": "./neon-checkers/cover.jpg"
     },
     {
@@ -435,7 +435,7 @@
         "en": "Click / touch · keys 1-9"
       },
       "status": "published",
-      "updatedAt": null,
+      "updatedAt": "2026-12-24",
       "cover": "./neon-tic-tac-toe/cover.jpg"
     },
     {
