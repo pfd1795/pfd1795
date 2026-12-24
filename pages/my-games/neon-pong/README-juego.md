@@ -27,7 +27,7 @@ pelota con la pala y ser el primero en alcanzar 7 puntos.
 
 - ▲ ▼ a la izquierda o arrastrar el dedo sobre el campo: mover la pala.
 - ● a la derecha o tocar el campo: sacar.
-- ❚❚ arriba a la derecha del HUD abre el menú de pausa (Reanudar, Reiniciar, Salir, Cómo jugar, Controles y Opciones).
+- ❚❚ arriba a la derecha del HUD abre el menú de pausa (Reanudar, Reiniciar, Salir, Cómo jugar, Controles y Opciones con las barras de volumen).
 
 ## Arquitectura
 
@@ -42,4 +42,9 @@ implementados en JavaScript sin dependencias externas.
 
 `localStorage` guarda el récord en la clave `neon-pong_best_v1` (las claves antiguas
 `pong_neon_best` y `pong_best_v1` se migran automáticamente). Si el almacenamiento no está
-disponible, la partida sigue funcionando.
+disponible, la partida sigue funcionando. El volumen es común a los juegos, en `juegos_volumen_v1`.
+
+## Notas de implementación
+
+- Música y efectos con `createAudio` (sección «Audio» de `pages/my-games/README.md`), a 118 BPM.
+- El golpe de pala suena más agudo cuanto más rápida va la pelota, y más grave en la pala de la CPU.

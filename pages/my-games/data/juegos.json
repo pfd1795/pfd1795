@@ -347,7 +347,7 @@
         "en": "W/S · arrows · drag on mobile"
       },
       "status": "published",
-      "updatedAt": null,
+      "updatedAt": "2026-12-24",
       "cover": "./neon-pong/cover.jpg"
     },
     {
@@ -376,7 +376,7 @@
         "en": "Keys 1-2-3 or buttons · Enter play"
       },
       "status": "published",
-      "updatedAt": null,
+      "updatedAt": "2026-12-24",
       "cover": "./neon-rock-paper-scissors/cover.jpg"
     },
     {
@@ -464,7 +464,7 @@
         "en": "Click / tap flip · H PEEK · P/Esc pause · Enter/Space play"
       },
       "status": "published",
-      "updatedAt": null,
+      "updatedAt": "2026-12-24",
       "cover": "./neon-card-match/cover.jpg"
     },
     {
@@ -580,7 +580,7 @@
         "en": "Arrows/A-D move · ↑/W/X rotate · ↓/S soft drop · Space hard drop · C/Shift hold · P/Esc pause"
       },
       "status": "published",
-      "updatedAt": null,
+      "updatedAt": "2026-12-24",
       "cover": "./neon-tetris/cover.jpg"
     },
     {

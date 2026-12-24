@@ -26,7 +26,7 @@ HTML5, CSS3 y JavaScript vanilla; la arena, las jugadas y los menús de estado s
 
 - Barra inferior con ✊ PIEDRA, ✋ PAPEL y ✌️ TIJERAS.
 - Tocar los botones dibujados en el lienzo para empezar o volver a jugar.
-- ❚❚ arriba a la derecha del HUD abre el menú de pausa (Reanudar, Reiniciar, Salir, Cómo jugar, Controles y Opciones).
+- ❚❚ arriba a la derecha del HUD abre el menú de pausa (Reanudar, Reiniciar, Salir, Cómo jugar, Controles y Opciones con las barras de volumen).
 
 ## Arquitectura
 
@@ -47,3 +47,10 @@ Archivo único `index.html` con HTML, CSS y JavaScript vanilla en modo estricto:
 (`migrateRecordKey` migra las claves antiguas `ppt_neon_record` y
 `piedras-papel-tijeras_best_v1`). Si el almacenamiento no está disponible, el juego sigue
 funcionando.
+El volumen es común a los juegos, en `juegos_volumen_v1`.
+
+## Notas de implementación
+
+- Música y efectos con `createAudio` (sección «Audio» de `pages/my-games/README.md`), a 110 BPM.
+- `playRound` toca el efecto con el nombre de la jugada (`piedra`, `papel`, `tijeras`) y luego el del
+  resultado (`jugador`, `cpu`, `empate`).

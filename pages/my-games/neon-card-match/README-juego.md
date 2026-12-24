@@ -60,7 +60,7 @@ conexión, sin frameworks ni recursos externos.
 
 - Tocar una carta para voltearla; tocar la pantalla también empieza la partida.
 - Botón PEEK ×N en la barra inferior (muestra los usos restantes).
-- ❚❚ arriba a la derecha del HUD abre el menú de pausa (Reanudar, Reiniciar, Salir, Cómo jugar, Controles y Opciones).
+- ❚❚ arriba a la derecha del HUD abre el menú de pausa (Reanudar, Reiniciar, Salir, Cómo jugar, Controles y Opciones con las barras de volumen).
 
 ## Arquitectura
 
@@ -79,3 +79,10 @@ conexión, sin frameworks ni recursos externos.
 - Se actualiza en vivo al superar el récord y se muestra aviso de "¡NUEVO RÉCORD!" en el Game Over.
 - Acceso envuelto en try/catch (degrada sin error si el almacenamiento está bloqueado).
 - La clave antigua `card-match_best_v1` se migra automáticamente (`LEGACY_BEST_KEY`): se copia a la nueva y se borra la primera vez que se abre el juego.
+- El volumen es común a los juegos, en `juegos_volumen_v1`.
+
+## Notas de implementación
+
+- Música y efectos con `createAudio` (sección «Audio» de `pages/my-games/README.md`), a 96 BPM.
+- La pareja suena más aguda cuanto mayor es el combo, y en los últimos 10 segundos hay un aviso por
+  segundo.

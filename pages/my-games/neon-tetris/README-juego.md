@@ -49,7 +49,7 @@ la pila llega arriba. Funciona sin conexión, sin frameworks ni recursos externo
 - D-pad a la izquierda: ◀ ▶ mover, ▼ caída suave (mantener pulsado) y ▲ rotar.
 - Botones ⟳ rotar, ⤓ caída instantánea y ⇄ guardar pieza a la derecha.
 - Gestos sobre el tablero: tocar rota la pieza; deslizar a los lados la mueve; arrastrar hacia abajo la baja suave; deslizar rápido hacia abajo la suelta.
-- ❚❚ arriba a la derecha del HUD abre el menú de pausa (Reanudar, Reiniciar, Salir, Cómo jugar, Controles y Opciones).
+- ❚❚ arriba a la derecha del HUD abre el menú de pausa (Reanudar, Reiniciar, Salir, Cómo jugar, Controles y Opciones con las barras de volumen).
 
 ## Arquitectura
 
@@ -66,9 +66,11 @@ la pila llega arriba. Funciona sin conexión, sin frameworks ni recursos externo
 - Se actualiza en vivo al superar el récord y se muestra aviso de "¡NUEVO RÉCORD!".
 - Acceso envuelto en try/catch (navegadores con almacenamiento bloqueado degradan sin error).
 - La clave antigua `tetris_best_v1` se migra automáticamente (`LEGACY_BEST_KEY`): se copia a la nueva y se borra la primera vez que se abre el juego.
+- El volumen es común a los juegos, en `juegos_volumen_v1`.
 
 ## Notas de implementación
 
+- Música y efectos con `createAudio` (sección «Audio» de `pages/my-games/README.md`), a 126 BPM. La melodía es original.
 - Las claves de `KICKS` son rotación de origen y destino (0 = spawn, 1 = R, 2 = 180°, 3 = L), y sus desplazamientos usan coordenadas de pantalla (y hacia abajo).
 - El bloqueo solo se aplaza con la pieza apoyada y hasta `MAX_RESETS` veces (`touchPiece`).
 - Tras el Game Over se ignora la entrada 500 ms para evitar reinicios accidentales.
