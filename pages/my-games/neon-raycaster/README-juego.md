@@ -47,7 +47,7 @@ botón ❚❚ y mandos táctiles) se dibuja en el canvas con `createShell`.
 - Botón ✦ a la derecha (`actions`): disparar; con la partida parada, empieza a jugar.
 - Tocar el campo para empezar.
 - ❚❚ arriba a la derecha del HUD abre el menú de pausa (Reanudar, Reiniciar, Salir, Cómo jugar,
-  Controles y Opciones).
+  Controles y Opciones con las barras de volumen).
 
 ## Arquitectura
 
@@ -64,11 +64,15 @@ Archivo único `index.html` con tres bloques:
 
 ## Persistencia
 
-`localStorage` guarda solo el récord de puntos en `neon-raycaster_best_v1`. Se escribe al
+`localStorage` guarda el récord de puntos en `neon-raycaster_best_v1` y el volumen, común a los
+juegos, en `juegos_volumen_v1`. Se escribe al
 terminar la partida y en `flushBest()` (en `pagehide` y al ocultar la pestaña).
 
 ## Notas de implementación
 
+- Música y efectos con `createAudio` (sección «Audio» de `pages/my-games/README.md`), a 108 BPM.
+- El disparo de un dron suena más bajo cuanto más lejos está, y cada enemigo avisa una vez al
+  detectar al jugador.
 - El mapa usa y hacia abajo, como el minimapa: girar a la derecha suma al ángulo y el plano de
   cámara es `(-dy, dx) × FOV`. Invertir el signo refleja la vista en espejo.
 - `K = RW / (2 × FOV)` es la escala vertical común de paredes, suelo y objetos; con `RH` en su

@@ -31,7 +31,7 @@ Dungeon crawler de acción con vista cenital, mazmorras procedurales y estética
 - Joystick a la izquierda: moverte en cualquier dirección.
 - Botón ⚔ a la derecha: atacar con la espada.
 - Tocar la pantalla: empezar la partida.
-- ❚❚ arriba a la derecha del HUD abre el menú de pausa (Reanudar, Reiniciar, Salir, Cómo jugar, Controles y Opciones).
+- ❚❚ arriba a la derecha del HUD abre el menú de pausa (Reanudar, Reiniciar, Salir, Cómo jugar, Controles y Opciones con las barras de volumen).
 
 ## Arquitectura
 
@@ -53,10 +53,13 @@ Archivo único `index.html` con tres bloques:
 - `localStorage` con clave `neon-dungeon-crawler_best_v1` guarda el récord de puntuación
   (las claves antiguas `dungeon_best_v1` y `dungeon-crawler_best_v1` se migran automáticamente).
 - Acceso envuelto en try/catch para navegadores con almacenamiento bloqueado.
+- El volumen es común a los juegos, en `juegos_volumen_v1`.
 - Sin servidores ni almacenamiento externo.
 
 ## Notas de implementación
 
+- Música y efectos con `createAudio` (sección «Audio» de `pages/my-games/README.md`), a 84 BPM. La música sigue durante el aviso de piso.
+- El jefe persigue desde cualquier sala, así que su rugido solo suena si está a menos de 420 px.
 - `hurtPlayer` acota la vida a 0 antes de refrescar el HUD: el `hud()` del shell usa `'♥'.repeat(hp)`, que falla con negativos.
 - El `keyup` se procesa aunque el menú de pausa esté abierto, para liberar teclas mantenidas.
 - Los botones del menú sueltan el foco tras un clic de puntero para no capturar Espacio/Enter.

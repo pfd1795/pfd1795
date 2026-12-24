@@ -143,7 +143,7 @@
         "en": "WASD / arrows · Space attack · touch D-pad"
       },
       "status": "published",
-      "updatedAt": null,
+      "updatedAt": "2026-12-24",
       "cover": "./neon-dungeon-crawler/cover.jpg"
     },
     {
@@ -201,7 +201,7 @@
         "en": "Arrows / WASD · Space jump · X shuriken"
       },
       "status": "published",
-      "updatedAt": null,
+      "updatedAt": "2026-12-24",
       "cover": "./neon-platformer/cover.jpg"
     },
     {
@@ -610,7 +610,7 @@
         "en": "WASD / arrows · Space · touch stick and button"
       },
       "status": "published",
-      "updatedAt": "2026-12-09",
+      "updatedAt": "2026-12-24",
       "cover": "./neon-raycaster/cover.jpg"
     },
     {
