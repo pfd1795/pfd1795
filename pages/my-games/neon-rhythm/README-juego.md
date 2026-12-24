@@ -35,7 +35,7 @@ recursos externos: HTML5 + CSS3 + JavaScript Vanilla + Canvas 2D.
 ### Móvil
 
 - Tocar directamente cada carril en el lienzo; admite toques simultáneos.
-- ❚❚ abre el menú de pausa (Reanudar, Reiniciar canción, Canciones, Salir, Cómo jugar, Controles y Opciones con el silencio).
+- ❚❚ abre el menú de pausa (Reanudar, Reiniciar canción, Canciones, Salir, Cómo jugar, Controles y Opciones con las barras de volumen).
 
 ## Arquitectura
 
@@ -43,7 +43,8 @@ Todo el proyecto vive en `index.html` (HTML + CSS + JS). Secciones del código:
 
 1. Constantes y utilidades
 2. Canciones (datos de melodía) y generador de charts
-3. AudioEngine: síntesis Web Audio (melodía, bajo, batería, efectos)
+3. `createAudio` (barras de volumen, avisos y fallos) y `SongEngine`: síntesis Web Audio de la canción
+   (melodía, bajo y batería)
 4. Persistencia en localStorage
 5. Estado del juego y máquina de estados: title → select → playing →
    paused → results
@@ -53,8 +54,9 @@ Todo el proyecto vive en `index.html` (HTML + CSS + JS). Secciones del código:
 9. Entrada: teclado y toques multitáctiles sobre los carriles (`onPointer`)
 10. Bucle principal con requestAnimationFrame
 
-La pausa usa `AudioContext.suspend()`, que congela el reloj de audio y el
-juego a la vez. El acompañamiento se programa con un planificador de
+La pausa guarda el reloj de audio en `game.pausedAt` y desconecta la salida de la canción. Al
+reanudar, `game.songStart` avanza lo que duró la pausa y se vuelve a programar el acompañamiento desde
+ese punto. El acompañamiento se programa con un planificador de
 anticipación (lookahead de 0,28 s) sincronizado al reloj de audio. El juicio y
 el dibujo descuentan `AudioContext.outputLatency` cuando el navegador lo expone
 (`heardTime`); el planificador usa el reloj sin descontar (`songTime`).
@@ -63,12 +65,14 @@ el dibujo descuentan `AudioContext.outputLatency` cuando el navegador lo expone
 
 Clave `neon-rhythm_best_v1` en `localStorage`: un objeto JSON con el récord de cada
 canción (puntuación, precisión y rango). Las claves antiguas `pixelriff_records_v1` y
-`ritmo_best_v1` se migran automáticamente la primera vez que se abre el juego. El silencio de
-efectos (`#btn-sfx`) se guarda en `neon-rhythm_sfx_v1` (`'0'` silenciado, `'1'` activo). Sin
+`ritmo_best_v1` se migran automáticamente la primera vez que se abre el juego. El volumen es
+común a los juegos, en `juegos_volumen_v1`. Sin
 servidores ni almacenamiento externo.
 
 ## Notas de implementación
 
+- La barra de música regula la canción, con las notas acertadas incluidas; la de efectos, los fallos, los avisos y el final. Con la música en 0 se puede jugar mirando.
+- No pausar con `AudioContext.suspend()`: `createAudio` reanuda el contexto con cualquier tecla o toque, y las barras necesitan que suene su muestra en pausa.
 - Cada nota de `melody` es `[pulso, nota MIDI, duración en pulsos]`; `buildChart` asigna el carril según la altura del tono dentro del rango de la canción.
 - Sin `AudioContext` no hay reloj ni agenda de notas: la partida no arranca y se avisa en la selección.
 - Solo teclas imprimibles, Espacio o Enter avanzan de pantalla (F5, F12 o Alt+Tab no cambian el estado).

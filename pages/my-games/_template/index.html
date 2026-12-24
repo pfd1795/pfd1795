@@ -737,7 +737,7 @@
       window.addEventListener('pageshow', (event) => { if (event.persisted) read(); });
       read();
 
-      return { music, play, rewind: () => { step = 0; } };
+      return { music, play, rewind: () => { step = 0; }, open: () => (unlock() ? { ac, out: bus.music } : null) };
     }
   </script>
 

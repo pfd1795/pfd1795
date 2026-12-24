@@ -266,8 +266,8 @@ Al cambiarlo, se edita en la plantilla y se copia a todos los juegos Canvas 2D.
 
 ### Audio (`createAudio`)
 
-La plantilla, neon-arkanoid, neon-match-3, neon-maze, neon-pool y neon-snake incluyen un segundo
-bloque `<script>` clásico con `function createAudio(o)`, idéntico byte a byte al de [`_template/index.html`](./_template/index.html). Se cambia en la plantilla
+La plantilla, neon-arkanoid, neon-match-3, neon-maze, neon-pool, neon-rhythm y neon-snake incluyen un
+segundo bloque `<script>` clásico con `function createAudio(o)`, idéntico byte a byte al de [`_template/index.html`](./_template/index.html). Se cambia en la plantilla
 y se copia a los juegos que lo usan. Todo se genera con Web Audio, sin archivos.
 
 - **Barras:** el bloque busca en «Opciones» del menú `#vol-music` y `#vol-sfx` (`<input type="range">`
@@ -289,6 +289,9 @@ y se copia a los juegos que lo usan. Todo se genera con Web Audio, sin archivos.
 - **Estado repartido:** neon-arkanoid, neon-match-3, neon-maze y neon-pool cambian de estado en muchos
   sitios, así que llaman a `syncMusic(activa)` en cada fotograma, que solo avisa a `audio.music()`
   cuando el valor cambia.
+- **Música propia del juego:** `audio.open()` devuelve `{ ac, out }`, el contexto de audio y la salida de
+  la barra de música, o `null` si aún no hay audio. Solo lo usa neon-rhythm, cuya canción no es un
+  bucle; ahí `music` es solo la muestra de la barra.
 - Con el menú abierto, el `keydown` del juego debe salir antes de cualquier `preventDefault()` sobre
   las flechas: si no, las barras no responden al teclado.
 - El audio se crea con el primer gesto del visitante, porque el navegador lo bloquea antes. Un efecto
@@ -306,8 +309,7 @@ del juego:
 - Plegados en `<details>`: Cómo jugar, Controles y Opciones. neon-chess y neon-checkers
   añaden «Partida» (modo, dificultad y color, aplicados en la siguiente partida). Las opciones
   no implementadas se marcan «próximamente»; tienen opciones reales los juegos con `createAudio` (las
-  barras de volumen), neon-rhythm (el silencio, `#btn-sfx`) y neon-snake, que añade la velocidad
-  incremental.
+  barras de volumen) y neon-snake, que añade la velocidad incremental.
 - Se abre con P, Escape, ❚❚, la pérdida de foco de la ventana (`blur`) y al ocultar la pestaña
   (`visibilitychange`); se cierra con Reanudar, Escape (nativo) o clic en el backdrop.
 - El estado de pausa solo existe con el menú abierto: abrirlo pausa si se estaba jugando y el
@@ -385,10 +387,9 @@ del sitio:
 | Juego | Clave de preferencias | Contenido |
 | --- | --- | --- |
 | neon-snake | `neon-snake_settings_v1` (migra `snake_settings_v1`) | Velocidad incremental |
-| neon-rhythm | `neon-rhythm_sfx_v1` | Efectos de sonido activos o silenciados |
 
 El volumen no es una clave de cada juego: los que usan `createAudio` comparten `juegos_volumen_v1`.
-neon-maze y neon-pool borran al abrirse `neon-maze_sfx_v1` y `neon-pool_sfx_v1`, sin uso.
+neon-maze, neon-pool y neon-rhythm borran al abrirse su `<slug>_sfx_v1`, sin uso.
 
 `neon-chess` y `neon-checkers` guardan sus ajustes (modo, dificultad y color) dentro de la propia
 clave de récord.
