@@ -18,7 +18,6 @@
       "openTool": "Abrir",
       "comingSoon": "Próximamente",
       "gamesEmpty": "Todavía no hay juegos publicados.",
-      "projects": "Proyectos",
       "settings": "Configuración",
       "language": "Idioma",
       "dark-mode": "Modo Oscuro",
@@ -103,7 +102,6 @@
       "openTool": "Open",
       "comingSoon": "Coming soon",
       "gamesEmpty": "There are no published games yet.",
-      "projects": "Projects",
       "settings": "Settings",
       "language": "Language",
       "dark-mode": "Dark Mode",
@@ -178,11 +176,7 @@
       "greeting": "Mi nombre es",
       "name": "Pablo",
       "commitment": "Ofrezco mis servicios en desarrollo de software, aportando ideas y creando soluciones, trabajando en equipo con integridad y respeto,",
-      "end": "compromiso en cada proyecto.",
-      "title": "Proyectos con Diferentes Tecnologías",
-      "viewProject": "Ver Proyecto",
-      "projectSubtitleFirst": "He desarrollado diversos proyectos utilizando frameworks y bibliotecas modernas.",
-      "projectSubtitleSecond": "Cada proyecto demuestra diferentes capacidades técnicas."
+      "end": "compromiso en cada proyecto."
     },
     "en": {
       "welcomeMessage": "Hello World!",
@@ -190,35 +184,9 @@
       "greeting": "My name is",
       "name": "Pablo",
       "commitment": "I offer my services in software development, contributing ideas and creating solutions, working as a team with integrity and respect,",
-      "end": "commitment in each project.",
-      "title": "Projects with Different Technologies",
-      "viewProject": "View Project",
-      "projectSubtitleFirst": "I have developed various projects using modern frameworks and libraries.",
-      "projectSubtitleSecond": "Each project demonstrates different technical capabilities."
+      "end": "commitment in each project."
     }
   },
-  "projects": [
-    {
-      "id": 1,
-      "title": {
-        "es": "Aplicaciones con Next.js",
-        "en": "Applications with Next.js"
-      },
-      "description": {
-        "es": "Colección de aplicaciones web modernas construidas con Next.js, React y Tailwind CSS.",
-        "en": "Collection of modern web applications built with Next.js, React and Tailwind CSS."
-      },
-      "image": "./assets/images/project-nextjs.jpg",
-      "link": "https://proyectos-nextjs.vercel.app/home",
-      "technologies": [
-        "Next.js",
-        "React",
-        "Tailwind CSS",
-        "TypeScript",
-        "Vercel"
-      ]
-    }
-  ],
   "header": {
     "es": {
       "experienceTitle": "Experiencia Laboral",

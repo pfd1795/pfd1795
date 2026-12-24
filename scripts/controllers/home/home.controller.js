@@ -1,4 +1,4 @@
-import { GridProjects, GridEducation, GridWorkExperience } from "../../controllers/home/fnHome.js";
+import { GridEducation, GridWorkExperience } from "../../controllers/home/fnHome.js";
 import { copyEmail } from "../../utils/copyEmail.js";
 
 export default function HomeController() {
@@ -6,5 +6,4 @@ export default function HomeController() {
 
   GridWorkExperience();
   GridEducation();
-  GridProjects();
 }

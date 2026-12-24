@@ -29,7 +29,6 @@ const PRECACHE_URLS = [
   "./assets/icons/speed.svg",
   "./assets/icons/translate.svg",
   "./assets/images/profile.png",
-  "./assets/images/project-nextjs.jpg",
   "./favicon.svg",
   "./index.html",
   "./scripts/buscador.js",

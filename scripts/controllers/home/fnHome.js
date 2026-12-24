@@ -1,4 +1,3 @@
-import { ICONS_URL } from '../../utils/assets.js';
 import { currentLanguage } from '../../lang/translations.config.js';
 import translations from '../../lang/translations.json' with { type: 'json' };
 
@@ -38,44 +37,7 @@ export function GridEducation() {
   `).join('');
 }
 
-export function GridProjects() {
-  const projectsGrid = document.querySelector('.grid-projects');
-
-  if (projectsGrid) {
-    const lang = currentLanguage;
-
-    projectsGrid.innerHTML = (translations.projects ?? []).map(project => `
-      <article class="project-card">
-        <div class="project-image-container">
-          <figure>
-            <img src="${project.image}" alt="${project.title[lang]}" class="project-image" loading="lazy" width="800" height="400" />
-          </figure>
-          <div class="image-overlay"></div>
-        </div>
-
-        <div class="project-content">
-          <h3 class="project-title">${project.title[lang]}</h3>
-
-          <p class="project-description">${project.description[lang]}</p>
-
-          <div class="project-technologies">
-            ${(project.technologies ?? []).map(tech => `
-              <span class="tech-badge">${tech}</span>
-            `).join('')}
-          </div>
-
-          <a href="${project.link}" class="project-button" target="_blank" rel="noopener noreferrer" title="${project.title[lang]}">
-            <span data-lang="viewProject">${translations.introSection[lang].viewProject}</span>
-            <img src="${ICONS_URL}arrow_right.svg" alt="">
-          </a>
-        </div>
-      </article>
-    `).join('');
-  }
-}
-
 export function reloadHomeContent() {
   GridWorkExperience();
   GridEducation();
-  GridProjects();
 }

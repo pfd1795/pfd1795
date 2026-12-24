@@ -6,7 +6,7 @@ Portafolio personal, enciclopedia de informática y colección de juegos arcade 
 
 ## Características
 
-- Portada con experiencia laboral, estudios y proyectos.
+- Portada con experiencia laboral y estudios.
 - Enciclopedia de informática en `pages/my-studies/`, con buscador y 43 artículos publicados, todos con versión en inglés.
 - Colección de 23 juegos en `pages/my-games/`, con buscador; cada juego es una página autocontenida. 21 son juegos arcade en Canvas 2D a pantalla completa, con HUD y mandos táctiles dibujados en el propio juego, menú de pausa y récord guardado en el navegador. Los otros 2, Neon Breach y Neon Overdrive, son mundos 3D en WebGL 2 con escenarios creados en Blender.
 - Sección de programas y herramientas en `pages/my-programs/`, con buscador; algunas herramientas están marcadas como «Próximamente».
