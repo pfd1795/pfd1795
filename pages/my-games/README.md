@@ -266,8 +266,8 @@ Al cambiarlo, se edita en la plantilla y se copia a todos los juegos Canvas 2D.
 
 ### Audio (`createAudio`)
 
-La plantilla, neon-arkanoid, neon-match-3, neon-maze, neon-pool, neon-rhythm y neon-snake incluyen un
-segundo bloque `<script>` clásico con `function createAudio(o)`, idéntico byte a byte al de [`_template/index.html`](./_template/index.html). Se cambia en la plantilla
+La plantilla, neon-arkanoid, neon-dodge-arena, neon-match-3, neon-maze, neon-pool, neon-rhythm,
+neon-snake, neon-space-invaders y neon-tower-defense incluyen un segundo bloque `<script>` clásico con `function createAudio(o)`, idéntico byte a byte al de [`_template/index.html`](./_template/index.html). Se cambia en la plantilla
 y se copia a los juegos que lo usan. Todo se genera con Web Audio, sin archivos.
 
 - **Barras:** el bloque busca en «Opciones» del menú `#vol-music` y `#vol-sfx` (`<input type="range">`
@@ -286,8 +286,8 @@ y se copia a los juegos que lo usan. Todo se genera con Web Audio, sin archivos.
   empezar una partida; `audio.play(nombre, tono, fuerza)` para un efecto. `tono` y `fuerza`
   multiplican la frecuencia y el volumen, y valen 1 si faltan. El mismo efecto no se repite antes de
   30 ms.
-- **Estado repartido:** neon-arkanoid, neon-match-3, neon-maze y neon-pool cambian de estado en muchos
-  sitios, así que llaman a `syncMusic(activa)` en cada fotograma, que solo avisa a `audio.music()`
+- **Estado repartido:** salvo la plantilla, neon-snake y neon-rhythm, los juegos cambian de estado en
+  muchos sitios, así que llaman a `syncMusic(activa)` en cada fotograma, que solo avisa a `audio.music()`
   cuando el valor cambia.
 - **Música propia del juego:** `audio.open()` devuelve `{ ac, out }`, el contexto de audio y la salida de
   la barra de música, o `null` si aún no hay audio. Solo lo usa neon-rhythm, cuya canción no es un

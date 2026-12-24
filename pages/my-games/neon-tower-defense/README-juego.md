@@ -33,7 +33,7 @@ Tower defense clásico con estética neón sobre tema oscuro, desarrollado ínte
 - Toca un tipo de torre en la barra inferior y luego una casilla libre.
 - Toca una torre construida: la barra muestra su información con Mejorar, Vender y ✕.
 - La barra también tiene ▶ Oleada, Congelar/Seguir y ×1/×2 (velocidad).
-- ❚❚ arriba a la derecha del HUD abre el menú de pausa (Reanudar, Reiniciar, Salir, Cómo jugar, Controles y Opciones).
+- ❚❚ arriba a la derecha del HUD abre el menú de pausa (Reanudar, Reiniciar, Salir, Cómo jugar, Controles y Opciones con las barras de volumen).
 
 ## Arquitectura
 
@@ -54,4 +54,11 @@ Archivo único `index.html` con tres bloques:
 - `localStorage` con clave `neon-tower-defense_best_v1` guarda el récord de puntuación
   (las claves antiguas `tower_best_v1` y `tower-defense_best_v1` se migran automáticamente).
 - Acceso envuelto en try/catch para navegadores con almacenamiento bloqueado.
+- El volumen es común a los juegos, en `juegos_volumen_v1`.
 - Sin servidores ni almacenamiento externo.
+
+## Notas de implementación
+
+- Música y efectos con `createAudio` (sección «Audio» de `pages/my-games/README.md`), a 104 BPM.
+- «Congelar» calla la música, pero construir, mejorar y vender siguen sonando.
+- Cada torre dispara el efecto con el nombre de su tipo: una torre nueva en `TOWER_TYPES` necesita el suyo en `sfx`.

@@ -105,6 +105,10 @@
     .menu ul { margin: 0.5rem 0 0; padding-left: 1.1rem; color: var(--muted); font-size: 0.9rem; }
     .menu li { margin: 0.25rem 0; }
     .menu .soon { font-style: italic; }
+    .vol-row { display: flex; align-items: center; gap: 0.75rem; font-size: 0.9rem; }
+    .vol-row label { flex: 0 0 4rem; }
+    .vol-row input { flex: 1; min-width: 0; height: 2.75rem; margin: 0; accent-color: var(--neon-green); cursor: pointer; }
+    .vol-row span { flex: 0 0 1.5rem; text-align: right; }
   </style>
   <link rel="manifest" href="../../../manifest.json" />
   <link rel="apple-touch-icon" href="../../../assets/icons/icon-192.png" />
@@ -153,9 +157,9 @@
       </details>
       <details>
         <summary>Opciones</summary>
+        <div class="vol-row"><label for="vol-music">Música</label><input type="range" id="vol-music" min="0" max="10" step="1"><span aria-hidden="true"></span></div>
+        <div class="vol-row"><label for="vol-sfx">Efectos</label><input type="range" id="vol-sfx" min="0" max="10" step="1"><span aria-hidden="true"></span></div>
         <ul>
-          <li>Música: <span class="soon">próximamente</span></li>
-          <li>Efectos de sonido: <span class="soon">próximamente</span></li>
           <li>Dificultad: <span class="soon">próximamente</span></li>
           <li>Temas visuales: <span class="soon">próximamente</span></li>
         </ul>
@@ -558,6 +562,186 @@
   </script>
 
   <script>
+    function createAudio(o) {
+      const KEY = 'juegos_volumen_v1';
+      const TOP = { music: 1, sfx: 0.7 };
+      const DRUMS = {
+        k: ['sine', 150, 0, 0.13, 0.5, 45],
+        s: ['bandpass', 1800, 0, 0.12, 0.3],
+        h: ['highpass', 7000, 0, 0.04, 0.1]
+      };
+      const STEP = 60 / o.music.bpm / (o.music.steps || 2);
+      const level = { music: 4, sfx: 7 };
+      const bus = {};
+      const last = {};
+      let ac = null, noise = null, gate = null, timer = null;
+      let step = 0, nextTime = 0, wanted = false, preview = 0, waiting = null;
+
+      function read() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(KEY)) || {};
+          for (const kind in level) {
+            if (Number.isInteger(saved[kind])) level[kind] = Math.max(0, Math.min(10, saved[kind]));
+          }
+        } catch (error) {}
+        for (const kind in level) apply(kind);
+      }
+
+      function apply(kind) {
+        const bar = document.getElementById('vol-' + kind);
+        bar.value = level[kind];
+        bar.nextElementSibling.textContent = level[kind];
+        if (ac) ramp(bus[kind].gain, volume(kind));
+      }
+
+      function volume(kind) {
+        return TOP[kind] * (level[kind] / 10) ** 2;
+      }
+
+      function ramp(param, value) {
+        const t = ac.currentTime;
+        param.cancelScheduledValues(t);
+        param.setValueAtTime(param.value, t);
+        param.linearRampToValueAtTime(value, t + 0.03);
+      }
+
+      function build() {
+        const Context = window.AudioContext || window.webkitAudioContext;
+        if (!Context) return;
+        ac = new Context();
+        const limiter = ac.createWaveShaper();
+        const half = ac.createGain();
+        limiter.curve = Float32Array.from({ length: 2049 }, (_, i) => {
+          const x = i / 512 - 2;
+          const size = Math.abs(x);
+          return size < 0.6 ? x : Math.sign(x) * (0.6 + 0.35 * Math.tanh((size - 0.6) / 0.35));
+        });
+        half.gain.value = 0.5;
+        half.connect(limiter).connect(ac.destination);
+        for (const kind in level) {
+          bus[kind] = ac.createGain();
+          bus[kind].gain.value = volume(kind);
+          bus[kind].connect(half);
+        }
+        noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+        const data = noise.getChannelData(0);
+        for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      }
+
+      function unlock() {
+        if (document.hidden || navigator.userActivation?.hasBeenActive === false) return false;
+        if (!ac) build();
+        if (!ac) return false;
+        if (ac.state !== 'running') ac.resume().catch(() => {});
+        if (waiting) {
+          const { name, rate, force, at } = waiting;
+          waiting = null;
+          if (performance.now() - at < 1000) play(name, rate, force);
+        }
+        run();
+        return true;
+      }
+
+      function voice(out, [type, freq, delay, dur, vol, slide], at, rate, force) {
+        const t = at + delay;
+        const env = ac.createGain();
+        const hiss = type.endsWith('pass');
+        const source = hiss ? ac.createBufferSource() : ac.createOscillator();
+        const tuned = hiss ? ac.createBiquadFilter() : source;
+        tuned.type = type;
+        tuned.frequency.setValueAtTime(freq * rate, t);
+        if (slide) tuned.frequency.exponentialRampToValueAtTime(slide * rate, t + dur);
+        env.gain.setValueAtTime(0.0001, t);
+        env.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol * force), t + Math.min(0.01, dur / 4));
+        env.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        if (hiss) {
+          source.buffer = noise;
+          source.loop = true;
+          source.connect(tuned);
+        }
+        tuned.connect(env).connect(out);
+        source.start(t);
+        source.stop(t + dur + 0.02);
+      }
+
+      function schedule() {
+        if (nextTime < ac.currentTime) nextTime = ac.currentTime + 0.05;
+        while (nextTime < ac.currentTime + 0.2) {
+          for (const track of o.music.tracks) {
+            const note = track.notes[step % track.notes.length];
+            if (track.wave && note) {
+              const freq = 440 * 2 ** ((note - 69) / 12);
+              voice(gate, [track.wave, freq, 0, STEP * track.hold, track.vol], nextTime, 1, 1);
+            } else if (DRUMS[note]) {
+              voice(gate, DRUMS[note], nextTime, 1, track.vol);
+            }
+          }
+          nextTime += STEP;
+          step++;
+        }
+      }
+
+      function run() {
+        const on = wanted || preview > 0;
+        if (on === Boolean(timer) || !ac) return;
+        if (on) {
+          gate = ac.createGain();
+          gate.connect(bus.music);
+          nextTime = ac.currentTime + 0.05;
+          timer = setInterval(schedule, 50);
+        } else {
+          clearInterval(timer);
+          timer = null;
+          ramp(gate.gain, 0);
+        }
+      }
+
+      function music(on) {
+        wanted = on;
+        if (!on || !unlock()) run();
+      }
+
+      function play(name, rate = 1, force = 1) {
+        const now = performance.now();
+        if (!level.sfx || document.hidden || now - last[name] < 30) return;
+        if (!ac && !unlock()) {
+          waiting = { name, rate, force, at: now };
+          return;
+        }
+        last[name] = now;
+        if (ac.state !== 'running') ac.resume().catch(() => {});
+        for (const sound of o.sfx[name]) voice(bus.sfx, sound, ac.currentTime + 0.01, rate, force);
+      }
+
+      for (const kind in level) {
+        document.getElementById('vol-' + kind).addEventListener('input', (event) => {
+          level[kind] = Number(event.target.value);
+          apply(kind);
+          try { localStorage.setItem(KEY, JSON.stringify(level)); } catch (error) {}
+          if (kind === 'sfx') {
+            play(o.sample);
+            return;
+          }
+          clearTimeout(preview);
+          preview = setTimeout(() => { preview = 0; run(); }, 2000);
+          unlock();
+        });
+      }
+
+      ['pointerdown', 'pointerup', 'keydown'].forEach((type) => document.addEventListener(type, unlock, true));
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) ac?.suspend().catch(() => {});
+        else if (ac) unlock();
+      });
+      window.addEventListener('storage', (event) => { if (event.key === KEY) read(); });
+      window.addEventListener('pageshow', (event) => { if (event.persisted) read(); });
+      read();
+
+      return { music, play, rewind: () => { step = 0; }, open: () => (unlock() ? { ac, out: bus.music } : null) };
+    }
+  </script>
+
+  <script>
     (() => {
       'use strict';
 
@@ -675,6 +859,47 @@
         onPause: () => openModal(),
       });
 
+      const audio = createAudio({
+        sample: 'build',
+        music: {
+          bpm: 104,
+          tracks: [
+            { wave: 'triangle', vol: 0.26, hold: 2.2, notes: [
+              67, 0, 0, 70, 0, 0, 74, 0, 75, 0, 74, 0, 70, 0, 0, 0, 72, 0, 0, 69, 0, 0, 65, 0, 66, 0, 69, 0, 74, 0, 0, 0,
+              79, 0, 0, 77, 0, 74, 0, 0, 75, 0, 0, 74, 0, 70, 0, 0, 72, 0, 74, 0, 77, 0, 72, 0, 74, 0, 0, 0, 0, 0, 0, 0,
+              ...Array(32).fill(0)
+            ] },
+            { wave: 'square', vol: 0.05, hold: 0.8, notes: [58, 58, 57, 57].flatMap((n) => [0, 0, n, 0, 0, 0, n, 0]) },
+            { wave: 'square', vol: 0.05, hold: 0.8, notes: [62, 63, 60, 62].flatMap((n) => [0, 0, n, 0, 0, 0, n, 0]) },
+            { wave: 'triangle', vol: 0.36, hold: 2.4, notes: [43, 51, 41, 50].flatMap((r) => [r, 0, 0, r, 0, 0, r, 0]) },
+            { vol: 0.45, notes: 'k--hs-hh' }
+          ]
+        },
+        sfx: {
+          start: [['square', 294, 0, 0.1, 0.3], ['square', 392, 0.09, 0.1, 0.3], ['square', 587, 0.18, 0.18, 0.3]],
+          build: [['square', 220, 0, 0.08, 0.3], ['square', 330, 0.07, 0.1, 0.3], ['lowpass', 400, 0, 0.1, 0.6]],
+          upgrade: [['square', 440, 0, 0.08, 0.3], ['square', 587, 0.07, 0.08, 0.3], ['square', 880, 0.14, 0.16, 0.3]],
+          sell: [['square', 990, 0, 0.06, 0.25], ['square', 740, 0.06, 0.12, 0.25]],
+          no: [['sawtooth', 150, 0, 0.14, 0.25]],
+          freeze: [['sine', 900, 0, 0.2, 0.35, 300]],
+          wave: [['sawtooth', 196, 0, 0.2, 0.25], ['sawtooth', 294, 0.18, 0.35, 0.25]],
+          laser: [['square', 1400, 0, 0.06, 0.1, 700]],
+          cannon: [['lowpass', 500, 0, 0.18, 0.6, 80], ['sine', 130, 0, 0.15, 0.4, 45]],
+          tesla: [['sawtooth', 900, 0, 0.1, 0.14, 200], ['highpass', 3000, 0, 0.08, 0.15]],
+          sniper: [['sawtooth', 2000, 0, 0.16, 0.18, 150], ['highpass', 1200, 0, 0.08, 0.3]],
+          boom: [['lowpass', 900, 0, 0.25, 0.6, 100]],
+          kill: [['square', 240, 0, 0.1, 0.22, 80]],
+          boss: [['lowpass', 1200, 0, 0.8, 1, 60], ['sawtooth', 200, 0, 0.6, 0.3, 40]],
+          leak: [['sawtooth', 330, 0, 0.25, 0.35, 110]],
+          clear: [['triangle', 523, 0, 0.12, 0.45], ['triangle', 659, 0.1, 0.12, 0.45], ['triangle', 784, 0.2, 0.25, 0.45]],
+          win: [['square', 523, 0, 0.18, 0.35], ['square', 659, 0.12, 0.18, 0.35], ['square', 784, 0.24, 0.18, 0.35], ['square', 1047, 0.36, 0.45, 0.35]],
+          over: [['sawtooth', 240, 0.2, 0.25, 0.35, 160], ['sawtooth', 120, 0.42, 0.5, 0.35, 55]]
+        }
+      });
+
+      let musicOn = false;
+      function syncMusic(on) { if (on !== musicOn) audio.music(musicOn = on); }
+
       const game = {
         state: State.START,
         money: START_MONEY,
@@ -767,6 +992,8 @@
         game.placingType = null;
         game.banner = null;
         closeModal();
+        audio.rewind();
+        audio.play('start');
         updateHUD();
       }
 
@@ -790,6 +1017,7 @@
         game.queue = buildWave(game.wave);
         game.waveActive = true;
         game.spawnTimer = 500;
+        audio.play('wave');
         updateHUD();
       }
 
@@ -800,6 +1028,7 @@
         game.score += 40 + game.wave * 6;
         game.banner = { text: '¡Oleada ' + game.wave + ' superada! +' + bonus + ' créditos', life: 2.2 };
         if (game.wave >= MAX_WAVES) { winGame(); return; }
+        audio.play('clear');
         updateHUD();
       }
 
@@ -819,6 +1048,7 @@
 
       function endGame() {
         game.state = State.OVER;
+        audio.play('over');
         game.overAt = performance.now();
         clearSelection();
         saveRecord();
@@ -827,6 +1057,7 @@
 
       function winGame() {
         game.state = State.WIN;
+        audio.play('win');
         game.overAt = performance.now();
         clearSelection();
         game.score += game.lives * 50;
@@ -840,6 +1071,11 @@
         updateHUD();
       }
 
+      function toggleFreeze() {
+        if (isIdle()) return;
+        togglePause();
+        audio.play('freeze', game.state === State.PAUSED ? 1 : 1.5);
+      }
       function toggleSpeed() {
         game.speedMul = game.speedMul === 1 ? 2 : 1;
       }
@@ -880,7 +1116,7 @@
         else if (id === 'sell') sellSelected();
         else if (id === 'deselect') game.selected = null;
         else if (id === 'wave') { if (isIdle()) startGame(); else startWave(); }
-        else if (id === 'freeze') togglePause();
+        else if (id === 'freeze') toggleFreeze();
         else if (id === 'speed') toggleSpeed();
         else if (TOWER_TYPES[id] && !isIdle()) { game.placingType = game.placingType === id ? null : id; game.selected = null; }
         updateHUD();
@@ -893,7 +1129,7 @@
 
       function buildTower(c, r) {
         const base = TOWER_TYPES[game.placingType];
-        if (!base || game.money < base.cost || !canBuild(c, r)) return false;
+        if (!base || game.money < base.cost || !canBuild(c, r)) { audio.play('no'); return false; }
         game.money -= base.cost;
         const tw = {
           type: game.placingType, c, r, level: 1,
@@ -901,6 +1137,7 @@
           angle: -Math.PI / 2, cd: 0, invested: base.cost,
         };
         game.towers.push(tw);
+        audio.play('build');
         game.towerMap.set(key(c, r), tw);
         game.placingType = null;
         addPopup('-' + base.cost, tw.x, tw.y - 14, '#ff2a6d');
@@ -916,6 +1153,7 @@
         game.money -= cost;
         tw.invested += cost;
         tw.level++;
+        audio.play('upgrade');
         addPopup('Nv' + tw.level, tw.x, tw.y - 14, '#39ff14');
         updateHUD();
       }
@@ -924,6 +1162,7 @@
         const tw = game.selected;
         if (!tw) return;
         game.money += sellValue(tw);
+        audio.play('sell');
         game.towerMap.delete(key(tw.c, tw.r));
         game.towers.splice(game.towers.indexOf(tw), 1);
         addPopup('+' + sellValue(tw), tw.x, tw.y - 14, '#ffd60a');
@@ -948,6 +1187,7 @@
         if (e.hp <= 0) {
           e.dead = true;
           game.money += e.bounty;
+          audio.play(e.type === 'boss' ? 'boss' : 'kill');
           game.score += e.score;
           addPopup('+' + e.bounty, e.x, e.y - 10, '#05d9e8');
           addExplosion(e.x, e.y, ENEMY_TYPES[e.type].color);
@@ -980,6 +1220,7 @@
           if (e.wpIdx >= WAYPOINTS.length) {
             e.dead = true;
             game.lives -= e.leak;
+            audio.play('leak');
             addPopup('-' + e.leak + ' vida' + (e.leak > 1 ? 's' : ''), VIEW_W - 40, e.y, '#ff2a6d');
             if (game.lives <= 0) { game.lives = 0; endGame(); return; }
           }
@@ -1002,6 +1243,7 @@
           tw.angle = Math.atan2(target.y - tw.y, target.x - tw.x);
           if (tw.cd > 0) continue;
           tw.cd += 1 / st.rate;
+          audio.play(tw.type);
 
           if (TOWER_TYPES[tw.type].kind === 'beam') {
             damageEnemy(target, st.dmg);
@@ -1041,6 +1283,7 @@
           const d = Math.hypot(dx, dy);
           const step = sh.speed * s;
           if (d <= step || d < 8) {
+            audio.play('boom');
             game.rings.push({ x: sh.tx, y: sh.ty, r: 6, max: sh.splash, t: 0.3, maxT: 0.3, color: sh.color });
             for (const e of game.enemies) {
               if (!e.dead && Math.hypot(e.x - sh.tx, e.y - sh.ty) <= sh.splash) damageEnemy(e, sh.dmg);
@@ -1467,6 +1710,7 @@
         update(dt);
         draw(t);
         updateHUD();
+        syncMusic(game.state === State.PLAYING);
         requestAnimationFrame(loop);
       }
 
@@ -1513,7 +1757,7 @@
           updateHUD();
           return;
         }
-        if (e.code === 'Space') { e.preventDefault(); togglePause(); return; }
+        if (e.code === 'Space') { e.preventDefault(); toggleFreeze(); return; }
         if (e.code === 'Enter') {
           e.preventDefault();
           if (game.state === State.START || game.state === State.OVER || game.state === State.WIN) startGame();

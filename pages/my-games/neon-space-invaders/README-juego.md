@@ -29,7 +29,7 @@ Space Invaders clásico con estética arcade neón sobre tema oscuro, desarrolla
 - ◀ ▶ a la izquierda: mover (mantener pulsado).
 - ● a la derecha: disparar (mantener para fuego continuo).
 - Tocar la pantalla: empezar la partida.
-- ❚❚ arriba a la derecha del HUD abre el menú de pausa (Reanudar, Reiniciar, Salir, Cómo jugar, Controles y Opciones).
+- ❚❚ arriba a la derecha del HUD abre el menú de pausa (Reanudar, Reiniciar, Salir, Cómo jugar, Controles y Opciones con las barras de volumen).
 
 ## Arquitectura
 
@@ -49,9 +49,12 @@ Archivo único `index.html` con tres bloques:
 - `localStorage` con clave `neon-space-invaders_best_v1` guarda el récord (las claves
   antiguas `invaders_best_v1` y `space-invaders_best_v1` se migran automáticamente).
 - Acceso envuelto en try/catch para navegadores con almacenamiento bloqueado.
+- El volumen es común a los juegos, en `juegos_volumen_v1`.
 - Sin servidores ni almacenamiento externo.
 
 ## Notas de implementación
 
+- Música y efectos con `createAudio` (sección «Audio» de `pages/my-games/README.md`), a 116 BPM. La música sigue durante el aviso de oleada.
+- Cada paso de la flota toca una de cuatro notas (`STEP_TONES`), así que el ritmo se acelera al quedar menos alienígenas.
 - El `keyup` se procesa aunque el menú de pausa esté abierto, para liberar teclas mantenidas.
 - Los botones del menú sueltan el foco tras un clic de puntero para no capturar Espacio/Enter.

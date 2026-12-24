@@ -56,7 +56,7 @@
         "en": "Arrows / A-D · Space · touch buttons"
       },
       "status": "published",
-      "updatedAt": null,
+      "updatedAt": "2026-12-24",
       "cover": "./neon-space-invaders/cover.jpg"
     },
     {
@@ -230,7 +230,7 @@
         "en": "Click to place · 1-4 towers · U upgrade · V sell"
       },
       "status": "published",
-      "updatedAt": null,
+      "updatedAt": "2026-12-24",
       "cover": "./neon-tower-defense/cover.jpg"
     },
     {
@@ -493,7 +493,7 @@
         "en": "WASD/Arrows move · Space/Shift dash · P/Esc pause · Enter play"
       },
       "status": "published",
-      "updatedAt": null,
+      "updatedAt": "2026-12-24",
       "cover": "./neon-dodge-arena/cover.jpg"
     },
     {

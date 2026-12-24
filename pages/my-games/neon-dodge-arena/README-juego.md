@@ -61,7 +61,7 @@ frameworks ni recursos externos.
 - Joystick a la izquierda: mover en cualquier dirección (`shell.move`, leído por `joyAxisVec`).
 - Botón DASH a la derecha.
 - Tocar la arena empieza la partida.
-- ❚❚ arriba a la derecha del HUD abre el menú de pausa (Reanudar, Reiniciar, Salir, Cómo jugar, Controles y Opciones).
+- ❚❚ arriba a la derecha del HUD abre el menú de pausa (Reanudar, Reiniciar, Salir, Cómo jugar, Controles y Opciones con las barras de volumen).
 
 ## Arquitectura
 
@@ -80,3 +80,9 @@ frameworks ni recursos externos.
 - Se actualiza en vivo al superar el récord y se muestra aviso de "¡NUEVO RÉCORD!" en el Game Over.
 - Acceso envuelto en try/catch (degrada sin error si el almacenamiento está bloqueado).
 - La clave antigua `dodge-arena_best_v1` se migra automáticamente (`LEGACY_BEST_KEY`): se copia a la nueva y se borra la primera vez que se abre el juego.
+- El volumen es común a los juegos, en `juegos_volumen_v1`.
+
+## Notas de implementación
+
+- Música y efectos con `createAudio` (sección «Audio» de `pages/my-games/README.md`), a 132 BPM.
+- `applyPower` toca el efecto con el nombre del poder: `shield`, `slow` o `pulse`.
