@@ -47,7 +47,7 @@ Se publica el contenido completo del repositorio, documentación incluida.
 3. **Checklist funcional en el navegador:**
    - Consola de DevTools sin errores (los módulos ES fallidos se ven ahí).
    - Navegador moderno: módulos ES, `import … with { type: "json" }`, CSS nesting y `<dialog>`; `IntersectionObserver`, `color-mix()` y `@view-transition` son mejoras con respaldo (ver `docs/LIMITACIONES.md`).
-   - Diseño adaptable, en las páginas con chrome compartido: sin scroll horizontal a 320, 375, 768, 1024 y 1440 px de ancho, y objetivos táctiles de al menos 44 px. Las excepciones conocidas están en la sección «Interfaz» de `docs/LIMITACIONES.md`.
+   - Diseño adaptable, en las páginas con chrome compartido: sin scroll horizontal a 320, 375, 768, 1024 y 1440 px de ancho, y objetivos táctiles de al menos 44 px.
    - Sidebar: el scrollspy marca la sección visible; abrir/cerrar deja `inert` solo en el fondo y devuelve el foco al botón que lo abrió.
    - Modal de Configuración: idioma, tamaño de fuente, modo claro/oscuro, acento y fondo de página (dirección/velocidad según tema) persisten tras una recarga dura.
    - Idioma ES/EN: la portada y las tres grillas se re-renderizan con las cadenas correctas (en estudios y programas, títulos, descripciones y categorías siguen en español: ver `docs/LIMITACIONES.md`); las grillas traducen al generarse, mientras que el modal de Configuración usa `data-lang` resuelto por `applyTranslations()`.
