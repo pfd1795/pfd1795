@@ -33,7 +33,7 @@ Vanilla + Canvas 2D, funciona offline en escritorio y móvil.
 ### Móvil
 
 - Arrastrar con el dedo sobre la mesa y soltar para golpear.
-- ❚❚ abre el menú de pausa (Reanudar, Reiniciar, Portada, Salir, Cómo jugar, Controles y Opciones con el silencio de efectos).
+- ❚❚ abre el menú de pausa (Reanudar, Reiniciar, Portada, Salir, Cómo jugar, Controles y Opciones con las barras de volumen).
 
 ## Arquitectura
 
@@ -43,8 +43,8 @@ Todo el proyecto vive en `index.html` (HTML + CSS + JS). Secciones:
 2. Estado del juego y máquina de estados: title → playing → paused →
    victory / gameover
 3. Persistencia en localStorage
-4. AudioEngine: síntesis Web Audio (choque de bolas, banda, tronera,
-   golpe de taco, menú)
+4. Música y efectos con `createAudio` (choque de bolas, banda, tronera,
+   golpe de taco, falta, menú y final)
 5. Bolas y raqueta aleatoria (la 8 fija en el centro de la 3ª fila)
 6. Física: sub-pasos adaptativos (evitan el efecto túnel), fricción
    exponencial + lineal, colisiones elásticas de masas iguales, rebote
@@ -58,17 +58,16 @@ Todo el proyecto vive en `index.html` (HTML + CSS + JS). Secciones:
 10. HUD y botón ❚❚ dibujados por `createShell` + menú de pausa `<dialog>` · Entrada de puntero vía `onPointer`
 11. Bucle principal con requestAnimationFrame
 
-La pausa congela la simulación (no hay audio programado, así que no
-hace falta suspender el AudioContext).
+La pausa congela la simulación y calla la música.
 
 ## Persistencia
 
 Clave `neon-pool_best_v1` en `localStorage`: `{ "best": puntuación }`. Las claves
 antiguas `pixelpool_records_v1` y `pool_best_v1` se migran automáticamente la primera vez que se
-abre el juego. El silencio de efectos (`#btn-sfx`) se guarda en `neon-pool_sfx_v1` (`'0'` silenciado,
-`'1'` activo). Sin servidores ni almacenamiento externo.
+abre el juego. El volumen es común a los juegos, en `juegos_volumen_v1`. Sin servidores ni almacenamiento externo.
 
 ## Notas de implementación
 
+- La música va a 92 BPM con tres pasos por tiempo, para que suene con swing. El choque, la banda y el taco suenan más fuerte cuanto mayor es el golpe.
 - La física usa sub-pasos (`physicsSteps`) para evitar que las bolas atraviesen las bandas a alta velocidad.
 - Las bandas se desactivan junto a las troneras (`nearPocketMouth`); una bola que escape del tapete cae en la tronera más cercana.

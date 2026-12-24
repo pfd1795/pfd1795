@@ -226,7 +226,7 @@ Definida como variables CSS en `:root` de cada juego:
 - El título va en `<h1 class="sr-only">`: el nombre visible se dibuja en el canvas.
 - Los botones del menú de pausa tienen color semántico: Reanudar verde, Reiniciar amarillo,
   Salir rosa; los demás (Deshacer, Canciones, Portada) usan el cian. Las bandas de botones de
-  opciones (`.seg`, `.opt-row`) se copian de `neon-chess` y `neon-maze`.
+  opciones (`.seg`) se copian de `neon-chess` y las barras de volumen (`.vol-row`), de la plantilla.
 - Los colores de dibujo dentro del `<canvas>` usan los mismos valores neón; el arte propio de
   cada juego (tablero de ajedrez, tapete del billar, degradados de ladrillos) se conserva.
 - Todos los juegos declaran solo la familia `--neon-*` de la plantilla; no introducir alias
@@ -266,8 +266,8 @@ Al cambiarlo, se edita en la plantilla y se copia a todos los juegos Canvas 2D.
 
 ### Audio (`createAudio`)
 
-La plantilla y neon-snake incluyen un segundo bloque `<script>` clásico con `function createAudio(o)`,
-idéntico byte a byte al de [`_template/index.html`](./_template/index.html). Se cambia en la plantilla
+La plantilla, neon-arkanoid, neon-match-3, neon-maze, neon-pool y neon-snake incluyen un segundo
+bloque `<script>` clásico con `function createAudio(o)`, idéntico byte a byte al de [`_template/index.html`](./_template/index.html). Se cambia en la plantilla
 y se copia a los juegos que lo usan. Todo se genera con Web Audio, sin archivos.
 
 - **Barras:** el bloque busca en «Opciones» del menú `#vol-music` y `#vol-sfx` (`<input type="range">`
@@ -286,6 +286,11 @@ y se copia a los juegos que lo usan. Todo se genera con Web Audio, sin archivos.
   empezar una partida; `audio.play(nombre, tono, fuerza)` para un efecto. `tono` y `fuerza`
   multiplican la frecuencia y el volumen, y valen 1 si faltan. El mismo efecto no se repite antes de
   30 ms.
+- **Estado repartido:** neon-arkanoid, neon-match-3, neon-maze y neon-pool cambian de estado en muchos
+  sitios, así que llaman a `syncMusic(activa)` en cada fotograma, que solo avisa a `audio.music()`
+  cuando el valor cambia.
+- Con el menú abierto, el `keydown` del juego debe salir antes de cualquier `preventDefault()` sobre
+  las flechas: si no, las barras no responden al teclado.
 - El audio se crea con el primer gesto del visitante, porque el navegador lo bloquea antes. Un efecto
   pedido antes de ese gesto espera hasta un segundo. Al ocultar la pestaña se suspende.
 
@@ -300,9 +305,9 @@ del juego:
   neon-rhythm y Portada (`#btn-title`) en neon-pool.
 - Plegados en `<details>`: Cómo jugar, Controles y Opciones. neon-chess y neon-checkers
   añaden «Partida» (modo, dificultad y color, aplicados en la siguiente partida). Las opciones
-  no implementadas se marcan «próximamente»; tienen opciones reales el silencio de
-  neon-arkanoid, neon-match-3, neon-maze, neon-pool y neon-rhythm (`#btn-sfx`), y neon-snake, con
-  las barras de volumen y la velocidad incremental.
+  no implementadas se marcan «próximamente»; tienen opciones reales los juegos con `createAudio` (las
+  barras de volumen), neon-rhythm (el silencio, `#btn-sfx`) y neon-snake, que añade la velocidad
+  incremental.
 - Se abre con P, Escape, ❚❚, la pérdida de foco de la ventana (`blur`) y al ocultar la pestaña
   (`visibilitychange`); se cierra con Reanudar, Escape (nativo) o clic en el backdrop.
 - El estado de pausa solo existe con el menú abierto: abrirlo pausa si se estaba jugando y el
@@ -380,11 +385,10 @@ del sitio:
 | Juego | Clave de preferencias | Contenido |
 | --- | --- | --- |
 | neon-snake | `neon-snake_settings_v1` (migra `snake_settings_v1`) | Velocidad incremental |
-| neon-maze | `neon-maze_sfx_v1` | Efectos de sonido activos o silenciados |
-| neon-pool | `neon-pool_sfx_v1` | Efectos de sonido activos o silenciados |
 | neon-rhythm | `neon-rhythm_sfx_v1` | Efectos de sonido activos o silenciados |
 
 El volumen no es una clave de cada juego: los que usan `createAudio` comparten `juegos_volumen_v1`.
+neon-maze y neon-pool borran al abrirse `neon-maze_sfx_v1` y `neon-pool_sfx_v1`, sin uso.
 
 `neon-chess` y `neon-checkers` guardan sus ajustes (modo, dificultad y color) dentro de la propia
 clave de récord.

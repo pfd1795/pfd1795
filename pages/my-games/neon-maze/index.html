@@ -105,11 +105,10 @@
     .menu ul { margin: 0.5rem 0 0; padding-left: 1.1rem; color: var(--muted); font-size: 0.9rem; }
     .menu li { margin: 0.25rem 0; }
     .menu .soon { font-style: italic; }
-    .opt-row { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; margin-top: 0.5rem; font-size: 0.9rem; }
-    .opt-row button {
-      font: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer; padding: 0.35rem 0.7rem; border-radius: 0.3rem;
-      background: transparent; color: var(--neon-cyan); border: 1px solid var(--neon-cyan);
-    }
+    .vol-row { display: flex; align-items: center; gap: 0.75rem; font-size: 0.9rem; }
+    .vol-row label { flex: 0 0 4rem; }
+    .vol-row input { flex: 1; min-width: 0; height: 2.75rem; margin: 0; accent-color: var(--neon-green); cursor: pointer; }
+    .vol-row span { flex: 0 0 1.5rem; text-align: right; }
   </style>
 <link rel="manifest" href="../../../manifest.json">
 <link rel="apple-touch-icon" href="../../../assets/icons/icon-192.png">
@@ -153,9 +152,9 @@ if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.ser
       </details>
       <details>
         <summary>Opciones</summary>
-        <div class="opt-row"><span id="etiqueta-sfx">Efectos de sonido</span><button aria-describedby="etiqueta-sfx" type="button" id="btn-sfx">ACTIVADOS</button></div>
+        <div class="vol-row"><label for="vol-music">Música</label><input type="range" id="vol-music" min="0" max="10" step="1"><span aria-hidden="true"></span></div>
+        <div class="vol-row"><label for="vol-sfx">Efectos</label><input type="range" id="vol-sfx" min="0" max="10" step="1"><span aria-hidden="true"></span></div>
         <ul>
-          <li>Música: <span class="soon">próximamente</span></li>
           <li>Dificultad: <span class="soon">próximamente</span></li>
           <li>Temas visuales: <span class="soon">próximamente</span></li>
         </ul>
@@ -557,6 +556,186 @@ if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.ser
     }
   </script>
 
+  <script>
+    function createAudio(o) {
+      const KEY = 'juegos_volumen_v1';
+      const TOP = { music: 1, sfx: 0.7 };
+      const DRUMS = {
+        k: ['sine', 150, 0, 0.13, 0.5, 45],
+        s: ['bandpass', 1800, 0, 0.12, 0.3],
+        h: ['highpass', 7000, 0, 0.04, 0.1]
+      };
+      const STEP = 60 / o.music.bpm / (o.music.steps || 2);
+      const level = { music: 4, sfx: 7 };
+      const bus = {};
+      const last = {};
+      let ac = null, noise = null, gate = null, timer = null;
+      let step = 0, nextTime = 0, wanted = false, preview = 0, waiting = null;
+
+      function read() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(KEY)) || {};
+          for (const kind in level) {
+            if (Number.isInteger(saved[kind])) level[kind] = Math.max(0, Math.min(10, saved[kind]));
+          }
+        } catch (error) {}
+        for (const kind in level) apply(kind);
+      }
+
+      function apply(kind) {
+        const bar = document.getElementById('vol-' + kind);
+        bar.value = level[kind];
+        bar.nextElementSibling.textContent = level[kind];
+        if (ac) ramp(bus[kind].gain, volume(kind));
+      }
+
+      function volume(kind) {
+        return TOP[kind] * (level[kind] / 10) ** 2;
+      }
+
+      function ramp(param, value) {
+        const t = ac.currentTime;
+        param.cancelScheduledValues(t);
+        param.setValueAtTime(param.value, t);
+        param.linearRampToValueAtTime(value, t + 0.03);
+      }
+
+      function build() {
+        const Context = window.AudioContext || window.webkitAudioContext;
+        if (!Context) return;
+        ac = new Context();
+        const limiter = ac.createWaveShaper();
+        const half = ac.createGain();
+        limiter.curve = Float32Array.from({ length: 2049 }, (_, i) => {
+          const x = i / 512 - 2;
+          const size = Math.abs(x);
+          return size < 0.6 ? x : Math.sign(x) * (0.6 + 0.35 * Math.tanh((size - 0.6) / 0.35));
+        });
+        half.gain.value = 0.5;
+        half.connect(limiter).connect(ac.destination);
+        for (const kind in level) {
+          bus[kind] = ac.createGain();
+          bus[kind].gain.value = volume(kind);
+          bus[kind].connect(half);
+        }
+        noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+        const data = noise.getChannelData(0);
+        for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      }
+
+      function unlock() {
+        if (document.hidden || navigator.userActivation?.hasBeenActive === false) return false;
+        if (!ac) build();
+        if (!ac) return false;
+        if (ac.state !== 'running') ac.resume().catch(() => {});
+        if (waiting) {
+          const { name, rate, force, at } = waiting;
+          waiting = null;
+          if (performance.now() - at < 1000) play(name, rate, force);
+        }
+        run();
+        return true;
+      }
+
+      function voice(out, [type, freq, delay, dur, vol, slide], at, rate, force) {
+        const t = at + delay;
+        const env = ac.createGain();
+        const hiss = type.endsWith('pass');
+        const source = hiss ? ac.createBufferSource() : ac.createOscillator();
+        const tuned = hiss ? ac.createBiquadFilter() : source;
+        tuned.type = type;
+        tuned.frequency.setValueAtTime(freq * rate, t);
+        if (slide) tuned.frequency.exponentialRampToValueAtTime(slide * rate, t + dur);
+        env.gain.setValueAtTime(0.0001, t);
+        env.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol * force), t + Math.min(0.01, dur / 4));
+        env.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        if (hiss) {
+          source.buffer = noise;
+          source.loop = true;
+          source.connect(tuned);
+        }
+        tuned.connect(env).connect(out);
+        source.start(t);
+        source.stop(t + dur + 0.02);
+      }
+
+      function schedule() {
+        if (nextTime < ac.currentTime) nextTime = ac.currentTime + 0.05;
+        while (nextTime < ac.currentTime + 0.2) {
+          for (const track of o.music.tracks) {
+            const note = track.notes[step % track.notes.length];
+            if (track.wave && note) {
+              const freq = 440 * 2 ** ((note - 69) / 12);
+              voice(gate, [track.wave, freq, 0, STEP * track.hold, track.vol], nextTime, 1, 1);
+            } else if (DRUMS[note]) {
+              voice(gate, DRUMS[note], nextTime, 1, track.vol);
+            }
+          }
+          nextTime += STEP;
+          step++;
+        }
+      }
+
+      function run() {
+        const on = wanted || preview > 0;
+        if (on === Boolean(timer) || !ac) return;
+        if (on) {
+          gate = ac.createGain();
+          gate.connect(bus.music);
+          nextTime = ac.currentTime + 0.05;
+          timer = setInterval(schedule, 50);
+        } else {
+          clearInterval(timer);
+          timer = null;
+          ramp(gate.gain, 0);
+        }
+      }
+
+      function music(on) {
+        wanted = on;
+        if (!on || !unlock()) run();
+      }
+
+      function play(name, rate = 1, force = 1) {
+        const now = performance.now();
+        if (!level.sfx || document.hidden || now - last[name] < 30) return;
+        if (!ac && !unlock()) {
+          waiting = { name, rate, force, at: now };
+          return;
+        }
+        last[name] = now;
+        if (ac.state !== 'running') ac.resume().catch(() => {});
+        for (const sound of o.sfx[name]) voice(bus.sfx, sound, ac.currentTime + 0.01, rate, force);
+      }
+
+      for (const kind in level) {
+        document.getElementById('vol-' + kind).addEventListener('input', (event) => {
+          level[kind] = Number(event.target.value);
+          apply(kind);
+          try { localStorage.setItem(KEY, JSON.stringify(level)); } catch (error) {}
+          if (kind === 'sfx') {
+            play(o.sample);
+            return;
+          }
+          clearTimeout(preview);
+          preview = setTimeout(() => { preview = 0; run(); }, 2000);
+          unlock();
+        });
+      }
+
+      ['pointerdown', 'pointerup', 'keydown'].forEach((type) => document.addEventListener(type, unlock, true));
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) ac?.suspend().catch(() => {});
+        else if (ac) unlock();
+      });
+      window.addEventListener('storage', (event) => { if (event.key === KEY) read(); });
+      window.addEventListener('pageshow', (event) => { if (event.persisted) read(); });
+      read();
+
+      return { music, play, rewind: () => { step = 0; } };
+    }
+  </script>
+
 <script>
 (function(){
 'use strict';
@@ -565,7 +744,7 @@ if(!CanvasRenderingContext2D.prototype.roundRect){
     r=Math.min(r,w/2,h/2);this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath();
   };
 }
-const BEST_KEY='neon-maze_best_v1',SFX_KEY='neon-maze_sfx_v1';
+const BEST_KEY='neon-maze_best_v1';
 const WIDTH=480,HEIGHT=640,MOVE_MS=125,PATROL_MS=185,CHASE_MS=155,LOS_RANGE=5,CHASE_MEMORY=2,FREEZE_DUR=3,CLEAR_DUR=1800;
 const STATE={START:'start',PLAYING:'playing',PAUSED:'paused',CLEAR:'clear',OVER:'over'};
 const DIRS={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
@@ -604,17 +783,35 @@ const shell=createShell({
 
 const loadBest=()=>{try{return Number(localStorage.getItem(BEST_KEY))||0;}catch(e){return 0;}};
 const saveBest=v=>{try{localStorage.setItem(BEST_KEY,String(v));}catch(e){}};
-let sfxOn=true,ac=null;
-try{sfxOn=localStorage.getItem(SFX_KEY)!=='0';}catch(e){}
-function beep(f,d,type){
-  if(!sfxOn)return;
-  try{
-    ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
-    const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;
-    o.type=type||'square';o.frequency.value=f;g.gain.setValueAtTime(.04,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);
-    o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d);
-  }catch(e){}
-}
+try{localStorage.removeItem('neon-maze_sfx_v1');}catch(e){}
+const audio=createAudio({
+  sample:'gem',
+  music:{bpm:96,tracks:[
+    {wave:'square',vol:.08,hold:1.5,notes:[
+      64,0,67,0,71,0,67,0, 64,0,66,0,71,0,66,0, 64,0,67,0,72,0,67,0, 63,0,66,0,71,0,66,0
+    ]},
+    {wave:'triangle',vol:.26,hold:3,notes:[
+      76,0,0,0,0,0,79,78, 78,0,0,0,0,0,0,0, 76,0,0,0,0,0,72,0, 75,0,0,0,71,0,0,0,
+      83,0,0,0,0,0,81,79, 78,0,0,0,0,0,76,0, 79,0,0,0,76,0,0,0, 75,0,0,0,0,0,0,0
+    ]},
+    {wave:'triangle',vol:.4,hold:4,notes:[40,47,48,47].flatMap(r=>[r,0,0,0,r,0,0,r])},
+    {vol:.5,notes:'k--h--h-'}
+  ]},
+  sfx:{
+    start:[['square',330,0,.1,.3],['square',494,.09,.14,.3]],
+    key:[['square',900,0,.1,.35],['square',1200,.08,.14,.35]],
+    gem:[['triangle',1200,0,.06,.45]],
+    power:[['triangle',700,0,.12,.45],['triangle',1050,.1,.16,.45]],
+    door:[['square',300,0,.15,.35,600],['lowpass',500,0,.18,.4]],
+    seen:[['sawtooth',300,0,.1,.35],['sawtooth',300,.13,.1,.35]],
+    shield:[['bandpass',2000,0,.2,.5,500],['square',250,0,.15,.3]],
+    lose:[['sawtooth',300,0,.35,.4,80]],
+    clear:[['square',523,0,.12,.35],['square',659,.1,.12,.35],['square',880,.2,.3,.35]],
+    over:[['sawtooth',110,.3,.6,.4,55]]
+  }
+});
+let musicOn=false;
+function syncMusic(on){if(on!==musicOn)audio.music(musicOn=on);}
 
 const game={state:STATE.START,level:1,score:0,best:loadBest(),lives:3,newRecord:false,levelTime:0,time:0,timeWarned:false,freezeT:0,clearT:0,clearBonus:0,overAt:0,popups:[],lastTime:0,
   cols:0,rows:0,grid:null,ts:24,ox:0,oy:0,exit:{x:1,y:1},doors:[],doorAt:{},keys:[],gems:[],powerups:[],enemies:[]};
@@ -769,12 +966,13 @@ function startGame(){
   if(game.state===STATE.OVER&&performance.now()-game.overAt<500)return;
   Object.assign(game,{level:1,score:0,lives:3,newRecord:false});
   buildLevel(1);game.state=STATE.PLAYING;releaseAll();updateHud();
+  audio.rewind();audio.play('start');
 }
-function endGame(){game.state=STATE.OVER;game.overAt=performance.now();saveBest(game.best);releaseAll();beep(110,.5,'sawtooth');updateHud();}
+function endGame(){game.state=STATE.OVER;game.overAt=performance.now();saveBest(game.best);releaseAll();audio.play('over');updateHud();}
 function levelCleared(){
   game.clearBonus=Math.max(0,Math.ceil(game.time))*10;addScore(game.clearBonus);
   popup('+'+game.clearBonus,'#39ff14',game.exit.x,game.exit.y,1400);
-  game.state=STATE.CLEAR;game.clearT=0;releaseAll();beep(880,.3);updateHud();
+  game.state=STATE.CLEAR;game.clearT=0;releaseAll();audio.play('clear');updateHud();
 }
 function nextLevel(){game.level++;buildLevel(game.level);game.state=STATE.PLAYING;updateHud();}
 function togglePause(){
@@ -783,7 +981,7 @@ function togglePause(){
   updateHud();
 }
 function loseLife(reason){
-  game.lives--;popup(reason,'#ff2a6d',player.fx,player.fy,1200);beep(150,.3,'sawtooth');
+  game.lives--;popup(reason,'#ff2a6d',player.fx,player.fy,1200);audio.play('lose');
   if(game.lives<=0)endGame();else resetPositions();
   updateHud();
 }
@@ -795,12 +993,12 @@ function startPlayerMove(d){player.dir=d;player.fromX=player.tx;player.fromY=pla
 function onPlayerArrive(){
   const x=player.tx,y=player.ty;
   const key=game.keys.find(k=>!k.taken&&k.x===x&&k.y===y);
-  if(key){key.taken=true;addScore(500);popup('+500 Llave '+key.color.name,key.color.hex,x,y,1100);beep(900,.12);}
+  if(key){key.taken=true;addScore(500);popup('+500 Llave '+key.color.name,key.color.hex,x,y,1100);audio.play('key');}
   const gem=game.gems.find(g=>!g.taken&&g.x===x&&g.y===y);
-  if(gem){gem.taken=true;addScore(100);popup('+100','#05d9e8',x,y,800);beep(1200,.05,'triangle');}
+  if(gem){gem.taken=true;addScore(100);popup('+100','#05d9e8',x,y,800);audio.play('gem');}
   const pw=game.powerups.find(p=>!p.taken&&p.x===x&&p.y===y);
   if(pw){
-    pw.taken=true;beep(700,.15,'triangle');
+    pw.taken=true;audio.play('power');
     if(pw.type==='shield'){player.shield=true;popup('¡Escudo!','#39ff14',x,y,1100);}
     else{game.freezeT=FREEZE_DUR;popup('¡Congelados!','#05d9e8',x,y,1100);}
   }
@@ -824,7 +1022,7 @@ function updatePlayer(dt){
   if(passableFor(nx,ny)){startPlayerMove(d);return;}
   const door=game.doorAt[nx+','+ny];
   if(door&&!door.open){
-    if(game.keys.some(k=>k.taken&&k.color===door.color)){door.open=true;addScore(100);beep(600,.15);popup('Puerta abierta +100',door.color.hex,nx,ny,1100);}
+    if(game.keys.some(k=>k.taken&&k.color===door.color)){door.open=true;addScore(100);audio.play('door');popup('Puerta abierta +100',door.color.hex,nx,ny,1100);}
     else if(performance.now()>door.msgT){door.msgT=performance.now()+1200;popup('Falta llave '+door.color.name,door.color.hex,nx,ny,900);}
   }
 }
@@ -862,7 +1060,7 @@ function updateEnemy(e,dt){
     e.rest=(e.t-1)*e.dur;e.moving=false;e.fx=e.tx;e.fy=e.ty;
   }else e.rest=0;
   if(e.type==='sentinel'&&sentinelSees(e)){
-    if(e.mode!=='chase'){popup('¡Te ha visto!','#ff9f1c',player.fx,player.fy,700);beep(300,.1,'sawtooth');}
+    if(e.mode!=='chase'){popup('¡Te ha visto!','#ff9f1c',player.fx,player.fy,700);audio.play('seen');}
     e.mode='chase';e.memory=CHASE_MEMORY;
   }
   if(e.mode==='chase'){
@@ -884,7 +1082,7 @@ function checkCollisions(){
   if(game.freezeT>0||player.invuln>0)return;
   for(const e of game.enemies){
     if(Math.hypot(player.fx-e.fx,player.fy-e.fy)<.55){
-      if(player.shield){player.shield=false;player.invuln=1.5;popup('¡Escudo roto!','#39ff14',player.fx,player.fy,1100);beep(250,.15);}
+      if(player.shield){player.shield=false;player.invuln=1.5;popup('¡Escudo roto!','#39ff14',player.fx,player.fy,1100);audio.play('shield');}
       else loseLife('¡Te pillaron!');
       return;
     }
@@ -911,8 +1109,6 @@ document.addEventListener('keydown',e=>{
   pressDir(MOVE_KEYS[c]);
 });
 document.addEventListener('keyup',e=>{if(MOVE_KEYS[e.code])releaseDir(MOVE_KEYS[e.code]);});
-const sfxBtn=$('btn-sfx'),syncSfx=()=>{sfxBtn.textContent=sfxOn?'ACTIVADOS':'SILENCIO';};
-sfxBtn.addEventListener('click',()=>{sfxOn=!sfxOn;syncSfx();try{localStorage.setItem(SFX_KEY,sfxOn?'1':'0');}catch(e){}beep(600,.08);});
 let modalWasPlaying=false;
 function openMenu(){
   if(optionsDialog.open)return;
@@ -1088,9 +1284,10 @@ function loop(ts){
   const dt=Math.max(0,Math.min(50,ts-(game.lastTime||ts)))/1000;game.lastTime=ts;
   if(game.state===STATE.PLAYING&&!optionsDialog.open)update(dt);
   if(game.state===STATE.CLEAR&&!optionsDialog.open&&document.hasFocus()){game.clearT+=dt*1000;updatePopups(dt);if(game.clearT>=CLEAR_DUR)nextLevel();}
+  syncMusic(!optionsDialog.open&&(game.state===STATE.PLAYING||game.state===STATE.CLEAR));
   draw(ts);requestAnimationFrame(loop);
 }
-syncSfx();buildLevel(1);game.state=STATE.START;updateHud();requestAnimationFrame(loop);
+buildLevel(1);game.state=STATE.START;updateHud();requestAnimationFrame(loop);
 })();
 </script>
 </body>

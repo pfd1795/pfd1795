@@ -105,11 +105,10 @@
     .menu ul { margin: 0.5rem 0 0; padding-left: 1.1rem; color: var(--muted); font-size: 0.9rem; }
     .menu li { margin: 0.25rem 0; }
     .menu .soon { font-style: italic; }
-    .opt-row { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; margin-top: 0.5rem; font-size: 0.9rem; }
-    .opt-row button {
-      font: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer; padding: 0.35rem 0.7rem; border-radius: 0.3rem;
-      background: transparent; color: var(--neon-cyan); border: 1px solid var(--neon-cyan);
-    }
+    .vol-row { display: flex; align-items: center; gap: 0.75rem; font-size: 0.9rem; }
+    .vol-row label { flex: 0 0 4rem; }
+    .vol-row input { flex: 1; min-width: 0; height: 2.75rem; margin: 0; accent-color: var(--neon-green); cursor: pointer; }
+    .vol-row span { flex: 0 0 1.5rem; text-align: right; }
   </style>
 <link rel="manifest" href="../../../manifest.json">
 <link rel="apple-touch-icon" href="../../../assets/icons/icon-192.png">
@@ -153,9 +152,9 @@ if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.ser
       </details>
       <details>
         <summary>Opciones</summary>
-        <div class="opt-row"><span id="etiqueta-sfx">Efectos de sonido</span><button aria-describedby="etiqueta-sfx" type="button" id="btn-sfx">ACTIVADOS</button></div>
+        <div class="vol-row"><label for="vol-music">Música</label><input type="range" id="vol-music" min="0" max="10" step="1"><span aria-hidden="true"></span></div>
+        <div class="vol-row"><label for="vol-sfx">Efectos</label><input type="range" id="vol-sfx" min="0" max="10" step="1"><span aria-hidden="true"></span></div>
         <ul>
-          <li>Música: <span class="soon">próximamente</span></li>
           <li>Dificultad: <span class="soon">próximamente</span></li>
           <li>Temas visuales: <span class="soon">próximamente</span></li>
         </ul>
@@ -557,6 +556,186 @@ if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.ser
     }
   </script>
 
+  <script>
+    function createAudio(o) {
+      const KEY = 'juegos_volumen_v1';
+      const TOP = { music: 1, sfx: 0.7 };
+      const DRUMS = {
+        k: ['sine', 150, 0, 0.13, 0.5, 45],
+        s: ['bandpass', 1800, 0, 0.12, 0.3],
+        h: ['highpass', 7000, 0, 0.04, 0.1]
+      };
+      const STEP = 60 / o.music.bpm / (o.music.steps || 2);
+      const level = { music: 4, sfx: 7 };
+      const bus = {};
+      const last = {};
+      let ac = null, noise = null, gate = null, timer = null;
+      let step = 0, nextTime = 0, wanted = false, preview = 0, waiting = null;
+
+      function read() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(KEY)) || {};
+          for (const kind in level) {
+            if (Number.isInteger(saved[kind])) level[kind] = Math.max(0, Math.min(10, saved[kind]));
+          }
+        } catch (error) {}
+        for (const kind in level) apply(kind);
+      }
+
+      function apply(kind) {
+        const bar = document.getElementById('vol-' + kind);
+        bar.value = level[kind];
+        bar.nextElementSibling.textContent = level[kind];
+        if (ac) ramp(bus[kind].gain, volume(kind));
+      }
+
+      function volume(kind) {
+        return TOP[kind] * (level[kind] / 10) ** 2;
+      }
+
+      function ramp(param, value) {
+        const t = ac.currentTime;
+        param.cancelScheduledValues(t);
+        param.setValueAtTime(param.value, t);
+        param.linearRampToValueAtTime(value, t + 0.03);
+      }
+
+      function build() {
+        const Context = window.AudioContext || window.webkitAudioContext;
+        if (!Context) return;
+        ac = new Context();
+        const limiter = ac.createWaveShaper();
+        const half = ac.createGain();
+        limiter.curve = Float32Array.from({ length: 2049 }, (_, i) => {
+          const x = i / 512 - 2;
+          const size = Math.abs(x);
+          return size < 0.6 ? x : Math.sign(x) * (0.6 + 0.35 * Math.tanh((size - 0.6) / 0.35));
+        });
+        half.gain.value = 0.5;
+        half.connect(limiter).connect(ac.destination);
+        for (const kind in level) {
+          bus[kind] = ac.createGain();
+          bus[kind].gain.value = volume(kind);
+          bus[kind].connect(half);
+        }
+        noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+        const data = noise.getChannelData(0);
+        for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      }
+
+      function unlock() {
+        if (document.hidden || navigator.userActivation?.hasBeenActive === false) return false;
+        if (!ac) build();
+        if (!ac) return false;
+        if (ac.state !== 'running') ac.resume().catch(() => {});
+        if (waiting) {
+          const { name, rate, force, at } = waiting;
+          waiting = null;
+          if (performance.now() - at < 1000) play(name, rate, force);
+        }
+        run();
+        return true;
+      }
+
+      function voice(out, [type, freq, delay, dur, vol, slide], at, rate, force) {
+        const t = at + delay;
+        const env = ac.createGain();
+        const hiss = type.endsWith('pass');
+        const source = hiss ? ac.createBufferSource() : ac.createOscillator();
+        const tuned = hiss ? ac.createBiquadFilter() : source;
+        tuned.type = type;
+        tuned.frequency.setValueAtTime(freq * rate, t);
+        if (slide) tuned.frequency.exponentialRampToValueAtTime(slide * rate, t + dur);
+        env.gain.setValueAtTime(0.0001, t);
+        env.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol * force), t + Math.min(0.01, dur / 4));
+        env.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        if (hiss) {
+          source.buffer = noise;
+          source.loop = true;
+          source.connect(tuned);
+        }
+        tuned.connect(env).connect(out);
+        source.start(t);
+        source.stop(t + dur + 0.02);
+      }
+
+      function schedule() {
+        if (nextTime < ac.currentTime) nextTime = ac.currentTime + 0.05;
+        while (nextTime < ac.currentTime + 0.2) {
+          for (const track of o.music.tracks) {
+            const note = track.notes[step % track.notes.length];
+            if (track.wave && note) {
+              const freq = 440 * 2 ** ((note - 69) / 12);
+              voice(gate, [track.wave, freq, 0, STEP * track.hold, track.vol], nextTime, 1, 1);
+            } else if (DRUMS[note]) {
+              voice(gate, DRUMS[note], nextTime, 1, track.vol);
+            }
+          }
+          nextTime += STEP;
+          step++;
+        }
+      }
+
+      function run() {
+        const on = wanted || preview > 0;
+        if (on === Boolean(timer) || !ac) return;
+        if (on) {
+          gate = ac.createGain();
+          gate.connect(bus.music);
+          nextTime = ac.currentTime + 0.05;
+          timer = setInterval(schedule, 50);
+        } else {
+          clearInterval(timer);
+          timer = null;
+          ramp(gate.gain, 0);
+        }
+      }
+
+      function music(on) {
+        wanted = on;
+        if (!on || !unlock()) run();
+      }
+
+      function play(name, rate = 1, force = 1) {
+        const now = performance.now();
+        if (!level.sfx || document.hidden || now - last[name] < 30) return;
+        if (!ac && !unlock()) {
+          waiting = { name, rate, force, at: now };
+          return;
+        }
+        last[name] = now;
+        if (ac.state !== 'running') ac.resume().catch(() => {});
+        for (const sound of o.sfx[name]) voice(bus.sfx, sound, ac.currentTime + 0.01, rate, force);
+      }
+
+      for (const kind in level) {
+        document.getElementById('vol-' + kind).addEventListener('input', (event) => {
+          level[kind] = Number(event.target.value);
+          apply(kind);
+          try { localStorage.setItem(KEY, JSON.stringify(level)); } catch (error) {}
+          if (kind === 'sfx') {
+            play(o.sample);
+            return;
+          }
+          clearTimeout(preview);
+          preview = setTimeout(() => { preview = 0; run(); }, 2000);
+          unlock();
+        });
+      }
+
+      ['pointerdown', 'pointerup', 'keydown'].forEach((type) => document.addEventListener(type, unlock, true));
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) ac?.suspend().catch(() => {});
+        else if (ac) unlock();
+      });
+      window.addEventListener('storage', (event) => { if (event.key === KEY) read(); });
+      window.addEventListener('pageshow', (event) => { if (event.persisted) read(); });
+      read();
+
+      return { music, play, rewind: () => { step = 0; } };
+    }
+  </script>
+
 <script>
 'use strict';
 const COLS=8,ROWS=8;
@@ -579,18 +758,29 @@ const easeInOutQuad=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
 const easeOutBack=k=>{const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(k-1,3)+c1*Math.pow(k-1,2);};
 function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
 
-let sfxOn=true,ac=null;
-function beep(f,d,type){
-  if(!sfxOn)return;
-  try{
-    ac=ac||new(window.AudioContext||window.webkitAudioContext)();
-    if(ac.state==='suspended')ac.resume();
-    const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;
-    o.type=type||'triangle';o.frequency.value=f;
-    g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);
-    o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d);
-  }catch(e){}
-}
+const audio=createAudio({
+  sample:'match',
+  music:{bpm:112,tracks:[
+    {wave:'triangle',vol:.3,hold:1.6,notes:[
+      72,0,76,0,79,0,76,0, 77,0,81,0,79,77,76,0, 74,0,79,0,83,0,79,0, 84,0,79,0,76,0,0,0,
+      81,0,76,0,72,0,76,0, 77,0,72,0,69,0,72,0, 74,76,77,0,79,0,74,0, 72,0,0,0,72,0,0,0,
+      71,0,76,0,79,0,76,0, 72,0,76,0,81,0,76,0, 74,0,77,0,81,0,77,0, 79,0,77,0,74,0,71,0,
+      72,76,79,0,84,0,79,0, 81,79,76,0,72,0,76,0, 77,76,74,0,77,0,81,0, 79,0,83,0,79,0,0,0
+    ]},
+    {wave:'triangle',vol:.3,hold:1.2,notes:[48,41,43,48,45,41,43,48,52,45,50,43,48,45,41,43].flatMap(r=>[r,0,r+7,0,r,0,r+7,0])},
+    {vol:.4,notes:'k-h-s-hh'}
+  ]},
+  sfx:{
+    swap:[['triangle',380,0,.07,.4,500]],
+    wrong:[['sawtooth',140,0,.15,.3]],
+    match:[['triangle',440,0,.12,.45],['triangle',660,.06,.12,.35]],
+    special:[['sine',880,.05,.15,.35],['sine',1320,.13,.2,.35]],
+    over:[['sawtooth',240,0,.25,.35,160],['sawtooth',120,.22,.4,.35,70]],
+    win:[['triangle',523,0,.18,.5],['triangle',659,.12,.18,.5],['triangle',784,.24,.18,.5],['triangle',1047,.36,.4,.5]]
+  }
+});
+let musicOn=false;
+function syncMusic(on){if(on!==musicOn)audio.music(musicOn=on);}
 
 const tweens=[];
 function tween(obj,props,dur,ease,onDone,delay){tweens.push({obj,props,from:null,to:{...props},t:0,dur,ease,onDone:onDone||null,delay:delay||0,started:false});}
@@ -625,9 +815,9 @@ function loadBestValues(){
 }
 function loadStore(){
   try{const raw=JSON.parse(localStorage.getItem(STORE_KEY)||'null');
-    if(raw){record=Number(raw.record)||0;bestLevel=Number(raw.bestLevel)||1;sfxOn=raw.sfx!==false;}}catch(e){}
+    if(raw){record=Number(raw.record)||0;bestLevel=Number(raw.bestLevel)||1;}}catch(e){}
 }
-function saveStore(){loadBestValues();try{localStorage.setItem(STORE_KEY,JSON.stringify({record,bestLevel,sfx:sfxOn}));}catch(e){}}
+function saveStore(){loadBestValues();try{localStorage.setItem(STORE_KEY,JSON.stringify({record,bestLevel}));}catch(e){}}
 
 const canvas=$('game'),ctx=canvas.getContext('2d');
 const srStatus=$('sr-status');
@@ -794,7 +984,7 @@ function resetIdle(){idleMs=0;hint=null;}
 function trySwap(r1,c1,r2,c2){
   if(state!=='playing'||phase!=='idle'||Math.abs(r1-r2)+Math.abs(c1-c2)!==1)return;
   const a=grid[r1][c1],b=grid[r2][c2];if(!a||!b)return;
-  resetIdle();phase='swap';swapInGrid(r1,c1,r2,c2);beep(380,.06);
+  resetIdle();phase='swap';swapInGrid(r1,c1,r2,c2);audio.play('swap');
   let done=0;const fin=()=>{if(++done===2)afterSwap(r1,c1,r2,c2);};
   const pa=posOf(c2,r2),pb=posOf(c1,r1);
   tween(a,{px:pa.x,py:pa.y},MOVE_MS,easeInOutQuad,fin);tween(b,{px:pb.x,py:pb.y},MOVE_MS,easeInOutQuad,fin);
@@ -804,7 +994,7 @@ function afterSwap(r1,c1,r2,c2){
   if(comboSet){moves--;updateHUD();combo=1;startClear(comboSet,[]);return;}
   const runs=findRuns();
   if(runs.length===0){
-    phase='revert';swapInGrid(r1,c1,r2,c2);beep(140,.15,'sawtooth');
+    phase='revert';swapInGrid(r1,c1,r2,c2);audio.play('wrong');
     let done=0;const fin=()=>{if(++done===2){phase='idle';idleMs=0;}};
     const pa=posOf(c1,r1),pb=posOf(c2,r2);
     tween(a,{px:pa.x,py:pa.y},MOVE_MS,easeInOutQuad,fin);tween(b,{px:pb.x,py:pb.y},MOVE_MS,easeInOutQuad,fin);
@@ -817,7 +1007,8 @@ function startClear(clearSet,creations){
   phase='clear';selected=null;hint=null;currentClear=clearSet;
   const pts=clearSet.size*POINTS_PER_CANDY*combo;
   let bonus=0;for(const cr of creations)bonus+=SPECIAL_BONUS[cr.type]||0;
-  addScore(pts+bonus);beep(440+Math.min(combo,8)*90,.12);
+  addScore(pts+bonus);audio.play('match',1+Math.min(combo-1,8)*.17);
+  if(creations.length)audio.play('special');
   let sx=0,sy=0,n=0;
   for(const k of clearSet){const cell=cellByKey(k);if(cell){sx+=cell.px;sy+=cell.py;n++;}}
   if(n>0)addPopup(sx/n,sy/n,'+'+pts,'#ffffff',15+Math.min(10,combo*2));
@@ -894,12 +1085,12 @@ function resetRound(){
   tweens.length=0;view.boardAlpha=1;needsRealign=false;
   particles.length=0;popups.length=0;selected=null;hint=null;drag=null;currentClear=null;combo=1;score=0;
   moves=MOVES_PER_LEVEL;target=targetForLevel(level);
-  initBoard();state='playing';phase='idle';idleMs=0;updateHUD();srStatus.textContent='Nivel '+level+'.';
+  initBoard();audio.rewind();state='playing';phase='idle';idleMs=0;updateHUD();srStatus.textContent='Nivel '+level+'.';
 }
 function startGame(){level=1;totalScore=0;resetRound();}
 function nextLevel(){totalScore+=score;level++;bestLevel=Math.max(bestLevel,level);saveStore();resetRound();}
 const restartLevel=()=>resetRound();
-function endState(s){state=s;phase='idle';lockT=RESTART_LOCK;saveStore();updateHUD();beep(s==='victory'?880:120,.4,s==='victory'?'triangle':'sawtooth');
+function endState(s){state=s;phase='idle';lockT=RESTART_LOCK;saveStore();updateHUD();audio.play(s==='victory'?'win':'over');
   srStatus.textContent=s==='victory'?('¡Victoria! Nivel '+level+' completado con '+(totalScore+score)+' puntos.'):('Game over. Puntuación total: '+(totalScore+score)+' (récord '+record+').');}
 const doVictory=()=>endState('victory'),doGameOver=()=>endState('over');
 function goMenu(){tweens.length=0;view.boardAlpha=1;needsRealign=false;state='start';phase='idle';selected=null;hint=null;drag=null;updateHUD();}
@@ -1123,8 +1314,6 @@ window.addEventListener('keydown',e=>{
   if(go){e.preventDefault();if(phase!=='idle'||e.repeat)return;resetIdle();cursorOn=true;selected=selected?null:{r:cursor.r,c:cursor.c};}
 });
 
-const sfxBtn=$('btn-sfx'),syncSfx=()=>{sfxBtn.textContent=sfxOn?'ACTIVADOS':'SILENCIO';};
-sfxBtn.addEventListener('click',()=>{sfxOn=!sfxOn;syncSfx();saveStore();beep(600,.08);});
 optionsDialog.addEventListener('click',e=>{if(e.target===optionsDialog)closeMenu();});
 optionsDialog.addEventListener('close',()=>{if(modalWasPlaying&&state==='paused')resumeGame();modalWasPlaying=false;});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(state==='playing')openMenu();saveStore();}});
@@ -1141,9 +1330,10 @@ function loop(now){
     if(state==='start'){for(const g of bgGems){g.y-=g.vy*dt;g.rot+=g.vr*dt;if(g.y<-.12){g.y=1.12;g.x=Math.random();}}}
     else if(state==='playing'&&phase==='idle'){idleMs+=dt;if(idleMs>5000&&!hint)hint=findValidMove();}
   }
+  syncMusic(state==='playing');
   draw();requestAnimationFrame(loop);
 }
-loadStore();syncSfx();updateHUD();requestAnimationFrame(loop);
+loadStore();updateHUD();requestAnimationFrame(loop);
 </script>
 </body>
 </html>

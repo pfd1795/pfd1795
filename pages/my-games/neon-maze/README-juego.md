@@ -49,7 +49,7 @@ ni recursos externos.
 
 - D-pad a la izquierda (▲ ◀ ▼ ▶) con movimiento continuo al mantener pulsado.
 - Tocar el tablero inicia la partida o pasa al siguiente nivel.
-- ❚❚ abre el menú de pausa (Reanudar, Reiniciar, Salir, Cómo jugar, Controles y Opciones con el silencio de efectos).
+- ❚❚ abre el menú de pausa (Reanudar, Reiniciar, Salir, Cómo jugar, Controles y Opciones con las barras de volumen).
 
 ## Arquitectura
 
@@ -65,10 +65,11 @@ ni recursos externos.
 - Récord en localStorage con la clave única neon-maze_best_v1 (patrón <slug>_best_v1).
 - Se actualiza en vivo al superar el récord y se muestra aviso de "¡NUEVO RÉCORD!".
 - Acceso envuelto en try/catch (degrada sin error si el almacenamiento está bloqueado).
-- La preferencia de efectos de sonido se guarda en `neon-maze_sfx_v1`.
+- El volumen es común a los juegos, en `juegos_volumen_v1`.
 
 ## Notas de implementación
 
+- Música y efectos con `createAudio` (sección «Audio» de `pages/my-games/README.md`), a 96 BPM. La música sigue durante «Nivel superado».
 - Los bucles se abren (`openLoops`) antes de colocar las puertas.
 - Las puertas solo van en casillas que cortan de verdad el camino a la salida; cada llave, en la zona alcanzable sin cruzar su puerta ni las siguientes.
 - No filtrar los candidatos de enemigos por `special`: descarta todos.

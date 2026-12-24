@@ -37,7 +37,7 @@ Cada nivel acelera la bola y complica los tableros con ladrillos plateados
 - ◀ ▶ a la izquierda o arrastrar el dedo sobre el campo: mover la pala.
 - ● a la derecha o tocar el campo: lanzar la bola.
 - Tocar los botones dibujados al final de la partida (JUGAR NUEVAMENTE, MENÚ).
-- ❚❚ arriba a la derecha del HUD abre el menú de pausa (Reanudar, Reiniciar, Salir, Cómo jugar, Controles y Opciones).
+- ❚❚ arriba a la derecha del HUD abre el menú de pausa (Reanudar, Reiniciar, Salir, Cómo jugar, Controles y Opciones con las barras de volumen).
 
 ## Arquitectura
 
@@ -57,13 +57,16 @@ renderizado (Canvas 2D; la interfaz (HUD, botón ❚❚, mandos táctiles y barr
 
 `localStorage` (con try/catch por si está bloqueado):
 
-- `neon-arkanoid_best_v1`: objeto JSON `{ record, bestLevel, sfx }` con la preferencia de efectos de sonido, el récord de
+- `neon-arkanoid_best_v1`: objeto JSON `{ record, bestLevel }` con el récord de
   puntuación y el nivel máximo alcanzado. Las claves antiguas `ark_record`,
   `ark_bestlevel` y `arkanoid_best_v1` se migran automáticamente a esta clave la
   primera vez que se abre el juego.
+
+El volumen es común a los juegos, en `juegos_volumen_v1`.
 
 Se guarda al terminar partidas, superar niveles, cambiar de pestaña y cerrar.
 
 ## Notas de implementación
 
+- Música y efectos con `createAudio` (sección «Audio» de `pages/my-games/README.md`), a 126 BPM y en semicorcheas. La melodía dura 8 compases y calla 4, mientras siguen el arpegio y el bajo.
 - Unidades de tiempo mezcladas: `slowT`, `introT` y `clearT` en segundos; `shakeT`, `lockT` y el `dt` de `updateFx`/`updatePlaying` en milisegundos.

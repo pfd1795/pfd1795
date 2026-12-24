@@ -39,7 +39,7 @@ y la dificultad crece en cada uno.
 
 - Tocar dos casillas vecinas o arrastrar desde una casilla hacia la dirección del intercambio.
 - Tocar los botones dibujados en la portada y al final del nivel (JUGAR, SIGUIENTE NIVEL, MENÚ…).
-- ❚❚ abre el menú de pausa (Reanudar, Reiniciar nivel, Salir, Cómo jugar, Controles y Opciones con el silencio de efectos).
+- ❚❚ abre el menú de pausa (Reanudar, Reiniciar nivel, Salir, Cómo jugar, Controles y Opciones con las barras de volumen).
 
 ## Arquitectura
 
@@ -51,13 +51,16 @@ y la interfaz (HUD, botón ❚❚, mandos táctiles y barra de botones) se dibuj
 
 `localStorage` (con try/catch por si está bloqueado):
 
-- `neon-match-3_best_v1`: objeto JSON `{ record, bestLevel, sfx }` con el récord de
-  puntuación, el nivel máximo alcanzado y la preferencia de sonido. Las claves
+- `neon-match-3_best_v1`: objeto JSON `{ record, bestLevel }` con el récord de
+  puntuación y el nivel máximo alcanzado. Las claves
   antiguas `de_record`, `de_bestlevel` y `match-3_best_v1` se migran automáticamente a esta clave
   la primera vez que se abre el juego (se fusionan en el JSON nuevo y se borran).
 
+El volumen es común a los juegos, en `juegos_volumen_v1`.
+
 ## Notas de implementación
 
+- Música y efectos con `createAudio` (sección «Audio» de `pages/my-games/README.md`), a 112 BPM. El efecto de combinar sube de tono con cada combo.
 - La fila se añade a `grid` antes de rellenarla.
 - El especial arcoíris (color -1) no forma líneas y respeta el color elegido en el intercambio.
 - Un especial recién creado no se destruye en su propia ola (`applyRemovals`).

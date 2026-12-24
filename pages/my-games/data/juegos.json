@@ -259,7 +259,7 @@
         "en": "Click / drag · arrows and Enter · touch"
       },
       "status": "published",
-      "updatedAt": null,
+      "updatedAt": "2026-12-24",
       "cover": "./neon-match-3/cover.jpg"
     },
     {
@@ -288,7 +288,7 @@
         "en": "Arrows / A-D · mouse · tap to launch"
       },
       "status": "published",
-      "updatedAt": null,
+      "updatedAt": "2026-12-24",
       "cover": "./neon-arkanoid/cover.jpg"
     },
     {
@@ -406,7 +406,7 @@
         "en": "Drag and release (slingshot) · touch"
       },
       "status": "published",
-      "updatedAt": null,
+      "updatedAt": "2026-12-24",
       "cover": "./neon-pool/cover.jpg"
     },
     {
@@ -522,7 +522,7 @@
         "en": "WASD/Arrows move · P/Esc pause · Enter play"
       },
       "status": "published",
-      "updatedAt": null,
+      "updatedAt": "2026-12-24",
       "cover": "./neon-maze/cover.jpg"
     },
     {
