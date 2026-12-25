@@ -1,8 +1,7 @@
 # Neon Goal
 
-Fútbol arcade en 3D, 5 contra 5, en una arena de neón cerrada, retro y ciberpunk, con WebGL 2 sin librerías. Está en
-construcción: no aparece en `pages/my-games/data/juegos.json` ni en `PRECACHE_URLS`. Se juega un partido contra el
-equipo automático, con teclado, mando o pantalla táctil; no hay sonido, elección de equipo ni liga.
+Fútbol arcade en 3D, 5 contra 5, en una arena de neón cerrada, retro y ciberpunk, con WebGL 2 sin librerías. Se juega un
+partido contra el equipo automático, con teclado, mando o pantalla táctil; no hay sonido, elección de equipo ni liga.
 
 Los textos de la interfaz solo están en español. No guarda nada en `localStorage`.
 

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pwa-cache-v27';
+const CACHE_NAME = 'pwa-cache-v28';
 const PRECACHE_URLS = [
   "./assets/icons/arrow_right.svg",
   "./assets/icons/build.svg",
@@ -143,6 +143,20 @@ const PRECACHE_URLS = [
   "./pages/my-games/neon-overdrive/modelos/espectro.json",
   "./pages/my-games/neon-overdrive/modelos/rayo.glb",
   "./pages/my-games/neon-overdrive/modelos/rayo.json",
+  "./pages/my-games/neon-goal/cover.jpg",
+  "./pages/my-games/neon-goal/index.html",
+  "./pages/my-games/neon-goal/js/arena.js",
+  "./pages/my-games/neon-goal/js/calidad.js",
+  "./pages/my-games/neon-goal/js/controles.js",
+  "./pages/my-games/neon-goal/js/cuerpos.js",
+  "./pages/my-games/neon-goal/js/fisica.js",
+  "./pages/my-games/neon-goal/js/formas.js",
+  "./pages/my-games/neon-goal/js/inteligencia.js",
+  "./pages/my-games/neon-goal/js/juego.js",
+  "./pages/my-games/neon-goal/js/motor.js",
+  "./pages/my-games/neon-goal/js/partido.js",
+  "./pages/my-games/neon-goal/js/sombreadores.js",
+  "./pages/my-games/neon-goal/juego.css",
   "./manifest.json",
   "./pages/my-studies/apis/index.html",
   "./pages/my-studies/apis/index.en.html",

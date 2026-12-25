@@ -114,7 +114,7 @@
   - Comparten el lector de modelos `scripts/utils/glb.js`, que `js/juego.js` y `js/motor.js` importan con `'../../../../scripts/utils/glb.js'`.
   - Todos sus archivos salvo `README-juego.md`, `.glb` incluidos (unos 21 MB), están en `PRECACHE_URLS`.
   - Cumplen el resto de reglas de los juegos: no cargan el chrome del portafolio ni recursos externos, el canvas lleva `aria-label` y texto de fallback (invariante 11), no llevan `<meta name="keywords">` (invariante 12) y sus reglas internas van en las «Notas de implementación» de su `README-juego.md` (invariante 13).
-  - `neon-goal`, también en WebGL 2, está en construcción y sin publicar. Sigue el reparto en varios archivos y la interfaz en el DOM, pero crea sus modelos por código y de `glb.js` solo usa `multiply()`. Todavía no tiene `createAudio`, barras de volumen ni entrada en `PRECACHE_URLS`.
+  - `neon-goal`, también en WebGL 2, sigue estas reglas con dos diferencias: crea sus modelos por código, así que de `glb.js` solo usa `multiply()`, y está publicado sin `createAudio`, barras de volumen ni ninguna clave en `localStorage`. Lo del sonido es una excepción temporal, decidida por el desarrollador.
 - **Por qué:** decisión del desarrollador. Los modelos de Blender son `.glb` binarios que no se embeben en un único `index.html`, y `createShell` dibuja con el contexto 2D del canvas, que no puede convivir con un contexto WebGL 2 en el mismo `<canvas>`.
 - **Evidencia:** `pages/my-games/neon-breach/` y `pages/my-games/neon-overdrive/` (`index.html`, `js/juego.js`, `js/motor.js` y la sección «Archivos» de su `README-juego.md`); `scripts/utils/glb.js` (tabla «Utilidades» de `docs/ARQUITECTURA.md`); `service-worker.js` (`PRECACHE_URLS`); `pages/my-games/_template/index.html` (`createShell`, `getContext('2d')`).
 - **Señal anti-regresión:** no fusionar estos juegos en un único `index.html` ni añadirles `createShell`, `#options` o `.scanlines`; un juego Canvas 2D nuevo sigue el canon (invariante 5). Un archivo nuevo en `js/`, `mundos/` o `modelos/` se añade a `PRECACHE_URLS`. Un cambio en `scripts/utils/glb.js` se prueba en los tres juegos. No crear una sección ni una grilla aparte para los juegos 3D: van en `pages/my-games/<slug>/` y en `pages/my-games/data/juegos.json`, junto a los Canvas 2D.
@@ -135,7 +135,7 @@
 
 ## 19. El volumen es común a los juegos
 
-- **Decisión:** todos los juegos llevan `createAudio` y comparten una sola clave, `juegos_volumen_v1`, con el volumen de la música y el de los efectos, de 0 a 10. Empieza en 4 y 7. La música y los efectos se generan con Web Audio, sin archivos de audio, y cada juego tiene su propia melodía.
+- **Decisión:** todos los juegos, salvo por ahora `neon-goal` (invariante 16), llevan `createAudio` y comparten una sola clave, `juegos_volumen_v1`, con el volumen de la música y el de los efectos, de 0 a 10. Empieza en 4 y 7. La música y los efectos se generan con Web Audio, sin archivos de audio, y cada juego tiene su propia melodía.
 - **Por qué:** decisión del desarrollador: el visitante ajusta el volumen una vez y vale en todos. Un archivo de audio necesitaría licencia y pesaría en la precarga, que baja el sitio entero al abrir cualquier página.
 - **Evidencia:** `pages/my-games/_template/index.html` (`createAudio`, `KEY`); `docs/ARQUITECTURA.md` («Inventario de claves de `localStorage`»); `pages/my-games/README.md` («Audio»).
 - **Señal anti-regresión:** no crear una clave de volumen o de silencio por juego ni añadir archivos de audio. Un cambio en `createAudio` se hace en la plantilla y se copia a los juegos que lo usan.

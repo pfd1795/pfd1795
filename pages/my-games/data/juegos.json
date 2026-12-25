@@ -672,6 +672,35 @@
       "status": "published",
       "updatedAt": "2026-12-24",
       "cover": "./neon-overdrive/cover.jpg"
+    },
+    {
+      "slug": "neon-goal",
+      "title": {
+        "es": "Neon Goal",
+        "en": "Neon Goal"
+      },
+      "description": {
+        "es": "Fútbol arcade en 3D, 5 contra 5, en una arena de neón cerrada donde el balón rebota en las paredes: pasa, quita y carga el tiro contra el equipo automático.",
+        "en": "Arcade 5-a-side football in 3D inside a closed neon arena where the ball bounces off the walls: pass, tackle and charge your shot against the computer team."
+      },
+      "genre": {
+        "es": "Deporte · fútbol",
+        "en": "Sports · football"
+      },
+      "year": 2026,
+      "technologies": [
+        "HTML5",
+        "CSS3",
+        "JavaScript",
+        "WebGL 2"
+      ],
+      "controls": {
+        "es": "WASD o flechas · J pase · K tiro o quitar · L correr · mando · botones táctiles",
+        "en": "WASD or arrows · J to pass · K to shoot or tackle · L to sprint · gamepad · touch buttons"
+      },
+      "status": "published",
+      "updatedAt": "2026-12-25",
+      "cover": "./neon-goal/cover.jpg"
     }
   ]
 }

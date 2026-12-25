@@ -25,7 +25,7 @@ raíz (arquitectura general, estilo de código y convenciones) y la guía comple
   px).
 - `_template/`: plantilla para juegos nuevos (no aparece en la grilla).
 - `<slug>/`: un juego por carpeta, con su `README-juego.md`. Los juegos Canvas 2D están
-  autocontenidos en un único `index.html`; `neon-breach/` y `neon-overdrive/`, en WebGL 2, reparten
+  autocontenidos en un único `index.html`; `neon-breach/`, `neon-overdrive/` y `neon-goal/`, en WebGL 2, reparten
   el juego en varios archivos y comparten `../../scripts/utils/glb.js` (invariante 16 de
   [`docs/INVARIANTES.md`](../../docs/INVARIANTES.md)). Por ser autocontenidas, estas páginas no
   incluyen `<meta name="keywords">`; la convención SEO de
@@ -96,8 +96,8 @@ Específico de esta carpeta, tras cualquier cambio:
 7. Si se tocó `createAudio`, la música o los efectos, comprobar que las barras responden a teclado,
    ratón y táctil, que el volumen se conserva al recargar y al abrir otro juego que lo use, que con las
    dos en 0 no suena nada y que la música calla en pausa y al ocultar la pestaña.
-8. Si se tocó un juego WebGL 2 o `../../scripts/utils/glb.js`, abrir `neon-breach/` y
-   `neon-overdrive/`: cargan sin 404 ni errores en consola, el jugador se mueve o conduce y P abre
+8. Si se tocó un juego WebGL 2 o `../../scripts/utils/glb.js`, abrir `neon-breach/`,
+   `neon-overdrive/` y `neon-goal/`: cargan sin 404 ni errores en consola, el jugador se mueve o conduce y P abre
    y cierra la pausa. En Chrome headless, WebGL 2 necesita `--headless=new --use-angle=vulkan
    --enable-features=Vulkan`. Los mandos táctiles se pulsan con toques reales o con
    `Input.dispatchTouchEvent` de CDP; con un `PointerEvent` sintético falla `setPointerCapture`.
@@ -110,7 +110,6 @@ Específico de esta carpeta, tras cualquier cambio:
    unos 2 segundos antes de repetir Escape; una prueba que no espera pasa aunque haya fallo. Para
    empezar Neon Breach en el cuarto final, responder a la petición de `mundos/cuarto.json` con el
    contenido de `mundos/cuarto-libre.json`, sin tocar los archivos.
-   Si se tocó `glb.js`, abrir también `neon-goal/`, que está en construcción y no sale en la grilla.
 9. El buscador filtra por título, descripción, tecnología y género y muestra/oculta
    `#sin-resultados`.
 10. Cada `<canvas>` conserva su `aria-label` y su texto de fallback visible en el DOM.

@@ -8,7 +8,7 @@ están en [`AGENTS.md`](../AGENTS.md).
 - **Sin frameworks ni build**: vanilla JS/CSS únicamente; no introducir bundlers, frameworks ni backend.
 - **GitHub Pages**: rutas relativas y compatibilidad con despliegue estático desde `main`.
 - **Performance**: `loading="lazy"` en imágenes.
-- **Juegos**: un juego nuevo se integra copiando su carpeta a `pages/my-games/<slug>/` según el canon visual retro-arcade (`_template/` como base, `neon-snake/` como referencia), con su entrada en `pages/my-games/data/juegos.json` (`status: "published"` solo si está probado) y su `README-juego.md`; no se edita el juego para adaptarlo al chrome del portafolio. Los juegos WebGL 2 (`neon-breach`, `neon-overdrive`) se exceptúan del canon y del `index.html` único, y comparten `scripts/utils/glb.js` (invariante 16 de `docs/INVARIANTES.md`).
+- **Juegos**: un juego nuevo se integra copiando su carpeta a `pages/my-games/<slug>/` según el canon visual retro-arcade (`_template/` como base, `neon-snake/` como referencia), con su entrada en `pages/my-games/data/juegos.json` (`status: "published"` solo si está probado) y su `README-juego.md`; no se edita el juego para adaptarlo al chrome del portafolio. Los juegos WebGL 2 (`neon-breach`, `neon-overdrive`, `neon-goal`) se exceptúan del canon y del `index.html` único, y comparten `scripts/utils/glb.js` (invariante 16 de `docs/INVARIANTES.md`).
 
 ## Estilo de código
 

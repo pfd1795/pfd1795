@@ -2,8 +2,8 @@
 
 Colección de juegos arcade integrados en el portafolio de **pfd1795**. Todos están hechos con
 HTML5, CSS3 y JavaScript vanilla, se renderizan en `<canvas>` y funcionan sin dependencias,
-CDNs ni conexión a Internet. La mayoría usan Canvas 2D; `neon-breach` y `neon-overdrive` son 3D en
-WebGL 2.
+CDNs ni conexión a Internet. La mayoría usan Canvas 2D; `neon-breach`, `neon-overdrive` y
+`neon-goal` son 3D en WebGL 2.
 
 La página [`index.html`](./index.html) muestra una grilla con todos los juegos publicados y
 reutiliza la barra, el menú lateral y el modal de configuración del portafolio.
@@ -24,10 +24,10 @@ pages/my-games/
     └── README-juego.md     # Documentación del juego
 ```
 
-Los juegos WebGL 2 (`neon-breach/` y `neon-overdrive/`) reparten el juego en `index.html`,
+Los juegos WebGL 2 (`neon-breach/`, `neon-overdrive/` y `neon-goal/`) reparten el juego en `index.html`,
 `juego.css` y módulos ES en `js/`, con sus modelos `.glb` y `.json` en `mundos/` o `modelos/`, e
 importan `../../scripts/utils/glb.js` (invariante 16 de [`docs/INVARIANTES.md`](../../docs/INVARIANTES.md)).
-`neon-goal/`, también en WebGL 2, está en construcción y no figura en el manifiesto.
+`neon-goal/` no tiene archivos de modelos: los crea por código.
 
 Reglas de la carpeta de un juego:
 
@@ -41,7 +41,7 @@ Reglas de la carpeta de un juego:
 > Los juegos son estáticos y autocontenidos: todo el código vive en la carpeta del juego (`<slug>/`)
 > dentro de este repositorio, más `../../scripts/utils/glb.js` en los juegos WebGL 2; no hay
 > directorio externo de desarrollo. Las fuentes de Blender de los modelos 3D están fuera del
-> repositorio: ver «Regenerar los modelos» en el `README-juego.md` de cada juego WebGL 2.
+> repositorio: ver «Regenerar los modelos» en el `README-juego.md` de `neon-breach` y `neon-overdrive`.
 
 ---
 
@@ -205,7 +205,7 @@ Todos los juegos Canvas 2D comparten el mismo aspecto: pixel-art neón sobre fon
 `"Courier New", monospace` y la misma interfaz: canvas a pantalla completa con HUD, botón ❚❚ y
 mandos dibujados por `createShell`, y un único menú de pausa. Un juego nuevo la copia de
 [`_template/index.html`](./_template/index.html); [`neon-snake/index.html`](./neon-snake/index.html)
-es la referencia de estilo. Los juegos WebGL 2 (`neon-breach`, `neon-overdrive`) quedan fuera de
+es la referencia de estilo. Los juegos WebGL 2 (`neon-breach`, `neon-overdrive`, `neon-goal`) quedan fuera de
 esta sección y de sus listas por juego (invariante 16 de `docs/INVARIANTES.md`).
 
 ### Paleta
@@ -267,7 +267,7 @@ Al cambiarlo, se edita en la plantilla y se copia a todos los juegos Canvas 2D.
 
 ### Audio (`createAudio`)
 
-La plantilla y todos los juegos incluyen un bloque `<script>` clásico con `function createAudio(o)`, idéntico byte a byte al de [`_template/index.html`](./_template/index.html). Se cambia en la plantilla
+La plantilla y todos los juegos, salvo neon-goal, que aún no tiene sonido, incluyen un bloque `<script>` clásico con `function createAudio(o)`, idéntico byte a byte al de [`_template/index.html`](./_template/index.html). Se cambia en la plantilla
 y se copia a los juegos que lo usan. Todo se genera con Web Audio, sin archivos.
 
 - **Barras:** el bloque busca en «Opciones» del menú `#vol-music` y `#vol-sfx` (`<input type="range">`
