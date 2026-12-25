@@ -24,6 +24,7 @@
 - El núcleo (menú, Configuración, temas, idioma y service worker) solo está probado en Chrome de escritorio, con los toques simulados. Falta probarlo en Firefox, Safari, móviles físicos, la app instalada y lectores de pantalla. El alto contraste solo se probó con el que imita Chrome, no en Windows.
 - Neon Breach (`pages/my-games/neon-breach/`) y Neon Overdrive (`pages/my-games/neon-overdrive/`) solo están probados en Chrome de escritorio, con los mandos táctiles simulados. Falta probarlos en Firefox, Safari y móviles físicos. Neon Overdrive tampoco está probado con un mando físico, solo con uno virtual de Xbox 360.
 - La música y los efectos de los 23 juegos (`createAudio` y, en los WebGL 2, también `js/sonido.js`) solo están probados en Chrome de escritorio sin ventana, midiendo la salida de audio y no de oído. Falta probarlos en Firefox, Safari y móviles físicos.
+- El Revisor de pantalla (`pages/my-programs/revisor-pantalla/`) solo está probado en Chrome de escritorio sin ventana, con los toques y el bloqueo de pantalla simulados. Falta probarlo en Firefox, Safari, móviles físicos y lectores de pantalla, y comprobar en un equipo real que la pantalla siga encendida durante el tratamiento y si recupera un píxel atascado.
 
 ## Preferencias y almacenamiento
 
