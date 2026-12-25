@@ -287,7 +287,8 @@ y se copia a los juegos que lo usan. Todo se genera con Web Audio, sin archivos.
   30 ms.
 - **Estado repartido:** salvo la plantilla, neon-snake, neon-rhythm y los WebGL 2, los juegos cambian de estado en
   muchos sitios, así que llaman a `syncMusic(activa)` en cada fotograma, que solo avisa a `audio.music()`
-  cuando el valor cambia.
+  cuando el valor cambia. Si un aviso se detiene con `document.hasFocus()`, `activa` también lo mira: si no, la
+  música sigue con el juego parado.
 - **Sonidos continuos:** el bloque no los admite. neon-breach y neon-overdrive crean los suyos (lluvia,
   motor) en `js/sonido.js`, con el contexto de `audio.open()` y una salida que lee `#vol-sfx`.
 - **Música propia del juego:** `audio.open()` devuelve `{ ac, out }`, el contexto de audio y la salida de

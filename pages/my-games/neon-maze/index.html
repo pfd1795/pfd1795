@@ -1284,7 +1284,7 @@ function loop(ts){
   const dt=Math.max(0,Math.min(50,ts-(game.lastTime||ts)))/1000;game.lastTime=ts;
   if(game.state===STATE.PLAYING&&!optionsDialog.open)update(dt);
   if(game.state===STATE.CLEAR&&!optionsDialog.open&&document.hasFocus()){game.clearT+=dt*1000;updatePopups(dt);if(game.clearT>=CLEAR_DUR)nextLevel();}
-  syncMusic(!optionsDialog.open&&(game.state===STATE.PLAYING||game.state===STATE.CLEAR));
+  syncMusic(!optionsDialog.open&&(game.state===STATE.PLAYING||(game.state===STATE.CLEAR&&document.hasFocus())));
   draw(ts);requestAnimationFrame(loop);
 }
 buildLevel(1);game.state=STATE.START;updateHud();requestAnimationFrame(loop);

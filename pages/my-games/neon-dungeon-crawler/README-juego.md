@@ -58,7 +58,7 @@ Archivo único `index.html` con tres bloques:
 
 ## Notas de implementación
 
-- Música y efectos con `createAudio` (sección «Audio» de `pages/my-games/README.md`), a 84 BPM. La música sigue durante el aviso de piso.
+- Música y efectos con `createAudio` (sección «Audio» de `pages/my-games/README.md`), a 84 BPM. La música sigue durante el aviso de piso y calla mientras la ventana no tiene el foco, porque ahí el juego espera sin abrir el menú.
 - El jefe persigue desde cualquier sala, así que su rugido solo suena si está a menos de 420 px.
 - `hurtPlayer` acota la vida a 0 antes de refrescar el HUD: el `hud()` del shell usa `'♥'.repeat(hp)`, que falla con negativos.
 - El `keyup` se procesa aunque el menú de pausa esté abierto, para liberar teclas mantenidas.

@@ -1442,7 +1442,7 @@
         const dt = Math.max(0, Math.min(t - lastTime, 50));
         lastTime = t;
         update(dt);
-        syncMusic(!optionsDialog.open && (game.state === State.PLAYING || game.state === State.WAVE));
+        syncMusic(!optionsDialog.open && (game.state === State.PLAYING || (game.state === State.WAVE && document.hasFocus())));
         draw(t);
         requestAnimationFrame(loop);
       }

@@ -69,7 +69,7 @@ ni recursos externos.
 
 ## Notas de implementación
 
-- Música y efectos con `createAudio` (sección «Audio» de `pages/my-games/README.md`), a 96 BPM. La música sigue durante «Nivel superado».
+- Música y efectos con `createAudio` (sección «Audio» de `pages/my-games/README.md`), a 96 BPM. La música sigue durante «Nivel superado» y calla mientras la ventana no tiene el foco, porque ahí el juego espera sin abrir el menú.
 - Los bucles se abren (`openLoops`) antes de colocar las puertas.
 - Las puertas solo van en casillas que cortan de verdad el camino a la salida; cada llave, en la zona alcanzable sin cruzar su puerta ni las siguientes.
 - No filtrar los candidatos de enemigos por `special`: descarta todos.

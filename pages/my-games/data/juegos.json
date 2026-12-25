@@ -56,7 +56,7 @@
         "en": "Arrows / A-D · Space · touch buttons"
       },
       "status": "published",
-      "updatedAt": "2026-12-24",
+      "updatedAt": "2026-12-25",
       "cover": "./neon-space-invaders/cover.jpg"
     },
     {
@@ -143,7 +143,7 @@
         "en": "WASD / arrows · Space attack · touch D-pad"
       },
       "status": "published",
-      "updatedAt": "2026-12-24",
+      "updatedAt": "2026-12-25",
       "cover": "./neon-dungeon-crawler/cover.jpg"
     },
     {
@@ -201,7 +201,7 @@
         "en": "Arrows / WASD · Space jump · X shuriken"
       },
       "status": "published",
-      "updatedAt": "2026-12-24",
+      "updatedAt": "2026-12-25",
       "cover": "./neon-platformer/cover.jpg"
     },
     {
@@ -522,7 +522,7 @@
         "en": "WASD/Arrows move · P/Esc pause · Enter play"
       },
       "status": "published",
-      "updatedAt": "2026-12-24",
+      "updatedAt": "2026-12-25",
       "cover": "./neon-maze/cover.jpg"
     },
     {
@@ -551,7 +551,7 @@
         "en": "W/A/S/D or arrows drive · Space turbo · P/Esc pause · Enter play"
       },
       "status": "published",
-      "updatedAt": "2026-12-24",
+      "updatedAt": "2026-12-25",
       "cover": "./neon-rally/cover.jpg"
     },
     {

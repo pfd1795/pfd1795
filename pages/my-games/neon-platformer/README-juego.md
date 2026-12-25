@@ -54,7 +54,7 @@ Archivo único `index.html` con tres bloques:
 
 ## Notas de implementación
 
-- Música y efectos con `createAudio` (sección «Audio» de `pages/my-games/README.md`), a 138 BPM. La música sigue durante el aviso de nivel.
+- Música y efectos con `createAudio` (sección «Audio» de `pages/my-games/README.md`), a 138 BPM. La música sigue durante el aviso de nivel y calla mientras la ventana no tiene el foco, porque ahí el juego espera sin abrir el menú.
 - En `LEVELS`, `X` es sólido, `^` pinchos, `o` orbe, `W` robot, `F` avispa, `S` inicio, `G` meta y `.` o espacio, vacío. No cambiar un símbolo sin actualizar la carga de nivel.
 - El `keyup` se procesa aunque el menú de pausa esté abierto, para liberar teclas mantenidas.
 - Los botones del menú sueltan el foco tras un clic de puntero para no capturar Espacio/Enter.

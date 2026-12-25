@@ -1839,7 +1839,7 @@
         }
 
         updateHud();
-        syncMusic(!optionsDialog.open && (game.state === STATE.COUNT || game.state === STATE.RACE));
+        syncMusic(!optionsDialog.open && (game.state === STATE.RACE || (game.state === STATE.COUNT && document.hasFocus())));
         draw(timestamp);
         requestAnimationFrame(loop);
       }

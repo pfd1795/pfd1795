@@ -54,7 +54,7 @@ Archivo único `index.html` con tres bloques:
 
 ## Notas de implementación
 
-- Música y efectos con `createAudio` (sección «Audio» de `pages/my-games/README.md`), a 116 BPM. La música sigue durante el aviso de oleada.
+- Música y efectos con `createAudio` (sección «Audio» de `pages/my-games/README.md`), a 116 BPM. La música sigue durante el aviso de oleada y calla mientras la ventana no tiene el foco, porque ahí el juego espera sin abrir el menú.
 - Cada paso de la flota toca una de cuatro notas (`STEP_TONES`), así que el ritmo se acelera al quedar menos alienígenas.
 - El `keyup` se procesa aunque el menú de pausa esté abierto, para liberar teclas mantenidas.
 - Los botones del menú sueltan el foco tras un clic de puntero para no capturar Espacio/Enter.

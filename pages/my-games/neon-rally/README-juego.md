@@ -79,6 +79,6 @@ aceleración. Funciona sin conexión, sin frameworks ni recursos externos.
 
 ## Notas de implementación
 
-- Música y efectos con `createAudio` (sección «Audio» de `pages/my-games/README.md`), a 122 BPM. La música sigue durante la cuenta atrás.
+- Música y efectos con `createAudio` (sección «Audio» de `pages/my-games/README.md`), a 122 BPM. La música sigue durante la cuenta atrás y calla mientras la ventana no tiene el foco, porque ahí el juego espera sin abrir el menú.
 - El choque con un rival solo suena si el golpe es fuerte (más de 40 de velocidad), para no repetirse al rozar.
 - Física: `TURN_RATE` en rad/s; `GRIP` es el agarre lateral normal, `GRIP_DRIFT` al derrapar y `GRIP_OFF` fuera de pista; `DRIFT_LAT` es la velocidad lateral que cuenta como derrape.
