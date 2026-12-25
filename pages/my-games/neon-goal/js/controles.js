@@ -4,7 +4,7 @@ const KEYS = {
   ShiftRight: 'sprint',
 };
 
-export function createControls() {
+export function createControls({ isActive }) {
   const held = new Map();
   const pressed = new Set();
   const holds = (action) => [...held.values()].includes(action);
@@ -17,7 +17,7 @@ export function createControls() {
   document.addEventListener('keydown', (event) => {
     const action = KEYS[event.code];
 
-    if (!action || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (!action || !isActive() || event.ctrlKey || event.metaKey || event.altKey) return;
 
     event.preventDefault();
     if (event.repeat) return;

@@ -1,4 +1,4 @@
-export const PALETTES = 7;
+export const PALETTES = 6;
 export const LIGHTS = 4;
 export const HITS = 4;
 export const BLOOM_LEVELS = 4;
@@ -16,6 +16,7 @@ uniform mat4 uViewProjection;
 uniform vec3 uPrimary[${PALETTES}];
 uniform vec3 uSecondary[${PALETTES}];
 uniform vec3 uGlow[${PALETTES}];
+uniform vec3 uSides[2];
 uniform vec3 uBall;
 uniform float uNet;
 uniform float uTime;
@@ -43,7 +44,12 @@ void main() {
     world += normal * sign(dot(normal, vec3(sign(world.x), 1.0, sign(world.z)))) * uNet * 0.55 * exp(-dot(away, away) * 0.9);
   }
 
+  vec3 side = world.x < 0.0 ? uSides[0] : uSides[1];
+
   vColor = aColor;
+  if (kind == 3) vColor = vec4(side, 1.0);
+  if (kind == 4) vColor = vec4(0.35 + side * 0.65, 1.0);
+  if (kind == 9) vColor = vec4(side * aColor.rgb, aColor.a);
   if (kind == 6) vColor = vec4(uPrimary[team] * aColor.rgb * aData.y, 0.0);
   if (kind == 7) vColor = vec4(uSecondary[team] * aColor.rgb * aData.y, 0.0);
   if (kind == 8) vColor = vec4(uGlow[team] * aColor.rgb, aColor.a * aData.y);
@@ -79,10 +85,8 @@ uniform vec3 uGoal;
 uniform float uTime;
 uniform float uMirror;
 uniform float uCheer;
+uniform vec3 uSides[2];
 out vec4 outColor;
-
-const vec3 PINK = vec3(1.0, 0.06, 0.32);
-const vec3 CYAN = vec3(0.02, 0.75, 1.0);
 
 float hash(vec2 p) {
   return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -143,10 +147,10 @@ vec3 floorColor(vec3 normal, vec3 view) {
   if (border > 0.35) {
     float ring = exp(-(border - 0.35) * 1.4);
 
-    return vec3(0.006, 0.005, 0.016) + mix(PINK, CYAN, smoothstep(-6.0, 6.0, p.x)) * ring * 0.05;
+    return vec3(0.006, 0.005, 0.016) + mix(uSides[0], uSides[1], smoothstep(-6.0, 6.0, p.x)) * ring * 0.05;
   }
 
-  vec3 side = mix(PINK, CYAN, smoothstep(-5.0, 5.0, p.x));
+  vec3 side = mix(uSides[0], uSides[1], smoothstep(-5.0, 5.0, p.x));
   float band = step(0.5, fract((p.x + 21.0) / 6.0));
   vec3 albedo = mix(vec3(0.0065, 0.008, 0.024), vec3(0.013, 0.016, 0.042), band);
 
@@ -197,7 +201,7 @@ vec3 floorColor(vec3 normal, vec3 view) {
 
 vec3 boardColor() {
   float side = smoothstep(-8.0, 8.0, vColor.z);
-  vec3 tint = mix(PINK, CYAN, side);
+  vec3 tint = mix(uSides[0], uSides[1], side);
   vec2 uv = vec2(vColor.x + uTime * 0.018, 1.0 - vColor.y);
   float text = texture(uText, uv).a;
   vec2 dots = abs(fract(vec2(vColor.x * 480.0, vColor.y * 19.0)) - 0.5);

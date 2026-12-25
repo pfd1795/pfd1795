@@ -1,4 +1,4 @@
-export const KIND = { plain: 0, floor: 1, board: 2, glass: 3, net: 4, ball: 5, primary: 6, secondary: 7, glow: 8 };
+export const KIND = { plain: 0, floor: 1, board: 2, glass: 3, net: 4, ball: 5, primary: 6, secondary: 7, glow: 8, side: 9 };
 
 export const translation = ([x, y, z]) => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1];
 export const scaling = ([x, y, z]) => [x, 0, 0, 0, 0, y, 0, 0, 0, 0, z, 0, 0, 0, 0, 1];

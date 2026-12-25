@@ -1,4 +1,5 @@
 import { multiply } from '../../../../scripts/utils/glb.js';
+import { DIVE } from './fisica.js';
 import {
   KIND, build, cylinder, lathe, move, paint, rotate, rotateX, rotateY, rotateZ, rounded, scaling, sphere, taper, translation,
 } from './formas.js';
@@ -18,7 +19,14 @@ const secondary = (shape) => paint(shape, KIND.secondary);
 const glow = (shape, power = 1.6) => paint(shape, KIND.glow, [1, 1, 1], power);
 
 export const TEAMS = [
-  { id: 'androides', primary: [0.36, 0.43, 0.54], secondary: [0.012, 0.13, 0.24], glow: [0.02, 0.8, 1] },
+  {
+    name: 'Cian', primary: [0.36, 0.43, 0.54], secondary: [0.012, 0.13, 0.24], glow: [0.02, 0.75, 1],
+    keeper: { primary: [0.03, 0.2, 0.3], secondary: [0.3, 0.36, 0.44] },
+  },
+  {
+    name: 'Rosa', primary: [0.26, 0.025, 0.1], secondary: [0.035, 0.03, 0.06], glow: [1, 0.06, 0.32],
+    keeper: { primary: [0.045, 0.035, 0.075], secondary: [0.4, 0.04, 0.15] },
+  },
 ];
 
 export function createAndroid() {
@@ -121,6 +129,40 @@ export function poseBody(player, time, add) {
   }
 
   let hop = 0;
+  let fall = 0;
+
+  if (player.tackle > 0) {
+    legs[0] = { thigh: 1.15, knee: 0.15 };
+    legs[1] = { thigh: 0.35, knee: 1.5 };
+    arms.forEach((arm) => Object.assign(arm, { swing: -0.7, out: 0.55, elbow: 0.4 }));
+    lean = -0.6;
+    drop += 0.34;
+  } else if (player.stun > 0) {
+    const part = Math.min(1, player.stun * 3);
+
+    arms.forEach((arm) => Object.assign(arm, { swing: mix(arm.swing, 1.2, part), out: 0.7, elbow: 0.5 }));
+    lean = mix(lean, 0.75, part);
+    drop += 0.14 * part;
+  }
+
+  if (player.keeper && player.hold > 0) {
+    arms.forEach((arm) => Object.assign(arm, { swing: 0.95, out: -0.18, elbow: 0.75 }));
+  } else if (player.dive > 0) {
+    const part = 1 - player.dive / DIVE.time;
+
+    fall = Math.min(1, part * 3.5) * 1.25 * player.diveSide * (Math.sin(player.yaw) < 0 ? -1 : 1);
+    hop = Math.sin(Math.min(1, part * 1.25) * Math.PI) * 0.35;
+    arms.forEach((arm) => Object.assign(arm, { swing: 2.9, out: 0.12, elbow: 0.1 }));
+    legs[0] = { thigh: 0.15, knee: 0.5 };
+    legs[1] = { thigh: -0.1, knee: 0.25 };
+    lean = 0;
+    twist = 0;
+  } else if (player.keeper) {
+    arms.forEach((arm) => Object.assign(arm, { swing: mix(0.55, arm.swing, run * 0.6), out: 0.45, elbow: 0.75 }));
+    legs.forEach((leg) => Object.assign(leg, { thigh: leg.thigh + 0.2, knee: leg.knee + 0.35 }));
+    lean += 0.14;
+    drop += 0.06;
+  }
 
   if (player.celebrate > 0) {
     const joy = Math.min(1, player.celebrate * 2);
@@ -132,7 +174,7 @@ export function poseBody(player, time, add) {
   }
 
   const [x, z] = player.position;
-  const root = chain(translation([x, 0, z]), rotateY(player.yaw), scaling([SIZE, SIZE, SIZE]));
+  const root = chain(translation([x, 0, z]), rotateY(player.yaw), scaling([SIZE, SIZE, SIZE]), rotateZ(fall));
   const hips = chain(root, translation([0, HIP - drop + hop, 0]), rotateY(-twist * 0.6), rotateX(lean * 0.35));
   const chest = chain(hips, translation([0, JOINTS.waist, 0]), rotateY(twist * 1.6), rotateX(lean), rotateZ(breath * 0.008));
 

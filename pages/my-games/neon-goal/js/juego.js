@@ -2,33 +2,36 @@ import { multiply } from '../../../../scripts/utils/glb.js';
 import { createArena, createBoardText } from './arena.js';
 import { createControls } from './controles.js';
 import { TEAMS, createAndroid, poseBody } from './cuerpos.js';
-import { BALL_RADIUS, PITCH, createMatch } from './fisica.js';
+import { BALL_RADIUS, PITCH } from './fisica.js';
 import { rotateY, scaling, translation } from './formas.js';
 import { SPRITE, createRenderer } from './motor.js';
+import { createMatch } from './partido.js';
 
 const PLAYERS = 10;
-const CROWD = 5;
+const CROWD = 4;
 const FIELD = 0.55;
 const TRAIL_LIFE = 0.34;
 const TIP_TIME = 9;
 const WHITE = [0.8, 0.95, 1];
-const PINK = [1, 0.06, 0.32];
-const CYAN = [0.02, 0.75, 1];
 const PALETTES = [
-  TEAMS[0], TEAMS[0], TEAMS[0], TEAMS[0], TEAMS[0],
-  { primary: [0.05, 0.045, 0.11], secondary: [0.13, 0.1, 0.16], glow: PINK },
-  { primary: [0.05, 0.045, 0.11], secondary: [0.13, 0.1, 0.16], glow: CYAN },
+  ...TEAMS,
+  ...TEAMS.map(({ keeper, glow }) => ({ ...keeper, glow })),
+  ...TEAMS.map(({ glow }) => ({ primary: [0.05, 0.045, 0.11], secondary: [0.13, 0.1, 0.16], glow })),
 ];
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('juego');
 const notice = $('aviso');
-const goalText = $('gol');
+const message = $('mensaje');
 const tip = $('consejo');
 const power = $('potencia');
+const cover = $('portada');
+const ending = $('final');
+const board = $('marcador');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-const controls = createControls();
-const match = createMatch();
+const game = { mode: 'cover', level: 'normal', shown: '' };
+const controls = createControls({ isActive: () => game.mode === 'playing' });
+let match = createMatch({ human: false });
 
 const view = {
   time: 0, last: 0, fade: 1, focus: [0, 0], shake: 0, net: 0, cheer: 0, tip: TIP_TIME, trail: [], sparks: [],
@@ -68,13 +71,68 @@ function addSparks(point, direction, count, color) {
   }
 }
 
+function sides() {
+  const left = match.direction[0] > 0 ? 0 : 1;
+
+  return [TEAMS[left].glow, TEAMS[1 - left].glow];
+}
+
+const sideColor = (x) => sides()[x < 0 ? 0 : 1];
+
+function say(text, { big = false, team = null } = {}) {
+  message.textContent = text;
+  message.classList.toggle('mensaje--grande', big);
+  message.classList.toggle('mensaje--rosa', team === 1);
+  message.classList.toggle('visible', Boolean(text));
+}
+
+function showEnding() {
+  const [mine, theirs] = match.score;
+  const { shots, saves, possession } = match.stats;
+  const total = possession[0] + possession[1] || 1;
+  const share = Math.round((possession[0] / total) * 100);
+
+  $('final-titulo').textContent = mine > theirs ? '¡Ganaste!' : mine < theirs ? 'Perdiste' : 'Empate';
+  $('final-marcador').textContent = `${mine} - ${theirs}`;
+  [['tiros', shots], ['paradas', saves], ['posesion', [`${share} %`, `${100 - share} %`]]].forEach(([id, [a, b]]) => {
+    $(`${id}-0`).textContent = a;
+    $(`${id}-1`).textContent = b;
+  });
+  game.mode = 'ending';
+  ending.hidden = false;
+  document.body.classList.remove('en-partido');
+  $('otra-vez').focus({ preventScroll: true });
+}
+
+function showCover() {
+  game.mode = 'cover';
+  match = createMatch({ human: false });
+  ending.hidden = true;
+  cover.hidden = false;
+  document.body.classList.remove('en-partido');
+  $('jugar').focus({ preventScroll: true });
+}
+
+function play() {
+  game.level = document.querySelector('input[name="dificultad"]:checked').value;
+  match = createMatch({ level: game.level });
+  game.mode = 'playing';
+  cover.hidden = true;
+  ending.hidden = true;
+  view.tip = TIP_TIME;
+  tip.classList.add('visible');
+  document.body.classList.add('en-partido');
+  controls.release();
+  document.activeElement?.blur();
+}
+
 const HANDLERS = {
   wall({ point, speed, normal }) {
     if (speed < 3) return;
 
     view.hits[view.nextHit] = { point: add(point, normal, BALL_RADIUS), age: 0 };
     view.nextHit = (view.nextHit + 1) % view.hits.length;
-    addSparks(point, scale(normal, -1), Math.min(12, Math.round(speed / 2)), point[0] < 0 ? PINK : CYAN);
+    addSparks(point, scale(normal, -1), Math.min(12, Math.round(speed / 2)), sideColor(point[0]));
   },
   post({ point, speed, normal }) {
     addSparks(point, scale(normal, -1), 14, WHITE);
@@ -87,23 +145,54 @@ const HANDLERS = {
     addSparks(point, [0, 0.4, 0], Math.round(force * 9), WHITE);
     if (force > 0.8) view.shake = Math.max(view.shake, 0.22);
   },
-  goal({ point, side }) {
-    addSparks(point, [-side, 0.6, 0], 60, side < 0 ? PINK : CYAN);
+  block({ point }) {
+    addSparks(point, [0, 0.8, 0], 8, WHITE);
+  },
+  save({ point, player }) {
+    addSparks(point, [0, 0.8, 0], 20, TEAMS[player.team].glow);
+    view.shake = Math.max(view.shake, 0.3);
+    view.cheer = Math.max(view.cheer, 0.6);
+  },
+  steal({ point, player }) {
+    addSparks(point, [0, 0.5, 0], 12, TEAMS[player.team].glow);
+  },
+  goal({ point, side, team, own }) {
+    addSparks(point, [-side, 0.6, 0], 60, TEAMS[team].glow);
     view.cheer = 1;
     view.shake = 0.8;
-    goalText.textContent = '¡GOL!';
-    goalText.classList.toggle('gol--rosa', side < 0);
-    goalText.classList.add('visible');
+    if (game.mode === 'playing') say(own ? '¡En contra!' : '¡GOL!', { big: true, team });
   },
   kickoff() {
     view.fade = 0.55;
     view.trail = [];
-    goalText.classList.remove('visible');
-    goalText.textContent = '';
+    if (game.mode === 'playing') say(match.half === 1 ? '1.er tiempo' : '2.º tiempo');
   },
-  floor() {},
-  touch() {},
+  play() {
+    say('');
+  },
+  half() {
+    if (game.mode === 'playing') say(`Descanso · ${match.score.join(' - ')}`);
+  },
+  end() {
+    if (game.mode === 'playing') showEnding();
+    else match = createMatch({ human: false });
+  },
 };
+
+function updateBoard() {
+  const seconds = Math.ceil(match.clock);
+  const text = [
+    match.score.join('-'), `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`, match.half,
+  ];
+
+  if (game.shown === text.join()) return;
+
+  game.shown = text.join();
+  match.score.forEach((goals, team) => { $(`goles-${team}`).textContent = goals; });
+  $('reloj').textContent = text[1];
+  $('tiempo').textContent = match.half === 1 ? '1.er tiempo' : '2.º tiempo';
+  board.classList.toggle('apura', match.clock <= 10 && match.phase === 'play');
+}
 
 function updateEffects(delta) {
   const { ball } = match;
@@ -132,23 +221,23 @@ function updateEffects(delta) {
   view.sparks = view.sparks.filter(({ life }) => life > 0);
   view.hits.forEach((hit) => { hit.age += delta; });
   view.net *= Math.exp(-3.2 * delta);
-  view.cheer = match.restart > 0 ? 1 : view.cheer * Math.exp(-1.6 * delta);
+  view.cheer = match.phase === 'goal' ? 1 : view.cheer * Math.exp(-1.6 * delta);
   view.shake *= Math.exp(-6 * delta);
   view.fade = Math.max(0, view.fade - delta * 1.8);
 
-  if (view.tip > 0) {
+  if (view.tip > 0 && match.phase === 'play') {
     view.tip -= delta;
     if (view.tip <= 0) tip.classList.remove('visible');
   }
 }
 
 function camera(delta) {
-  const { ball, player } = match;
+  const { ball, active: player } = match;
   const aspect = canvas.clientWidth / Math.max(1, canvas.clientHeight);
   const blend = 1 - Math.exp(-3.4 * delta);
   const wanted = [
-    ball.position[0] * 0.7 + player.position[0] * 0.3 + clamp(ball.velocity[0] * 0.16, -2.5, 2.5),
-    ball.position[2] * 0.7 + player.position[1] * 0.3,
+    ball.position[0] * 0.8 + player.position[0] * 0.2 + clamp(ball.velocity[0] * 0.16, -2.5, 2.5),
+    ball.position[2] * 0.8 + player.position[1] * 0.2,
   ];
   const reach = clamp(PITCH.length + 2.8 - 13.5 * Math.min(1, aspect / 1.6), 5, 17);
 
@@ -172,22 +261,39 @@ function drawBeam(addSprite, eye, from, to, width, color, alpha) {
   addSprite(center, scale(normalize(cross(along, sub(center, eye))), width), along, SPRITE.beam, color, alpha);
 }
 
-function drawSprites(addSprite, { eye }) {
-  const { player } = match;
-  const [x, z] = player.position;
-  const { glow } = TEAMS[0];
-  const forward = [Math.sin(player.yaw), 0, Math.cos(player.yaw)];
-  const side = [forward[2], 0, -forward[0]];
+function drawMarkers(addSprite, { right, up }) {
+  const { active, owner } = match;
+  const ring = (player, size, alpha) => {
+    const [x, z] = player.position;
 
-  addSprite([x, 0.03, z], [0, 0, 0.85], [0.85, 0, 0], SPRITE.ring, glow, 1.3);
-  addSprite(add([x, 0.03, z], forward, 1.12), scale(forward, 0.17), scale(side, 0.2), SPRITE.arrow, glow, 1.6);
+    addSprite([x, 0.03, z], [0, 0, size], [size, 0, 0], SPRITE.ring, TEAMS[player.team].glow, alpha);
+  };
+
+  if (owner && owner !== active) ring(owner, 0.75, 0.45);
+  if (game.mode !== 'playing') return;
+
+  const [x, z] = active.position;
+  const forward = [Math.sin(active.yaw), 0, Math.cos(active.yaw)];
+  const side = [forward[2], 0, -forward[0]];
+  const height = 3 + Math.sin(view.time * 4) * 0.06 * motion();
+
+  ring(active, 0.85, 1.3);
+  addSprite(add([x, 0.03, z], forward, 1.12), scale(forward, 0.17), scale(side, 0.2), SPRITE.arrow, TEAMS[0].glow, 1.6);
+  addSprite([x, height, z], scale(up, -0.2), scale(right, 0.24), SPRITE.arrow, WHITE, 1.5);
+}
+
+function drawSprites(addSprite, camera3d) {
+  const { eye } = camera3d;
+  const trail = match.lastTouch ? TEAMS[match.lastTouch.team].glow : WHITE;
+
+  drawMarkers(addSprite, camera3d);
 
   for (let i = 1; i < view.trail.length; i += 1) {
     const [a, b] = [view.trail[i - 1], view.trail[i]];
     const part = b.life / TRAIL_LIFE;
 
     if (b.power > 0.02 && Math.hypot(...sub(b.position, a.position)) > 0.01) {
-      drawBeam(addSprite, eye, a.position, b.position, BALL_RADIUS * (0.35 + part * 0.6), CYAN, part * part * b.power * 1.1);
+      drawBeam(addSprite, eye, a.position, b.position, BALL_RADIUS * (0.35 + part * 0.6), trail, part * part * b.power * 1.1);
     }
   }
 
@@ -197,14 +303,21 @@ function drawSprites(addSprite, { eye }) {
 }
 
 function draw(delta) {
-  const { ball, player } = match;
+  const { ball, active, owner } = match;
+  const focus = owner ?? active;
+  const [left, right] = sides();
 
   renderer.clearInstances();
   renderer.addInstance('ball', multiply(translation(ball.position), view.spin));
-  poseBody(player, view.time, (part, matrix) => renderer.addInstance(part, matrix, 0));
+  match.players.forEach((player) => {
+    const palette = player.team + (player.keeper ? TEAMS.length : 0);
+
+    poseBody(player, view.time + player.role * 0.7, (part, matrix) => renderer.addInstance(part, matrix, palette));
+  });
   renderer.render({
     camera: camera(delta),
     pitch: PITCH,
+    sides: [left, right],
     time: view.time * motion(),
     fade: view.fade,
     ball: ball.position,
@@ -212,10 +325,10 @@ function draw(delta) {
     cheer: view.cheer,
     hits: view.hits,
     lights: [
-      { position: [-PITCH.length - 0.4, 1.6, 0], range: 8, color: scale(PINK, 1.6 + view.cheer) },
-      { position: [PITCH.length + 0.4, 1.6, 0], range: 8, color: scale(CYAN, 1.3 + view.cheer) },
+      { position: [-PITCH.length - 0.4, 1.6, 0], range: 8, color: scale(left, 1.4 + view.cheer) },
+      { position: [PITCH.length + 0.4, 1.6, 0], range: 8, color: scale(right, 1.4 + view.cheer) },
       { position: add(ball.position, [0, 0.35, 0]), range: 2.6, color: [0.2, 0.5, 0.65] },
-      { position: [player.position[0], 0.7, player.position[1]], range: 2.8, color: scale(TEAMS[0].glow, 0.5) },
+      { position: [focus.position[0], 0.7, focus.position[1]], range: 2.8, color: scale(TEAMS[focus.team].glow, 0.5) },
     ],
     drawSprites,
   });
@@ -227,10 +340,14 @@ function tick(now) {
   view.last = now;
   requestAnimationFrame(tick);
   view.time += delta;
-  match.update(delta, controls.read()).forEach((event) => HANDLERS[event.type](event));
+  match.update(delta, controls.read()).forEach((event) => HANDLERS[event.type]?.(event));
   updateEffects(delta);
-  power.style.setProperty('--carga', match.player.charge.toFixed(3));
-  power.classList.toggle('visible', match.player.charging && match.owner === match.player);
+  updateBoard();
+
+  const { active, owner, passTarget } = match;
+
+  power.style.setProperty('--carga', active.charge.toFixed(3));
+  power.classList.toggle('visible', game.mode === 'playing' && active.charging && (owner === active || passTarget === active));
   draw(delta);
 }
 
@@ -251,7 +368,7 @@ function addCrowd({ fan, wand, seats }) {
 function fail(message) {
   notice.textContent = message;
   notice.classList.add('visible');
-  tip.classList.remove('visible');
+  cover.hidden = true;
 }
 
 function start() {
@@ -280,10 +397,17 @@ function start() {
   });
   renderer.addModel('glass', arena.glass, { fixed: true, additive: true });
   document.body.classList.add('jugando');
+  $('jugar').focus({ preventScroll: true });
   view.last = performance.now();
   requestAnimationFrame(tick);
 }
 
 canvas.addEventListener('contextmenu', (event) => event.preventDefault());
+cover.addEventListener('submit', (event) => {
+  event.preventDefault();
+  play();
+});
+$('otra-vez').addEventListener('click', play);
+$('cambiar').addEventListener('click', showCover);
 
 start();

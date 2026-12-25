@@ -3,12 +3,9 @@ import { KIND, build, cylinder, move, paint, patch, rotate, rotateX, rounded, sp
 
 const { length: L, width: W, corner: R, goalWidth, goalHeight, goalDepth, post, wall } = PITCH;
 const BOARD = { height: 0.95, repeats: 5 };
-const PINK = [1, 0.06, 0.32];
-const CYAN = [0.02, 0.75, 1];
+const WHITE = [1, 1, 1];
 const VIOLET = [0.45, 0.12, 1];
 const STAND = [0.028, 0.024, 0.06];
-
-const sideColor = (x) => (x < 0 ? PINK : CYAN);
 
 function perimeter() {
   const points = [];
@@ -71,16 +68,15 @@ function walls() {
     const middle = [(from.x + to.x) / 2, (from.z + to.z) / 2];
     const mouth = Math.abs(middle[0]) > L - 0.01 && Math.abs(middle[1]) < goalWidth;
     const near = middle[1] > W - R;
-    const color = sideColor(middle[0]);
     const low = mouth ? goalHeight + post : 0;
 
-    glass.push(paint(strip(from, to, Math.max(low, near ? 0.1 : BOARD.height), wall), KIND.glass, color, 1));
-    glass.push(paint(strip(from, to, wall, wall + 0.05), KIND.plain, color, 1.1));
+    glass.push(paint(strip(from, to, Math.max(low, near ? 0.1 : BOARD.height), wall), KIND.glass));
+    glass.push(paint(strip(from, to, wall, wall + 0.05), KIND.side, WHITE, 1.1));
 
     if (mouth) continue;
 
     if (near) {
-      solid.push(paint(strip(from, to, 0, 0.1), KIND.plain, color, 1.3));
+      solid.push(paint(strip(from, to, 0, 0.1), KIND.side, WHITE, 1.3));
       continue;
     }
 
@@ -91,18 +87,17 @@ function walls() {
       kind: KIND.board,
       colors: [u[0], 0, middle[0], 1, u[1], 0, middle[0], 1, u[0], 1, middle[0], 1, u[1], 1, middle[0], 1],
     });
-    solid.push(paint(strip(from, to, BOARD.height, BOARD.height + 0.06, -0.02), KIND.plain, color, 2));
-    solid.push(paint(strip(from, to, 0, 0.06, -0.01), KIND.plain, color, 1.4));
+    solid.push(paint(strip(from, to, BOARD.height, BOARD.height + 0.06, -0.02), KIND.side, WHITE, 2));
+    solid.push(paint(strip(from, to, 0, 0.06, -0.01), KIND.side, WHITE, 1.4));
   }
 
   return { solid, glass };
 }
 
 function goal(side) {
-  const color = sideColor(side);
   const x = side * L;
-  const bar = (shape) => paint(shape, KIND.plain, color, 2.4);
-  const thin = (shape) => paint(shape, KIND.plain, color, 0.7);
+  const bar = (shape) => paint(shape, KIND.side, WHITE, 2.4);
+  const thin = (shape) => paint(shape, KIND.side, WHITE, 0.7);
   const back = x + side * goalDepth;
   const depth = [side * goalDepth, 0, 0];
   const tall = [0, goalHeight, 0];
@@ -122,7 +117,7 @@ function goal(side) {
       patch([x, 0, -goalWidth], depth, tall, 6, 8),
       patch([x, 0, goalWidth], depth, tall, 6, 8),
       patch([x, goalHeight, -goalWidth], wide, depth, 14, 6),
-    ].map((shape) => paint(shape, KIND.net, color.map((value) => 0.35 + value * 0.65), 1)),
+    ].map((shape) => paint(shape, KIND.net)),
   };
 }
 
@@ -156,7 +151,7 @@ function stands() {
       const depth = W * 2 - 3;
 
       shapes.push(paint(box([ROWS.depth, y, depth], [x + (side * ROWS.depth) / 2, y / 2, -1.5]), KIND.plain, STAND));
-      shapes.push(paint(box([0.05, 0.05, depth], [x - side * 0.02, y, -1.5]), KIND.plain, sideColor(side), 0.4));
+      shapes.push(paint(box([0.05, 0.05, depth], [x - side * 0.02, y, -1.5]), KIND.side, WHITE, 0.4));
       for (let z = -W; z < W - 3; z += 0.8) {
         if (Math.random() < 0.82) seat(x + side * ROWS.depth * 0.55, y, z, (-side * Math.PI) / 2);
       }

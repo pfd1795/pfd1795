@@ -329,6 +329,7 @@ export function createRenderer(canvas, { palettes, text }) {
     gl.uniform3fv(uniforms.uPrimary, palettes.flatMap(({ primary }) => primary));
     gl.uniform3fv(uniforms.uSecondary, palettes.flatMap(({ secondary }) => secondary));
     gl.uniform3fv(uniforms.uGlow, palettes.flatMap(({ glow }) => glow));
+    gl.uniform3fv(uniforms.uSides, frame.sides.flat());
     gl.uniform3fv(uniforms.uEye, mirrored ? [view.eye[0], -view.eye[1], view.eye[2]] : view.eye);
     gl.uniform3fv(uniforms.uSun, SUN);
     gl.uniform3fv(uniforms.uBall, frame.ball);

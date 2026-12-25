@@ -1,41 +1,57 @@
 # Neon Goal
 
-Fútbol arcade en 3D en una arena de neón cerrada, retro y ciberpunk, con WebGL 2 sin librerías. Está en construcción:
-no aparece en `pages/my-games/data/juegos.json` ni en `PRECACHE_URLS`. Hoy es un campo de práctica con un solo
-jugador: no hay rivales, marcador, tiempo, pausa, sonido ni mandos táctiles.
+Fútbol arcade en 3D, 5 contra 5, en una arena de neón cerrada, retro y ciberpunk, con WebGL 2 sin librerías. Está en
+construcción: no aparece en `pages/my-games/data/juegos.json` ni en `PRECACHE_URLS`. Se juega un partido contra el
+equipo automático; no hay pausa, sonido, mandos táctiles, elección de equipo ni liga.
 
 Los textos de la interfaz solo están en español. No guarda nada en `localStorage`.
 
 ## Contenido
 
-- **Arena:** 42 × 25 m con las esquinas redondeadas y un arco en cada extremo. No hay saques: una barrera de energía
-  devuelve el balón y se ilumina donde golpea. La mitad izquierda es rosa y la derecha, cian.
-- **Balón:** rebota en el piso, las paredes, los palos y el techo de la barrera (9 m); la red lo frena.
-- **Jugador:** un androide articulado que corre, conduce el balón, pasa, tira y celebra. Tras un gol, balón y jugador
-  vuelven al centro.
-- **Tiro:** se carga al mantener la tecla. Si el jugador mira hacia un arco, el tiro va hacia él y las teclas de
-  arriba y abajo eligen el palo. Más carga es más fuerza y altura; por encima del 80 % pierde precisión.
+- **Partido:** dos tiempos de 2 minutos, con cambio de lado. El reloj se detiene tras un gol, hasta el saque. Saca quien
+  recibió el gol; el primer tiempo lo saca el jugador y el segundo, el rival. Un tiro en el aire al cumplirse el tiempo
+  todavía puede ser gol. Puede haber empate.
+- **Dificultad:** fácil, normal o difícil. Cambia la rapidez, la reacción, los quites, la puntería y el portero del
+  rival. Los compañeros del jugador siempre rinden como en normal.
+- **Arena:** 42 × 25 m con las esquinas redondeadas y un arco en cada extremo. No hay saques de banda ni faltas: una
+  barrera de energía devuelve el balón y se ilumina donde golpea. Cada mitad lleva el color del equipo que la defiende.
+- **Tu equipo:** se controla a un jugador, marcado con un aro y una flecha. El control pasa a quien recibe un pase o
+  toma el balón y, sin él, a un compañero mucho mejor colocado. Los demás se desmarcan y marcan solos.
+- **Porteros:** siempre automáticos. Se colocan, se lanzan, atajan o rechazan, y sacan con un pase.
+- **Tiro:** se carga al mantener la tecla. Si el jugador mira hacia el arco, el tiro va hacia él y las teclas de arriba y
+  abajo eligen el palo. Más carga es más fuerza y altura; por encima del 80 % pierde precisión.
+- **Portada y final:** detrás de la portada juegan dos equipos automáticos. Al terminar se ven el resultado, los tiros,
+  las paradas y la posesión.
 
 ## Controles
 
-- WASD o flechas: mover.
-- J o Z: pase, hacia donde se mueve o mira el jugador.
-- K o X: tiro; mantener para cargar y soltar para tirar.
-- L o Shift: correr.
+| Teclas | Con balón | Sin balón |
+|--------|-----------|-----------|
+| WASD o flechas | Mover | Mover |
+| J o Z | Pase al compañero hacia el que se apunta | Cambiar de jugador |
+| K o X | Tiro; mantener para cargar | Quitar el balón |
+| L o Shift | Correr | Correr |
+
+Mientras un pase va en camino, J lo devuelve de primera y K carga el tiro antes de recibir.
 
 ## Archivos
 
 | Archivo | Responsabilidad |
 |---------|-----------------|
-| `index.html`, `juego.css` | Lienzo, aviso de gol, barra de potencia, ayuda y enlace «Salir» |
-| `js/juego.js` | Bucle, cámara de televisión, estelas, chispas, público y respuesta a los sucesos del partido |
-| `js/fisica.js` | `PITCH` (medidas de la arena), `wallAt()`, `stepBall()`, `stepPlayer()` y `createMatch()`. No usa el DOM: se puede probar en Node |
+| `index.html`, `juego.css` | Lienzo, portada, marcador, mensajes, barra de potencia, ayuda, panel final y enlace «Salir» |
+| `js/juego.js` | Modos (`cover`, `playing`, `ending`), bucle, cámara de televisión, marcas, estelas, chispas y respuesta a los sucesos del partido |
+| `js/partido.js` | `createMatch()`: reglas, fases (`kickoff`, `play`, `goal`, `half`, `end`), posesión, pase, tiro, quite y paradas. `LEVELS`: dificultades |
+| `js/inteligencia.js` | `createBrains()`: qué hace cada jugador automático. `laneTo()`: espacio libre en la línea de un pase |
+| `js/fisica.js` | `PITCH` (medidas de la arena), `wallAt()`, `stepBall()`, `stepPlayer()` y `separate()` |
 | `js/controles.js` | `createControls()`: teclado |
 | `js/cuerpos.js` | `TEAMS` (colores), `createAndroid()` (piezas del cuerpo) y `poseBody()` (postura según el movimiento) |
 | `js/arena.js` | Geometría de la arena, los arcos, las gradas y el público, y la textura de los carteles |
 | `js/formas.js` | Formas básicas, matrices, `KIND` (material de cada vértice) y `build()` |
 | `js/motor.js` | `createRenderer(canvas, opciones)`: `render()`, `addModel()`, `addInstance()` y `clearInstances()`; devuelve `null` sin WebGL 2 y lanza un error si un sombreador no se puede preparar |
 | `js/sombreadores.js` | Código GLSL |
+
+`fisica.js`, `partido.js` e `inteligencia.js` no usan el DOM: con `createMatch({ human: false })` se simulan partidos
+enteros en Node.
 
 De `../../../scripts/utils/glb.js` solo usa `multiply()`. No hay archivos de modelos: todo se crea por código al abrir.
 
@@ -54,3 +70,10 @@ De `../../../scripts/utils/glb.js` solo usa `multiply()`. No hay archivos de mod
 - **Reflejo del piso:** las gradas, el público y el borde alto de la barrera no se reflejan (`reflects: false` o
   geometría de `glass`): vistos en el piso ensucian la imagen y confunden las líneas.
 - **Movimiento reducido:** con `prefers-reduced-motion` quedan quietos los carteles y el público, y la cámara no tiembla.
+- **Órdenes iguales para todos:** la inteligencia devuelve lo mismo que el teclado (mover, correr, pase, tiro o quite) y
+  `act()` lo aplica con las mismas reglas. Solo añade a quién pasar, a qué punto tirar y cuándo se lanza el portero.
+- **Equilibrio:** los valores de `LEVELS` salen de simular partidos entre equipos automáticos: unos 6 goles por partido
+  en normal, y ventaja del rival solo en difícil. La diferencia de `pace` pesa mucho: con 0,86 en fácil, el rival perdía
+  por diez goles. Tras cambiarlos, volver a simular.
+- **Colores de cada lado:** `KIND.side`, `glass` y `net` toman el color de `uSides`, que sigue a `match.direction`. No
+  escribir colores de equipo en la geometría: en el segundo tiempo quedarían al revés.

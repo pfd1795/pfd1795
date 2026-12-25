@@ -5,7 +5,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#07031a" />
-  <meta name="description" content="Neon Goal: fútbol arcade en 3D en una arena de neón cerrada, con paredes donde rebota el balón." />
+  <meta name="description" content="Neon Goal: fútbol arcade en 3D, 5 contra 5, en una arena de neón cerrada donde el balón rebota en las paredes." />
   <title>Neon Goal</title>
   <link rel="icon" type="image/svg+xml" href="../../../favicon.svg" />
   <link rel="stylesheet" href="./juego.css" />
@@ -27,12 +27,61 @@
 <body>
   <h1 class="sr-only">Neon Goal</h1>
 
-  <canvas id="juego" aria-label="Neon Goal, juego de fútbol en 3D. Se mueve con WASD o las flechas, J pasa, K tira y L corre.">Tu navegador no admite canvas; no se puede mostrar el juego.</canvas>
+  <canvas id="juego" aria-label="Neon Goal, juego de fútbol en 3D. Los controles están en la portada del juego.">Tu navegador no admite canvas; no se puede mostrar el juego.</canvas>
 
   <p class="aviso" id="aviso" role="status"></p>
-  <p class="gol" id="gol" role="status"></p>
+
+  <div class="marcador" id="marcador">
+    <span class="marcador-equipo">Tú</span>
+    <span class="marcador-goles" id="goles-0">0</span>
+    <span class="marcador-reloj"><span id="reloj">2:00</span><small id="tiempo">1.er tiempo</small></span>
+    <span class="marcador-goles marcador-goles--rosa" id="goles-1">0</span>
+    <span class="marcador-equipo marcador-equipo--rosa">CPU</span>
+  </div>
+  <p class="mensaje" id="mensaje" role="status"></p>
   <div class="potencia" id="potencia" aria-hidden="true"></div>
-  <p class="consejo visible" id="consejo" aria-hidden="true">WASD o flechas mover · J o Z pase · K o X tiro: mantén para cargar · L o Shift correr</p>
+  <p class="consejo" id="consejo" aria-hidden="true">Con balón: J pase · K tiro, mantén para cargar — Sin balón: J cambiar · K quitar — L correr</p>
+
+  <form class="panel" id="portada" aria-labelledby="portada-titulo">
+    <h2 class="panel-titulo" id="portada-titulo">Neon Goal</h2>
+    <p class="panel-lema">Fútbol 5 contra 5 en la arena de neón</p>
+    <fieldset class="niveles">
+      <legend>Dificultad</legend>
+      <label><input type="radio" name="dificultad" value="facil"><span>Fácil</span></label>
+      <label><input type="radio" name="dificultad" value="normal" checked><span>Normal</span></label>
+      <label><input type="radio" name="dificultad" value="dificil"><span>Difícil</span></label>
+    </fieldset>
+    <button class="panel-boton" id="jugar" type="submit">Jugar</button>
+    <table class="teclas">
+      <thead>
+        <tr><th scope="col">Teclas</th><th scope="col">Con balón</th><th scope="col">Sin balón</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">WASD o flechas</th><td>Mover</td><td>Mover</td></tr>
+        <tr><th scope="row">J o Z</th><td>Pase</td><td>Cambiar de jugador</td></tr>
+        <tr><th scope="row">K o X</th><td>Tiro: mantén para cargar</td><td>Quitar el balón</td></tr>
+        <tr><th scope="row">L o Shift</th><td>Correr</td><td>Correr</td></tr>
+      </tbody>
+    </table>
+  </form>
+
+  <section class="panel" id="final" aria-labelledby="final-titulo" hidden>
+    <h2 class="panel-titulo" id="final-titulo">Empate</h2>
+    <p class="panel-marcador" id="final-marcador">0 - 0</p>
+    <table class="datos">
+      <thead>
+        <tr><th scope="col">Tú</th><td></td><th scope="col">CPU</th></tr>
+      </thead>
+      <tbody>
+        <tr><td id="tiros-0">0</td><th scope="row">Tiros</th><td id="tiros-1">0</td></tr>
+        <tr><td id="paradas-0">0</td><th scope="row">Paradas</th><td id="paradas-1">0</td></tr>
+        <tr><td id="posesion-0">50 %</td><th scope="row">Posesión</th><td id="posesion-1">50 %</td></tr>
+      </tbody>
+    </table>
+    <button class="panel-boton" id="otra-vez" type="button">Jugar otra vez</button>
+    <button class="panel-boton panel-boton--cian" id="cambiar" type="button">Cambiar dificultad</button>
+  </section>
+
   <a class="salir" href="../index.html" title="Volver a Juegos">Salir</a>
 </body>
 

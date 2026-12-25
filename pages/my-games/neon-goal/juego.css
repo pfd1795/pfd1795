@@ -5,6 +5,7 @@
   --cian: #05d9e8;
   --rosa: #ff2a6d;
   --violeta: #b967ff;
+  --verde: #39ff14;
   --amarillo: #ffd319;
   --borde-x: max(0.75rem, env(safe-area-inset-left), env(safe-area-inset-right));
   --borde-abajo: max(1rem, env(safe-area-inset-bottom));
@@ -14,6 +15,10 @@
 * {
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
+}
+
+[hidden] {
+  display: none !important;
 }
 
 body {
@@ -63,23 +68,88 @@ body {
   }
 }
 
-.gol {
+.marcador {
+  align-items: center;
+  background: rgb(7 3 26 / 0.72);
+  border: 1px solid rgb(185 103 255 / 0.6);
+  border-radius: 0.5rem;
+  box-shadow: 0 0 16px rgb(185 103 255 / 0.3);
+  display: none;
+  gap: 0.7rem;
+  left: 50%;
+  padding: 0.3rem 0.8rem;
+  pointer-events: none;
+  position: fixed;
+  top: var(--borde-arriba);
+  translate: -50% 0;
+}
+
+.en-partido .marcador {
+  display: flex;
+}
+
+.marcador-equipo {
   color: var(--cian);
-  font-size: clamp(3.5rem, 14vw, 9rem);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.marcador-goles {
+  color: var(--cian);
+  font-size: 1.8rem;
+  font-weight: 700;
+  text-shadow: 0 0 12px currentColor;
+}
+
+.marcador-equipo--rosa,
+.marcador-goles--rosa {
+  color: var(--rosa);
+}
+
+.marcador-reloj {
+  display: grid;
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  justify-items: center;
+  min-width: 5.6rem;
+
+  small {
+    color: var(--tenue);
+    font-size: 0.7rem;
+    font-weight: 400;
+  }
+}
+
+.apura #reloj {
+  color: var(--amarillo);
+  text-shadow: 0 0 10px currentColor;
+}
+
+.mensaje {
+  color: var(--cian);
+  font-size: clamp(1.6rem, 5vw, 3.2rem);
   font-weight: 700;
   left: 50%;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   margin: 0;
   opacity: 0;
   pointer-events: none;
   position: fixed;
   scale: 0.6;
-  text-shadow: 0 0 18px currentColor, 0 0 60px currentColor;
-  top: 24%;
+  text-align: center;
+  text-shadow: 0 0 14px currentColor, 0 0 50px currentColor;
+  top: 26%;
   transition: opacity 0.18s, scale 0.35s cubic-bezier(0.2, 1.8, 0.4, 1);
   translate: -50% -50%;
+  width: 96vw;
 
-  &.gol--rosa {
+  &.mensaje--grande {
+    font-size: clamp(3rem, 12vw, 8rem);
+  }
+
+  &.mensaje--rosa {
     color: var(--rosa);
   }
 
@@ -121,23 +191,200 @@ body {
   background: rgb(7 3 26 / 0.7);
   border: 1px solid rgb(185 103 255 / 0.5);
   border-radius: 0.4rem;
-  color: var(--tenue);
+  bottom: calc(var(--borde-abajo) + 2.2rem);
+  color: var(--texto);
+  display: none;
   font-size: 0.85rem;
   left: 50%;
   margin: 0;
-  max-width: calc(100vw - 12rem);
+  max-width: 94vw;
   opacity: 0;
   padding: 0.5rem 0.8rem;
   pointer-events: none;
   position: fixed;
   text-align: center;
-  top: var(--borde-arriba);
   transition: opacity 0.6s;
   translate: -50% 0;
   width: max-content;
 
   &.visible {
     opacity: 1;
+  }
+}
+
+.en-partido .consejo {
+  display: block;
+}
+
+.panel {
+  background: linear-gradient(160deg, rgb(18 10 43 / 0.92), rgb(7 3 26 / 0.88));
+  border: 1px solid var(--violeta);
+  border-radius: 0.75rem;
+  box-shadow: 0 0 30px rgb(185 103 255 / 0.4);
+  display: grid;
+  gap: 0.9rem;
+  left: 50%;
+  max-height: calc(100dvh - 1rem);
+  overflow-y: auto;
+  padding: 1.25rem;
+  position: fixed;
+  scrollbar-color: var(--violeta) transparent;
+  scrollbar-width: thin;
+  top: 50%;
+  translate: -50% -50%;
+  width: min(94vw, 31rem);
+
+  p {
+    margin: 0;
+    text-align: center;
+  }
+
+  table {
+    border-collapse: collapse;
+    font-size: 0.85rem;
+    width: 100%;
+  }
+}
+
+.panel-titulo {
+  color: var(--cian);
+  font-size: clamp(1.7rem, 8vw, 2.6rem);
+  letter-spacing: 0.12em;
+  margin: 0;
+  text-align: center;
+  text-shadow: 0 0 14px rgb(5 217 232 / 0.85);
+  text-transform: uppercase;
+}
+
+.panel-lema {
+  color: var(--rosa);
+  font-size: 0.9rem;
+}
+
+.panel-marcador {
+  font-size: 3rem;
+  font-weight: 700;
+}
+
+.niveles {
+  border: 0;
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0;
+  padding: 0;
+
+  legend {
+    color: var(--tenue);
+    font-size: 0.85rem;
+    margin: 0 auto 0.4rem;
+    padding: 0;
+  }
+
+  label {
+    cursor: pointer;
+    position: relative;
+  }
+
+  input {
+    cursor: pointer;
+    height: 100%;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    position: absolute;
+    width: 100%;
+  }
+
+  span {
+    align-items: center;
+    border: 1px solid rgb(185 103 255 / 0.6);
+    border-radius: 0.4rem;
+    color: var(--tenue);
+    display: flex;
+    justify-content: center;
+    min-height: 44px;
+  }
+
+  input:checked + span {
+    background: rgb(255 211 25 / 0.14);
+    border-color: var(--amarillo);
+    color: var(--amarillo);
+    font-weight: 700;
+  }
+
+  input:focus-visible + span {
+    outline: 2px solid var(--texto);
+    outline-offset: 2px;
+  }
+}
+
+.panel-boton {
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 0.4rem;
+  color: var(--verde);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  min-height: 48px;
+  text-transform: uppercase;
+
+  &:hover,
+  &:focus-visible {
+    background: color-mix(in srgb, currentColor 16%, transparent);
+    box-shadow: 0 0 14px currentColor;
+    outline: none;
+  }
+}
+
+.panel-boton--cian {
+  color: var(--cian);
+}
+
+.teclas {
+  color: var(--tenue);
+  text-align: left;
+
+  th,
+  td {
+    padding: 0.25rem 0.5rem 0.25rem 0;
+    vertical-align: top;
+  }
+
+  thead th {
+    border-bottom: 1px dashed rgb(185 103 255 / 0.5);
+    color: var(--texto);
+  }
+
+  tbody th {
+    color: var(--cian);
+  }
+}
+
+.datos {
+  text-align: center;
+
+  th[scope="row"] {
+    color: var(--tenue);
+    font-weight: 400;
+  }
+
+  thead th:first-child,
+  td:first-child {
+    color: var(--cian);
+  }
+
+  thead th:last-child,
+  td:last-child {
+    color: var(--rosa);
+  }
+
+  th,
+  td {
+    padding: 0.25rem;
+    width: 33%;
   }
 }
 
@@ -165,8 +412,20 @@ body {
   }
 }
 
+@media (max-width: 520px) {
+  .marcador {
+    gap: 0.5rem;
+    left: var(--borde-x);
+    translate: none;
+  }
+
+  .marcador-equipo {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .gol,
+  .mensaje,
   .consejo {
     transition: none;
   }

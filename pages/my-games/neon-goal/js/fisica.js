@@ -3,19 +3,16 @@ export const PITCH = {
 };
 export const BALL_RADIUS = 0.24;
 export const PLAYER = { radius: 0.45, run: 6.4, sprint: 8.9, reach: 0.95, touchHeight: 1.3 };
+export const GRAVITY = 15;
+export const KICK_TIME = 0.34;
+export const LUNGE = { time: 0.3, speed: 10.5, recover: 0.8 };
+export const DIVE = { time: 0.62, speed: 8.2, recover: 0.35 };
 
-const GRAVITY = 15;
-const MAX_STEP = 1 / 120;
+const ROLL = { stop: 1.6, drag: 0.32 };
 const BOUNCE = { floor: 0.6, wall: 0.72, post: 0.7, net: 0.12 };
-const CHARGE_TIME = 0.75;
-const KICK_TIME = 0.34;
-const KICK_COOLDOWN = 0.35;
-const CELEBRATION = 2.6;
-const SHOT = { slow: 17, fast: 31, aim: 1.75, cone: 1.15, safe: 0.8 };
-const PASS_SPEED = 14.5;
 
-const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
-const angleTo = (to, from) => Math.atan2(Math.sin(to - from), Math.cos(to - from));
+export const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+export const angleTo = (to, from) => Math.atan2(Math.sin(to - from), Math.cos(to - from));
 
 export function wallAt(x, z) {
   const { length, width, corner } = PITCH;
@@ -33,15 +30,24 @@ export function wallAt(x, z) {
     : { distance: over[1] - corner, normal: [0, sides[1]] };
 }
 
-function createBall() {
+export function createBall() {
   return { position: [0, BALL_RADIUS, 0], velocity: [0, 0, 0], inGoal: false, scored: false };
 }
 
-function createPlayer() {
-  return {
-    position: [-2, 0], velocity: [0, 0], yaw: Math.PI / 2, phase: 0, charge: 0, charging: false, kick: 0, kickPower: 0,
-    cooldown: 0, celebrate: 0,
-  };
+export function rollSpeed(distance, arrival) {
+  const { stop, drag } = ROLL;
+  const reach = (speed) => (speed - arrival) / drag
+    - (stop / drag ** 2) * Math.log((stop + drag * speed) / (stop + drag * arrival));
+  let [low, high] = [arrival, 40];
+
+  for (let i = 0; i < 16; i += 1) {
+    const middle = (low + high) / 2;
+
+    if (reach(middle) < distance) low = middle;
+    else high = middle;
+  }
+
+  return high;
 }
 
 function reflect(velocity, normal, bounce) {
@@ -64,7 +70,7 @@ export function stepBall(ball, delta, emit = () => {}) {
 
   if (resting) {
     const speed = Math.hypot(v[0], v[2]);
-    const slower = speed > 0 ? Math.max(0, speed - (1.6 + speed * 0.32) * delta) / speed : 0;
+    const slower = speed > 0 ? Math.max(0, speed - (ROLL.stop + speed * ROLL.drag) * delta) / speed : 0;
 
     v[0] *= slower;
     v[1] = 0;
@@ -158,174 +164,83 @@ export function stepBall(ball, delta, emit = () => {}) {
   report('wall', reflect(v, [normal[0], 0, normal[1]], BOUNCE.wall), [normal[0], 0, normal[1]]);
 }
 
-export function stepPlayer(player, { move, sprint }, delta, hasBall) {
-  const { position: p, velocity: v } = player;
-  const size = Math.min(1, Math.hypot(...move));
-  const top = (sprint ? PLAYER.sprint : PLAYER.run) * (hasBall ? 0.92 : 1) * (player.charging ? 0.72 : 1);
-  const heading = size > 0.1 ? Math.atan2(move[0], move[1]) : player.yaw;
-  const wanted = size > 0.1 ? [Math.sin(heading) * top * size, Math.cos(heading) * top * size] : [0, 0];
+function push(player, wanted, allowed) {
+  const { velocity: v } = player;
   const change = [wanted[0] - v[0], wanted[1] - v[1]];
   const gap = Math.hypot(...change);
-  const allowed = (size > 0.1 ? 34 : 26) * delta;
   const part = gap > allowed ? allowed / gap : 1;
 
   v[0] += change[0] * part;
   v[1] += change[1] * part;
+}
+
+export function stepPlayer(player, { move, sprint, face = null }, delta, hasBall) {
+  const { position: p, velocity: v } = player;
+  const size = player.stun > 0 ? 0 : Math.min(1, Math.hypot(...move));
+  const heading = size > 0.1 ? Math.atan2(move[0], move[1]) : player.yaw;
+
+  if (player.tackle > 0) {
+    v[0] = Math.sin(player.yaw) * LUNGE.speed;
+    v[1] = Math.cos(player.yaw) * LUNGE.speed;
+  } else if (player.dive > 0) {
+    const speed = DIVE.speed * Math.min(1, (player.dive / DIVE.time) * 1.6);
+
+    v[0] = 0;
+    v[1] = player.diveSide * speed;
+  } else {
+    const top = (sprint ? PLAYER.sprint : PLAYER.run) * player.pace
+      * (hasBall ? 0.92 : 1) * (player.charging ? 0.72 : 1) * (player.recover > 0 ? 0.4 : 1);
+
+    push(player, size > 0.1 ? [Math.sin(heading) * top * size, Math.cos(heading) * top * size] : [0, 0],
+      (size > 0.1 ? 34 : 26) * delta);
+    player.yaw += clamp(angleTo(player.stun > 0 ? player.yaw : face ?? heading, player.yaw), -13 * delta, 13 * delta);
+  }
+
   p[0] += v[0] * delta;
   p[1] += v[1] * delta;
-  player.yaw += clamp(angleTo(heading, player.yaw), -13 * delta, 13 * delta);
+  keepInside(player);
+  player.phase += (Math.hypot(...v) * delta * Math.PI * 2) / 2.9;
+  if (player.tackle > 0 && player.tackle <= delta) player.recover = LUNGE.recover;
+  if (player.dive > 0 && player.dive <= delta) player.recover = DIVE.recover;
+  ['cooldown', 'celebrate', 'stun', 'tackle', 'dive', 'recover', 'safe'].forEach((timer) => {
+    player[timer] = Math.max(0, player[timer] - delta);
+  });
+  player.kick = Math.max(0, player.kick - delta / KICK_TIME);
+}
 
+export function keepInside({ position: p, velocity: v }) {
   const { distance, normal } = wallAt(...p);
   const depth = distance + PLAYER.radius;
 
-  if (depth > 0) {
-    const along = v[0] * normal[0] + v[1] * normal[1];
+  if (depth <= 0) return;
 
-    p[0] -= normal[0] * depth;
-    p[1] -= normal[1] * depth;
-    if (along > 0) {
-      v[0] -= normal[0] * along;
-      v[1] -= normal[1] * along;
-    }
+  const along = v[0] * normal[0] + v[1] * normal[1];
+
+  p[0] -= normal[0] * depth;
+  p[1] -= normal[1] * depth;
+  if (along > 0) {
+    v[0] -= normal[0] * along;
+    v[1] -= normal[1] * along;
   }
-
-  player.phase += (Math.hypot(...v) * delta * Math.PI * 2) / 2.9;
-  player.cooldown = Math.max(0, player.cooldown - delta);
-  player.kick = Math.max(0, player.kick - delta / KICK_TIME);
-  player.celebrate = Math.max(0, player.celebrate - delta);
 }
 
-export function createMatch({ random = Math.random } = {}) {
-  const match = { ball: createBall(), player: createPlayer(), owner: null, restart: 0, events: [] };
-  const emit = (event) => match.events.push(event);
+export function separate(players) {
+  for (let i = 0; i < players.length; i += 1) {
+    for (let j = i + 1; j < players.length; j += 1) {
+      const [a, b] = [players[i], players[j]];
+      const away = [b.position[0] - a.position[0], b.position[1] - a.position[1]];
+      const distance = Math.hypot(...away);
+      const depth = PLAYER.radius * 2 - distance;
 
-  function kickOff() {
-    match.ball = createBall();
-    match.player = createPlayer();
-    match.owner = null;
-    match.restart = 0;
-    emit({ type: 'kickoff' });
-  }
+      if (depth > 0) {
+        const normal = distance > 0.001 ? away.map((value) => value / distance) : [0, 1];
 
-  function carry(player, delta) {
-    const { ball } = match;
-    const ratio = Math.min(1, Math.hypot(...player.velocity) / PLAYER.sprint);
-    const ahead = 0.6 + ratio * 0.3 + Math.max(0, Math.sin(player.phase)) * 0.28 * ratio;
-    const target = [player.position[0] + Math.sin(player.yaw) * ahead, player.position[1] + Math.cos(player.yaw) * ahead];
-    const blend = Math.min(1, delta * 26);
-
-    [0, 2].forEach((axis, i) => {
-      const wanted = player.velocity[i] + clamp((target[i] - ball.position[axis]) * 12, -12, 12);
-
-      ball.velocity[axis] += (wanted - ball.velocity[axis]) * blend;
-    });
-  }
-
-  function release(player, direction, speed, lift, power) {
-    const { ball } = match;
-
-    ball.velocity[0] = direction[0] * speed;
-    ball.velocity[1] = lift;
-    ball.velocity[2] = direction[1] * speed;
-    match.owner = null;
-    player.cooldown = KICK_COOLDOWN;
-    player.kick = 1;
-    player.kickPower = power;
-    emit({ type: 'kick', speed, power, point: [...ball.position], normal: null });
-  }
-
-  function aim(player, move) {
-    return Math.hypot(...move) > 0.3 ? Math.atan2(move[0], move[1]) : player.yaw;
-  }
-
-  function pass(player, move) {
-    const heading = aim(player, move);
-
-    release(player, [Math.sin(heading), Math.cos(heading)], PASS_SPEED, 0.6, 0.35);
-  }
-
-  function shoot(player, move) {
-    const { ball } = match;
-    const heading = aim(player, move);
-    const { charge } = player;
-    const speed = SHOT.slow + (SHOT.fast - SHOT.slow) * charge;
-    const side = Math.sin(heading) < 0 ? -1 : 1;
-    const forced = Math.max(0, charge - SHOT.safe) / (1 - SHOT.safe);
-    const wide = (random() - 0.5) * (0.5 + forced * 0.9);
-    const target = [side * PITCH.length, clamp(move[1] * 2, -1, 1) * SHOT.aim + wide];
-    const toGoal = [target[0] - ball.position[0], target[1] - ball.position[2]];
-    const aimed = Math.abs(angleTo(Math.atan2(...toGoal), heading)) < SHOT.cone;
-    const direction = aimed ? Math.atan2(...toGoal) : heading;
-    const time = (aimed ? Math.hypot(...toGoal) : 14) / speed;
-    const height = 0.35 + charge ** 2 * 1.85 + (random() - 0.5) * (0.3 + forced * 0.9);
-    const lift = clamp((height - ball.position[1]) / time + (GRAVITY * time) / 2, 0, 11);
-
-    release(player, [Math.sin(direction), Math.cos(direction)], speed, lift, 0.5 + charge * 0.5);
-  }
-
-  function control(player, input, delta) {
-    const { ball } = match;
-    const gap = Math.hypot(ball.position[0] - player.position[0], ball.position[2] - player.position[1]);
-
-    if (match.owner === player && gap > PLAYER.reach * 1.9) match.owner = null;
-
-    if (!match.owner && !player.cooldown && !ball.inGoal && !match.restart
-      && gap < PLAYER.reach && ball.position[1] < PLAYER.touchHeight) {
-      match.owner = player;
-      emit({ type: 'touch', speed: Math.hypot(...ball.velocity), point: [...ball.position], normal: null });
-    }
-
-    if (input.shootPressed) player.charging = true;
-    if (player.charging && input.shoot) player.charge = Math.min(1, player.charge + delta / CHARGE_TIME);
-
-    if (match.owner !== player) {
-      if (!input.shoot) Object.assign(player, { charge: 0, charging: false });
-      return;
-    }
-
-    if (player.charging && !input.shoot) {
-      shoot(player, input.move);
-      Object.assign(player, { charge: 0, charging: false });
-      return;
-    }
-
-    if (input.pass) {
-      pass(player, input.move);
-      Object.assign(player, { charge: 0, charging: false });
-      return;
-    }
-
-    carry(player, delta);
-  }
-
-  function step(delta, input) {
-    const { player } = match;
-
-    stepPlayer(player, input, delta, match.owner === player);
-    control(player, input, delta);
-    stepBall(match.ball, delta, (event) => {
-      emit(event);
-      if (event.type !== 'goal') return;
-      match.owner = null;
-      match.restart = CELEBRATION;
-      player.celebrate = CELEBRATION;
-    });
-
-    if (match.restart > 0) {
-      match.restart -= delta;
-      if (match.restart <= 0) kickOff();
+        [[a, -0.5], [b, 0.5]].forEach(([player, part]) => {
+          player.position[0] += normal[0] * depth * part;
+          player.position[1] += normal[1] * depth * part;
+          keepInside(player);
+        });
+      }
     }
   }
-
-  match.update = (delta, input) => {
-    const steps = Math.max(1, Math.ceil(delta / MAX_STEP));
-
-    for (let i = 0; i < steps; i += 1) {
-      step(delta / steps, i ? { ...input, pass: false, shootPressed: false } : input);
-    }
-
-    return match.events.splice(0);
-  };
-
-  return match;
 }
