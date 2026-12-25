@@ -216,6 +216,178 @@ body {
   display: block;
 }
 
+.pausa,
+.mandos {
+  display: none;
+}
+
+.en-partido .salir {
+  display: none;
+}
+
+.en-partido .pausa {
+  align-items: center;
+  background: rgb(7 3 26 / 0.55);
+  border: 1px solid var(--violeta);
+  border-radius: 0.5rem;
+  color: var(--violeta);
+  cursor: pointer;
+  display: flex;
+  font: inherit;
+  height: 44px;
+  justify-content: center;
+  padding: 0;
+  position: fixed;
+  right: var(--borde-x);
+  top: var(--borde-arriba);
+  touch-action: none;
+  width: 44px;
+
+  &:hover,
+  &:focus-visible {
+    box-shadow: 0 0 12px currentColor;
+    outline: none;
+  }
+}
+
+.en-partido.tactil {
+  .mandos {
+    display: block;
+  }
+
+  .consejo {
+    display: none;
+  }
+
+  .potencia {
+    bottom: auto;
+    top: calc(var(--borde-arriba) + 64px);
+  }
+}
+
+.zona-palanca {
+  bottom: 0;
+  left: 0;
+  position: fixed;
+  top: 72px;
+  touch-action: none;
+  width: 48vw;
+}
+
+.palanca,
+.palanca-guia {
+  border: 2px solid rgb(5 217 232 / 0.55);
+  border-radius: 50%;
+  height: 104px;
+  pointer-events: none;
+  position: fixed;
+  width: 104px;
+}
+
+.palanca {
+  background: rgb(7 3 26 / 0.4);
+  display: none;
+  translate: -50% -50%;
+
+  &::after {
+    background: rgb(5 217 232 / 0.55);
+    border-radius: 50%;
+    box-shadow: 0 0 16px var(--cian);
+    content: "";
+    height: 46px;
+    left: 50%;
+    position: absolute;
+    top: 50%;
+    transform: translate(calc(-50% + var(--x, 0px)), calc(-50% + var(--y, 0px)));
+    width: 46px;
+  }
+
+  &.visible {
+    display: block;
+  }
+
+  &.corre {
+    border-color: var(--amarillo);
+
+    &::after {
+      background: var(--amarillo);
+      box-shadow: 0 0 18px var(--amarillo);
+    }
+  }
+}
+
+.palanca-guia {
+  border-style: dashed;
+  bottom: calc(var(--borde-abajo) + 12px);
+  left: calc(var(--borde-x) + 12px);
+  opacity: 0.5;
+}
+
+.palanca.visible + .palanca-guia {
+  display: none;
+}
+
+.boton {
+  align-items: center;
+  background: rgb(7 3 26 / 0.45);
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  display: flex;
+  height: 68px;
+  justify-content: center;
+  padding: 0;
+  position: fixed;
+  touch-action: none;
+  width: 68px;
+
+  svg {
+    fill: none;
+    height: 54%;
+    pointer-events: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2.2;
+    width: 54%;
+  }
+
+  &.pulsado {
+    background: color-mix(in srgb, currentColor 35%, transparent);
+    box-shadow: 0 0 16px currentColor;
+  }
+}
+
+.boton .sin,
+.sin-balon .boton .con {
+  display: none;
+}
+
+.sin-balon .boton .sin {
+  display: block;
+}
+
+.boton--pase {
+  bottom: var(--borde-abajo);
+  color: var(--verde);
+  right: calc(var(--borde-x) + 88px);
+}
+
+.boton--tiro {
+  bottom: calc(var(--borde-abajo) + 26px);
+  color: var(--rosa);
+  height: 80px;
+  right: var(--borde-x);
+  width: 80px;
+}
+
+.boton--correr {
+  bottom: calc(var(--borde-abajo) + 84px);
+  color: var(--amarillo);
+  height: 60px;
+  right: calc(var(--borde-x) + 92px);
+  width: 60px;
+}
+
 .panel {
   background: linear-gradient(160deg, rgb(18 10 43 / 0.92), rgb(7 3 26 / 0.88));
   border: 1px solid var(--violeta);
@@ -341,6 +513,100 @@ body {
 
 .panel-boton--cian {
   color: var(--cian);
+}
+
+.panel-boton--amarillo {
+  color: var(--amarillo);
+}
+
+.panel-boton--rosa {
+  color: var(--rosa);
+}
+
+a.panel-boton {
+  align-items: center;
+  display: flex;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.menu {
+  color: var(--texto);
+  inset: auto;
+  left: 50%;
+  margin: 0;
+  top: 50%;
+
+  &:not([open]) {
+    display: none;
+  }
+
+  &::backdrop {
+    background: rgb(4 1 14 / 0.5);
+  }
+}
+
+.menu-cuerpo {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.con-mando {
+  .panel-boton:focus {
+    background: color-mix(in srgb, currentColor 16%, transparent);
+    box-shadow: 0 0 14px currentColor;
+    outline: none;
+  }
+
+  .niveles input:focus + span {
+    outline: 2px solid var(--texto);
+    outline-offset: 2px;
+  }
+}
+
+.ayuda {
+  color: var(--tenue);
+  display: none;
+  font-size: 0.85rem;
+  gap: 0.35rem 0.8rem;
+  grid-template-columns: auto 1fr;
+  margin: 0;
+
+  dt {
+    color: var(--cian);
+    font-weight: 700;
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.panel .ayuda-mando,
+.panel .ayuda-giro {
+  color: var(--tenue);
+  font-size: 0.8rem;
+}
+
+.ayuda-giro {
+  display: none;
+}
+
+.tactil {
+  .ayuda {
+    display: grid;
+  }
+
+  .teclas,
+  .ayuda-mando {
+    display: none;
+  }
+}
+
+@media (orientation: portrait) {
+  .tactil .ayuda-giro {
+    display: block;
+  }
 }
 
 .teclas {

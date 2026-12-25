@@ -36,7 +36,7 @@ Se publica el contenido completo del repositorio, documentación incluida.
    | `utils/manifest.js` | `/pages/my-games/`, `/pages/my-studies/` y `/pages/my-programs/` |
    | `controllers/juegos/`, `pages/my-games/data/juegos.json`, `juegos.css` | `/pages/my-games/` |
    | `pages/my-games/neon-breach/`, `pages/my-games/neon-overdrive/`, `scripts/utils/glb.js` | `/pages/my-games/neon-breach/` y `/pages/my-games/neon-overdrive/` (ver «Verificación local» en `pages/my-games/AGENTS.md`) |
-   | `pages/my-games/neon-goal/`, `scripts/utils/glb.js` | `/pages/my-games/neon-goal/`: carga sin 404 ni errores en consola y el jugador se mueve, pasa y tira |
+   | `pages/my-games/neon-goal/`, `scripts/utils/glb.js` | `/pages/my-games/neon-goal/`: carga sin 404 ni errores en consola; el jugador se mueve, pasa y tira con teclado y con toques; la pausa detiene el reloj y se puede reanudar |
    | `controllers/mis-estudios/` | `/pages/my-studies/` |
    | `controllers/programas/` | `/pages/my-programs/` |
    | `service-worker.js`, `manifest.json` | `/` con DevTools → Application: el SW se activa con el `CACHE_NAME` nuevo, la precarga no avisa de fallos en consola y la página carga sin red |

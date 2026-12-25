@@ -28,9 +28,18 @@ const power = $('potencia');
 const cover = $('portada');
 const ending = $('final');
 const board = $('marcador');
+const menu = $('menu');
+const touchButtons = { pass: $('boton-pase'), shoot: $('boton-tiro'), sprint: $('boton-correr') };
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-const game = { mode: 'cover', level: 'normal', shown: '' };
-const controls = createControls({ isActive: () => game.mode === 'playing' });
+const game = { mode: 'cover', level: 'normal', shown: '', attacking: true, redraw: false };
+const controls = createControls({
+  buttons: touchButtons,
+  zone: $('zona-palanca'),
+  stick: $('palanca'),
+  isActive: () => game.mode === 'playing',
+  onPause: pause,
+  onPad: () => document.body.classList.add('con-mando'),
+});
 let match = createMatch({ human: false });
 
 const view = {
@@ -115,6 +124,7 @@ function showCover() {
 
 function play() {
   game.level = document.querySelector('input[name="dificultad"]:checked').value;
+  say('');
   match = createMatch({ level: game.level });
   game.mode = 'playing';
   cover.hidden = true;
@@ -124,6 +134,61 @@ function play() {
   document.body.classList.add('en-partido');
   controls.release();
   document.activeElement?.blur();
+}
+
+function pause() {
+  if (game.mode !== 'playing') return;
+
+  game.mode = 'paused';
+  controls.release();
+  Object.assign(match.active, { charge: 0, charging: false });
+  menu.returnValue = '';
+  menu.showModal();
+}
+
+function resume() {
+  game.mode = 'playing';
+  controls.release();
+  view.last = performance.now();
+}
+
+function navigate(panel) {
+  const { up, down, left, right, accept, back } = controls.menu();
+  const stops = [...panel.querySelectorAll('button, a[href], input:checked')];
+  const current = document.activeElement;
+  const place = stops.indexOf(current);
+
+  if (back && panel === menu) {
+    menu.close();
+    return;
+  }
+
+  if (up || down) stops[place < 0 ? 0 : (place + (down ? 1 : -1) + stops.length) % stops.length].focus();
+
+  if ((left || right) && current.name === 'dificultad') {
+    const levels = [...panel.querySelectorAll('input[name="dificultad"]')];
+    const next = levels[(levels.indexOf(current) + (right ? 1 : -1) + levels.length) % levels.length];
+
+    next.checked = true;
+    next.focus();
+  }
+
+  if (accept) {
+    if (current.name === 'dificultad') play();
+    else if (place >= 0) current.click();
+    else stops.find((stop) => stop.matches('button'))?.focus();
+  }
+}
+
+function showRole() {
+  const attacking = (match.owner ?? match.passTarget)?.team === 0;
+
+  if (attacking === game.attacking) return;
+
+  game.attacking = attacking;
+  document.body.classList.toggle('sin-balon', !attacking);
+  touchButtons.pass.setAttribute('aria-label', attacking ? 'Pase' : 'Cambiar de jugador');
+  touchButtons.shoot.setAttribute('aria-label', attacking ? 'Tiro: mantén para cargar' : 'Quitar el balón');
 }
 
 const HANDLERS = {
@@ -331,7 +396,7 @@ function draw(delta) {
       { position: [focus.position[0], 0.7, focus.position[1]], range: 2.8, color: scale(TEAMS[focus.team].glow, 0.5) },
     ],
     drawSprites,
-  });
+  }, delta);
 }
 
 function tick(now) {
@@ -339,10 +404,24 @@ function tick(now) {
 
   view.last = now;
   requestAnimationFrame(tick);
+
+  if (game.mode === 'paused') {
+    navigate(menu);
+    if (game.redraw) draw(0);
+    game.redraw = false;
+    return;
+  }
+
   view.time += delta;
-  match.update(delta, controls.read()).forEach((event) => HANDLERS[event.type]?.(event));
+
+  const input = game.mode === 'playing' ? controls.read() : null;
+
+  if (game.mode === 'paused') return;
+  if (!input) navigate(game.mode === 'cover' ? cover : ending);
+  match.update(delta, input).forEach((event) => HANDLERS[event.type]?.(event));
   updateEffects(delta);
   updateBoard();
+  showRole();
 
   const { active, owner, passTarget } = match;
 
@@ -373,7 +452,7 @@ function fail(message) {
 
 function start() {
   try {
-    renderer = createRenderer(canvas, { palettes: PALETTES, text: createBoardText() });
+    renderer = createRenderer(canvas, { palettes: PALETTES, text: createBoardText(), level: window.matchMedia('(pointer: coarse)').matches ? 2 : 0 });
   } catch (error) {
     console.error(error);
     fail('No se pudieron preparar los gráficos. Actualiza el navegador o el controlador de la tarjeta gráfica y recarga la página.');
@@ -409,5 +488,28 @@ cover.addEventListener('submit', (event) => {
 });
 $('otra-vez').addEventListener('click', play);
 $('cambiar').addEventListener('click', showCover);
+$('boton-pausa').addEventListener('click', pause);
+menu.addEventListener('close', () => {
+  const choice = menu.returnValue;
+
+  if (choice === 'reiniciar') play();
+  else if (choice === 'dificultad') showCover();
+  else resume();
+});
+menu.addEventListener('click', (event) => {
+  if (event.target === menu) menu.close();
+});
+document.addEventListener('keydown', (event) => {
+  if (game.mode !== 'paused') return;
+  if (event.repeat && ['KeyP', 'Escape'].includes(event.code)) event.preventDefault();
+  else if (event.code === 'KeyP') menu.close();
+});
+document.addEventListener('pointerdown', () => document.body.classList.remove('con-mando'), true);
+window.addEventListener('blur', pause);
+window.addEventListener('resize', () => { game.redraw = true; });
+canvas.addEventListener('webglcontextrestored', () => { game.redraw = true; });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) pause();
+});
 
 start();

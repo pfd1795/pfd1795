@@ -42,6 +42,25 @@
   <div class="potencia" id="potencia" aria-hidden="true"></div>
   <p class="consejo" id="consejo" aria-hidden="true">Con balón: J pase · K tiro, mantén para cargar — Sin balón: J cambiar · K quitar — L correr</p>
 
+  <button class="pausa" id="boton-pausa" type="button" aria-label="Pausa">❚❚</button>
+
+  <div class="mandos">
+    <div class="zona-palanca" id="zona-palanca"></div>
+    <div class="palanca" id="palanca" aria-hidden="true"></div>
+    <span class="palanca-guia" aria-hidden="true"></span>
+    <button class="boton boton--pase" id="boton-pase" type="button" aria-label="Pase">
+      <svg class="con" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h15M12 6l6 6-6 6" /></svg>
+      <svg class="sin" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h14l-4-4M20 15H6l4 4" /></svg>
+    </button>
+    <button class="boton boton--tiro" id="boton-tiro" type="button" aria-label="Tiro: mantén para cargar">
+      <svg class="con" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" /><path d="M12 2v5M12 17v5M2 12h5M17 12h5" /></svg>
+      <svg class="sin" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+    </button>
+    <button class="boton boton--correr" id="boton-correr" type="button" aria-label="Correr">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l7 7-7 7M12 5l7 7-7 7" /></svg>
+    </button>
+  </div>
+
   <form class="panel" id="portada" aria-labelledby="portada-titulo">
     <h2 class="panel-titulo" id="portada-titulo">Neon Goal</h2>
     <p class="panel-lema">Fútbol 5 contra 5 en la arena de neón</p>
@@ -52,6 +71,11 @@
       <label><input type="radio" name="dificultad" value="dificil"><span>Difícil</span></label>
     </fieldset>
     <button class="panel-boton" id="jugar" type="submit">Jugar</button>
+    <dl class="ayuda ayuda--tactil">
+      <dt>Izquierda</dt><dd>Desliza para mover; más lejos, corre</dd>
+      <dt>Con balón</dt><dd>Pase, tiro (mantén para cargar) y correr</dd>
+      <dt>Sin balón</dt><dd>Cambiar de jugador, quitar y correr</dd>
+    </dl>
     <table class="teclas">
       <thead>
         <tr><th scope="col">Teclas</th><th scope="col">Con balón</th><th scope="col">Sin balón</th></tr>
@@ -61,8 +85,11 @@
         <tr><th scope="row">J o Z</th><td>Pase</td><td>Cambiar de jugador</td></tr>
         <tr><th scope="row">K o X</th><td>Tiro: mantén para cargar</td><td>Quitar el balón</td></tr>
         <tr><th scope="row">L o Shift</th><td>Correr</td><td>Correr</td></tr>
+        <tr><th scope="row">P o Escape</th><td colspan="2">Pausa</td></tr>
       </tbody>
     </table>
+    <p class="ayuda-mando">Mando: palanca o cruceta mueven, A pasa o cambia, B o X tira o quita, RT corre y Start pausa</p>
+    <p class="ayuda-giro">En el teléfono se juega mejor en horizontal</p>
   </form>
 
   <section class="panel" id="final" aria-labelledby="final-titulo" hidden>
@@ -81,6 +108,34 @@
     <button class="panel-boton" id="otra-vez" type="button">Jugar otra vez</button>
     <button class="panel-boton panel-boton--cian" id="cambiar" type="button">Cambiar dificultad</button>
   </section>
+
+  <dialog class="panel menu" id="menu" aria-labelledby="menu-titulo">
+    <form class="menu-cuerpo" method="dialog">
+      <h2 class="panel-titulo" id="menu-titulo">Pausa</h2>
+      <button class="panel-boton" type="submit" value="reanudar">Reanudar</button>
+      <button class="panel-boton panel-boton--amarillo" type="submit" value="reiniciar">Reiniciar</button>
+      <button class="panel-boton panel-boton--cian" type="submit" value="dificultad">Cambiar dificultad</button>
+      <a class="panel-boton panel-boton--rosa" href="../index.html" title="Volver a Juegos">Salir</a>
+      <dl class="ayuda ayuda--tactil">
+        <dt>Izquierda</dt><dd>Desliza para mover; más lejos, corre</dd>
+        <dt>Con balón</dt><dd>Pase, tiro (mantén para cargar) y correr</dd>
+        <dt>Sin balón</dt><dd>Cambiar de jugador, quitar y correr</dd>
+      </dl>
+      <table class="teclas">
+        <thead>
+          <tr><th scope="col">Teclas</th><th scope="col">Con balón</th><th scope="col">Sin balón</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">WASD o flechas</th><td>Mover</td><td>Mover</td></tr>
+          <tr><th scope="row">J o Z</th><td>Pase</td><td>Cambiar de jugador</td></tr>
+          <tr><th scope="row">K o X</th><td>Tiro: mantén para cargar</td><td>Quitar el balón</td></tr>
+          <tr><th scope="row">L o Shift</th><td>Correr</td><td>Correr</td></tr>
+          <tr><th scope="row">P o Escape</th><td colspan="2">Pausa</td></tr>
+        </tbody>
+      </table>
+      <p class="ayuda-mando">Mando: palanca o cruceta mueven, A pasa o cambia, B o X tira o quita, RT corre y Start pausa</p>
+    </form>
+  </dialog>
 
   <a class="salir" href="../index.html" title="Volver a Juegos">Salir</a>
 </body>

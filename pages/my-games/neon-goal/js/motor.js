@@ -1,4 +1,5 @@
 import { multiply } from '../../../../scripts/utils/glb.js';
+import { createQuality } from './calidad.js';
 import {
   BLOOM_LEVELS, BLUR_FRAGMENT, BRIGHT_FRAGMENT, FINAL_FRAGMENT, HITS, LIGHTS, SCENE_FRAGMENT, SCENE_VERTEX, SCREEN_VERTEX,
   SHADOW_FRAGMENT, SHADOW_VERTEX, SKY_FRAGMENT, SPRITE_FRAGMENT, SPRITE_VERTEX,
@@ -11,10 +12,9 @@ const INSTANCE_FLOATS = 16;
 const SPRITE_FLOATS = 10;
 const MAX_SPRITES = 512;
 const MAX_PIXEL_RATIO = 1.5;
-const SAMPLES = 4;
 const NEAR = 1;
 const FAR = 160;
-const SHADOW = { size: [2048, 1280], half: [24.5, 15.5], depth: 40 };
+const SHADOW = { shape: 0.625, half: [24.5, 15.5], depth: 40 };
 const SUN = normalize([0.26, 1, 0.4]);
 const IDENTITY = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
 const UNIT = { shadow: 6, reflection: 7, text: 8 };
@@ -64,7 +64,7 @@ export function createCamera({ eye, target, field, aspect }) {
   };
 }
 
-export function createRenderer(canvas, { palettes, text }) {
+export function createRenderer(canvas, { palettes, text, level = 0 }) {
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' });
 
   if (!gl) return null;
@@ -72,6 +72,8 @@ export function createRenderer(canvas, { palettes, text }) {
   const models = new Map();
   const sprites = new Float32Array(MAX_SPRITES * 6 * SPRITE_FLOATS);
   const sun = shadowMatrix();
+  const quality = createQuality(level);
+  let step = quality.step;
   let spriteCount = 0;
   let resources = null;
   let targets = null;
@@ -147,10 +149,10 @@ export function createRenderer(canvas, { palettes, text }) {
     return { vertexArray, buffer };
   }
 
-  function createShadow() {
+  function createShadow(width) {
     const texture = gl.createTexture();
     const framebuffer = gl.createFramebuffer();
-    const [width, height] = SHADOW.size;
+    const height = width * SHADOW.shape;
 
     gl.bindTexture(gl.TEXTURE_2D, texture);
     gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, width, height);
@@ -163,7 +165,7 @@ export function createRenderer(canvas, { palettes, text }) {
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, texture, 0);
     gl.drawBuffers([gl.NONE]);
 
-    return { texture, framebuffer };
+    return { texture, framebuffer, width, height };
   }
 
   function createText() {
@@ -192,7 +194,7 @@ export function createRenderer(canvas, { palettes, text }) {
       final: createProgram(SCREEN_VERTEX, FINAL_FRAGMENT),
       empty: gl.createVertexArray(),
       sprites: createSprites(),
-      sun: createShadow(),
+      sun: createShadow(step.shadow),
       text: createText(),
     };
     targets = null;
@@ -224,7 +226,7 @@ export function createRenderer(canvas, { palettes, text }) {
 
   function createTargets(width, height) {
     const allowed = gl.getInternalformatParameter(gl.RENDERBUFFER, resources.format, gl.SAMPLES) ?? [];
-    const samples = Math.min(SAMPLES, allowed[0] ?? 0);
+    const samples = Math.min(step.samples, allowed[0] ?? 0);
     const framebuffer = gl.createFramebuffer();
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
@@ -268,7 +270,7 @@ export function createRenderer(canvas, { palettes, text }) {
   }
 
   function resize() {
-    const ratio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
+    const ratio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO) * step.scale;
     const width = Math.max(1, Math.round(canvas.clientWidth * ratio));
     const height = Math.max(1, Math.round(canvas.clientHeight * ratio));
 
@@ -278,6 +280,23 @@ export function createRenderer(canvas, { palettes, text }) {
     canvas.height = height;
     deleteTargets();
     targets = createTargets(width, height);
+  }
+
+  function adapt(delta) {
+    quality.adapt(delta);
+
+    const next = quality.step;
+
+    if (next === step) return;
+
+    if (next.samples !== step.samples) deleteTargets();
+    if (next.shadow !== step.shadow) {
+      gl.deleteTexture(resources.sun.texture);
+      gl.deleteFramebuffer(resources.sun.framebuffer);
+      resources.sun = createShadow(next.shadow);
+    }
+
+    step = next;
   }
 
   function use(name) {
@@ -311,7 +330,7 @@ export function createRenderer(canvas, { palettes, text }) {
 
   function drawShadow() {
     gl.bindFramebuffer(gl.FRAMEBUFFER, resources.sun.framebuffer);
-    gl.viewport(0, 0, ...SHADOW.size);
+    gl.viewport(0, 0, resources.sun.width, resources.sun.height);
     gl.clear(gl.DEPTH_BUFFER_BIT);
     gl.uniformMatrix4fv(use('shadow').uShadowMatrix, false, sun);
     gl.enable(gl.POLYGON_OFFSET_FILL);
@@ -337,7 +356,7 @@ export function createRenderer(canvas, { palettes, text }) {
     gl.uniform1f(uniforms.uTime, frame.time);
     gl.uniform1f(uniforms.uCheer, frame.cheer);
     gl.uniform1f(uniforms.uMirror, mirrored ? -1 : 1);
-    gl.uniform4f(uniforms.uPitch, length, width, corner, mirrored ? 0 : 1);
+    gl.uniform4f(uniforms.uPitch, length, width, corner, !mirrored && step.reflections ? 1 : 0);
     gl.uniform3f(uniforms.uGoal, goalWidth, goalHeight, wall);
     gl.uniform2f(uniforms.uViewport, targets.scene.width, targets.scene.height);
     gl.uniform4fv(uniforms.uLight, frame.lights.slice(0, LIGHTS).flatMap(({ position, range }) => [...position, range]));
@@ -446,9 +465,10 @@ export function createRenderer(canvas, { palettes, text }) {
     drawSky(view, mirrored);
   }
 
-  function render(frame) {
+  function render(frame, delta) {
     if (!resources || gl.isContextLost()) return;
 
+    adapt(delta);
     resize();
 
     const view = createCamera({ ...frame.camera, aspect: canvas.width / canvas.height });
@@ -458,7 +478,7 @@ export function createRenderer(canvas, { palettes, text }) {
     gl.enable(gl.DEPTH_TEST);
     upload();
     drawShadow();
-    drawPass(reflection, view, frame, true);
+    if (step.reflections) drawPass(reflection, view, frame, true);
     drawPass(scene, view, frame, false);
 
     gl.enable(gl.BLEND);
@@ -502,6 +522,7 @@ export function createRenderer(canvas, { palettes, text }) {
 
   return {
     render,
+    quality,
     addInstance,
     addModel(name, shape, { capacity = 1, fixed = false, casts = false, additive = false, hidden = false, reflects = true, instances = null } = {}) {
       const size = instances?.length ?? capacity;
