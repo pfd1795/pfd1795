@@ -158,6 +158,24 @@
       "status": "published"
     },
     {
+      "slug": "revisor-pantalla",
+      "title": {
+        "es": "Revisor de pantalla"
+      },
+      "description": {
+        "es": "Busca píxeles muertos o atascados, líneas y manchas con colores a pantalla completa, dice qué fallo parecen e intenta recuperar los píxeles atascados."
+      },
+      "keywords": "pantalla monitor pixel pixeles muerto muertos atascado linea mancha negra color revisar reparar web",
+      "category": "cat-web",
+      "icon": "build.svg",
+      "technologies": [
+        "HTML",
+        "Canvas",
+        "JavaScript"
+      ],
+      "status": "published"
+    },
+    {
       "slug": "script-de-backup-incremental",
       "title": {
         "es": "Script de backup incremental"

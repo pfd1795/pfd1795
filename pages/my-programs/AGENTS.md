@@ -13,8 +13,8 @@ Reglas locales para agentes que trabajan en la sección Programas. Complementa e
 - `<slug>/`: una carpeta por herramienta publicada
   (`convertidor-de-unidades`, `convertidor-imagenes`, `dj`, `editor-text`,
   `escaner-dispositivos`, `formateador-json`, `generador-codigo-qr`, `generador-favicons`,
-  `generador-paletas`, `pizarra-dibujo`, `validador-de-yaml`), con un único `index.html` que
-  carga el chrome compartido, sin recursos de otros dominios.
+  `generador-paletas`, `pizarra-dibujo`, `revisor-pantalla`, `validador-de-yaml`), con un único
+  `index.html` que carga el chrome compartido, sin recursos de otros dominios.
   Cargan `../../../stylesheets/base.css` + `../programas.css`,
   `../../../scripts/main.js` y `../../../scripts/theme-init.js`, con sidebar y modal de Configuración
   completos. **Excepción documentada:** `dj/index.html` es una estación de música autocontenida
@@ -89,6 +89,8 @@ no tiene copias propias.
 - `editor-text/index.html`: `sanitizarHTML()` reconstruye por lista blanca (etiquetas, atributos, estilos y protocolos) el HTML importado y el autoguardado recuperado, y devuelve un `DocumentFragment` que se inserta con `replaceChildren()`. No volver a filtrar por lista negra ni asignar su resultado con `innerHTML` (reinterpretar el texto reabre la inyección). Solo conserva imágenes `data:` rasterizadas; las remotas se descartan para que abrir un archivo no contacte servidores externos. Una función de formato nueva debe añadir sus etiquetas o estilos a la lista, o se pierden al recargar.
 - `editor-text/index.html`: cada línea de un `.txt` abierto es un `<div style="white-space: pre-wrap">` (con `<br>` si está vacía), no un `<p>`: así se conservan los espacios e `innerText` no duplica los saltos de línea. `textoPlano()` cambia temporalmente el `<br>` de los bloques vacíos por un carácter de ancho cero, porque `innerText` los cuenta como dos líneas. `abrirArchivo()` quita el salto de línea final del `.txt` y `guardarTXT()` añade siempre uno (salvo con el documento vacío). No cambiarlo por «añadirlo solo si falta»: `textoPlano()` devuelve `a\n` para un archivo `a\n\n`, y se perdería la línea vacía final. Abrir un archivo sobre un documento con contenido pide confirmación en la propia página (`solicitarApertura()`).
 - `editor-text/index.html`: `prepararLista()` pasa los `<p>` a `<div>` antes de crear una lista (un `<ul>` dentro de `<p>` se reanaliza como párrafos vacíos). Usa `formatBlock` para que siga entrando en deshacer; no sustituirlo por mover nodos a mano. Sin selección, el navegador marca el tamaño elegido al escribir (`<font size="7">` o `<span>` `xxx-large`) y `convertirTamano()` lo traduce a píxeles, sin tocar las marcas que ya existían.
+- `revisor-pantalla/index.html`: los textos no prometen reparar un píxel muerto, una línea ni una mancha, porque son daños físicos; solo el píxel atascado tiene tratamiento, sin garantía. El parpadeo puede provocar crisis en personas con epilepsia fotosensible: se mantienen el aviso que hay que aceptar, el recuadro de 80 px, el inicio manual y «Parar» y «Salir» siempre a la vista (la barra cambia de lado si el recuadro se acerca). No ampliar el recuadro ni hacer parpadear la pantalla entera. Cada punto del recuadro cambia por su cuenta: el píxel tratado recibe el mismo cambio y el conjunto parpadea menos que un color liso.
+- `revisor-pantalla/index.html`: las dos capas son `<div role="dialog">` hijos directos de `<body>`, no `<dialog>`, porque `requestFullscreen()` rechaza ese elemento; `abrirCapa()` deja `inert` el resto de la página. A pantalla completa el navegador se queda con la tecla Escape, así que la salida se detecta con `fullscreenchange`. No quitar el `touchstart` cancelado de la capa de tratamiento: sin él, tras un arrastre rápido con el dedo Chrome descarta el toque siguiente, que puede ser «Parar».
 - `dj.js`: todo proyecto externo (importado, guardado en IndexedDB o autoguardado) pasa por `mergeState()`, que reconstruye el estado campo a campo y acota cada número al rango de su control. Un campo nuevo en `defaultState()` debe añadirse a `mergeState()` (con su rango) o se pierde al cargar; si cambia el rango de un control, cambiar también el de `*_RANGES`. Si el render falla, `applyProject()` restaura el proyecto anterior y el arranque descarta el autoguardado.
 - `dj.js`: todo manejador que cambie `state` debe llamar a `saveSoon()`; `saveNow()` guarda de inmediato en `pagehide` y al ocultarse la pestaña. No volver a depender de `beforeunload`, poco fiable en móvil. `saveNow()`/`loadAutosave()` usan la clave única `nexus-gs-autosave`; `saveNow()` solo escribe si el estado difiere de lo último cargado o guardado en esa pestaña (`lastSaved`), para que una pestaña sin cambios no pise lo guardado por otra. No usar claves por pestaña: la sesión no se restauraría al reabrir.
 - `dj.js`: proyecto nuevo, abrir, importar, demo, vaciar y borrar proyectos, grabaciones o muestras piden `confirm()` antes; una acción nueva que reemplace o borre trabajo debe hacer lo mismo. No lo piden el borrado de automatización, los botones «Reset» ni el clic derecho o el modo «Borrar pad» sobre un pad.
@@ -104,11 +106,11 @@ Específico de esta carpeta, tras cualquier cambio:
    `http://localhost:8000/pages/my-programs/`.
 2. El tema (modo, acento, fondo, escala) se pinta sin parpadeo y coincide con el del portafolio.
 3. El modal de Configuración funciona desde el footer del sidebar y persiste los cambios.
-4. La grilla renderiza desde `data/herramientas.json`: 11 herramientas publicadas + 5
+4. La grilla renderiza desde `data/herramientas.json`: 12 herramientas publicadas + 5
    "Próximamente", agrupadas en las categorías del manifiesto.
 5. El buscador filtra por término, tecnología y categoría (aunque esas etiquetas no se muestren
    en la tarjeta), oculta las categorías vacías y muestra/oculta `#sin-resultados`.
-6. Las 11 herramientas publicadas abren en la misma pestaña, cargan sin errores de consola y
+6. Las 12 herramientas publicadas abren en la misma pestaña, cargan sin errores de consola y
    «Atrás» devuelve a la grilla.
 7. Enlace "Programas" en el sidebar funciona desde portada, juegos, mis-estudios y artículos.
 8. Al cambiar ES/EN desde el modal, las cadenas de UI generadas en JS se re-renderizan

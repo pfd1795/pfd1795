@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pwa-cache-v24';
+const CACHE_NAME = 'pwa-cache-v25';
 const PRECACHE_URLS = [
   "./assets/icons/arrow_right.svg",
   "./assets/icons/build.svg",
@@ -247,6 +247,7 @@ const PRECACHE_URLS = [
   "./pages/my-programs/generador-favicons/index.html",
   "./pages/my-programs/generador-paletas/index.html",
   "./pages/my-programs/pizarra-dibujo/index.html",
+  "./pages/my-programs/revisor-pantalla/index.html",
   "./pages/my-programs/validador-de-yaml/index.html",
   "./pages/my-programs/index.html",
   "./pages/my-programs/programas.css",

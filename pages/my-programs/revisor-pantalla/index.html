@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Revisor de pantalla — Programas pfd1795</title>
+  <meta name="description" content="Busca píxeles muertos o atascados, líneas y manchas en tu pantalla, averigua qué fallo parecen e intenta recuperar los píxeles atascados.">
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="stylesheet" href="../../../stylesheets/base.css">
+  <link rel="stylesheet" href="../programas.css">
+  <style>
+    .revisor__lista {
+      margin: var(--space-3) 0;
+      padding-left: var(--space-6);
+      list-style: disc;
+    }
+
+    .revisor__lista li {
+      margin-block: var(--space-1);
+    }
+
+    .revisor__pregunta {
+      margin: var(--space-4) 0;
+      padding: var(--space-3) var(--space-4);
+      background-color: var(--color-surface);
+      border: var(--border-normal) solid var(--color-border);
+      border-radius: var(--radius-lg);
+    }
+
+    .revisor__pregunta legend {
+      padding-inline: var(--space-2);
+      font-weight: var(--font-semibold);
+    }
+
+    .revisor__opcion {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      min-height: 44px;
+      padding-block: var(--space-1);
+    }
+
+    .revisor__opcion input {
+      flex: none;
+      width: 1.25rem;
+      height: 1.25rem;
+      accent-color: var(--accent-text);
+    }
+
+    .revisor__resultado,
+    .revisor__aviso {
+      margin: var(--space-4) 0;
+      padding: var(--space-4);
+      background-color: var(--color-surface);
+      border: var(--border-normal) solid var(--color-border);
+      border-radius: var(--radius-lg);
+    }
+
+    .revisor__aviso {
+      border-color: color-mix(in srgb, #d13438 70%, var(--color-text));
+      border-width: 2px;
+    }
+
+    .revisor__resultado h3,
+    .revisor__aviso h3 {
+      margin-top: 0;
+      font-size: var(--text-h4);
+    }
+
+    .revisor__movimiento {
+      display: none;
+    }
+
+    .revisor__acciones {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-3);
+      margin-block: var(--space-4);
+    }
+
+    .revisor__acciones .btn,
+    .revisor__acciones select,
+    .capa .btn {
+      width: auto;
+      min-height: 44px;
+    }
+
+    .revisor__acciones select {
+      padding: var(--space-2) var(--space-3);
+      color: var(--color-text);
+      background-color: var(--color-background);
+      border: var(--border-normal) solid var(--color-border);
+      border-radius: var(--radius-md);
+    }
+
+    .revisor__acciones .btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    .capa {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      overflow: hidden;
+      background-color: #000;
+      outline: none;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .capa:focus-visible {
+      outline: none;
+    }
+
+    .capa__barra {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      width: fit-content;
+      max-width: calc(100% - 2rem);
+      margin: 1rem auto;
+      padding: 0.75rem 1rem;
+      color: #fff;
+      background-color: #1c1c1c;
+      border: 1px solid #6b6b6b;
+      border-radius: 0.75rem;
+    }
+
+    .capa__barra--arriba {
+      top: 0;
+      bottom: auto;
+    }
+
+    .capa__barra--oculta {
+      visibility: hidden;
+    }
+
+    .capa__barra p {
+      margin: 0;
+      color: #fff;
+      font-size: var(--text-sm);
+    }
+
+    .capa__barra .btn {
+      color: #000;
+      background-color: #fff;
+      border-color: #fff;
+    }
+
+    .capa__barra .btn:focus-visible {
+      outline-color: #ffd54a;
+    }
+
+    .capa__tiempo {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .capa__recuadro {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 80px;
+      height: 80px;
+      max-width: none;
+      cursor: move;
+      outline: 2px solid #fff;
+      image-rendering: pixelated;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .revisor__movimiento {
+        display: block;
+      }
+    }
+  </style>
+  <script src="../../../scripts/theme-init.js"></script>
+  <script src="../../../scripts/main.js" defer type="module"></script>
+  <link rel="manifest" href="../../../manifest.json" />
+  <link rel="apple-touch-icon" href="../../../assets/icons/icon-192.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+</head>
+<body id="HomePage" class="body-container">
+  <a class="saltar" href="#contenido" data-lang="skipToContent">Saltar al contenido</a>
+
+  <nav class="navbar">
+    <a href="../../../index.html" class="logo-link" title="inicio" data-i18n-title="homeTitle">
+      <span class="navbar-name">Pablo Diaz</span>
+      <h2 data-lang="web-developer">Desarrollador Web</h2>
+    </a>
+
+    <button type="button" class="btn" title="abrir menú" aria-expanded="false" aria-controls="sidebar" data-i18n-title="openMenu">
+      <span data-lang="menu">Menú</span>
+      <img src="../../../assets/icons/menu.svg" alt="" />
+    </button>
+  </nav>
+
+  <div class="main-content">
+    <main id="contenido" class="contenedor">
+      <p class="volver"><a href="../index.html">← Volver al índice</a></p>
+
+      <h1>Revisor de pantalla</h1>
+      <p>
+        Busca puntos, líneas y manchas en tu pantalla, averigua qué fallo parecen e intenta recuperar
+        los píxeles atascados. Un píxel muerto, una línea fija o una mancha negra son daños físicos:
+        esta herramienta ayuda a reconocerlos, pero ningún programa puede repararlos.
+      </p>
+
+      <section aria-labelledby="detectar-titulo">
+        <h2 id="detectar-titulo">1. Detectar</h2>
+        <p>
+          La pantalla se llena de un solo color y tú buscas lo que no encaja. Antes, limpia la pantalla
+          con un paño suave y seco: una mota de polvo parece un píxel muerto.
+        </p>
+        <ul class="revisor__lista">
+          <li>Haz clic, toca la pantalla o pulsa <kbd>→</kbd> para pasar al color siguiente.</li>
+          <li>Con <kbd>←</kbd> vuelves al color anterior y con <kbd>Esc</kbd> sales.</li>
+          <li>La barra de ayuda se esconde sola para que puedas mirar también debajo.</li>
+        </ul>
+        <div class="revisor__acciones">
+          <button type="button" id="abrir-revision" class="btn">Empezar la revisión</button>
+        </div>
+      </section>
+
+      <section aria-labelledby="identificar-titulo">
+        <h2 id="identificar-titulo">2. Identificar</h2>
+        <form id="form-fallo">
+          <fieldset class="revisor__pregunta">
+            <legend>¿Qué has visto?</legend>
+            <label class="revisor__opcion"><input type="radio" name="fallo" value="atascado"> Un punto que sigue encendido sobre el fondo negro</label>
+            <label class="revisor__opcion"><input type="radio" name="fallo" value="muerto"> Un punto que sigue negro sobre el fondo blanco</label>
+            <label class="revisor__opcion"><input type="radio" name="fallo" value="linea"> Una línea que cruza la pantalla</label>
+            <label class="revisor__opcion"><input type="radio" name="fallo" value="mancha"> Una mancha o un «agujero» negro</label>
+            <label class="revisor__opcion"><input type="radio" name="fallo" value="nada"> Nada raro</label>
+          </fieldset>
+          <fieldset class="revisor__pregunta">
+            <legend>¿Sale también en una captura de pantalla vista en otro aparato?</legend>
+            <label class="revisor__opcion"><input type="radio" name="captura" value="no-probado" checked> No lo he probado</label>
+            <label class="revisor__opcion"><input type="radio" name="captura" value="no"> No sale</label>
+            <label class="revisor__opcion"><input type="radio" name="captura" value="si"> Sí, sale</label>
+          </fieldset>
+        </form>
+        <div class="revisor__resultado" role="status">
+          <h3 id="fallo-titulo">Sin respuesta todavía</h3>
+          <p id="fallo-causa">Elige lo que has visto y aquí aparecerá qué fallo parece.</p>
+          <p id="fallo-consejo" hidden></p>
+        </div>
+      </section>
+
+      <section aria-labelledby="tratar-titulo">
+        <h2 id="tratar-titulo">3. Tratar un píxel atascado</h2>
+        <p>
+          Un recuadro pequeño cambia de color muy rápido encima del punto. A veces el píxel vuelve a
+          responder y a veces no: no hay garantía. Con los demás fallos no sirve.
+        </p>
+        <div class="revisor__aviso">
+          <h3>Aviso: luces parpadeantes</h3>
+          <p>
+            El recuadro parpadea y puede provocar crisis en personas con epilepsia fotosensible. No lo
+            uses si tú o alguien que esté mirando la pantalla la tiene o puede tenerla. No mires fijamente
+            el recuadro y, si notas mareo o molestias, páralo y aparta la vista.
+          </p>
+          <p class="revisor__movimiento">
+            Tu sistema pide reducir el movimiento. Este tratamiento no funciona sin parpadeo.
+          </p>
+          <label class="revisor__opcion"><input type="checkbox" id="acepto"> He leído el aviso y quiero continuar</label>
+        </div>
+        <div class="revisor__acciones">
+          <label for="duracion">Duración</label>
+          <select id="duracion">
+            <option value="5">5 minutos</option>
+            <option value="10" selected>10 minutos</option>
+            <option value="20">20 minutos</option>
+            <option value="30">30 minutos</option>
+          </select>
+          <button type="button" id="abrir-tratamiento" class="btn" disabled>Colocar el recuadro</button>
+        </div>
+        <p>
+          El recuadro aparece quieto. Llévalo hasta el punto con el ratón, el dedo o las flechas (con
+          <kbd>Mayús</kbd> se mueve más fino) y pulsa «Empezar» o la barra espaciadora.
+        </p>
+      </section>
+
+      <p class="volver"><a href="../index.html">← Volver al índice</a></p>
+    </main>
+  </div>
+
+  <div class="sidebar-overlay"></div>
+
+  <aside class="sidebar" id="sidebar" aria-label="Menú de navegación" data-i18n-aria-label="menuAria">
+    <header class="sidebar-header">
+      <h2 data-lang="menu">Menú</h2>
+
+      <button type="button" class="btn btn-close" title="cerrar menú" data-i18n-title="closeMenu">
+        <span data-lang="close">Cerrar</span>
+        <img src="../../../assets/icons/close.svg" alt="" />
+      </button>
+    </header>
+
+    <nav class="sidebar-menu">
+      <div class="sidebar-item--group">
+        <a class="sidebar-item" href="../../../index.html#inicio">
+          <img src="../../../assets/icons/home.svg" alt="" />
+          <span data-lang="home">Inicio</span>
+        </a>
+
+        <button class="sidebar-expand" type="button" aria-expanded="false" aria-controls="sidebar-secciones"
+          title="mostrar secciones" aria-label="mostrar secciones" data-i18n-title="showSections" data-i18n-aria-label="showSections">
+          <img class="sidebar-chevron" src="../../../assets/icons/chevron_down.svg" alt="" />
+        </button>
+      </div>
+
+      <div class="sidebar-submenu" id="sidebar-secciones">
+        <a class="sidebar-item sidebar-subitem" href="../../../index.html#experiencia">
+          <img src="../../../assets/icons/docs.svg" alt="" />
+          <span data-lang="experienceTitle">Experiencia Laboral</span>
+        </a>
+
+        <a class="sidebar-item sidebar-subitem" href="../../../index.html#estudios">
+          <img src="../../../assets/icons/school.svg" alt="" />
+          <span data-lang="studiesTitle">Estudios | Cursos</span>
+        </a>
+      </div>
+
+      <a class="sidebar-item" href="../../my-studies/index.html">
+        <img src="../../../assets/icons/menu_book.svg" alt="" />
+        <span data-lang="my-studies">Mis estudios</span>
+      </a>
+
+      <a class="sidebar-item" href="../../my-games/index.html">
+        <img src="../../../assets/icons/gamepad.svg" alt="" />
+        <span data-lang="games">Juegos</span>
+      </a>
+
+      <a class="sidebar-item active" href="../index.html" aria-current="page">
+        <img src="../../../assets/icons/build.svg" alt="" />
+        <span data-lang="programs">Programas</span>
+      </a>
+    </nav>
+
+    <footer class="sidebar-footer">
+      <button type="button" class="btn btn-settings" title="Abrir configuración" data-i18n-title="openSettings">
+        <span data-lang="settings">Configuración</span>
+        <img src="../../../assets/icons/setting.svg" alt="" />
+      </button>
+    </footer>
+  </aside>
+
+  <dialog class="modal-dialog" aria-modal="true" aria-labelledby="modal-title">
+    <button type="button" class="btn modal-close" title="Cerrar ventana (Esc)" aria-label="Cerrar ventana" data-i18n-title="closeWindowHint" data-i18n-aria-label="closeWindow">&times;</button>
+    <div class="modal-dialog-body"></div>
+  </dialog>
+
+  <div class="capa" id="capa-revision" role="dialog" aria-modal="true" aria-label="Revisión de la pantalla por colores" tabindex="-1" hidden>
+    <div class="capa__barra">
+      <p id="color-actual" role="status"></p>
+      <p>Clic, toque o → para seguir</p>
+      <button type="button" class="btn" data-salir>Salir</button>
+    </div>
+  </div>
+
+  <div class="capa" id="capa-tratamiento" role="dialog" aria-modal="true" aria-label="Tratamiento de un píxel atascado" tabindex="-1" hidden>
+    <canvas class="capa__recuadro" id="recuadro" role="img" aria-label="Recuadro de tratamiento">Tu navegador no puede mostrar el recuadro.</canvas>
+    <div class="capa__barra">
+      <p id="estado-tratamiento" role="status"></p>
+      <p id="tiempo" class="capa__tiempo"></p>
+      <button type="button" class="btn" id="alternar">Empezar</button>
+      <button type="button" class="btn" data-salir>Salir</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const COLORES = [
+        ['Negro', '#000000'],
+        ['Blanco', '#ffffff'],
+        ['Rojo', '#ff0000'],
+        ['Verde', '#00ff00'],
+        ['Azul', '#0000ff'],
+        ['Gris', '#808080']
+      ];
+      const ESPERA_BARRA = 2500;
+      const LADO = 80;
+      const PASO = 10;
+      const PASO_FINO = 1;
+      const SALTO_MAXIMO = 250;
+
+      const FALLOS = {
+        atascado: {
+          titulo: 'Parece un píxel atascado',
+          causa: 'El punto todavía recibe corriente, pero no cambia de color. Es el único de estos fallos que a veces se recupera.',
+          consejo: 'Prueba el paso 3. Si después de un par de intentos sigue igual, lo más probable es que no se recupere: mira si la garantía lo cubre.'
+        },
+        muerto: {
+          titulo: 'Parece un píxel muerto',
+          causa: 'El punto no se enciende con ningún color. Suele ser un fallo físico y un programa no puede repararlo.',
+          consejo: 'Mira la garantía: algunos fabricantes solo cambian la pantalla a partir de cierto número de píxeles muertos.'
+        },
+        linea: {
+          titulo: 'Parece un fallo del panel o de su conexión',
+          causa: 'Una línea fija suele venir de un cable, una conexión o el propio panel. Un programa no puede repararla.',
+          consejo: 'Si es un monitor, prueba con otro cable, otra entrada u otro equipo. Si la línea sigue, o si es un portátil o un móvil, consulta a un servicio técnico.'
+        },
+        mancha: {
+          titulo: 'Parece un daño dentro del panel',
+          causa: 'Una mancha negra suele salir después de un golpe o de presión y puede crecer. Un programa no puede repararla.',
+          consejo: 'No aprietes la pantalla. Si es un portátil o un móvil, copia tus datos cuanto antes y pide presupuesto para cambiarla.'
+        },
+        imagen: {
+          titulo: 'Parece un fallo de la imagen, no de la pantalla',
+          causa: 'Una captura guarda lo que dibuja el equipo, no lo que muestra el panel. Si el fallo sale en ella, la pantalla no es la causa.',
+          consejo: 'Reinicia el equipo, actualiza el controlador gráfico y mira si ocurre en todos los programas. Si sigue, puede ser la tarjeta gráfica.'
+        },
+        nada: {
+          titulo: 'No parece haber ningún fallo',
+          causa: 'Si algo te hace dudar, repite la revisión con la habitación a oscuras y el brillo alto.',
+          consejo: ''
+        }
+      };
+
+      const formulario = document.getElementById('form-fallo');
+      const falloTitulo = document.getElementById('fallo-titulo');
+      const falloCausa = document.getElementById('fallo-causa');
+      const falloConsejo = document.getElementById('fallo-consejo');
+      const capaRevision = document.getElementById('capa-revision');
+      const barraRevision = capaRevision.querySelector('.capa__barra');
+      const colorActual = document.getElementById('color-actual');
+      const capaTratamiento = document.getElementById('capa-tratamiento');
+      const barraTratamiento = capaTratamiento.querySelector('.capa__barra');
+      const recuadro = document.getElementById('recuadro');
+      const contexto = recuadro.getContext('2d');
+      const estadoTratamiento = document.getElementById('estado-tratamiento');
+      const tiempo = document.getElementById('tiempo');
+      const alternar = document.getElementById('alternar');
+      const acepto = document.getElementById('acepto');
+      const duracion = document.getElementById('duracion');
+      const abrirRevision = document.getElementById('abrir-revision');
+      const abrirTratamiento = document.getElementById('abrir-tratamiento');
+
+      let abierta = null;
+      let indiceColor = 0;
+      let esperaBarra = 0;
+      let imagen = null;
+      let puntos = null;
+      let posicion = { x: 0, y: 0 };
+      let restante = 0;
+      let anterior = 0;
+      let cuadro = 0;
+      let funcionando = false;
+      let bloqueo = null;
+      let arrastre = null;
+
+      function mostrarFallo() {
+        const datos = new FormData(formulario);
+        const elegido = datos.get('fallo');
+        if (!elegido) return;
+        const enCaptura = datos.get('captura') === 'si' && elegido !== 'nada';
+        const fallo = FALLOS[enCaptura ? 'imagen' : elegido];
+        falloTitulo.textContent = fallo.titulo;
+        falloCausa.textContent = fallo.causa;
+        falloConsejo.textContent = fallo.consejo;
+        falloConsejo.hidden = !fallo.consejo;
+      }
+
+      function abrirCapa(capa, origen, alCerrar) {
+        const fondo = [...document.body.children].filter((hijo) => hijo !== capa && !hijo.inert);
+        fondo.forEach((hijo) => { hijo.inert = true; });
+        abierta = { capa, origen, alCerrar, fondo, completa: false };
+        capa.hidden = false;
+        capa.focus();
+        const actual = abierta;
+        capa.requestFullscreen?.().then(() => {
+          if (abierta === actual) actual.completa = true;
+          else if (document.fullscreenElement === capa) document.exitFullscreen().catch(() => {});
+        }).catch(() => {});
+      }
+
+      function cerrarCapa() {
+        if (!abierta) return;
+        const { capa, origen, alCerrar, fondo } = abierta;
+        abierta = null;
+        alCerrar();
+        capa.hidden = true;
+        fondo.forEach((hijo) => { hijo.inert = false; });
+        if (document.fullscreenElement === capa) document.exitFullscreen().catch(() => {});
+        origen.focus();
+      }
+
+      function mostrarBarra() {
+        barraRevision.classList.remove('capa__barra--oculta');
+        clearTimeout(esperaBarra);
+        esperaBarra = setTimeout(() => {
+          if (barraRevision.contains(document.activeElement)) return;
+          barraRevision.classList.add('capa__barra--oculta');
+        }, ESPERA_BARRA);
+      }
+
+      function pintarColor(indice) {
+        indiceColor = (indice + COLORES.length) % COLORES.length;
+        const [nombre, valor] = COLORES[indiceColor];
+        capaRevision.style.backgroundColor = valor;
+        colorActual.textContent = `${nombre} (${indiceColor + 1} de ${COLORES.length})`;
+        mostrarBarra();
+      }
+
+      function escribirTiempo() {
+        const segundos = Math.ceil(restante / 1000);
+        const texto = `${Math.floor(segundos / 60)}:${String(segundos % 60).padStart(2, '0')}`;
+        if (tiempo.textContent !== texto) tiempo.textContent = texto;
+      }
+
+      function colocar(x, y) {
+        posicion = {
+          x: Math.max(0, Math.min(capaTratamiento.clientWidth - LADO, x)),
+          y: Math.max(0, Math.min(capaTratamiento.clientHeight - LADO, y))
+        };
+        recuadro.style.transform = `translate(${posicion.x}px, ${posicion.y}px)`;
+        const abajo = posicion.y + LADO / 2 > capaTratamiento.clientHeight / 2;
+        barraTratamiento.classList.toggle('capa__barra--arriba', abajo);
+      }
+
+      function prepararRecuadro() {
+        const lado = Math.round(LADO * (window.devicePixelRatio || 1));
+        if (recuadro.width === lado && imagen) return;
+        recuadro.width = lado;
+        recuadro.height = lado;
+        imagen = contexto.createImageData(lado, lado);
+        puntos = new Uint32Array(imagen.data.buffer);
+        apagarRecuadro();
+      }
+
+      function apagarRecuadro() {
+        contexto.fillStyle = '#333333';
+        contexto.fillRect(0, 0, recuadro.width, recuadro.height);
+      }
+
+      function pintarRuido() {
+        for (let i = 0; i < puntos.length; i += 1) {
+          const azar = Math.floor(Math.random() * 8);
+          puntos[i] = (0xff000000
+            | (azar & 1 ? 0x0000ff : 0)
+            | (azar & 2 ? 0x00ff00 : 0)
+            | (azar & 4 ? 0xff0000 : 0)) >>> 0;
+        }
+        contexto.putImageData(imagen, 0, 0);
+      }
+
+      async function mantenerEncendida() {
+        if (!navigator.wakeLock || bloqueo) return;
+        try {
+          const nuevo = await navigator.wakeLock.request('screen');
+          if (funcionando && !bloqueo) bloqueo = nuevo;
+          else nuevo.release().catch(() => {});
+        } catch (error) {
+          bloqueo = null;
+        }
+      }
+
+      function parar(mensaje) {
+        funcionando = false;
+        cancelAnimationFrame(cuadro);
+        bloqueo?.release().catch(() => {});
+        bloqueo = null;
+        apagarRecuadro();
+        alternar.textContent = 'Empezar';
+        estadoTratamiento.textContent = mensaje;
+      }
+
+      function avanzar(ahora) {
+        if (!funcionando) return;
+        restante -= Math.min(SALTO_MAXIMO, Math.max(0, ahora - anterior));
+        anterior = ahora;
+        if (restante <= 0) {
+          restante = Number(duracion.value) * 60000;
+          escribirTiempo();
+          parar('Terminado. Sal y repite la revisión para ver si el punto sigue ahí.');
+          return;
+        }
+        escribirTiempo();
+        pintarRuido();
+        cuadro = requestAnimationFrame(avanzar);
+      }
+
+      function empezar() {
+        funcionando = true;
+        anterior = performance.now();
+        alternar.textContent = 'Parar';
+        estadoTratamiento.textContent = 'En marcha';
+        mantenerEncendida();
+        cuadro = requestAnimationFrame(avanzar);
+      }
+
+      function cambiarMarcha() {
+        if (funcionando) parar('En pausa');
+        else empezar();
+      }
+
+      formulario.addEventListener('change', mostrarFallo);
+      formulario.addEventListener('submit', (evento) => evento.preventDefault());
+
+      abrirRevision.addEventListener('click', () => {
+        abrirCapa(capaRevision, abrirRevision, () => clearTimeout(esperaBarra));
+        pintarColor(0);
+      });
+
+      capaRevision.addEventListener('click', (evento) => {
+        if (!barraRevision.contains(evento.target)) pintarColor(indiceColor + 1);
+      });
+      capaRevision.addEventListener('pointermove', (evento) => {
+        if (evento.pointerType === 'mouse' && (evento.movementX || evento.movementY)) mostrarBarra();
+      });
+      capaRevision.addEventListener('focusin', mostrarBarra);
+
+      acepto.addEventListener('change', () => {
+        abrirTratamiento.disabled = !acepto.checked;
+      });
+
+      abrirTratamiento.addEventListener('click', () => {
+        restante = Number(duracion.value) * 60000;
+        escribirTiempo();
+        abrirCapa(capaTratamiento, abrirTratamiento, () => parar(''));
+        prepararRecuadro();
+        parar('Lleva el recuadro hasta el punto');
+        colocar((capaTratamiento.clientWidth - LADO) / 2, (capaTratamiento.clientHeight - LADO) / 2);
+      });
+
+      alternar.addEventListener('click', cambiarMarcha);
+
+      function seguirPuntero(evento) {
+        colocar(evento.clientX - LADO / 2, evento.clientY - LADO / 2);
+      }
+
+      capaTratamiento.addEventListener('pointerdown', (evento) => {
+        if (evento.button !== 0 || !evento.isPrimary || barraTratamiento.contains(evento.target)) return;
+        arrastre = evento.pointerId;
+        seguirPuntero(evento);
+      });
+      capaTratamiento.addEventListener('pointermove', (evento) => {
+        if (evento.pointerId !== arrastre) return;
+        if (evento.buttons & 1) seguirPuntero(evento);
+        else arrastre = null;
+      });
+      ['pointerup', 'pointercancel'].forEach((tipo) => {
+        capaTratamiento.addEventListener(tipo, () => { arrastre = null; });
+      });
+
+      capaTratamiento.addEventListener('touchstart', (evento) => {
+        if (!barraTratamiento.contains(evento.target)) evento.preventDefault();
+      }, { passive: false });
+
+      document.querySelectorAll('[data-salir]').forEach((boton) => boton.addEventListener('click', cerrarCapa));
+
+      [capaRevision, capaTratamiento].forEach((capa) => {
+        capa.addEventListener('wheel', (evento) => evento.preventDefault(), { passive: false });
+      });
+
+      document.addEventListener('keydown', (evento) => {
+        if (!abierta || evento.ctrlKey || evento.altKey || evento.metaKey) return;
+        const enBoton = evento.target instanceof HTMLButtonElement;
+        const activar = evento.key === ' ' || evento.key === 'Enter';
+
+        if (evento.key === 'Escape') {
+          evento.preventDefault();
+          cerrarCapa();
+          return;
+        }
+
+        if (abierta.capa === capaRevision) {
+          if (evento.key === 'ArrowRight' || (activar && !enBoton)) {
+            evento.preventDefault();
+            pintarColor(indiceColor + 1);
+          } else if (evento.key === 'ArrowLeft') {
+            evento.preventDefault();
+            pintarColor(indiceColor - 1);
+          } else if (evento.key === 'Tab') {
+            mostrarBarra();
+          }
+          return;
+        }
+
+        const paso = evento.shiftKey ? PASO_FINO : PASO;
+        const mover = {
+          ArrowLeft: [-paso, 0],
+          ArrowRight: [paso, 0],
+          ArrowUp: [0, -paso],
+          ArrowDown: [0, paso]
+        }[evento.key];
+
+        if (mover) {
+          evento.preventDefault();
+          colocar(posicion.x + mover[0], posicion.y + mover[1]);
+        } else if (activar && !enBoton) {
+          evento.preventDefault();
+          if (!evento.repeat) cambiarMarcha();
+        }
+      });
+
+      document.addEventListener('fullscreenchange', () => {
+        if (!document.fullscreenElement && abierta?.completa) cerrarCapa();
+        else if (abierta?.capa === capaTratamiento) colocar(posicion.x, posicion.y);
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && funcionando) parar('En pausa');
+      });
+
+      window.addEventListener('resize', () => {
+        if (abierta?.capa !== capaTratamiento) return;
+        prepararRecuadro();
+        colocar(posicion.x, posicion.y);
+      });
+
+      mostrarFallo();
+    })();
+  </script>
+</body>
+</html>
