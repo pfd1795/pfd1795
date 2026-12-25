@@ -27,6 +27,7 @@ pages/my-games/
 Los juegos WebGL 2 (`neon-breach/` y `neon-overdrive/`) reparten el juego en `index.html`,
 `juego.css` y módulos ES en `js/`, con sus modelos `.glb` y `.json` en `mundos/` o `modelos/`, e
 importan `../../scripts/utils/glb.js` (invariante 16 de [`docs/INVARIANTES.md`](../../docs/INVARIANTES.md)).
+`neon-goal/`, también en WebGL 2, está en construcción y no figura en el manifiesto.
 
 Reglas de la carpeta de un juego:
 

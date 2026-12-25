@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#07031a" />
+  <meta name="description" content="Neon Goal: fútbol arcade en 3D en una arena de neón cerrada, con paredes donde rebota el balón." />
+  <title>Neon Goal</title>
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg" />
+  <link rel="stylesheet" href="./juego.css" />
+  <link rel="manifest" href="../../../manifest.json" />
+  <link rel="apple-touch-icon" href="../../../assets/icons/icon-192.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <script src="./js/juego.js" defer type="module"></script>
+  <script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('../../../service-worker.js').catch(function () {});
+    });
+  }
+  </script>
+</head>
+
+<body>
+  <h1 class="sr-only">Neon Goal</h1>
+
+  <canvas id="juego" aria-label="Neon Goal, juego de fútbol en 3D. Se mueve con WASD o las flechas, J pasa, K tira y L corre.">Tu navegador no admite canvas; no se puede mostrar el juego.</canvas>
+
+  <p class="aviso" id="aviso" role="status"></p>
+  <p class="gol" id="gol" role="status"></p>
+  <div class="potencia" id="potencia" aria-hidden="true"></div>
+  <p class="consejo visible" id="consejo" aria-hidden="true">WASD o flechas mover · J o Z pase · K o X tiro: mantén para cargar · L o Shift correr</p>
+  <a class="salir" href="../index.html" title="Volver a Juegos">Salir</a>
+</body>
+
+</html>

@@ -110,6 +110,7 @@ Específico de esta carpeta, tras cualquier cambio:
    unos 2 segundos antes de repetir Escape; una prueba que no espera pasa aunque haya fallo. Para
    empezar Neon Breach en el cuarto final, responder a la petición de `mundos/cuarto.json` con el
    contenido de `mundos/cuarto-libre.json`, sin tocar los archivos.
+   Si se tocó `glb.js`, abrir también `neon-goal/`, que está en construcción y no sale en la grilla.
 9. El buscador filtra por título, descripción, tecnología y género y muestra/oculta
    `#sin-resultados`.
 10. Cada `<canvas>` conserva su `aria-label` y su texto de fallback visible en el DOM.
