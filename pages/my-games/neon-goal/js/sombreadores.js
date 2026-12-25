@@ -52,7 +52,7 @@ void main() {
   if (kind == 9) vColor = vec4(side * aColor.rgb, aColor.a);
   if (kind == 6) vColor = vec4(uPrimary[team] * aColor.rgb * aData.y, 0.0);
   if (kind == 7) vColor = vec4(uSecondary[team] * aColor.rgb * aData.y, 0.0);
-  if (kind == 8) vColor = vec4(uGlow[team] * aColor.rgb, aColor.a * aData.y);
+  if (kind == 8 || kind == 10) vColor = vec4(uGlow[team] * aColor.rgb, aColor.a * aData.y);
   vRim = aData.z < 0.0 || aData.w > 0.0 ? vec3(0.0) : uGlow[team];
   vKind = kind;
   vWorld = world;
@@ -250,6 +250,15 @@ vec4 netColor() {
   return vec4(vColor.rgb * max(thread.x, thread.y) * 0.4, 1.0);
 }
 
+vec4 hologramColor(vec3 normal, vec3 view) {
+  float rim = pow(1.0 - abs(dot(normal, view)), 1.6);
+  float soft = clamp(fwidth(vWorld.y) * 9.0, 0.0, 1.0);
+  float line = mix(0.55 + 0.45 * sin(vWorld.y * 58.0 - uTime * 5.0), 0.6, soft);
+  float sweep = exp(-pow((fract(vWorld.y * 0.4 - uTime * 0.35) - 0.5) * 9.0, 2.0));
+
+  return vec4(mix(vColor.rgb, vec3(0.75, 0.8, 1.0), rim * 0.3) * vColor.a * (0.1 + rim * 0.85) * (0.45 + line * 0.8 + sweep * 0.7), 1.0);
+}
+
 vec3 ballColor(vec3 normal, vec3 view, float lit) {
   vec3 p = normalize(vLocal);
   vec3 q = abs(p);
@@ -278,6 +287,11 @@ void main() {
 
   if (vKind == 4) {
     outColor = netColor();
+    return;
+  }
+
+  if (vKind == 10) {
+    outColor = hologramColor(normal, view);
     return;
   }
 

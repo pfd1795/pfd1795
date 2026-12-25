@@ -1,7 +1,8 @@
 # Neon Goal
 
 Fútbol arcade en 3D, 5 contra 5, en una arena de neón cerrada, retro y ciberpunk, con WebGL 2 sin librerías. Se juega un
-partido contra el equipo automático, con teclado, mando o pantalla táctil; no hay sonido, elección de equipo ni liga.
+partido contra uno de cuatro equipos automáticos, con teclado, mando o pantalla táctil; no hay sonido, elección de equipo
+ni liga.
 
 Los textos de la interfaz solo están en español. No guarda nada en `localStorage`.
 
@@ -10,6 +11,17 @@ Los textos de la interfaz solo están en español. No guarda nada en `localStora
 - **Partido:** dos tiempos de 2 minutos, con cambio de lado. El reloj se detiene tras un gol, hasta el saque. Saca quien
   recibió el gol; el primer tiempo lo saca el jugador y el segundo, el rival. Un tiro en el aire al cumplirse el tiempo
   todavía puede ser gol. Puede haber empate.
+- **Equipos:** cinco, cada uno con su cuerpo, su color y sus atributos. El jugador lleva los androides y el rival sale al
+  azar entre los otros cuatro: «Reiniciar» lo mantiene y «Jugar otra vez» lo cambia.
+
+  | Equipo | Destaca en | Flojea en |
+  |--------|------------|-----------|
+  | Androides | Equilibrado | — |
+  | Hologramas | Velocidad | Fuerza |
+  | Robots | Fuerza | Velocidad |
+  | Humanos | Control | Tiro |
+  | Alienígenas | Tiro | Control |
+
 - **Dificultad:** fácil, normal o difícil. Cambia la rapidez, la reacción, los quites, la puntería y el portero del
   rival. Los compañeros del jugador siempre rinden como en normal.
 - **Arena:** 42 × 25 m con las esquinas redondeadas y un arco en cada extremo. No hay saques de banda ni faltas: una
@@ -19,7 +31,7 @@ Los textos de la interfaz solo están en español. No guarda nada en `localStora
 - **Porteros:** siempre automáticos. Se colocan, se lanzan, atajan o rechazan, y sacan con un pase.
 - **Tiro:** se carga al mantener la tecla. Si el jugador mira hacia el arco, el tiro va hacia él y las teclas de arriba y
   abajo eligen el palo. Más carga es más fuerza y altura; por encima del 80 % pierde precisión.
-- **Portada y final:** detrás de la portada juegan dos equipos automáticos. Al terminar se ven el resultado, los tiros,
+- **Portada y final:** detrás de la portada juegan dos equipos automáticos al azar. Al terminar se ven el resultado, los tiros,
   las paradas y la posesión.
 - **Pausa:** con P, Escape, Start o el botón ❚❚, y sola al perder el foco u ocultar la pestaña. Permite reanudar,
   reiniciar, cambiar la dificultad o salir.
@@ -45,19 +57,20 @@ los menús se recorren con la palanca o la cruceta, A elige y B o Start cierran 
 |---------|-----------------|
 | `index.html`, `juego.css` | Lienzo, portada, marcador, mensajes, barra de potencia, ayuda, mandos táctiles, menú de pausa, panel final y enlace «Salir» |
 | `js/juego.js` | Modos (`cover`, `playing`, `paused`, `ending`), bucle, pausa, menús con mando, cámara de televisión, marcas, estelas, chispas y respuesta a los sucesos del partido |
+| `js/equipos.js` | `TEAMS`: nombre, colores y atributos (`traits`) de cada equipo. `EVEN`: atributos neutros, los de los androides y los de todos los porteros |
 | `js/partido.js` | `createMatch()`: reglas, fases (`kickoff`, `play`, `goal`, `half`, `end`), posesión, pase, tiro, quite y paradas. `LEVELS`: dificultades |
 | `js/inteligencia.js` | `createBrains()`: qué hace cada jugador automático. `laneTo()`: espacio libre en la línea de un pase |
 | `js/fisica.js` | `PITCH` (medidas de la arena), `wallAt()`, `stepBall()`, `stepPlayer()` y `separate()` |
 | `js/controles.js` | `createControls()`: teclado, mando y táctil. `read()` da las órdenes del partido y `menu()`, las de los menús |
 | `js/calidad.js` | `QUALITY` (escalones) y `createQuality()`: elige el escalón según el tiempo de cada fotograma |
-| `js/cuerpos.js` | `TEAMS` (colores), `createAndroid()` (piezas del cuerpo) y `poseBody()` (postura según el movimiento) |
+| `js/cuerpos.js` | `createBodies()` (piezas de los cinco cuerpos), `FRAMES` (tamaño, hombros y caderas de cada uno) y `poseBody()` (postura según el movimiento) |
 | `js/arena.js` | Geometría de la arena, los arcos, las gradas y el público, y la textura de los carteles |
 | `js/formas.js` | Formas básicas, matrices, `KIND` (material de cada vértice) y `build()` |
 | `js/motor.js` | `createRenderer(canvas, opciones)`: `render()`, `quality`, `addModel()`, `addInstance()` y `clearInstances()`; devuelve `null` sin WebGL 2 y lanza un error si un sombreador no se puede preparar |
 | `js/sombreadores.js` | Código GLSL |
 
-`fisica.js`, `partido.js`, `inteligencia.js` y `calidad.js` no usan el DOM: con `createMatch({ human: false })` se simulan partidos
-enteros en Node.
+`equipos.js`, `fisica.js`, `partido.js`, `inteligencia.js` y `calidad.js` no usan el DOM: con `createMatch({ human: false })` se
+simulan partidos enteros en Node. `traits` recibe los atributos de los dos equipos; sin ella, los dos son neutros.
 
 De `../../../scripts/utils/glb.js` solo usa `multiply()`. No hay archivos de modelos: todo se crea por código al abrir.
 
@@ -86,5 +99,17 @@ De `../../../scripts/utils/glb.js` solo usa `multiply()`. No hay archivos de mod
 - **Equilibrio:** los valores de `LEVELS` salen de simular partidos entre equipos automáticos: unos 6 goles por partido
   en normal, y ventaja del rival solo en difícil. La diferencia de `pace` pesa mucho: con 0,86 en fácil, el rival perdía
   por diez goles. Tras cambiarlos, volver a simular.
+- **Atributos:** son multiplicadores, con 1 como valor neutro. `speed` cambia la velocidad; `strength`, los empujones y la
+  probabilidad de aguantar el quite de alguien más débil; `shot`, la fuerza y la puntería del tiro; `control`, la velocidad
+  al conducir, la precisión del pase automático, el balón más rápido que se puede parar y el tiempo a salvo al recibirlo.
+- **Equilibrio entre equipos:** en torneos simulados, cada equipo saca cerca de la mitad de los puntos. `speed` pesa mucho
+  más que los demás atributos, y por eso varía tan poco. Tras cambiar cualquiera, volver a simular.
+- **Mismo tamaño para la física:** el cuerpo de cada equipo cambia solo el dibujo. Todos chocan y alcanzan el balón con las
+  medidas de `PLAYER`; no ajustarlas al dibujo, porque daría ventaja a los grandes.
+- **Hologramas:** un esqueleto opaco (`parts`) y una capa transparente (`aura`) de `KIND.hologram`, que se suma a la imagen. La
+  sombra y el reflejo salen solo del esqueleto: la capa transparente no los tiene.
+- **Balón sobre la línea:** dentro del arco nadie toca el balón, salvo si está casi quieto y aún no es gol (`onLine()`). Sin
+  esa excepción, un balón parado con el centro sobre la línea queda fuera del alcance de todos.
 - **Colores de cada lado:** `KIND.side`, `glass` y `net` toman el color de `uSides`, que sigue a `match.direction`. No
-  escribir colores de equipo en la geometría: en el segundo tiempo quedarían al revés.
+  escribir colores de equipo en la geometría: en el segundo tiempo quedarían al revés. En la interfaz, los colores salen de
+  `--equipo-0` y `--equipo-1`, que pone `setTeams()`.

@@ -1,11 +1,12 @@
 import { multiply } from '../../../../scripts/utils/glb.js';
 import { createArena, createBoardText } from './arena.js';
 import { createControls } from './controles.js';
-import { TEAMS, createAndroid, poseBody } from './cuerpos.js';
+import { createBodies, poseBody } from './cuerpos.js';
+import { TEAMS } from './equipos.js';
 import { BALL_RADIUS, PITCH } from './fisica.js';
 import { rotateY, scaling, translation } from './formas.js';
 import { SPRITE, createRenderer } from './motor.js';
-import { createMatch } from './partido.js';
+import { HALF_TIME, createMatch } from './partido.js';
 
 const PLAYERS = 10;
 const CROWD = 4;
@@ -13,11 +14,7 @@ const FIELD = 0.55;
 const TRAIL_LIFE = 0.34;
 const TIP_TIME = 9;
 const WHITE = [0.8, 0.95, 1];
-const PALETTES = [
-  ...TEAMS,
-  ...TEAMS.map(({ keeper, glow }) => ({ ...keeper, glow })),
-  ...TEAMS.map(({ glow }) => ({ primary: [0.05, 0.045, 0.11], secondary: [0.13, 0.1, 0.16], glow })),
-];
+const MINE = TEAMS.find(({ id }) => id === 'androides');
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('juego');
@@ -31,7 +28,7 @@ const board = $('marcador');
 const menu = $('menu');
 const touchButtons = { pass: $('boton-pase'), shoot: $('boton-tiro'), sprint: $('boton-correr') };
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-const game = { mode: 'cover', level: 'normal', shown: '', attacking: true, redraw: false };
+const game = { mode: 'cover', level: 'normal', shown: '', attacking: true, redraw: false, teams: [], palettes: [] };
 const controls = createControls({
   buttons: touchButtons,
   zone: $('zona-palanca'),
@@ -40,13 +37,14 @@ const controls = createControls({
   onPause: pause,
   onPad: () => document.body.classList.add('con-mando'),
 });
-let match = createMatch({ human: false });
+let match = null;
 
 const view = {
   time: 0, last: 0, fade: 1, focus: [0, 0], shake: 0, net: 0, cheer: 0, tip: TIP_TIME, trail: [], sparks: [],
   hits: Array.from({ length: 4 }, () => ({ point: [0, -50, 0], age: 9 })), spin: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
   nextHit: 0,
 };
+const auras = new Set();
 let renderer = null;
 
 const add = (a, b, amount = 1) => a.map((value, i) => value + b[i] * amount);
@@ -83,7 +81,35 @@ function addSparks(point, direction, count, color) {
 function sides() {
   const left = match.direction[0] > 0 ? 0 : 1;
 
-  return [TEAMS[left].glow, TEAMS[1 - left].glow];
+  return [game.teams[left].glow, game.teams[1 - left].glow];
+}
+
+const pick = (list) => list[Math.floor(Math.random() * list.length)];
+
+function setTeams(teams) {
+  Object.assign(game, {
+    teams,
+    palettes: [
+      ...teams,
+      ...teams.map(({ keeper, glow }) => ({ ...keeper, glow })),
+      ...teams.map(({ glow }) => ({ primary: [0.05, 0.045, 0.11], secondary: [0.13, 0.1, 0.16], glow })),
+    ],
+  });
+  teams.forEach(({ name, color }, side) => {
+    document.body.style.setProperty(`--equipo-${side}`, color);
+    document.querySelectorAll(`[data-equipo="${side}"]`).forEach((label) => { label.textContent = name; });
+  });
+}
+
+function startMatch(options) {
+  match = createMatch({ ...options, traits: game.teams.map(({ traits }) => traits) });
+}
+
+function showDemo() {
+  const first = pick(TEAMS);
+
+  setTeams([first, pick(TEAMS.filter((team) => team !== first))]);
+  startMatch({ human: false });
 }
 
 const sideColor = (x) => sides()[x < 0 ? 0 : 1];
@@ -91,7 +117,7 @@ const sideColor = (x) => sides()[x < 0 ? 0 : 1];
 function say(text, { big = false, team = null } = {}) {
   message.textContent = text;
   message.classList.toggle('mensaje--grande', big);
-  message.classList.toggle('mensaje--rosa', team === 1);
+  message.style.setProperty('--tono', team === null ? 'var(--cian)' : `var(--equipo-${team})`);
   message.classList.toggle('visible', Boolean(text));
 }
 
@@ -115,17 +141,19 @@ function showEnding() {
 
 function showCover() {
   game.mode = 'cover';
-  match = createMatch({ human: false });
+  showDemo();
   ending.hidden = true;
   cover.hidden = false;
   document.body.classList.remove('en-partido');
   $('jugar').focus({ preventScroll: true });
 }
 
-function play() {
+function play({ rival = pick(TEAMS.filter((team) => team !== MINE && team !== game.rival)) } = {}) {
   game.level = document.querySelector('input[name="dificultad"]:checked').value;
   say('');
-  match = createMatch({ level: game.level });
+  game.rival = rival;
+  setTeams([MINE, rival]);
+  startMatch({ level: game.level });
   game.mode = 'playing';
   cover.hidden = true;
   ending.hidden = true;
@@ -214,15 +242,18 @@ const HANDLERS = {
     addSparks(point, [0, 0.8, 0], 8, WHITE);
   },
   save({ point, player }) {
-    addSparks(point, [0, 0.8, 0], 20, TEAMS[player.team].glow);
+    addSparks(point, [0, 0.8, 0], 20, game.teams[player.team].glow);
     view.shake = Math.max(view.shake, 0.3);
     view.cheer = Math.max(view.cheer, 0.6);
   },
   steal({ point, player }) {
-    addSparks(point, [0, 0.5, 0], 12, TEAMS[player.team].glow);
+    addSparks(point, [0, 0.5, 0], 12, game.teams[player.team].glow);
+  },
+  resist({ point, player }) {
+    addSparks(point, [0, 0.9, 0], 16, game.teams[player.team].glow);
   },
   goal({ point, side, team, own }) {
-    addSparks(point, [-side, 0.6, 0], 60, TEAMS[team].glow);
+    addSparks(point, [-side, 0.6, 0], 60, game.teams[team].glow);
     view.cheer = 1;
     view.shake = 0.8;
     if (game.mode === 'playing') say(own ? '¡En contra!' : '¡GOL!', { big: true, team });
@@ -230,7 +261,9 @@ const HANDLERS = {
   kickoff() {
     view.fade = 0.55;
     view.trail = [];
-    if (game.mode === 'playing') say(match.half === 1 ? '1.er tiempo' : '2.º tiempo');
+    if (game.mode !== 'playing') return;
+    if (match.clock === HALF_TIME && match.half === 1) say(`Rival: ${game.rival.name}`, { team: 1 });
+    else say(match.half === 1 ? '1.er tiempo' : '2.º tiempo');
   },
   play() {
     say('');
@@ -240,7 +273,7 @@ const HANDLERS = {
   },
   end() {
     if (game.mode === 'playing') showEnding();
-    else match = createMatch({ human: false });
+    else showDemo();
   },
 };
 
@@ -331,7 +364,7 @@ function drawMarkers(addSprite, { right, up }) {
   const ring = (player, size, alpha) => {
     const [x, z] = player.position;
 
-    addSprite([x, 0.03, z], [0, 0, size], [size, 0, 0], SPRITE.ring, TEAMS[player.team].glow, alpha);
+    addSprite([x, 0.03, z], [0, 0, size], [size, 0, 0], SPRITE.ring, game.teams[player.team].glow, alpha);
   };
 
   if (owner && owner !== active) ring(owner, 0.75, 0.45);
@@ -343,13 +376,13 @@ function drawMarkers(addSprite, { right, up }) {
   const height = 3 + Math.sin(view.time * 4) * 0.06 * motion();
 
   ring(active, 0.85, 1.3);
-  addSprite(add([x, 0.03, z], forward, 1.12), scale(forward, 0.17), scale(side, 0.2), SPRITE.arrow, TEAMS[0].glow, 1.6);
+  addSprite(add([x, 0.03, z], forward, 1.12), scale(forward, 0.17), scale(side, 0.2), SPRITE.arrow, game.teams[0].glow, 1.6);
   addSprite([x, height, z], scale(up, -0.2), scale(right, 0.24), SPRITE.arrow, WHITE, 1.5);
 }
 
 function drawSprites(addSprite, camera3d) {
   const { eye } = camera3d;
-  const trail = match.lastTouch ? TEAMS[match.lastTouch.team].glow : WHITE;
+  const trail = match.lastTouch ? game.teams[match.lastTouch.team].glow : WHITE;
 
   drawMarkers(addSprite, camera3d);
 
@@ -375,14 +408,19 @@ function draw(delta) {
   renderer.clearInstances();
   renderer.addInstance('ball', multiply(translation(ball.position), view.spin));
   match.players.forEach((player) => {
-    const palette = player.team + (player.keeper ? TEAMS.length : 0);
+    const palette = player.team + (player.keeper ? game.teams.length : 0);
+    const { id } = game.teams[player.team];
 
-    poseBody(player, view.time + player.role * 0.7, (part, matrix) => renderer.addInstance(part, matrix, palette));
+    poseBody(player, id, view.time + player.role * 0.7, (part, matrix) => {
+      renderer.addInstance(`${id}-${part}`, matrix, palette);
+      if (auras.has(id)) renderer.addInstance(`${id}-${part}-aura`, matrix, palette);
+    });
   });
   renderer.render({
     camera: camera(delta),
     pitch: PITCH,
     sides: [left, right],
+    palettes: game.palettes,
     time: view.time * motion(),
     fade: view.fade,
     ball: ball.position,
@@ -393,7 +431,7 @@ function draw(delta) {
       { position: [-PITCH.length - 0.4, 1.6, 0], range: 8, color: scale(left, 1.4 + view.cheer) },
       { position: [PITCH.length + 0.4, 1.6, 0], range: 8, color: scale(right, 1.4 + view.cheer) },
       { position: add(ball.position, [0, 0.35, 0]), range: 2.6, color: [0.2, 0.5, 0.65] },
-      { position: [focus.position[0], 0.7, focus.position[1]], range: 2.8, color: scale(TEAMS[focus.team].glow, 0.5) },
+      { position: [focus.position[0], 0.7, focus.position[1]], range: 2.8, color: scale(game.teams[focus.team].glow, 0.5) },
     ],
     drawSprites,
   }, delta);
@@ -452,7 +490,7 @@ function fail(message) {
 
 function start() {
   try {
-    renderer = createRenderer(canvas, { palettes: PALETTES, text: createBoardText(), level: window.matchMedia('(pointer: coarse)').matches ? 2 : 0 });
+    renderer = createRenderer(canvas, { text: createBoardText(), level: window.matchMedia('(pointer: coarse)').matches ? 2 : 0 });
   } catch (error) {
     console.error(error);
     fail('No se pudieron preparar los gráficos. Actualiza el navegador o el controlador de la tarjeta gráfica y recarga la página.');
@@ -471,8 +509,16 @@ function start() {
   renderer.addModel('posts', arena.posts, { fixed: true, casts: true, hidden: true });
   addCrowd(arena);
   renderer.addModel('ball', arena.ball, { casts: true });
-  Object.entries(createAndroid()).forEach(([part, shape]) => {
-    renderer.addModel(part, shape, { capacity: PLAYERS * 2, casts: true });
+  Object.entries(createBodies()).forEach(([id, { parts, aura }]) => {
+    Object.entries(parts).forEach(([part, shape]) => {
+      renderer.addModel(`${id}-${part}`, shape, { capacity: PLAYERS * 2, casts: true });
+    });
+    if (!aura) return;
+
+    auras.add(id);
+    Object.entries(aura).forEach(([part, shape]) => {
+      renderer.addModel(`${id}-${part}-aura`, shape, { capacity: PLAYERS * 2, additive: true });
+    });
   });
   renderer.addModel('glass', arena.glass, { fixed: true, additive: true });
   document.body.classList.add('jugando');
@@ -486,13 +532,13 @@ cover.addEventListener('submit', (event) => {
   event.preventDefault();
   play();
 });
-$('otra-vez').addEventListener('click', play);
+$('otra-vez').addEventListener('click', () => play());
 $('cambiar').addEventListener('click', showCover);
 $('boton-pausa').addEventListener('click', pause);
 menu.addEventListener('close', () => {
   const choice = menu.returnValue;
 
-  if (choice === 'reiniciar') play();
+  if (choice === 'reiniciar') play({ rival: game.rival });
   else if (choice === 'dificultad') showCover();
   else resume();
 });
@@ -512,4 +558,5 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) pause();
 });
 
+showDemo();
 start();

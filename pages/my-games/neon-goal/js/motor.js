@@ -64,7 +64,7 @@ export function createCamera({ eye, target, field, aspect }) {
   };
 }
 
-export function createRenderer(canvas, { palettes, text, level = 0 }) {
+export function createRenderer(canvas, { text, level = 0 }) {
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' });
 
   if (!gl) return null;
@@ -345,9 +345,9 @@ export function createRenderer(canvas, { palettes, text, level = 0 }) {
 
     gl.uniformMatrix4fv(uniforms.uViewProjection, false, view.viewProjection);
     gl.uniformMatrix4fv(uniforms.uShadowMatrix, false, sun);
-    gl.uniform3fv(uniforms.uPrimary, palettes.flatMap(({ primary }) => primary));
-    gl.uniform3fv(uniforms.uSecondary, palettes.flatMap(({ secondary }) => secondary));
-    gl.uniform3fv(uniforms.uGlow, palettes.flatMap(({ glow }) => glow));
+    gl.uniform3fv(uniforms.uPrimary, frame.palettes.flatMap(({ primary }) => primary));
+    gl.uniform3fv(uniforms.uSecondary, frame.palettes.flatMap(({ secondary }) => secondary));
+    gl.uniform3fv(uniforms.uGlow, frame.palettes.flatMap(({ glow }) => glow));
     gl.uniform3fv(uniforms.uSides, frame.sides.flat());
     gl.uniform3fv(uniforms.uEye, mirrored ? [view.eye[0], -view.eye[1], view.eye[2]] : view.eye);
     gl.uniform3fv(uniforms.uSun, SUN);

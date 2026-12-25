@@ -1,4 +1,4 @@
-export const KIND = { plain: 0, floor: 1, board: 2, glass: 3, net: 4, ball: 5, primary: 6, secondary: 7, glow: 8, side: 9 };
+export const KIND = { plain: 0, floor: 1, board: 2, glass: 3, net: 4, ball: 5, primary: 6, secondary: 7, glow: 8, side: 9, hologram: 10 };
 
 export const translation = ([x, y, z]) => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1];
 export const scaling = ([x, y, z]) => [x, 0, 0, 0, 0, y, 0, 0, 0, 0, z, 0, 0, 0, 0, 1];
@@ -39,6 +39,19 @@ export function rotate(shape, matrix) {
   };
 
   return { ...shape, positions: turn(shape.positions), normals: turn(shape.normals) };
+}
+
+export function stretch(shape, size) {
+  const normals = [];
+
+  for (let i = 0; i < shape.normals.length; i += 3) {
+    const normal = size.map((value, axis) => shape.normals[i + axis] / value);
+    const length = Math.hypot(...normal) || 1;
+
+    normals.push(...normal.map((value) => value / length));
+  }
+
+  return { ...shape, positions: shape.positions.map((value, i) => value * size[i % 3]), normals };
 }
 
 export function taper(shape, bottom, top) {

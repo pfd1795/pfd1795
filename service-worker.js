@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pwa-cache-v28';
+const CACHE_NAME = 'pwa-cache-v29';
 const PRECACHE_URLS = [
   "./assets/icons/arrow_right.svg",
   "./assets/icons/build.svg",
@@ -149,6 +149,7 @@ const PRECACHE_URLS = [
   "./pages/my-games/neon-goal/js/calidad.js",
   "./pages/my-games/neon-goal/js/controles.js",
   "./pages/my-games/neon-goal/js/cuerpos.js",
+  "./pages/my-games/neon-goal/js/equipos.js",
   "./pages/my-games/neon-goal/js/fisica.js",
   "./pages/my-games/neon-goal/js/formas.js",
   "./pages/my-games/neon-goal/js/inteligencia.js",

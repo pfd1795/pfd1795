@@ -8,6 +8,7 @@ export const KICK_TIME = 0.34;
 export const LUNGE = { time: 0.3, speed: 10.5, recover: 0.8 };
 export const DIVE = { time: 0.62, speed: 8.2, recover: 0.35 };
 
+const CARRY = { base: 0.92, control: 0.1 };
 const ROLL = { stop: 1.6, drag: 0.32 };
 const BOUNCE = { floor: 0.6, wall: 0.72, post: 0.7, net: 0.12 };
 
@@ -188,8 +189,9 @@ export function stepPlayer(player, { move, sprint, face = null }, delta, hasBall
     v[0] = 0;
     v[1] = player.diveSide * speed;
   } else {
+    const carry = hasBall ? CARRY.base + (player.control - 1) * CARRY.control : 1;
     const top = (sprint ? PLAYER.sprint : PLAYER.run) * player.pace
-      * (hasBall ? 0.92 : 1) * (player.charging ? 0.72 : 1) * (player.recover > 0 ? 0.4 : 1);
+      * carry * (player.charging ? 0.72 : 1) * (player.recover > 0 ? 0.4 : 1);
 
     push(player, size > 0.1 ? [Math.sin(heading) * top * size, Math.cos(heading) * top * size] : [0, 0],
       (size > 0.1 ? 34 : 26) * delta);
@@ -233,9 +235,10 @@ export function separate(players) {
       const depth = PLAYER.radius * 2 - distance;
 
       if (depth > 0) {
+        const share = b.strength / (a.strength + b.strength);
         const normal = distance > 0.001 ? away.map((value) => value / distance) : [0, 1];
 
-        [[a, -0.5], [b, 0.5]].forEach(([player, part]) => {
+        [[a, -share], [b, 1 - share]].forEach(([player, part]) => {
           player.position[0] += normal[0] * depth * part;
           player.position[1] += normal[1] * depth * part;
           keepInside(player);

@@ -89,22 +89,31 @@ body {
 }
 
 .marcador-equipo {
-  color: var(--cian);
+  color: var(--equipo-0, var(--cian));
+  display: grid;
   font-size: 0.85rem;
   font-weight: 700;
+  justify-items: center;
+  min-width: 5.2rem;
   text-transform: uppercase;
+
+  small {
+    font-size: 0.65rem;
+    font-weight: 400;
+    text-transform: none;
+  }
 }
 
 .marcador-goles {
-  color: var(--cian);
+  color: var(--equipo-0, var(--cian));
   font-size: 1.8rem;
   font-weight: 700;
   text-shadow: 0 0 12px currentColor;
 }
 
-.marcador-equipo--rosa,
-.marcador-goles--rosa {
-  color: var(--rosa);
+.marcador-equipo--rival,
+.marcador-goles--rival {
+  color: var(--equipo-1, var(--rosa));
 }
 
 .marcador-reloj {
@@ -128,7 +137,7 @@ body {
 }
 
 .mensaje {
-  color: var(--cian);
+  color: var(--tono, var(--cian));
   font-size: clamp(1.6rem, 5vw, 3.2rem);
   font-weight: 700;
   left: 50%;
@@ -147,10 +156,6 @@ body {
 
   &.mensaje--grande {
     font-size: clamp(3rem, 12vw, 8rem);
-  }
-
-  &.mensaje--rosa {
-    color: var(--rosa);
   }
 
   &.visible {
@@ -637,14 +642,19 @@ a.panel-boton {
     font-weight: 400;
   }
 
+  thead small {
+    display: block;
+    font-weight: 400;
+  }
+
   thead th:first-child,
   td:first-child {
-    color: var(--cian);
+    color: var(--equipo-0, var(--cian));
   }
 
   thead th:last-child,
   td:last-child {
-    color: var(--rosa);
+    color: var(--equipo-1, var(--rosa));
   }
 
   th,

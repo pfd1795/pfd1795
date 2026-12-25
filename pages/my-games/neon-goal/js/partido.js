@@ -2,6 +2,7 @@ import {
   BALL_RADIUS, DIVE, GRAVITY, LUNGE, PITCH, PLAYER, angleTo, clamp, createBall, rollSpeed, separate, stepBall, stepPlayer,
   wallAt,
 } from './fisica.js';
+import { EVEN } from './equipos.js';
 import { createBrains, laneTo } from './inteligencia.js';
 
 export const HALF_TIME = 120;
@@ -17,17 +18,21 @@ const KICK_COOLDOWN = 0.35;
 const SHOT = { slow: 17, fast: 31, aim: 1.75, cone: 1.15, safe: 0.8 };
 const WAIT = { kickoff: 1.3, goal: 2.8, half: 3.2 };
 const FREE_KICK = 0.9;
+const RESIST = { chance: 0.5, stun: 0.35 };
 const START = [[-19.8, 0], [-11, 0], [-5.5, -6], [-5.5, 6], [-4.3, 0]];
 const KICKER = [-0.75, 0];
 const KEEPER_AREA = [6.5, 6];
 const TRAP_SPEED = 15;
+const LINE_SPEED = 1;
 const STILL = { move: [0, 0], sprint: false };
 
 const flat = ([x, , z]) => [x, z];
+const onLine = ({ scored, velocity }) => !scored && Math.hypot(...velocity) < LINE_SPEED;
 const between = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 
-function createPlayer(team, role) {
+function createPlayer(team, role, traits) {
   return {
+    ...(role ? traits : EVEN),
     team, role, keeper: role === 0, position: [0, 0], velocity: [0, 0], yaw: 0, phase: role * 1.3 + team, pace: 1,
     charge: 0, charging: false, kick: 0, kickPower: 0, cooldown: 0, celebrate: 0, stun: 0, tackle: 0, tackled: false,
     recover: 0, safe: 0, dive: 0, diveSide: 1, hold: 0, queued: 0,
@@ -35,10 +40,10 @@ function createPlayer(team, role) {
 }
 
 export function createMatch({
-  random = Math.random, human = true, level = 'normal', mates = 'normal', half = HALF_TIME,
+  random = Math.random, human = true, level = 'normal', mates = 'normal', half = HALF_TIME, traits = [EVEN, EVEN],
 } = {}) {
   const levels = [LEVELS[mates], LEVELS[level]];
-  const players = [0, 1].flatMap((team) => START.map((_, role) => createPlayer(team, role)));
+  const players = [0, 1].flatMap((team) => START.map((_, role) => createPlayer(team, role, traits[team])));
   const match = {
     ball: createBall(), players, levels, human, owner: null, passTarget: null, lastTouch: null, active: players[4],
     direction: [1, -1], score: [0, 0], half: 1, clock: half, phase: 'kickoff', wait: WAIT.kickoff, free: 0, shot: null,
@@ -49,7 +54,7 @@ export function createMatch({
   const emit = (event) => match.events.push(event);
   const goalOf = (team) => match.direction[team] * PITCH.length;
 
-  players.forEach((player) => { player.pace = levels[player.team].pace; });
+  players.forEach((player) => { player.pace = levels[player.team].pace * player.speed; });
 
   function kickOff(team) {
     match.ball = createBall();
@@ -74,7 +79,7 @@ export function createMatch({
 
     if (match.passTarget && player.team === match.passTarget.team) match.stats.completed[player.team] += 1;
     Object.assign(match, { owner: player, lastTouch: player, passTarget: null, shot: null });
-    player.safe = Math.max(player.safe, 0.45);
+    player.safe = Math.max(player.safe, 0.45 * player.control);
     if (player.keeper) player.hold = 1 + random() * 0.4;
     else if (player.team === 0) match.active = player;
     emit({ type: 'touch', player, speed: Math.hypot(...ball.velocity), point: [...ball.position], normal: null });
@@ -145,7 +150,7 @@ export function createMatch({
       spot = ahead;
     }
 
-    const wild = player.team === 0 && match.human ? 0 : (random() - 0.5) * 0.09 * levels[player.team].wild;
+    const wild = player.team === 0 && match.human ? 0 : ((random() - 0.5) * 0.09 * levels[player.team].wild) / player.control;
     const angle = Math.atan2(spot[0] - from[0], spot[1] - from[1]) + wild;
 
     release(player, [Math.sin(angle), Math.cos(angle)], speed, player.keeper ? 1.6 : 0.6, 0.35);
@@ -157,9 +162,9 @@ export function createMatch({
     const { ball } = match;
     const { charge } = player;
     const heading = aim(player, move);
-    const speed = SHOT.slow + (SHOT.fast - SHOT.slow) * charge;
+    const speed = (SHOT.slow + (SHOT.fast - SHOT.slow) * charge) * (1 + (player.shot - 1) * 0.5);
     const forced = Math.max(0, charge - SHOT.safe) / (1 - SHOT.safe);
-    const wild = aimAt === null ? 1 : 1 + levels[player.team].wild * 2.2;
+    const wild = (aimAt === null ? 1 : 1 + levels[player.team].wild * 2.2) / player.shot;
     const across = (random() - 0.5) * (0.5 + forced * 0.9) * wild;
     const target = [goalOf(player.team), (aimAt ?? clamp(move[1] * 2, -1, 1) * SHOT.aim) + across];
     const toGoal = [target[0] - ball.position[0], target[1] - ball.position[2]];
@@ -284,7 +289,7 @@ export function createMatch({
 
       const speed = Math.hypot(ball.velocity[0] - player.velocity[0], ball.velocity[2] - player.velocity[1]);
 
-      if (speed < TRAP_SPEED || player === match.passTarget) {
+      if (speed < TRAP_SPEED * player.control || player === match.passTarget) {
         [best, nearest] = [player, gap];
       } else if (gap < PLAYER.radius + BALL_RADIUS * 0.7) {
         const normal = [(at[0] - player.position[0]) / (gap || 1), (at[1] - player.position[1]) / (gap || 1)];
@@ -313,6 +318,14 @@ export function createMatch({
     ));
 
     if (!thief) return;
+
+    const edge = owner.strength - thief.strength;
+
+    if (edge > 0 && random() < edge * RESIST.chance) {
+      Object.assign(thief, { tackled: true, tackle: 0, stun: RESIST.stun });
+      emit({ type: 'resist', player: owner, speed: 5, point: [...ball.position], normal: null });
+      return;
+    }
 
     Object.assign(owner, { stun: 0.45, charge: 0, charging: false, cooldown: 0.5 });
     Object.assign(thief, { tackled: true, safe: 0.5 });
@@ -445,7 +458,7 @@ export function createMatch({
 
       if (owner && !owner.keeper && between(owner.position, flat(ball.position)) > PLAYER.reach * 1.9) match.owner = null;
       tackles();
-      if (!match.owner && !ball.inGoal) contest();
+      if (!match.owner && (!ball.inGoal || onLine(ball))) contest();
     }
 
     if (!match.owner?.keeper) {
