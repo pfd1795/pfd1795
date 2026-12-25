@@ -483,8 +483,14 @@
         const actual = abierta;
         capa.requestFullscreen?.().then(() => {
           if (abierta === actual) actual.completa = true;
-          else if (document.fullscreenElement === capa) document.exitFullscreen().catch(() => {});
+          else if (document.fullscreenElement === capa) salirDeCompleta(origen);
         }).catch(() => {});
+      }
+
+      function salirDeCompleta(origen) {
+        document.exitFullscreen().catch(() => {}).then(() => {
+          if (!abierta) origen.focus();
+        });
       }
 
       function cerrarCapa() {
@@ -494,8 +500,8 @@
         alCerrar();
         capa.hidden = true;
         fondo.forEach((hijo) => { hijo.inert = false; });
-        if (document.fullscreenElement === capa) document.exitFullscreen().catch(() => {});
-        origen.focus();
+        if (document.fullscreenElement === capa) salirDeCompleta(origen);
+        else origen.focus();
       }
 
       function mostrarBarra() {
@@ -623,9 +629,11 @@
       });
       capaRevision.addEventListener('focusin', mostrarBarra);
 
-      acepto.addEventListener('change', () => {
+      function ajustarAcceso() {
         abrirTratamiento.disabled = !acepto.checked;
-      });
+      }
+
+      acepto.addEventListener('change', ajustarAcceso);
 
       abrirTratamiento.addEventListener('click', () => {
         restante = Number(duracion.value) * 60000;
@@ -722,7 +730,10 @@
         colocar(posicion.x, posicion.y);
       });
 
-      mostrarFallo();
+      window.addEventListener('pageshow', () => {
+        mostrarFallo();
+        ajustarAcceso();
+      });
     })();
   </script>
 </body>
