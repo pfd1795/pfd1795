@@ -1,10 +1,10 @@
 # Neon Goal
 
 Fútbol arcade en 3D, 5 contra 5, en una arena de neón cerrada, retro y ciberpunk, con WebGL 2 sin librerías. Se juega un
-partido contra uno de cuatro equipos automáticos, con teclado, mando o pantalla táctil; no hay sonido, elección de equipo
-ni liga.
+partido contra uno de cuatro equipos automáticos, con teclado, mando o pantalla táctil; no hay elección de equipo ni liga.
 
-Los textos de la interfaz solo están en español. No guarda nada en `localStorage`.
+Los textos de la interfaz solo están en español. En `localStorage` solo guarda el volumen, común a todos
+los juegos (`juegos_volumen_v1`).
 
 ## Contenido
 
@@ -34,7 +34,10 @@ Los textos de la interfaz solo están en español. No guarda nada en `localStora
 - **Portada y final:** detrás de la portada juegan dos equipos automáticos al azar. Al terminar se ven el resultado, los tiros,
   las paradas y la posesión.
 - **Pausa:** con P, Escape, Start o el botón ❚❚, y sola al perder el foco u ocultar la pestaña. Permite reanudar,
-  reiniciar, cambiar la dificultad o salir.
+  reiniciar, cambiar la dificultad, ajustar el volumen o salir.
+- **Sonido:** música electrónica, efectos y un público que sube cuando el balón se acerca a un arco, ruge con los goles
+  propios y se lamenta con los del rival, los palos y las paradas del portero contrario. Solo suena durante el partido; al
+  terminar, el público se apaga poco a poco.
 - **Calidad automática:** si el equipo va lento, bajan el suavizado, la resolución, las sombras y los reflejos; si se
   recupera, suben.
 
@@ -49,14 +52,15 @@ Los textos de la interfaz solo están en español. No guarda nada en `localStora
 | P o Escape | Start | ❚❚ | Pausa | Pausa |
 
 Mientras un pase va en camino, el botón de pase lo devuelve de primera y el de tiro carga antes de recibir. Con el mando,
-los menús se recorren con la palanca o la cruceta, A elige y B o Start cierran la pausa.
+los menús se recorren con la palanca o la cruceta, A elige, izquierda y derecha mueven las barras de volumen, y B o Start cierran la pausa.
 
 ## Archivos
 
 | Archivo | Responsabilidad |
 |---------|-----------------|
-| `index.html`, `juego.css` | Lienzo, portada, marcador, mensajes, barra de potencia, ayuda, mandos táctiles, menú de pausa, panel final y enlace «Salir» |
+| `index.html`, `juego.css` | Lienzo, portada, marcador, mensajes, barra de potencia, ayuda, mandos táctiles, menú de pausa con las barras de volumen, panel final y enlace «Salir». `index.html` lleva también el bloque `createAudio` |
 | `js/juego.js` | Modos (`cover`, `playing`, `paused`, `ending`), bucle, pausa, menús con mando, cámara de televisión, marcas, estelas, chispas y respuesta a los sucesos del partido |
+| `js/sonido.js` | `createSound()`: música y efectos con `createAudio`, y público propio con Web Audio. `hear()` responde a los sucesos del partido y `update()` ajusta el público en cada fotograma |
 | `js/equipos.js` | `TEAMS`: nombre, colores y atributos (`traits`) de cada equipo. `EVEN`: atributos neutros, los de los androides y los de todos los porteros |
 | `js/partido.js` | `createMatch()`: reglas, fases (`kickoff`, `play`, `goal`, `half`, `end`), posesión, pase, tiro, quite y paradas. `LEVELS`: dificultades |
 | `js/inteligencia.js` | `createBrains()`: qué hace cada jugador automático. `laneTo()`: espacio libre en la línea de un pase |
@@ -95,6 +99,16 @@ De `../../../scripts/utils/glb.js` solo usa `multiply()`. No hay archivos de mod
   estar en la otra. Con pantalla táctil empieza en el escalón 2 y sube si puede. `quality.fixed` la detiene, para medir.
 - **Pausa y órdenes:** al pausar y al reanudar se sueltan todas las teclas y se anula el tiro a medio cargar. En pausa el
   partido no avanza y solo se redibuja al cambiar el tamaño o recuperar el contexto gráfico.
+- **Audio:**
+  - La música, a 128 BPM, y los efectos van en `createAudio`, el bloque común de `index.html` (sección «Audio» de
+    `pages/my-games/README.md`). El público es un sonido continuo, que ese bloque no admite: `sonido.js` lo crea con ruido
+    filtrado en el mismo `AudioContext` (`audio.open()`), con una salida propia que lee la barra de efectos.
+  - `CROWD` es el volumen del público con la barra en 10 y `CROWD_PEAK`, su tope. Esa salida no pasa por el limitador de
+    `createAudio`: con más tope, o con más volumen en la música o en el gol, un gol con las dos barras en 10 satura.
+  - `hear()` solo se llama en el modo `playing`. El partido de fondo de la portada emite los mismos sucesos y no debe sonar.
+  - `update()` vuelve a pedir el audio mientras no exista: el navegador no lo da antes del primer gesto del visitante.
+- **Clic fuera del menú:** la pausa se cierra solo si la pulsación también empezó fuera (`game.pressed`). Sin esa condición,
+  arrastrar una barra con el ratón y soltar fuera la cierra.
 - **Dibujo de los botones táctiles:** la clase `sin-balon` de `body` cambia el dibujo y `showRole()`, el nombre accesible.
 - **Equilibrio:** los valores de `LEVELS` salen de simular partidos entre equipos automáticos: unos 6 goles por partido
   en normal, y ventaja del rival solo en difícil. La diferencia de `pace` pesa mucho: con 0,86 en fácil, el rival perdía

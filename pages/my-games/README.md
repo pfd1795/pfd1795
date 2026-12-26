@@ -267,11 +267,11 @@ Al cambiarlo, se edita en la plantilla y se copia a todos los juegos Canvas 2D.
 
 ### Audio (`createAudio`)
 
-La plantilla y todos los juegos, salvo neon-goal, que aún no tiene sonido, incluyen un bloque `<script>` clásico con `function createAudio(o)`, idéntico byte a byte al de [`_template/index.html`](./_template/index.html). Se cambia en la plantilla
+La plantilla y todos los juegos incluyen un bloque `<script>` clásico con `function createAudio(o)`, idéntico byte a byte al de [`_template/index.html`](./_template/index.html). Se cambia en la plantilla
 y se copia a los juegos que lo usan. Todo se genera con Web Audio, sin archivos.
 
 - **Barras:** el bloque busca en «Opciones» del menú `#vol-music` y `#vol-sfx` (`<input type="range">`
-  de 0 a 10, cada una en su `.vol-row`; en neon-breach y neon-overdrive, en `.menu-volumen`) y escribe el número en el elemento que las sigue. Al
+  de 0 a 10, cada una en su `.vol-row`; en los WebGL 2, en `.menu-volumen`) y escribe el número en el elemento que las sigue. Al
   moverlas suena una muestra: dos segundos de música o el efecto `sample`.
 - **Volumen:** común a todos los juegos (invariante 19 de
   [`docs/INVARIANTES.md`](../../docs/INVARIANTES.md)). Empieza en 4 para la música y 7 para los efectos.
@@ -290,8 +290,8 @@ y se copia a los juegos que lo usan. Todo se genera con Web Audio, sin archivos.
   muchos sitios, así que llaman a `syncMusic(activa)` en cada fotograma, que solo avisa a `audio.music()`
   cuando el valor cambia. Si un aviso se detiene con `document.hasFocus()`, `activa` también lo mira: si no, la
   música sigue con el juego parado.
-- **Sonidos continuos:** el bloque no los admite. neon-breach y neon-overdrive crean los suyos (lluvia,
-  motor) en `js/sonido.js`, con el contexto de `audio.open()` y una salida que lee `#vol-sfx`.
+- **Sonidos continuos:** el bloque no los admite. Los WebGL 2 crean los suyos (lluvia,
+  motor, público) en `js/sonido.js`, con el contexto de `audio.open()` y una salida que lee `#vol-sfx`.
 - **Música propia del juego:** `audio.open()` devuelve `{ ac, out }`, el contexto de audio y la salida de
   la barra de música, o `null` si aún no hay audio. neon-rhythm usa esa salida, porque su canción no es un
   bucle; ahí `music` es solo la muestra de la barra.

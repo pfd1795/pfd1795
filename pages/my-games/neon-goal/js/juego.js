@@ -7,6 +7,7 @@ import { BALL_RADIUS, PITCH } from './fisica.js';
 import { rotateY, scaling, translation } from './formas.js';
 import { SPRITE, createRenderer } from './motor.js';
 import { HALF_TIME, createMatch } from './partido.js';
+import { createSound } from './sonido.js';
 
 const PLAYERS = 10;
 const CROWD = 4;
@@ -28,7 +29,7 @@ const board = $('marcador');
 const menu = $('menu');
 const touchButtons = { pass: $('boton-pase'), shoot: $('boton-tiro'), sprint: $('boton-correr') };
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-const game = { mode: 'cover', level: 'normal', shown: '', attacking: true, redraw: false, teams: [], palettes: [] };
+const game = { mode: 'cover', level: 'normal', shown: '', attacking: true, redraw: false, pressed: null, teams: [], palettes: [] };
 const controls = createControls({
   buttons: touchButtons,
   zone: $('zona-palanca'),
@@ -37,6 +38,7 @@ const controls = createControls({
   onPause: pause,
   onPad: () => document.body.classList.add('con-mando'),
 });
+const sound = createSound();
 let match = null;
 
 const view = {
@@ -134,6 +136,7 @@ function showEnding() {
     $(`${id}-1`).textContent = b;
   });
   game.mode = 'ending';
+  sound.finish(mine - theirs);
   ending.hidden = false;
   document.body.classList.remove('en-partido');
   $('otra-vez').focus({ preventScroll: true });
@@ -141,6 +144,8 @@ function showEnding() {
 
 function showCover() {
   game.mode = 'cover';
+  sound.stop();
+  sound.select();
   showDemo();
   ending.hidden = true;
   cover.hidden = false;
@@ -155,6 +160,7 @@ function play({ rival = pick(TEAMS.filter((team) => team !== MINE && team !== ga
   setTeams([MINE, rival]);
   startMatch({ level: game.level });
   game.mode = 'playing';
+  sound.begin();
   cover.hidden = true;
   ending.hidden = true;
   view.tip = TIP_TIME;
@@ -168,6 +174,7 @@ function pause() {
   if (game.mode !== 'playing') return;
 
   game.mode = 'paused';
+  sound.stop();
   controls.release();
   Object.assign(match.active, { charge: 0, charging: false });
   menu.returnValue = '';
@@ -176,13 +183,14 @@ function pause() {
 
 function resume() {
   game.mode = 'playing';
+  sound.resume();
   controls.release();
   view.last = performance.now();
 }
 
 function navigate(panel) {
   const { up, down, left, right, accept, back } = controls.menu();
-  const stops = [...panel.querySelectorAll('button, a[href], input:checked')];
+  const stops = [...panel.querySelectorAll('button, a[href], input:checked, input[type="range"]')];
   const current = document.activeElement;
   const place = stops.indexOf(current);
 
@@ -191,7 +199,15 @@ function navigate(panel) {
     return;
   }
 
-  if (up || down) stops[place < 0 ? 0 : (place + (down ? 1 : -1) + stops.length) % stops.length].focus();
+  if (up || down) {
+    stops[place < 0 ? 0 : (place + (down ? 1 : -1) + stops.length) % stops.length].focus();
+    sound.select();
+  }
+
+  if ((left || right) && current.type === 'range') {
+    current.valueAsNumber += right ? 1 : -1;
+    current.dispatchEvent(new Event('input'));
+  }
 
   if ((left || right) && current.name === 'dificultad') {
     const levels = [...panel.querySelectorAll('input[name="dificultad"]')];
@@ -199,6 +215,7 @@ function navigate(panel) {
 
     next.checked = true;
     next.focus();
+    sound.select();
   }
 
   if (accept) {
@@ -329,6 +346,12 @@ function updateEffects(delta) {
   }
 }
 
+function tension() {
+  if (match.phase !== 'play') return 0;
+
+  return clamp((Math.abs(match.ball.position[0]) - 7) / 12, 0, 1) * 0.7 + (match.shot ? 0.3 : 0);
+}
+
 function camera(delta) {
   const { ball, active: player } = match;
   const aspect = canvas.clientWidth / Math.max(1, canvas.clientHeight);
@@ -456,10 +479,14 @@ function tick(now) {
 
   if (game.mode === 'paused') return;
   if (!input) navigate(game.mode === 'cover' ? cover : ending);
-  match.update(delta, input).forEach((event) => HANDLERS[event.type]?.(event));
+  match.update(delta, input).forEach((event) => {
+    if (game.mode === 'playing') sound.hear(event);
+    HANDLERS[event.type]?.(event);
+  });
   updateEffects(delta);
   updateBoard();
   showRole();
+  if (game.mode !== 'cover') sound.update(delta, tension());
 
   const { active, owner, passTarget } = match;
 
@@ -532,6 +559,7 @@ cover.addEventListener('submit', (event) => {
   event.preventDefault();
   play();
 });
+cover.addEventListener('change', () => sound.select());
 $('otra-vez').addEventListener('click', () => play());
 $('cambiar').addEventListener('click', showCover);
 $('boton-pausa').addEventListener('click', pause);
@@ -542,8 +570,9 @@ menu.addEventListener('close', () => {
   else if (choice === 'dificultad') showCover();
   else resume();
 });
+menu.addEventListener('pointerdown', (event) => { game.pressed = event.target; });
 menu.addEventListener('click', (event) => {
-  if (event.target === menu) menu.close();
+  if (event.target === menu && game.pressed === menu) menu.close();
 });
 document.addEventListener('keydown', (event) => {
   if (game.mode !== 'paused') return;

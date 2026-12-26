@@ -556,6 +556,27 @@ a.panel-boton {
   gap: 0.7rem;
 }
 
+.menu-volumen {
+  align-items: center;
+  display: grid;
+  font-size: 0.9rem;
+  gap: 0 0.75rem;
+  grid-template-columns: auto 1fr 1.5rem;
+
+  input {
+    accent-color: var(--verde);
+    cursor: pointer;
+    height: 2.75rem;
+    margin: 0;
+    min-width: 0;
+    width: 100%;
+  }
+
+  span {
+    text-align: right;
+  }
+}
+
 .con-mando {
   .panel-boton:focus {
     background: color-mix(in srgb, currentColor 16%, transparent);
@@ -566,6 +587,11 @@ a.panel-boton {
   .niveles input:focus + span {
     outline: 2px solid var(--texto);
     outline-offset: 2px;
+  }
+
+  .menu-volumen input:focus {
+    outline: 2px solid var(--texto);
+    outline-offset: -4px;
   }
 }
 
