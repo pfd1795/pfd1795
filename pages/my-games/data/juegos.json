@@ -680,8 +680,8 @@
         "en": "Neon Goal"
       },
       "description": {
-        "es": "Fútbol arcade en 3D, 5 contra 5, en una arena de neón cerrada donde el balón rebota en las paredes: pasa, quita y carga el tiro contra el equipo automático.",
-        "en": "Arcade 5-a-side football in 3D inside a closed neon arena where the ball bounces off the walls: pass, tackle and charge your shot against the computer team."
+        "es": "Fútbol arcade en 3D, 5 contra 5, en una arena de neón cerrada donde el balón rebota en las paredes: pasa, quita y carga el tiro en un partido rápido o en una liga de cinco equipos.",
+        "en": "Arcade 5-a-side football in 3D inside a closed neon arena where the ball bounces off the walls: pass, tackle and charge your shot in a quick match or a five-team league."
       },
       "genre": {
         "es": "Deporte · fútbol",
@@ -699,7 +699,7 @@
         "en": "WASD or arrows · J to pass · K to shoot or tackle · L to sprint · gamepad · touch buttons"
       },
       "status": "published",
-      "updatedAt": "2026-12-26",
+      "updatedAt": "2026-12-28",
       "cover": "./neon-goal/cover.jpg"
     }
   ]

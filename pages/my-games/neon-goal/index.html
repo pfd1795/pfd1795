@@ -61,16 +61,46 @@
     </button>
   </div>
 
-  <form class="panel" id="portada" aria-labelledby="portada-titulo">
+  <form class="panel portada" id="portada" aria-labelledby="portada-titulo">
     <h2 class="panel-titulo" id="portada-titulo">Neon Goal</h2>
     <p class="panel-lema">Fútbol 5 contra 5 en la arena de neón</p>
-    <fieldset class="niveles">
+    <fieldset class="opciones opciones--modo">
+      <legend class="sr-only">Modo de juego</legend>
+      <label><input type="radio" name="modo" value="rapido" checked><span>Partido rápido</span></label>
+      <label><input type="radio" name="modo" value="liga"><span>Liga</span></label>
+    </fieldset>
+    <fieldset class="opciones" id="equipos" data-en="rapido nueva" aria-describedby="rasgos">
+      <legend>Tu equipo</legend>
+    </fieldset>
+    <fieldset class="opciones" id="rivales" data-en="rapido">
+      <legend>Rival</legend>
+      <label><input type="radio" name="rival" value="azar" checked><span>Al azar</span></label>
+    </fieldset>
+    <p class="rasgos" id="rasgos" data-en="rapido nueva"></p>
+    <section class="liga" data-en="liga" aria-labelledby="liga-datos" hidden>
+      <h3 class="liga-datos" id="liga-datos"></h3>
+      <table class="liga-tabla">
+        <thead>
+          <tr>
+            <th scope="col"><abbr title="Puesto">#</abbr></th><th scope="col">Equipo</th>
+            <th scope="col"><abbr title="Jugados">J</abbr></th><th scope="col"><abbr title="Ganados">G</abbr></th>
+            <th scope="col"><abbr title="Empatados">E</abbr></th><th scope="col"><abbr title="Perdidos">P</abbr></th>
+            <th scope="col"><abbr title="Diferencia de goles">DG</abbr></th><th scope="col"><abbr title="Puntos">Pts</abbr></th>
+          </tr>
+        </thead>
+        <tbody id="liga-tabla"></tbody>
+      </table>
+      <p class="liga-estado" id="liga-estado" role="status"></p>
+    </section>
+    <fieldset class="opciones" id="dificultades" data-en="rapido nueva">
       <legend>Dificultad</legend>
       <label><input type="radio" name="dificultad" value="facil"><span>Fácil</span></label>
       <label><input type="radio" name="dificultad" value="normal" checked><span>Normal</span></label>
       <label><input type="radio" name="dificultad" value="dificil"><span>Difícil</span></label>
     </fieldset>
+    <p class="liga-nota" id="liga-nota" role="status" hidden></p>
     <button class="panel-boton" id="jugar" type="submit">Jugar</button>
+    <button class="panel-boton panel-boton--cian" id="otra-liga" type="button" hidden>Otra liga</button>
     <dl class="ayuda ayuda--tactil">
       <dt>Izquierda</dt><dd>Desliza para mover; más lejos, corre</dd>
       <dt>Con balón</dt><dd>Pase, tiro (mantén para cargar) y correr</dd>
@@ -106,15 +136,16 @@
       </tbody>
     </table>
     <button class="panel-boton" id="otra-vez" type="button">Jugar otra vez</button>
-    <button class="panel-boton panel-boton--cian" id="cambiar" type="button">Cambiar dificultad</button>
+    <button class="panel-boton panel-boton--cian" id="cambiar" type="button">Volver al menú</button>
   </section>
 
   <dialog class="panel menu" id="menu" aria-labelledby="menu-titulo">
     <form class="menu-cuerpo" method="dialog">
       <h2 class="panel-titulo" id="menu-titulo">Pausa</h2>
+      <p class="liga-nota" id="menu-liga" hidden>Partido de liga: si sales o reinicias, no cuenta y se juega otra vez</p>
       <button class="panel-boton" type="submit" value="reanudar">Reanudar</button>
       <button class="panel-boton panel-boton--amarillo" type="submit" value="reiniciar">Reiniciar</button>
-      <button class="panel-boton panel-boton--cian" type="submit" value="dificultad">Cambiar dificultad</button>
+      <button class="panel-boton panel-boton--cian" type="submit" value="portada">Volver al menú</button>
       <a class="panel-boton panel-boton--rosa" href="../index.html" title="Volver a Juegos">Salir</a>
       <div class="menu-volumen">
         <label for="vol-music">Música</label><input type="range" id="vol-music" min="0" max="10" step="1"><span aria-hidden="true"></span>

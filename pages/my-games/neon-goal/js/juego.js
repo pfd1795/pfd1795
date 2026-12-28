@@ -7,6 +7,7 @@ import { BALL_RADIUS, PITCH } from './fisica.js';
 import { rotateY, scaling, translation } from './formas.js';
 import { SPRITE, createRenderer } from './motor.js';
 import { HALF_TIME, createMatch } from './partido.js';
+import { createCover } from './portada.js';
 import { createSound } from './sonido.js';
 
 const PLAYERS = 10;
@@ -15,7 +16,6 @@ const FIELD = 0.55;
 const TRAIL_LIFE = 0.34;
 const TIP_TIME = 9;
 const WHITE = [0.8, 0.95, 1];
-const MINE = TEAMS.find(({ id }) => id === 'androides');
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('juego');
@@ -29,7 +29,7 @@ const board = $('marcador');
 const menu = $('menu');
 const touchButtons = { pass: $('boton-pase'), shoot: $('boton-tiro'), sprint: $('boton-correr') };
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-const game = { mode: 'cover', level: 'normal', shown: '', attacking: true, redraw: false, pressed: null, teams: [], palettes: [] };
+const game = { mode: 'cover', level: 'normal', setup: null, rival: null, shown: '', attacking: true, redraw: false, pressed: null, teams: [], palettes: [] };
 const controls = createControls({
   buttons: touchButtons,
   zone: $('zona-palanca'),
@@ -39,6 +39,7 @@ const controls = createControls({
   onPad: () => document.body.classList.add('con-mando'),
 });
 const sound = createSound();
+const menus = createCover({ onPlay: (setup) => play(setup), onPreview: showDemo, onSelect: sound.select });
 let match = null;
 
 const view = {
@@ -107,10 +108,8 @@ function startMatch(options) {
   match = createMatch({ ...options, traits: game.teams.map(({ traits }) => traits) });
 }
 
-function showDemo() {
-  const first = pick(TEAMS);
-
-  setTeams([first, pick(TEAMS.filter((team) => team !== first))]);
+function showDemo(mine = pick(TEAMS), rival = null) {
+  setTeams([mine, rival ?? pick(TEAMS.filter((team) => team !== mine))]);
   startMatch({ human: false });
 }
 
@@ -137,9 +136,12 @@ function showEnding() {
   });
   game.mode = 'ending';
   sound.finish(mine - theirs);
+  if (game.setup.league) menus.finish(match.score);
+  $('otra-vez').hidden = game.setup.league;
+  $('cambiar').textContent = game.setup.league ? 'Ver la tabla' : 'Volver al menú';
   ending.hidden = false;
   document.body.classList.remove('en-partido');
-  $('otra-vez').focus({ preventScroll: true });
+  $(game.setup.league ? 'cambiar' : 'otra-vez').focus({ preventScroll: true });
 }
 
 function showCover() {
@@ -149,15 +151,15 @@ function showCover() {
   showDemo();
   ending.hidden = true;
   cover.hidden = false;
+  cover.scrollTop = 0;
   document.body.classList.remove('en-partido');
   $('jugar').focus({ preventScroll: true });
 }
 
-function play({ rival = pick(TEAMS.filter((team) => team !== MINE && team !== game.rival)) } = {}) {
-  game.level = document.querySelector('input[name="dificultad"]:checked').value;
+function play(setup, rival = setup.rival ?? pick(TEAMS.filter((team) => team !== setup.mine && team !== game.rival))) {
+  Object.assign(game, { setup, rival, level: setup.level });
   say('');
-  game.rival = rival;
-  setTeams([MINE, rival]);
+  setTeams([setup.mine, rival]);
   startMatch({ level: game.level });
   game.mode = 'playing';
   sound.begin();
@@ -177,6 +179,7 @@ function pause() {
   sound.stop();
   controls.release();
   Object.assign(match.active, { charge: 0, charging: false });
+  $('menu-liga').hidden = !game.setup.league;
   menu.returnValue = '';
   menu.showModal();
 }
@@ -190,7 +193,8 @@ function resume() {
 
 function navigate(panel) {
   const { up, down, left, right, accept, back } = controls.menu();
-  const stops = [...panel.querySelectorAll('button, a[href], input:checked, input[type="range"]')];
+  const stops = [...panel.querySelectorAll('button, a[href], input:checked, input[type="range"]')]
+    .filter((stop) => stop.getClientRects().length);
   const current = document.activeElement;
   const place = stops.indexOf(current);
 
@@ -209,17 +213,17 @@ function navigate(panel) {
     current.dispatchEvent(new Event('input'));
   }
 
-  if ((left || right) && current.name === 'dificultad') {
-    const levels = [...panel.querySelectorAll('input[name="dificultad"]')];
-    const next = levels[(levels.indexOf(current) + (right ? 1 : -1) + levels.length) % levels.length];
+  if ((left || right) && current.type === 'radio') {
+    const options = [...panel.querySelectorAll(`input[name="${current.name}"]:enabled`)];
+    const next = options[(options.indexOf(current) + (right ? 1 : -1) + options.length) % options.length];
 
     next.checked = true;
     next.focus();
-    sound.select();
+    next.dispatchEvent(new Event('change', { bubbles: true }));
   }
 
   if (accept) {
-    if (current.name === 'dificultad') play();
+    if (current.type === 'radio') menus.accept(current);
     else if (place >= 0) current.click();
     else stops.find((stop) => stop.matches('button'))?.focus();
   }
@@ -555,19 +559,14 @@ function start() {
 }
 
 canvas.addEventListener('contextmenu', (event) => event.preventDefault());
-cover.addEventListener('submit', (event) => {
-  event.preventDefault();
-  play();
-});
-cover.addEventListener('change', () => sound.select());
-$('otra-vez').addEventListener('click', () => play());
+$('otra-vez').addEventListener('click', () => play(game.setup));
 $('cambiar').addEventListener('click', showCover);
 $('boton-pausa').addEventListener('click', pause);
 menu.addEventListener('close', () => {
   const choice = menu.returnValue;
 
-  if (choice === 'reiniciar') play({ rival: game.rival });
-  else if (choice === 'dificultad') showCover();
+  if (choice === 'reiniciar') play(game.setup, game.rival);
+  else if (choice === 'portada') showCover();
   else resume();
 });
 menu.addEventListener('pointerdown', (event) => { game.pressed = event.target; });

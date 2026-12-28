@@ -109,7 +109,7 @@
 - **Decisión:** `neon-breach` y `neon-overdrive` son juegos 3D en WebGL 2 sin librerías y se exceptúan del canon de los juegos Canvas 2D (invariantes 3, 4 y 5):
   - Reparten el juego en varios archivos de su carpeta: `index.html`, `juego.css`, módulos ES en `js/`, `cover.jpg` y los modelos `.glb` y `.json` de `mundos/` (Neon Breach) o `modelos/` (Neon Overdrive).
   - El `<canvas id="juego">` solo dibuja la escena. La interfaz (botón ❚❚, mandos táctiles, garaje de Neon Overdrive y menú `<dialog class="menu" id="menu">`) está en el DOM, con la paleta propia de `juego.css`; no usan `createShell`, `<dialog id="options">` ni `.scanlines`.
-  - No tienen récord ni clave `<slug>_best_v1`: en `localStorage` solo leen y escriben el volumen común, `juegos_volumen_v1` (invariante 19).
+  - No tienen récord ni clave `<slug>_best_v1`: en `localStorage` leen y escriben el volumen común, `juegos_volumen_v1` (invariante 19), y Neon Goal también su liga, `neon-goal_liga_v1`.
   - Llevan el bloque `createAudio` de la plantilla en su `index.html`, y las barras de volumen en `#menu`. Los sonidos continuos (lluvia, motor, público) están en `js/sonido.js`.
   - Comparten el lector de modelos `scripts/utils/glb.js`, que `js/juego.js` y `js/motor.js` importan con `'../../../../scripts/utils/glb.js'`.
   - Todos sus archivos salvo `README-juego.md`, `.glb` incluidos (unos 21 MB), están en `PRECACHE_URLS`.

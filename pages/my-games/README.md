@@ -383,13 +383,14 @@ antigua la primera vez que se abre el juego), así que ningún jugador pierde su
 | neon-tetris | `neon-tetris_best_v1` | `tetris_best_v1` |
 | neon-raycaster | `neon-raycaster_best_v1` | — |
 
-Además del récord, un juego puede guardar preferencias propias con el patrón `<slug>_…_v1`.
+Además del récord, un juego puede guardar preferencias o partidas propias con el patrón `<slug>_…_v1`.
 Son claves privadas de cada juego y no deben borrarse al limpiar el inventario de `localStorage`
 del sitio:
 
-| Juego | Clave de preferencias | Contenido |
+| Juego | Clave | Contenido |
 | --- | --- | --- |
 | neon-snake | `neon-snake_settings_v1` (migra `snake_settings_v1`) | Velocidad incremental |
+| neon-goal | `neon-goal_liga_v1` | Liga: equipo, dificultad y resultados |
 
 El volumen no es una clave de cada juego: los que usan `createAudio` comparten `juegos_volumen_v1`.
 neon-maze, neon-pool y neon-rhythm borran al abrirse su `<slug>_sfx_v1`, sin uso.

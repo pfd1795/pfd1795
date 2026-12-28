@@ -443,15 +443,18 @@ body {
   font-weight: 700;
 }
 
-.niveles {
+.opciones {
+  --tono: var(--amarillo);
+
   border: 0;
   display: grid;
   gap: 0.5rem;
   grid-template-columns: repeat(3, 1fr);
   margin: 0;
+  min-width: 0;
   padding: 0;
 
-  legend {
+  legend:not(.sr-only) {
     color: var(--tenue);
     font-size: 0.85rem;
     margin: 0 auto 0.4rem;
@@ -479,20 +482,105 @@ body {
     border-radius: 0.4rem;
     color: var(--tenue);
     display: flex;
+    font-size: clamp(0.7rem, 3.2vw, 0.85rem);
     justify-content: center;
     min-height: 44px;
+    text-align: center;
   }
 
   input:checked + span {
-    background: rgb(255 211 25 / 0.14);
-    border-color: var(--amarillo);
-    color: var(--amarillo);
+    background: color-mix(in srgb, var(--tono) 14%, transparent);
+    border-color: var(--tono);
+    color: var(--tono);
     font-weight: 700;
+  }
+
+  input:disabled {
+    cursor: default;
+
+    & + span {
+      border-style: dashed;
+      opacity: 0.45;
+    }
   }
 
   input:focus-visible + span {
     outline: 2px solid var(--texto);
     outline-offset: 2px;
+  }
+}
+
+.opciones--modo {
+  --tono: var(--cian);
+
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.panel .rasgos,
+.panel .liga-nota {
+  font-size: 0.8rem;
+}
+
+.panel .rasgos {
+  color: var(--tenue);
+}
+
+.panel .liga-nota {
+  color: var(--amarillo);
+}
+
+.liga {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.liga-datos {
+  color: var(--rosa);
+  font-size: 0.9rem;
+  margin: 0;
+  text-align: center;
+}
+
+.liga-estado {
+  color: var(--amarillo);
+  font-weight: 700;
+}
+
+.liga-tabla {
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+
+  th,
+  td {
+    font-weight: 400;
+    padding: 0.2rem 0.15rem;
+  }
+
+  th:nth-child(2) {
+    text-align: left;
+  }
+
+  thead th {
+    border-bottom: 1px dashed rgb(185 103 255 / 0.5);
+    color: var(--tenue);
+  }
+
+  abbr {
+    text-decoration: none;
+  }
+
+  tbody th {
+    color: var(--tono);
+  }
+
+  td:last-child,
+  .liga-propio th,
+  .liga-propio td {
+    font-weight: 700;
+  }
+
+  .liga-propio {
+    background: color-mix(in srgb, var(--tono) 14%, transparent);
   }
 }
 
@@ -584,7 +672,7 @@ a.panel-boton {
     outline: none;
   }
 
-  .niveles input:focus + span {
+  .opciones input:focus + span {
     outline: 2px solid var(--texto);
     outline-offset: 2px;
   }
@@ -730,5 +818,72 @@ a.panel-boton {
   .mensaje,
   .consejo {
     transition: none;
+  }
+}
+
+@media (min-width: 700px), (max-height: 480px) and (orientation: landscape) {
+  .portada {
+    grid-template-columns: 1fr 1fr;
+    width: min(94vw, 42rem);
+
+    > * {
+      grid-column: 1 / -1;
+    }
+
+    &[data-vista="rapido"] > :is(#equipos, #rivales) {
+      grid-column: auto;
+    }
+
+    &[data-vista="nueva"] > #equipos {
+      grid-template-columns: repeat(5, 1fr);
+    }
+  }
+}
+
+@media (max-height: 480px) and (orientation: landscape) {
+  .portada {
+    gap: 0.5rem 0.9rem;
+    padding: 0.7rem 0.9rem;
+
+    > :is(.panel-titulo, .opciones--modo, #dificultades, #jugar, #otra-liga) {
+      grid-column: auto;
+    }
+
+    > #jugar {
+      align-self: end;
+    }
+
+    > .opciones--modo {
+      order: -1;
+    }
+
+    > .panel-titulo {
+      align-self: center;
+      font-size: 1.6rem;
+      justify-self: start;
+    }
+
+    .opciones span {
+      font-size: 0.75rem;
+    }
+
+    .panel-lema {
+      display: none;
+    }
+  }
+}
+
+@media (max-width: 380px) {
+  .portada {
+    gap: 0.7rem;
+    padding: 1rem;
+
+    .panel-titulo {
+      text-align: left;
+    }
+
+    .panel-lema {
+      display: none;
+    }
   }
 }

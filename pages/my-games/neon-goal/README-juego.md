@@ -1,18 +1,23 @@
 # Neon Goal
 
 Fútbol arcade en 3D, 5 contra 5, en una arena de neón cerrada, retro y ciberpunk, con WebGL 2 sin librerías. Se juega un
-partido contra uno de cuatro equipos automáticos, con teclado, mando o pantalla táctil; no hay elección de equipo ni liga.
+partido rápido o una liga contra equipos automáticos, con teclado, mando o pantalla táctil.
 
-Los textos de la interfaz solo están en español. En `localStorage` solo guarda el volumen, común a todos
-los juegos (`juegos_volumen_v1`).
+Los textos de la interfaz solo están en español. En `localStorage` guarda la liga (`neon-goal_liga_v1`) y el volumen, común
+a todos los juegos (`juegos_volumen_v1`).
 
 ## Contenido
 
 - **Partido:** dos tiempos de 2 minutos, con cambio de lado. El reloj se detiene tras un gol, hasta el saque. Saca quien
   recibió el gol; el primer tiempo lo saca el jugador y el segundo, el rival. Un tiro en el aire al cumplirse el tiempo
   todavía puede ser gol. Puede haber empate.
-- **Equipos:** cinco, cada uno con su cuerpo, su color y sus atributos. El jugador lleva los androides y el rival sale al
-  azar entre los otros cuatro: «Reiniciar» lo mantiene y «Jugar otra vez» lo cambia.
+- **Partido rápido:** se eligen el equipo, el rival (o «Al azar») y la dificultad. «Reiniciar» mantiene el rival; «Jugar otra
+  vez» también, salvo que sea al azar: entonces lo cambia. Un equipo no juega contra sí mismo.
+- **Liga:** los cinco equipos, todos contra todos una vez: el jugador juega cuatro partidos y los otros seis se simulan. Ganar
+  da 3 puntos y empatar, 1; desempatan la diferencia de goles y los goles a favor. El equipo y la dificultad se eligen al
+  empezar y no cambian. Un partido cuenta solo al terminar: si se sale, se reinicia o se recarga, se juega otra vez.
+  Empezar otra liga con una en curso pide un segundo paso, porque la borra. Con una liga en curso, el juego abre en ella.
+- **Equipos:** cinco, cada uno con su cuerpo, su color y sus atributos.
 
   | Equipo | Destaca en | Flojea en |
   |--------|------------|-----------|
@@ -31,10 +36,10 @@ los juegos (`juegos_volumen_v1`).
 - **Porteros:** siempre automáticos. Se colocan, se lanzan, atajan o rechazan, y sacan con un pase.
 - **Tiro:** se carga al mantener la tecla. Si el jugador mira hacia el arco, el tiro va hacia él y las teclas de arriba y
   abajo eligen el palo. Más carga es más fuerza y altura; por encima del 80 % pierde precisión.
-- **Portada y final:** detrás de la portada juegan dos equipos automáticos al azar. Al terminar se ven el resultado, los tiros,
-  las paradas y la posesión.
+- **Portada y final:** detrás de la portada juegan dos equipos automáticos: al azar al abrir, y los elegidos al cambiar de
+  equipo o de rival. Al terminar se ven el resultado, los tiros, las paradas y la posesión; en la liga, después, la tabla.
 - **Pausa:** con P, Escape, Start o el botón ❚❚, y sola al perder el foco u ocultar la pestaña. Permite reanudar,
-  reiniciar, cambiar la dificultad, ajustar el volumen o salir.
+  reiniciar, volver al menú, ajustar el volumen o salir.
 - **Sonido:** música electrónica, efectos y un público que sube cuando el balón se acerca a un arco, ruge con los goles
   propios y se lamenta con los del rival, los palos y las paradas del portero contrario. Solo suena durante el partido; al
   terminar, el público se apaga poco a poco.
@@ -52,7 +57,8 @@ los juegos (`juegos_volumen_v1`).
 | P o Escape | Start | ❚❚ | Pausa | Pausa |
 
 Mientras un pase va en camino, el botón de pase lo devuelve de primera y el de tiro carga antes de recibir. Con el mando,
-los menús se recorren con la palanca o la cruceta, A elige, izquierda y derecha mueven las barras de volumen, y B o Start cierran la pausa.
+los menús se recorren con la palanca o la cruceta, A elige, izquierda y derecha cambian la opción o mueven las barras de volumen, y
+B o Start cierran la pausa.
 
 ## Archivos
 
@@ -61,6 +67,9 @@ los menús se recorren con la palanca o la cruceta, A elige, izquierda y derecha
 | `index.html`, `juego.css` | Lienzo, portada, marcador, mensajes, barra de potencia, ayuda, mandos táctiles, menú de pausa con las barras de volumen, panel final y enlace «Salir». `index.html` lleva también el bloque `createAudio` |
 | `js/juego.js` | Modos (`cover`, `playing`, `paused`, `ending`), bucle, pausa, menús con mando, cámara de televisión, marcas, estelas, chispas y respuesta a los sucesos del partido |
 | `js/sonido.js` | `createSound()`: música y efectos con `createAudio`, y público propio con Web Audio. `hear()` responde a los sucesos del partido y `update()` ajusta el público en cada fotograma |
+| `js/portada.js` | `createCover()`: opciones de la portada, tabla de la liga, su guardado y el hilo que simula los demás partidos. `finish()` anota el partido del jugador |
+| `js/liga.js` | Liga sin DOM: `createLeague()`, `parseLeague()` (devuelve `null` si lo guardado no es válido), `standings()`, `nextRival()`, `pendingMatches()` y `simulate()` |
+| `js/jornada.js` | Hilo aparte (`Worker`) que simula partidos y devuelve cada marcador |
 | `js/equipos.js` | `TEAMS`: nombre, colores y atributos (`traits`) de cada equipo. `EVEN`: atributos neutros, los de los androides y los de todos los porteros |
 | `js/partido.js` | `createMatch()`: reglas, fases (`kickoff`, `play`, `goal`, `half`, `end`), posesión, pase, tiro, quite y paradas. `LEVELS`: dificultades |
 | `js/inteligencia.js` | `createBrains()`: qué hace cada jugador automático. `laneTo()`: espacio libre en la línea de un pase |
@@ -73,7 +82,7 @@ los menús se recorren con la palanca o la cruceta, A elige, izquierda y derecha
 | `js/motor.js` | `createRenderer(canvas, opciones)`: `render()`, `quality`, `addModel()`, `addInstance()` y `clearInstances()`; devuelve `null` sin WebGL 2 y lanza un error si un sombreador no se puede preparar |
 | `js/sombreadores.js` | Código GLSL |
 
-`equipos.js`, `fisica.js`, `partido.js`, `inteligencia.js` y `calidad.js` no usan el DOM: con `createMatch({ human: false })` se
+`equipos.js`, `fisica.js`, `partido.js`, `inteligencia.js`, `liga.js` y `calidad.js` no usan el DOM: con `createMatch({ human: false })` se
 simulan partidos enteros en Node. `traits` recibe los atributos de los dos equipos; sin ella, los dos son neutros.
 
 De `../../../scripts/utils/glb.js` solo usa `multiply()`. No hay archivos de modelos: todo se crea por código al abrir.
@@ -107,6 +116,15 @@ De `../../../scripts/utils/glb.js` solo usa `multiply()`. No hay archivos de mod
     `createAudio`: con más tope, o con más volumen en la música o en el gol, un gol con las dos barras en 10 satura.
   - `hear()` solo se llama en el modo `playing`. El partido de fondo de la portada emite los mismos sucesos y no debe sonar.
   - `update()` vuelve a pedir el audio mientras no exista: el navegador no lo da antes del primer gesto del visitante.
+- **Liga guardada:** `neon-goal_liga_v1` guarda `{ team, level, rivals, mine, others }`: `rivals` es el orden de los rivales, `mine` los
+  marcadores del jugador y `others` los de los demás, en el orden de `CALENDAR` (`liga.js`). La tabla no se guarda: se calcula.
+  Cambiar ese orden, los identificadores de `TEAMS` o los de `LEVELS` invalida las ligas guardadas.
+- **Partidos de los demás:** se simulan enteros con `createMatch()` tras cada partido del jugador, en un `Worker` para no frenar la
+  imagen, y se guardan uno por uno. Si se recarga antes de acabar, los que faltan se simulan al abrir. Si el `Worker` falla, se
+  simulan en la página, que se detiene unos segundos.
+- **Guardado bloqueado o dañado:** la liga sigue en memoria y la portada avisa. Lo dañado no se borra hasta empezar otra liga.
+- **Enter o A sobre una opción:** solo empieza el partido en «Partido rápido». En la liga lleva al botón, para no empezar ni
+  borrar una liga sin querer.
 - **Clic fuera del menú:** la pausa se cierra solo si la pulsación también empezó fuera (`game.pressed`). Sin esa condición,
   arrastrar una barra con el ratón y soltar fuera la cierra.
 - **Dibujo de los botones táctiles:** la clase `sin-balon` de `body` cambia el dibujo y `showRole()`, el nombre accesible.
