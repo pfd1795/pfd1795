@@ -9,6 +9,7 @@ const TOP_SCORE = 99;
 
 const isScore = (score) => Array.isArray(score) && score.length === 2
   && score.every((goals) => Number.isInteger(goals) && goals >= 0 && goals <= TOP_SCORE);
+const isFullGroup = (ids) => ids.length === TEAMS.length && TEAMS.every(({ id }) => ids.includes(id));
 const fixtures = ({ mine }) => CALENDAR.slice(0, mine.length).flat();
 
 export function createLeague(team, level, random = Math.random) {
@@ -26,9 +27,8 @@ export function createLeague(team, level, random = Math.random) {
 export function parseLeague(text) {
   try {
     const { team, level, rivals, mine, others } = JSON.parse(text);
-    const ids = TEAMS.map(({ id }) => id).sort().join();
     const valid = Object.keys(LEVELS).includes(level)
-      && Array.isArray(rivals) && [team, ...rivals].sort().join() === ids
+      && Array.isArray(rivals) && isFullGroup([team, ...rivals])
       && Array.isArray(mine) && mine.length <= MATCHES && mine.every(isScore)
       && Array.isArray(others) && others.length <= fixtures({ mine }).length && others.every(isScore);
 
