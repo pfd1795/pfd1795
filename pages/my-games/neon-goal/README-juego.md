@@ -17,7 +17,8 @@ a todos los juegos (`juegos_volumen_v1`).
   da 3 puntos y empatar, 1; desempatan la diferencia de goles y los goles a favor. El equipo y la dificultad se eligen al
   empezar y no cambian. Un partido cuenta solo al terminar: si se sale, se reinicia o se recarga, se juega otra vez.
   Empezar otra liga con una en curso pide un segundo paso, porque la borra. Con una liga en curso, el juego abre en ella.
-- **Equipos:** cinco, cada uno con su cuerpo, su color y sus atributos.
+- **Equipos:** cinco, cada uno con su cuerpo, su color y sus atributos. Ninguno tiene un poder especial, por decisión del
+  desarrollador.
 
   | Equipo | Destaca en | Flojea en |
   |--------|------------|-----------|
@@ -109,6 +110,7 @@ De `../../../scripts/utils/glb.js` solo usa `multiply()`. No hay archivos de mod
 - **Pausa y órdenes:** al pausar y al reanudar se sueltan todas las teclas y se anula el tiro a medio cargar. En pausa el
   partido no avanza y solo se redibuja al cambiar el tamaño o recuperar el contexto gráfico.
 - **Audio:**
+  - La música es enérgica por decisión del desarrollador: no cambiarla por una tranquila.
   - La música, a 128 BPM, y los efectos van en `createAudio`, el bloque común de `index.html` (sección «Audio» de
     `pages/my-games/README.md`). El público es un sonido continuo, que ese bloque no admite: `sonido.js` lo crea con ruido
     filtrado en el mismo `AudioContext` (`audio.open()`), con una salida propia que lee la barra de efectos.
