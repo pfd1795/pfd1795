@@ -46,6 +46,7 @@ const game = {
   focus: null,
   travel: null,
   endTimer: 0,
+  pressed: null,
 };
 const weapon = { cooldown: 0, recoil: 0, sway: [0, 0], muzzle: 0, steps: 0, bob: 0 };
 const flash = { position: [0, 0, 0], color: CYAN, strength: 0 };
@@ -480,8 +481,9 @@ endMenu.addEventListener('close', () => {
   play();
   if (again) travel(FIRST_WORLD, CYAN);
 });
+menu.addEventListener('pointerdown', (event) => { game.pressed = event.target; });
 menu.addEventListener('click', (event) => {
-  if (event.target === menu && game.time > 1) menu.close();
+  if (event.target === menu && game.pressed === menu && game.time > 1) menu.close();
 });
 playButton.addEventListener('click', () => menu.close());
 document.getElementById('boton-pausa').addEventListener('click', pause);

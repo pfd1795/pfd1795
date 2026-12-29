@@ -86,8 +86,8 @@ Específico de esta carpeta, tras cualquier cambio:
 4. Si se tocó el tema, comprobar que la grilla comparte modo/acento con la portada.
 5. Si se tocó un juego Canvas 2D, comprobar que sigue el canon visual: paleta neón oscura, `h1.sr-only`,
    HUD y botón ❚❚ dibujados en el canvas y menú `<dialog id="options">` (se abre con P, Escape,
-   ❚❚, `blur` y al ocultar la pestaña; se cierra con Reanudar, Escape y clic en el backdrop;
-   Salir vuelve a la grilla) y overlay `.scanlines`. El récord anterior se conserva tras la migración de clave (probar con una clave
+   ❚❚, `blur` y al ocultar la pestaña; se cierra con Reanudar, Escape y un clic que
+   empieza y termina en el backdrop; Salir vuelve a la grilla) y overlay `.scanlines`. El récord anterior se conserva tras la migración de clave (probar con una clave
    antigua pre-cargada si se cambió la clave).
 6. Si se tocó `createShell` o la interfaz, comprobar en escritorio (1280×800), móvil vertical
    (390×844) y apaisado (844×390) que no hay scroll, que el campo se ve entero, que los mandos

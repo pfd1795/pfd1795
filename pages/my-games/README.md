@@ -314,7 +314,10 @@ del juego:
   no implementadas se marcan «próximamente»; tienen opciones reales los juegos con `createAudio` (las
   barras de volumen) y neon-snake, que añade la velocidad incremental.
 - Se abre con P, Escape, ❚❚, la pérdida de foco de la ventana (`blur`) y al ocultar la pestaña
-  (`visibilitychange`); se cierra con Reanudar, Escape (nativo) o clic en el backdrop.
+  (`visibilitychange`); se cierra con Reanudar, Escape (nativo) o un clic que empieza y
+  termina en el backdrop: `pointerdown` anota en `pressedOutside` si la pulsación empezó ahí, para
+  que arrastrar una barra de volumen y soltar fuera no cierre el menú. Los juegos WebGL 2 hacen lo
+  mismo con `game.pressed`.
 - El estado de pausa solo existe con el menú abierto: abrirlo pausa si se estaba jugando y el
   evento `close` reanuda solo en ese caso. La excepción es «Congelar» de neon-tower-defense,
   que pausa la oleada sin menú. En neon-chess y neon-checkers la IA espera con el menú abierto.

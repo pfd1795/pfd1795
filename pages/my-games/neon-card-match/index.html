@@ -1343,8 +1343,12 @@
         closeMenu();
         startGame();
       });
+      let pressedOutside = false;
+      optionsDialog.addEventListener('pointerdown', function (event) {
+        pressedOutside = event.target === optionsDialog;
+      });
       optionsDialog.addEventListener('click', function (event) {
-        if (event.target === optionsDialog) closeMenu();
+        if (event.target === optionsDialog && pressedOutside) closeMenu();
       });
 
       document.addEventListener('visibilitychange', function () {

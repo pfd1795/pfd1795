@@ -1234,8 +1234,12 @@
       });
 
       optionsDialog.addEventListener('close', resumeFromMenu);
+      let pressedOutside = false;
+      optionsDialog.addEventListener('pointerdown', (e) => {
+        pressedOutside = e.target === optionsDialog;
+      });
       optionsDialog.addEventListener('click', (e) => {
-        if (e.target === optionsDialog) closeMenu();
+        if (e.target === optionsDialog && pressedOutside) closeMenu();
       });
       document.getElementById('btn-resume').addEventListener('click', closeMenu);
       document.getElementById('btn-restart').addEventListener('click', () => {

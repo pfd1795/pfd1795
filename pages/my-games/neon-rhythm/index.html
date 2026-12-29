@@ -1255,7 +1255,9 @@ window.addEventListener('keydown',e=>{
 $('#btn-resume').addEventListener('click',closeModal);
 $('#btn-restart').addEventListener('click',()=>{modalWasPlaying=false;startSong(game.songIndex);});
 $('#btn-songs').addEventListener('click',()=>{modalWasPlaying=false;closeModal();exitToMenu();});
-optionsDialog.addEventListener('click',e=>{if(e.target===optionsDialog)closeModal();});
+let pressedOutside=false;
+optionsDialog.addEventListener('pointerdown',e=>{pressedOutside=e.target===optionsDialog;});
+optionsDialog.addEventListener('click',e=>{if(e.target===optionsDialog&&pressedOutside)closeModal();});
 optionsDialog.addEventListener('close',()=>{if(modalWasPlaying&&game.state==='paused')resumeGame();modalWasPlaying=false;});
 window.addEventListener('blur',()=>{if(game.state==='playing')openModal();});
 document.addEventListener('visibilitychange',()=>{

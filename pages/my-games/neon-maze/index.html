@@ -1120,7 +1120,9 @@ const closeMenu=()=>{if(optionsDialog.open)optionsDialog.close();};
 optionsDialog.addEventListener('close',()=>{if(modalWasPlaying&&game.state===STATE.PAUSED)togglePause();modalWasPlaying=false;});
 $('btn-resume').addEventListener('click',closeMenu);
 $('btn-restart').addEventListener('click',()=>{game.overAt=-Infinity;closeMenu();startGame();});
-optionsDialog.addEventListener('click',e=>{if(e.target===optionsDialog)closeMenu();});
+let pressedOutside=false;
+optionsDialog.addEventListener('pointerdown',e=>{pressedOutside=e.target===optionsDialog;});
+optionsDialog.addEventListener('click',e=>{if(e.target===optionsDialog&&pressedOutside)closeMenu();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&game.state===STATE.PLAYING)openMenu();});
 window.addEventListener('blur',()=>{releaseAll();if(game.state===STATE.PLAYING)openMenu();});
 

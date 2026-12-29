@@ -1599,8 +1599,10 @@ bindSeg('segColor',v=>{store.data.settings.color=v;store.save();});
 
 const closeMenu=()=>{if(optionsDialog.open)optionsDialog.close();};
 optionsDialog.addEventListener('close',resumeGame);
+let pressedOutside=false;
+optionsDialog.addEventListener('pointerdown',e=>{pressedOutside=e.target===optionsDialog;});
 optionsDialog.addEventListener('click',e=>{
-  if(e.target===optionsDialog)closeMenu();
+  if(e.target===optionsDialog&&pressedOutside)closeMenu();
 });
 $('btn-resume').addEventListener('click',closeMenu);
 $('btn-restart').addEventListener('click',()=>{

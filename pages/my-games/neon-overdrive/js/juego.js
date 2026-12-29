@@ -49,6 +49,7 @@ const game = {
   tip: 0,
   shownSpeed: -1,
   redraw: false,
+  pressed: null,
 };
 
 const add = (a, b, amount = 1) => a.map((value, i) => value + b[i] * amount);
@@ -681,8 +682,9 @@ menu.addEventListener('close', () => {
     resume();
   }
 });
+menu.addEventListener('pointerdown', (event) => { game.pressed = event.target; });
 menu.addEventListener('click', (event) => {
-  if (event.target === menu) menu.close();
+  if (event.target === menu && game.pressed === menu) menu.close();
 });
 
 canvas.addEventListener('pointerdown', (event) => {

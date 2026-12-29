@@ -1168,8 +1168,12 @@ optionsDialog.addEventListener('close', () => {
   if (modalPausedGame && state==='paused') resumeGame();
   modalPausedGame = false;
 });
+let pressedOutside = false;
+optionsDialog.addEventListener('pointerdown', event => {
+  pressedOutside = event.target===optionsDialog;
+});
 optionsDialog.addEventListener('click', event => {
-  if (event.target===optionsDialog) closeMenu();
+  if (event.target===optionsDialog && pressedOutside) closeMenu();
 });
 
 let lastTime = performance.now();

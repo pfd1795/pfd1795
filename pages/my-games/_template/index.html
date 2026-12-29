@@ -907,8 +907,12 @@
         if (game.state === STATE.PAUSED) setState(STATE.PLAYING);
         document.activeElement?.blur();
       });
+      let pressedOutside = false;
+      optionsDialog.addEventListener('pointerdown', (event) => {
+        pressedOutside = event.target === optionsDialog;
+      });
       optionsDialog.addEventListener('click', (event) => {
-        if (event.target === optionsDialog) closeMenu();
+        if (event.target === optionsDialog && pressedOutside) closeMenu();
       });
       document.getElementById('btn-resume').addEventListener('click', closeMenu);
       document.getElementById('btn-restart').addEventListener('click', () => {

@@ -1330,8 +1330,12 @@
         closeMenu();
         startGame();
       });
+      let pressedOutside = false;
+      optionsDialog.addEventListener('pointerdown', (event) => {
+        pressedOutside = event.target === optionsDialog;
+      });
       optionsDialog.addEventListener('click', (event) => {
-        if (event.target === optionsDialog) closeMenu();
+        if (event.target === optionsDialog && pressedOutside) closeMenu();
       });
       optionsDialog.addEventListener('close', () => {
         if (modalWasPlaying && game.state === STATE.PAUSED) togglePause();

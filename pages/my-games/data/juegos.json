@@ -27,7 +27,7 @@
         "en": "Arrows / WASD · touch D-pad"
       },
       "status": "published",
-      "updatedAt": "2026-12-24",
+      "updatedAt": "2026-12-28",
       "cover": "./neon-snake/cover.jpg"
     },
     {
@@ -56,7 +56,7 @@
         "en": "Arrows / A-D · Space · touch buttons"
       },
       "status": "published",
-      "updatedAt": "2026-12-25",
+      "updatedAt": "2026-12-28",
       "cover": "./neon-space-invaders/cover.jpg"
     },
     {
@@ -85,7 +85,7 @@
         "en": "Click / touch · Arrows + Enter (keyboard) · U undo · Esc pause"
       },
       "status": "published",
-      "updatedAt": "2026-12-24",
+      "updatedAt": "2026-12-28",
       "cover": "./neon-chess/cover.jpg"
     },
     {
@@ -114,7 +114,7 @@
         "en": "Click / touch · U undo · Esc pause"
       },
       "status": "published",
-      "updatedAt": "2026-12-24",
+      "updatedAt": "2026-12-28",
       "cover": "./neon-checkers/cover.jpg"
     },
     {
@@ -143,7 +143,7 @@
         "en": "WASD / arrows · Space attack · touch D-pad"
       },
       "status": "published",
-      "updatedAt": "2026-12-25",
+      "updatedAt": "2026-12-28",
       "cover": "./neon-dungeon-crawler/cover.jpg"
     },
     {
@@ -172,7 +172,7 @@
         "en": "Arrows / A-D · touch buttons"
       },
       "status": "published",
-      "updatedAt": "2026-12-24",
+      "updatedAt": "2026-12-28",
       "cover": "./neon-racer/cover.jpg"
     },
     {
@@ -201,7 +201,7 @@
         "en": "Arrows / WASD · Space jump · X shuriken"
       },
       "status": "published",
-      "updatedAt": "2026-12-25",
+      "updatedAt": "2026-12-28",
       "cover": "./neon-platformer/cover.jpg"
     },
     {
@@ -230,7 +230,7 @@
         "en": "Click to place · 1-4 towers · U upgrade · V sell"
       },
       "status": "published",
-      "updatedAt": "2026-12-24",
+      "updatedAt": "2026-12-28",
       "cover": "./neon-tower-defense/cover.jpg"
     },
     {
@@ -259,7 +259,7 @@
         "en": "Click / drag · arrows and Enter · touch"
       },
       "status": "published",
-      "updatedAt": "2026-12-24",
+      "updatedAt": "2026-12-28",
       "cover": "./neon-match-3/cover.jpg"
     },
     {
@@ -288,7 +288,7 @@
         "en": "Arrows / A-D · mouse · tap to launch"
       },
       "status": "published",
-      "updatedAt": "2026-12-24",
+      "updatedAt": "2026-12-28",
       "cover": "./neon-arkanoid/cover.jpg"
     },
     {
@@ -318,7 +318,7 @@
         "en": "D F J K · arrows · touch buttons"
       },
       "status": "published",
-      "updatedAt": "2026-12-24",
+      "updatedAt": "2026-12-28",
       "cover": "./neon-rhythm/cover.jpg"
     },
     {
@@ -347,7 +347,7 @@
         "en": "W/S · arrows · drag on mobile"
       },
       "status": "published",
-      "updatedAt": "2026-12-24",
+      "updatedAt": "2026-12-28",
       "cover": "./neon-pong/cover.jpg"
     },
     {
@@ -376,7 +376,7 @@
         "en": "Keys 1-2-3 or buttons · Enter play"
       },
       "status": "published",
-      "updatedAt": "2026-12-24",
+      "updatedAt": "2026-12-28",
       "cover": "./neon-rock-paper-scissors/cover.jpg"
     },
     {
@@ -406,7 +406,7 @@
         "en": "Drag and release (slingshot) · touch"
       },
       "status": "published",
-      "updatedAt": "2026-12-24",
+      "updatedAt": "2026-12-28",
       "cover": "./neon-pool/cover.jpg"
     },
     {
@@ -435,7 +435,7 @@
         "en": "Click / touch · keys 1-9"
       },
       "status": "published",
-      "updatedAt": "2026-12-24",
+      "updatedAt": "2026-12-28",
       "cover": "./neon-tic-tac-toe/cover.jpg"
     },
     {
@@ -464,7 +464,7 @@
         "en": "Click / tap flip · H PEEK · P/Esc pause · Enter/Space play"
       },
       "status": "published",
-      "updatedAt": "2026-12-24",
+      "updatedAt": "2026-12-28",
       "cover": "./neon-card-match/cover.jpg"
     },
     {
@@ -493,7 +493,7 @@
         "en": "WASD/Arrows move · Space/Shift dash · P/Esc pause · Enter play"
       },
       "status": "published",
-      "updatedAt": "2026-12-24",
+      "updatedAt": "2026-12-28",
       "cover": "./neon-dodge-arena/cover.jpg"
     },
     {
@@ -522,7 +522,7 @@
         "en": "WASD/Arrows move · P/Esc pause · Enter play"
       },
       "status": "published",
-      "updatedAt": "2026-12-25",
+      "updatedAt": "2026-12-28",
       "cover": "./neon-maze/cover.jpg"
     },
     {
@@ -551,7 +551,7 @@
         "en": "W/A/S/D or arrows drive · Space turbo · P/Esc pause · Enter play"
       },
       "status": "published",
-      "updatedAt": "2026-12-25",
+      "updatedAt": "2026-12-28",
       "cover": "./neon-rally/cover.jpg"
     },
     {
@@ -580,7 +580,7 @@
         "en": "Arrows/A-D move · ↑/W/X rotate · ↓/S soft drop · Space hard drop · C/Shift hold · P/Esc pause"
       },
       "status": "published",
-      "updatedAt": "2026-12-24",
+      "updatedAt": "2026-12-28",
       "cover": "./neon-tetris/cover.jpg"
     },
     {
@@ -610,7 +610,7 @@
         "en": "WASD / arrows · Space · touch stick and button"
       },
       "status": "published",
-      "updatedAt": "2026-12-24",
+      "updatedAt": "2026-12-28",
       "cover": "./neon-raycaster/cover.jpg"
     },
     {
@@ -640,7 +640,7 @@
         "en": "WASD / mouse · click or F to shoot · E to use · touch stick and buttons"
       },
       "status": "published",
-      "updatedAt": "2026-12-24",
+      "updatedAt": "2026-12-28",
       "cover": "./neon-breach/cover.jpg"
     },
     {
@@ -670,7 +670,7 @@
         "en": "W/S or arrows · A/D to steer · Space to drift · R back to track · gamepad · touch buttons"
       },
       "status": "published",
-      "updatedAt": "2026-12-24",
+      "updatedAt": "2026-12-28",
       "cover": "./neon-overdrive/cover.jpg"
     },
     {
