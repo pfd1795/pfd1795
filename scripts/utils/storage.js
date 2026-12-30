@@ -1,4 +1,5 @@
 import { isFontScale } from '../utils/themeBackgrounds.js';
+import { DEFAULT_THEME_COLOR, getThemeColorDef } from '../utils/themeColors.js';
 
 const STORAGE_KEY_THEME_MODE = 'theme-mode';
 const STORAGE_KEY_THEME_COLOR = 'theme-color';
@@ -54,8 +55,8 @@ export function setThemeMode(mode) {
 }
 
 export function getThemeColor() {
-  const color = getStorageItem(STORAGE_KEY_THEME_COLOR, 'blue');
-  const value = getStorageItem(STORAGE_KEY_THEME_COLOR_VALUE, 'hsl(210 75% 28%)');
+  const color = getStorageItem(STORAGE_KEY_THEME_COLOR, DEFAULT_THEME_COLOR);
+  const value = getStorageItem(STORAGE_KEY_THEME_COLOR_VALUE, getThemeColorDef(color).value);
   return { color, value };
 }
 

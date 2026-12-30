@@ -4,7 +4,7 @@ import {
   STORAGE_KEY_THEME_COLOR,
   STORAGE_KEY_THEME_COLOR_VALUE
 } from "../../utils/storage.js";
-import { getThemeColorDef } from "../../utils/themeColors.js";
+import { DEFAULT_THEME_COLOR, getThemeColorDef } from "../../utils/themeColors.js";
 
 function markSelected(color) {
   const colorOptions = document.querySelectorAll(".color-option");
@@ -64,7 +64,7 @@ export default function themeColor() {
 
     if (!option) return;
 
-    changeColor(option.dataset.color || "blue");
+    changeColor(option.dataset.color || DEFAULT_THEME_COLOR);
   });
 
   window.addEventListener("storage", (event) => {

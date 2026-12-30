@@ -173,8 +173,8 @@ code {
 
   --color-white: var(--n100);
 
-  --theme-color: hsl(210 75% 28%);
-  --theme-color-soft: hsl(210 75% 74%);
+  --theme-color: hsl(16 58% 29%);
+  --theme-color-soft: hsl(16 58% 74%);
   --theme-color-contrast: var(--color-white);
 
   --accent-text: var(--theme-color);
@@ -234,24 +234,24 @@ code {
   --transition-slow: 500ms;
   --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
 
-  --n100: hsl(220 0% 100%);
-  --n200: hsl(220 13% 95%);
-  --n300: hsl(220 11% 90%);
-  --n400: hsl(220 8% 82%);
-  --n500: hsl(220 6% 77%);
-  --n600: hsl(220 5% 58%);
-  --n700: hsl(220 3% 41%);
-  --n800: hsl(220 4% 29%);
-  --n900: hsl(220 7% 12%);
-  --dn100: hsl(220 4% 10%);
-  --dn200: hsl(210 2% 15%);
-  --dn300: hsl(210 3% 25%);
-  --dn400: hsl(215 3% 31%);
-  --dn500: hsl(215 4% 38%);
-  --dn600: hsl(215 2% 48%);
-  --dn700: hsl(220 3% 65%);
-  --dn800: hsl(225 5% 86%);
-  --dn900: hsl(220 7% 91%);
+  --n100: hsl(48 0% 100%);
+  --n200: hsl(48 33% 97%);
+  --n300: hsl(48 15% 89%);
+  --n400: hsl(48 10% 81%);
+  --n500: hsl(48 7% 75%);
+  --n600: hsl(48 4% 55%);
+  --n700: hsl(48 4% 38%);
+  --n800: hsl(48 5% 27%);
+  --n900: hsl(48 6% 11%);
+  --dn100: hsl(60 3% 8%);
+  --dn200: hsl(40 4% 12%);
+  --dn300: hsl(45 5% 21%);
+  --dn400: hsl(45 4% 28%);
+  --dn500: hsl(45 4% 36%);
+  --dn600: hsl(45 3% 48%);
+  --dn700: hsl(46 7% 68%);
+  --dn800: hsl(48 12% 86%);
+  --dn900: hsl(48 20% 94%);
   --blue-claro: hsl(210 75% 70%);
   --blue-normal: hsl(210 75% 45%);
   --blue-oscuro: hsl(210 75% 28%);
@@ -301,9 +301,9 @@ code {
   --color-border: var(--n300);
   --color-overlay: hsl(0 0% 0% / 0.3);
   --color-overlay-dark: hsl(0 0% 0% / 0.6);
-  --color-text: hsl(0 0% 2%);
-  --color-text-secondary: hsl(220 3% 41%);
-  --color-text-disabled: hsl(220 5% 58%);
+  --color-text: hsl(60 3% 8%);
+  --color-text-secondary: hsl(48 4% 38%);
+  --color-text-disabled: hsl(48 4% 55%);
   --modal-scrollbar-track: var(--n200);
   --modal-scrollbar-thumb: var(--n400);
   --modal-scrollbar-thumb-hover: var(--n500);
@@ -373,16 +373,16 @@ code {
 }
 
 html.has-page-theme:not(.dark) {
-  --page-scrim: linear-gradient(hsl(220 13% 95% / 0.55), hsl(220 13% 95% / 0.55));
-  --color-text-secondary: hsl(220 6% 16%);
-  --color-text-disabled: hsl(220 5% 40%);
+  --page-scrim: linear-gradient(hsl(48 33% 97% / 0.55), hsl(48 33% 97% / 0.55));
+  --color-text-secondary: hsl(48 6% 15%);
+  --color-text-disabled: hsl(48 4% 38%);
 }
 
 @media screen {
   html.has-page-theme.dark,
   html.has-page-theme body.dark {
-    --page-scrim: linear-gradient(hsl(220 4% 10% / 0.4), hsl(220 4% 10% / 0.4));
-    --color-text-secondary: hsl(220 5% 82%);
+    --page-scrim: linear-gradient(hsl(60 3% 8% / 0.4), hsl(60 3% 8% / 0.4));
+    --color-text-secondary: hsl(48 8% 83%);
   }
 }
 

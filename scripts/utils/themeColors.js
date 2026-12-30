@@ -16,9 +16,9 @@ const THEME_COLORS = [
   {
     color: "orange",
     labelKey: "colorOrange",
-    swatch: "hsl(20 75% 45%)",
-    value: "hsl(20 75% 28%)",
-    soft: "hsl(20 75% 74%)"
+    swatch: "hsl(16 58% 50%)",
+    value: "hsl(16 58% 29%)",
+    soft: "hsl(16 58% 74%)"
   },
   {
     color: "red",
@@ -43,8 +43,11 @@ const THEME_COLORS = [
   }
 ];
 
+const DEFAULT_THEME_COLOR = "orange";
+
 function getThemeColorDef(color) {
-  return THEME_COLORS.find((item) => item.color === color) ?? THEME_COLORS[0];
+  return THEME_COLORS.find((item) => item.color === color) ??
+    THEME_COLORS.find((item) => item.color === DEFAULT_THEME_COLOR);
 }
 
-export { THEME_COLORS, getThemeColorDef };
+export { THEME_COLORS, DEFAULT_THEME_COLOR, getThemeColorDef };
