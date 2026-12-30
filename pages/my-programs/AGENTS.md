@@ -11,10 +11,12 @@ Reglas locales para agentes que trabajan en la sección Programas. Complementa e
 - `programas.css`: estilos específicos de la sección (tarjetas `.programa-card*` y override
   de acento `--prog-accent` para los componentes de la sección).
 - `<slug>/`: una carpeta por herramienta publicada
-  (`convertidor-de-unidades`, `convertidor-imagenes`, `dj`, `editor-text`,
+  (`conector-remoto`, `convertidor-de-unidades`, `convertidor-imagenes`, `dj`, `editor-text`,
   `escaner-dispositivos`, `formateador-json`, `generador-codigo-qr`, `generador-favicons`,
   `generador-paletas`, `pizarra-dibujo`, `revisor-pantalla`, `validador-de-yaml`), con un único
-  `index.html` que carga el chrome compartido, sin recursos de otros dominios.
+  `index.html` que carga el chrome compartido, sin recursos de otros dominios. **Excepción
+  aprobada por el usuario:** `conector-remoto` consulta el servidor STUN de Cloudflare. No
+  replicarla en otra herramienta sin su aprobación.
   Cargan `../../../stylesheets/base.css` + `../programas.css`,
   `../../../scripts/main.js` y `../../../scripts/theme-init.js`, con sidebar y modal de Configuración
   completos. **Excepción documentada:** `dj/index.html` es una estación de música autocontenida
@@ -83,6 +85,10 @@ no tiene copias propias.
 
 ## Decisiones no deducibles del código
 
+- `conector-remoto/index.html`: une dos navegadores por WebRTC sin servidor de encuentro: las personas se pasan una invitación y una respuesta. Los dos lados hacen de oferente (`createDataChannel` con `negotiated: true`) y cada uno arma la descripción del otro como respuesta (`conectarCon()`). No volver al intercambio normal de oferta y respuesta: quien responde empieza a buscar enseguida y Firefox da la conexión por fallida a los 7 s, antes de que una persona alcance a pegar el código. Por lo mismo, `probar()` repite las direcciones cada 3 s con otra prioridad: sin eso, Firefox también falla. Quien invita es siempre el cliente DTLS (`setup:passive` para el otro), porque es el último en empezar.
+- `conector-remoto/index.html`: el número de seis cifras detecta a quien cambie los códigos por el camino. La invitación lleva solo el resumen de un valor al azar y el valor se revela con el canal abierto (mensaje `clave`); sin ese paso, un intermediario podría probar claves hasta que los números coincidan. No mostrar ni aceptar mensajes de texto antes de que los dos confirmen.
+- `conector-remoto/index.html`: no se consulta ningún servidor hasta pulsar «Crear invitación» o «Aceptar», y el aviso sobre la dirección IP va antes de esos botones. Los códigos contienen direcciones IP: `leerDireccion()` los quita de la barra y no se guardan en `localStorage`. Todo código recibido pasa por `leerCodigo()`, que valida cada campo antes de escribirlo en la descripción de la conexión.
+- `conector-remoto/index.html`: `dibujarQr()` repite el algoritmo de `generador-codigo-qr` con la corrección L, porque cada herramienta es un único archivo. El blanco y negro del QR son fijos para que las cámaras lo lean en los dos modos.
 - `generador-paletas/index.html`: los degradados se dibujan después de insertar los artículos en el DOM; un canvas desmontado mide 0 y `dibujarDegradado()` retorna sin pintar.
 - `escaner-dispositivos/index.html`: cada módulo envuelve sus manejadores para que una API ausente no rompa la herramienta ni escriba errores en consola. El overlay de la prueba de color es único y se reutiliza. Cada recurso (cámara, micrófono, GPS, linterna, giroscopio, acelerómetro, NFC y sensores experimentales) se registra en `ESTADO.handles` nada más obtenerlo (el `AudioContext` del VU incluido) y su función de detención incrementa su contador en `ESTADO.turnos`: toda activación la llama antes de pedir el recurso, y toda respuesta asíncrona cuyo turno ya no coincide se descarta deteniendo lo recibido. Un recurso nuevo debe seguir ese patrón y entrar en `LIBERAR`, que usan «Reiniciar», `pagehide` y la reconstrucción de la tarjeta del módulo (solo el de esa tarjeta). El estado del micrófono se informa como máximo cada 600 ms.
 - `escaner-dispositivos/index.html`: los estilos compensan el `width: 100%` que `base.css` impone a los botones, conservando tokens, radios y colores.
@@ -106,11 +112,11 @@ Específico de esta carpeta, tras cualquier cambio:
    `http://localhost:8000/pages/my-programs/`.
 2. El tema (modo, acento, fondo, escala) se pinta sin parpadeo y coincide con el del portafolio.
 3. El modal de Configuración funciona desde el footer del sidebar y persiste los cambios.
-4. La grilla renderiza desde `data/herramientas.json`: 12 herramientas publicadas + 5
+4. La grilla renderiza desde `data/herramientas.json`: 13 herramientas publicadas + 5
    "Próximamente", agrupadas en las categorías del manifiesto.
 5. El buscador filtra por término, tecnología y categoría (aunque esas etiquetas no se muestren
    en la tarjeta), oculta las categorías vacías y muestra/oculta `#sin-resultados`.
-6. Las 12 herramientas publicadas abren en la misma pestaña, cargan sin errores de consola y
+6. Las 13 herramientas publicadas abren en la misma pestaña, cargan sin errores de consola y
    «Atrás» devuelve a la grilla.
 7. Enlace "Programas" en el sidebar funciona desde portada, juegos, mis-estudios y artículos.
 8. Al cambiar ES/EN desde el modal, las cadenas de UI generadas en JS se re-renderizan

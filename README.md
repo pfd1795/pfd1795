@@ -9,7 +9,7 @@ Portafolio personal, enciclopedia de informática y colección de juegos arcade 
 - Portada con experiencia laboral y estudios.
 - Enciclopedia de informática en `pages/my-studies/`, con buscador y 43 artículos publicados, todos con versión en inglés.
 - Colección de 24 juegos en `pages/my-games/`, con buscador; cada juego es una página autocontenida. 21 son juegos arcade en Canvas 2D a pantalla completa, con HUD y mandos táctiles dibujados en el propio juego, menú de pausa y récord guardado en el navegador. Los otros 3 son juegos 3D en WebGL 2: Neon Breach y Neon Overdrive, con escenarios creados en Blender, y Neon Goal, un fútbol 5 contra 5 con partido rápido y liga.
-- Sección de programas y herramientas en `pages/my-programs/`, con buscador; algunas herramientas están marcadas como «Próximamente».
+- Sección de programas y herramientas en `pages/my-programs/`, con buscador; algunas herramientas están marcadas como «Próximamente». El Conector remoto une dos dispositivos por internet para pasar mensajes; es la única página que consulta un servidor externo (STUN de Cloudflare), y solo al crear o aceptar una invitación.
 - Configuración persistente: idioma (ES/EN), tamaño de fuente, modo claro/oscuro, color de acento y fondo de página. El tema se aplica antes del primer pintado, sin parpadeo.
 - Accesibilidad: salto al contenido, navegación por teclado, foco gestionado en el menú lateral y avisos para lectores de pantalla.
 - Aplicación instalable (PWA) que funciona sin conexión.

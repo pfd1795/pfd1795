@@ -28,6 +28,9 @@
 - La música y los efectos de los 24 juegos (`createAudio` y, en los WebGL 2, también `js/sonido.js`) solo están medidos en Chrome de escritorio sin ventana. El desarrollador también los escuchó y los dio por buenos. Falta probarlos en Firefox, Safari y móviles físicos.
 - El Revisor de pantalla (`pages/my-programs/revisor-pantalla/`) solo está probado en Chrome de escritorio sin ventana, con los toques y el bloqueo de pantalla simulados. Falta probarlo en Firefox, Safari, móviles físicos y lectores de pantalla, y comprobar en un equipo real que la pantalla siga encendida durante el tratamiento y si recupera un píxel atascado.
 
+- El Conector remoto (`pages/my-programs/conector-remoto/`) está probado en Chrome y Firefox de escritorio, en un mismo equipo y con un servidor STUN local. Falta probarlo entre redes distintas, en Safari, en móviles físicos y con lectores de pantalla, y leer sus QR con una cámara.
+- El Conector remoto no tiene servidor intermedio (TURN): si las dos redes impiden la conexión directa, como algunas de empresas y de telefonía móvil, no conecta y avisa a los 2 minutos (evidencia: `SERVIDORES` y `ESPERA_CONEXION`). En un móvil, el sistema puede pausar la página mientras la persona está en otra aplicación; al volver se reintenta (evidencia: escucha `visibilitychange`).
+
 ## Preferencias y almacenamiento
 
 - Tema, idioma, fondo, dirección, velocidad y escala se guardan en `localStorage`. Si el navegador lo bloquea o está lleno, `utils/storage.js` recuerda los cambios en memoria y Configuración los muestra bien, pero se pierden al recargar o cambiar de página: ahí vuelve lo último guardado o, si no hay nada, los valores por defecto.

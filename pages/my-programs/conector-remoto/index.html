@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Conector remoto — Programas pfd1795</title>
+  <meta name="description" content="Conecta dos dispositivos de redes distintas desde el navegador, sin instalar nada, y pasa mensajes y enlaces cifrados de uno a otro.">
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="stylesheet" href="../../../stylesheets/base.css">
+  <link rel="stylesheet" href="../programas.css">
+  <style>
+    [data-paso]:focus-visible {
+      outline: none;
+    }
+
+    .conector__aviso,
+    .conector__panel {
+      padding: var(--space-4) var(--space-5);
+      margin-block: var(--space-4);
+      background-color: var(--color-surface);
+      border: var(--border-normal) solid var(--color-border);
+      border-radius: var(--radius-card);
+    }
+
+    .conector__aviso h2,
+    .conector__panel h2 {
+      margin-top: 0;
+      font-size: var(--text-h3);
+    }
+
+    .conector__lista {
+      margin: var(--space-3) 0;
+      padding-left: var(--space-6);
+      list-style: disc;
+    }
+
+    .conector__lista--pasos {
+      list-style: decimal;
+    }
+
+    .conector__lista li {
+      margin-block: var(--space-1);
+    }
+
+    .conector__acciones {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+      margin-block: var(--space-4);
+    }
+
+    .conector__acciones .btn,
+    .conector__boton {
+      width: auto;
+      min-height: 44px;
+    }
+
+    .conector__boton {
+      padding: var(--space-2) var(--space-4);
+      color: var(--color-text);
+      font-weight: var(--font-medium);
+      background-color: transparent;
+      border: var(--border-normal) solid var(--color-border);
+      border-radius: var(--radius-md);
+
+      &:hover {
+        color: var(--prog-accent);
+        border-color: var(--prog-accent);
+      }
+
+      &:focus-visible {
+        outline: var(--border-thick) solid var(--prog-accent);
+        outline-offset: var(--border-thick);
+      }
+    }
+
+    .conector__etiqueta {
+      display: block;
+      margin-top: var(--space-4);
+      font-weight: var(--font-semibold);
+    }
+
+    .conector__campo {
+      display: block;
+      min-height: 44px;
+      margin-top: var(--space-2);
+      padding: var(--space-3);
+      color: var(--color-text);
+      background-color: var(--color-background);
+      border: var(--border-normal) solid var(--color-border);
+      border-radius: var(--radius-md);
+      resize: vertical;
+      overflow-wrap: anywhere;
+    }
+
+    .conector__campo--codigo {
+      font-family: monospace;
+      font-size: var(--text-sm);
+    }
+
+    .conector__qr {
+      display: block;
+      width: min(100%, 20rem);
+      height: auto;
+      margin-block: var(--space-4);
+      border-radius: var(--radius-md);
+      image-rendering: pixelated;
+    }
+
+    .conector__estado {
+      min-height: 1.5em;
+      color: var(--color-text-secondary);
+    }
+
+    .conector__error {
+      padding: var(--space-3) var(--space-4);
+      font-weight: var(--font-medium);
+      background-color: var(--color-surface);
+      border: var(--border-thick) solid var(--color-text);
+      border-radius: var(--radius-md);
+    }
+
+    .conector__numero {
+      margin-block: var(--space-4);
+      font-family: monospace;
+      font-size: var(--text-5xl);
+      font-weight: var(--font-bold);
+      letter-spacing: 0.1em;
+      text-align: center;
+      color: var(--prog-accent);
+    }
+
+    .conector__mensajes {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      min-height: 8rem;
+      max-height: 24rem;
+      margin: var(--space-4) 0;
+      padding: var(--space-3);
+      overflow-y: auto;
+      background-color: var(--color-background);
+      border: var(--border-normal) solid var(--color-border);
+      border-radius: var(--radius-lg);
+      list-style: none;
+    }
+
+    .conector__mensaje {
+      align-self: flex-start;
+      max-width: 85%;
+      padding: var(--space-3) var(--space-4);
+      background-color: var(--color-surface);
+      border: var(--border-normal) solid var(--color-border);
+      border-radius: var(--radius-lg);
+
+      > b {
+        display: block;
+        font-size: var(--text-sm);
+        color: var(--color-text-secondary);
+      }
+
+      > p {
+        margin: var(--space-1) 0 0;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+
+      a {
+        color: var(--prog-accent);
+        text-decoration: underline;
+      }
+
+      .conector__boton {
+        margin-top: var(--space-2);
+      }
+    }
+
+    .conector__mensaje--mio {
+      align-self: flex-end;
+      border-color: var(--prog-accent);
+    }
+  </style>
+  <script src="../../../scripts/theme-init.js"></script>
+  <script src="../../../scripts/main.js" defer type="module"></script>
+  <link rel="manifest" href="../../../manifest.json" />
+  <link rel="apple-touch-icon" href="../../../assets/icons/icon-192.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+</head>
+<body id="HomePage" class="body-container">
+  <a class="saltar" href="#contenido" data-lang="skipToContent">Saltar al contenido</a>
+
+  <nav class="navbar">
+    <a href="../../../index.html" class="logo-link" title="inicio" data-i18n-title="homeTitle">
+      <span class="navbar-name">Pablo Diaz</span>
+      <h2 data-lang="web-developer">Desarrollador Web</h2>
+    </a>
+
+    <button type="button" class="btn" title="abrir menú" aria-expanded="false" aria-controls="sidebar" data-i18n-title="openMenu">
+      <span data-lang="menu">Menú</span>
+      <img src="../../../assets/icons/menu.svg" alt="" />
+    </button>
+  </nav>
+
+  <div class="main-content">
+    <main id="contenido" class="contenedor">
+      <p class="volver"><a href="../index.html">← Volver al índice</a></p>
+
+      <h1>Conector remoto</h1>
+      <p>
+        Conecta dos dispositivos por internet, aunque estén en redes distintas, y pásense mensajes y
+        enlaces. No hay que instalar nada ni crear una cuenta: solo hace falta esta página abierta en
+        los dos.
+      </p>
+
+      <p id="error" class="conector__error" role="alert" hidden></p>
+      <p id="estado" class="conector__estado" role="status"></p>
+
+      <section id="paso-inicio" data-paso aria-labelledby="inicio-titulo" tabindex="-1">
+        <div class="conector__panel">
+          <h2 id="inicio-titulo">Empezar</h2>
+          <p>Una persona crea la invitación y la otra la abre.</p>
+          <div class="conector__acciones">
+            <button type="button" class="btn" id="crear">Crear invitación</button>
+          </div>
+          <form id="form-invitacion">
+            <label class="conector__etiqueta" for="campo-invitacion">¿Te enviaron una invitación? Pégala aquí</label>
+            <textarea class="conector__campo conector__campo--codigo" id="campo-invitacion" rows="3" autocomplete="off" spellcheck="false"></textarea>
+            <div class="conector__acciones">
+              <button type="submit" class="conector__boton">Abrir la invitación</button>
+            </div>
+          </form>
+        </div>
+        <div class="conector__aviso">
+          <h2>Antes de conectar</h2>
+          <ul class="conector__lista">
+            <li>Úsalo solo con personas de confianza: cada una puede conocer la dirección IP de la otra.</li>
+            <li>Los mensajes van cifrados y directos de un equipo al otro. Este sitio no los recibe ni los guarda.</li>
+            <li>Para que los equipos se encuentren, al crear o aceptar una invitación la página consulta un servidor de Cloudflare, que ve tu dirección IP, pero no tus mensajes.</li>
+            <li>Algunas redes de empresas y de telefonía móvil no permiten la conexión directa. En ese caso, prueba con otra red.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="paso-invitar" class="conector__panel" data-paso aria-labelledby="invitar-titulo" tabindex="-1" hidden>
+        <h2 id="invitar-titulo">Envía la invitación</h2>
+        <ol class="conector__lista conector__lista--pasos">
+          <li>Envía este enlace a la otra persona, o deja que escanee el QR con la cámara.</li>
+          <li>Esa persona te devolverá un enlace de respuesta. Ábrelo en este navegador o pégalo abajo.</li>
+        </ol>
+        <p>No cierres esta página. La invitación sirve una sola vez y vence a los 10 minutos.</p>
+        <label class="conector__etiqueta" for="enlace-invitacion">Tu invitación</label>
+        <textarea class="conector__campo conector__campo--codigo" id="enlace-invitacion" rows="4" readonly></textarea>
+        <div class="conector__acciones">
+          <button type="button" class="btn" data-copiar="enlace-invitacion">Copiar invitación</button>
+          <button type="button" class="conector__boton" data-compartir="enlace-invitacion">Compartir</button>
+        </div>
+        <canvas class="conector__qr" id="qr-invitacion" role="img" aria-label="Código QR de la invitación">Usa el enlace de la invitación.</canvas>
+        <form id="form-respuesta">
+          <label class="conector__etiqueta" for="campo-respuesta">Respuesta de la otra persona</label>
+          <textarea class="conector__campo conector__campo--codigo" id="campo-respuesta" rows="3" autocomplete="off" spellcheck="false"></textarea>
+          <div class="conector__acciones">
+            <button type="submit" class="btn">Conectar</button>
+            <button type="button" class="conector__boton" data-cancelar>Cancelar</button>
+          </div>
+        </form>
+      </section>
+
+      <section id="paso-aceptar" class="conector__panel" data-paso aria-labelledby="aceptar-titulo" tabindex="-1" hidden>
+        <h2 id="aceptar-titulo">Te invitan a conectar</h2>
+        <p>
+          Acepta solo si conoces a quien te envió la invitación. Esa persona podrá conocer tu dirección
+          IP, y la página la consultará a un servidor de Cloudflare para que los equipos se encuentren.
+        </p>
+        <div class="conector__acciones">
+          <button type="button" class="btn" id="aceptar">Aceptar y crear la respuesta</button>
+          <button type="button" class="conector__boton" data-cancelar>Rechazar</button>
+        </div>
+      </section>
+
+      <section id="paso-responder" class="conector__panel" data-paso aria-labelledby="responder-titulo" tabindex="-1" hidden>
+        <h2 id="responder-titulo">Devuelve la respuesta</h2>
+        <p>
+          Envía este enlace a quien te invitó. Cuando lo abra o lo pegue en su página, los equipos se
+          conectarán solos. Deja esta página abierta y a la vista.
+        </p>
+        <label class="conector__etiqueta" for="enlace-respuesta">Tu respuesta</label>
+        <textarea class="conector__campo conector__campo--codigo" id="enlace-respuesta" rows="4" readonly></textarea>
+        <div class="conector__acciones">
+          <button type="button" class="btn" data-copiar="enlace-respuesta">Copiar respuesta</button>
+          <button type="button" class="conector__boton" data-compartir="enlace-respuesta">Compartir</button>
+          <button type="button" class="conector__boton" data-cancelar>Cancelar</button>
+        </div>
+        <canvas class="conector__qr" id="qr-respuesta" role="img" aria-label="Código QR de la respuesta">Usa el enlace de la respuesta.</canvas>
+      </section>
+
+      <section id="paso-entregar" class="conector__panel" data-paso aria-labelledby="entregar-titulo" tabindex="-1" hidden>
+        <h2 id="entregar-titulo">Respuesta recibida</h2>
+        <p id="entregar-texto"></p>
+        <div id="entregar-copia">
+          <label class="conector__etiqueta" for="enlace-recibido">Respuesta</label>
+          <textarea class="conector__campo conector__campo--codigo" id="enlace-recibido" rows="4" readonly></textarea>
+          <div class="conector__acciones">
+            <button type="button" class="btn" data-copiar="enlace-recibido">Copiar respuesta</button>
+            <button type="button" class="conector__boton" data-cancelar>Volver a empezar</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="paso-conectar" class="conector__panel" data-paso aria-labelledby="conectar-titulo" tabindex="-1" hidden>
+        <h2 id="conectar-titulo">Conectando…</h2>
+        <p>Pide a la otra persona que tenga su página abierta y a la vista. Puede tardar un poco.</p>
+        <div class="conector__acciones">
+          <button type="button" class="conector__boton" data-cancelar>Cancelar</button>
+        </div>
+      </section>
+
+      <section id="paso-comparar" class="conector__panel" data-paso aria-labelledby="comparar-titulo" tabindex="-1" hidden>
+        <h2 id="comparar-titulo">Comparen este número</h2>
+        <p>
+          Pregunta a la otra persona qué número ve, mejor por teléfono o en persona. Si es el mismo, nadie
+          se metió en medio. Si es distinto, corten la conexión.
+        </p>
+        <p class="conector__numero" id="numero"></p>
+        <div class="conector__acciones">
+          <button type="button" class="btn" id="coincide">Es el mismo</button>
+          <button type="button" class="conector__boton" id="no-coincide">Es distinto: cortar</button>
+        </div>
+      </section>
+
+      <section id="paso-charla" class="conector__panel" data-paso aria-labelledby="charla-titulo" tabindex="-1" hidden>
+        <h2 id="charla-titulo">Conexión abierta</h2>
+        <ol class="conector__mensajes" id="mensajes" role="log" aria-label="Mensajes" tabindex="0"></ol>
+        <form id="form-mensaje">
+          <label class="conector__etiqueta" for="campo-mensaje">Mensaje o enlace</label>
+          <textarea class="conector__campo" id="campo-mensaje" rows="3" maxlength="4000"></textarea>
+          <div class="conector__acciones">
+            <button type="submit" class="btn">Enviar</button>
+            <button type="button" class="conector__boton" id="desconectar">Desconectar</button>
+          </div>
+        </form>
+        <p>Los mensajes se borran al desconectar o al cerrar la página.</p>
+      </section>
+
+      <p class="volver"><a href="../index.html">← Volver al índice</a></p>
+    </main>
+  </div>
+
+  <div class="sidebar-overlay"></div>
+
+  <aside class="sidebar" id="sidebar" aria-label="Menú de navegación" data-i18n-aria-label="menuAria">
+    <header class="sidebar-header">
+      <h2 data-lang="menu">Menú</h2>
+
+      <button type="button" class="btn btn-close" title="cerrar menú" data-i18n-title="closeMenu">
+        <span data-lang="close">Cerrar</span>
+        <img src="../../../assets/icons/close.svg" alt="" />
+      </button>
+    </header>
+
+    <nav class="sidebar-menu">
+      <div class="sidebar-item--group">
+        <a class="sidebar-item" href="../../../index.html#inicio">
+          <img src="../../../assets/icons/home.svg" alt="" />
+          <span data-lang="home">Inicio</span>
+        </a>
+
+        <button class="sidebar-expand" type="button" aria-expanded="false" aria-controls="sidebar-secciones"
+          title="mostrar secciones" aria-label="mostrar secciones" data-i18n-title="showSections" data-i18n-aria-label="showSections">
+          <img class="sidebar-chevron" src="../../../assets/icons/chevron_down.svg" alt="" />
+        </button>
+      </div>
+
+      <div class="sidebar-submenu" id="sidebar-secciones">
+        <a class="sidebar-item sidebar-subitem" href="../../../index.html#experiencia">
+          <img src="../../../assets/icons/docs.svg" alt="" />
+          <span data-lang="experienceTitle">Experiencia Laboral</span>
+        </a>
+
+        <a class="sidebar-item sidebar-subitem" href="../../../index.html#estudios">
+          <img src="../../../assets/icons/school.svg" alt="" />
+          <span data-lang="studiesTitle">Estudios | Cursos</span>
+        </a>
+      </div>
+
+      <a class="sidebar-item" href="../../my-studies/index.html">
+        <img src="../../../assets/icons/menu_book.svg" alt="" />
+        <span data-lang="my-studies">Mis estudios</span>
+      </a>
+
+      <a class="sidebar-item" href="../../my-games/index.html">
+        <img src="../../../assets/icons/gamepad.svg" alt="" />
+        <span data-lang="games">Juegos</span>
+      </a>
+
+      <a class="sidebar-item active" href="../index.html" aria-current="page">
+        <img src="../../../assets/icons/build.svg" alt="" />
+        <span data-lang="programs">Programas</span>
+      </a>
+    </nav>
+
+    <footer class="sidebar-footer">
+      <button type="button" class="btn btn-settings" title="Abrir configuración" data-i18n-title="openSettings">
+        <span data-lang="settings">Configuración</span>
+        <img src="../../../assets/icons/setting.svg" alt="" />
+      </button>
+    </footer>
+  </aside>
+
+  <dialog class="modal-dialog" aria-modal="true" aria-labelledby="modal-title">
+    <button type="button" class="btn modal-close" title="Cerrar ventana (Esc)" aria-label="Cerrar ventana" data-i18n-title="closeWindowHint" data-i18n-aria-label="closeWindow">&times;</button>
+    <div class="modal-dialog-body"></div>
+  </dialog>
+
+  <script>
+    const dibujarQr = (function () {
+      'use strict';
+
+      const TOTAL = [26, 44, 70, 100, 134, 172, 196, 242, 292, 346, 404, 466, 532, 581];
+      const CORRECCION = [[7, 1], [10, 1], [15, 1], [20, 1], [26, 1], [18, 2], [20, 2], [24, 2], [30, 2], [18, 4], [20, 4], [24, 4], [26, 4], [30, 4]];
+      const ALINEACION = [[], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34], [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50], [6, 30, 54], [6, 32, 58], [6, 34, 62], [6, 26, 46, 66]];
+      const MASCARAS = [
+        (f, c) => (f + c) % 2 === 0,
+        (f) => f % 2 === 0,
+        (f, c) => c % 3 === 0,
+        (f, c) => (f + c) % 3 === 0,
+        (f, c) => (Math.floor(f / 2) + Math.floor(c / 3)) % 2 === 0,
+        (f, c) => ((f * c) % 2) + ((f * c) % 3) === 0,
+        (f, c) => (((f * c) % 2) + ((f * c) % 3)) % 2 === 0,
+        (f, c) => (((f + c) % 2) + ((f * c) % 3)) % 2 === 0,
+      ];
+      const MARGEN = 4;
+      const MODULO = 6;
+
+      const EXPONENTES = [];
+      const LOGARITMOS = [];
+
+      for (let i = 0, valor = 1; i < 255; i += 1) {
+        EXPONENTES[i] = valor;
+        LOGARITMOS[valor] = i;
+        valor = valor & 128 ? (valor << 1) ^ 0x11D : valor << 1;
+      }
+
+      const multiplicar = (a, b) => (a && b ? EXPONENTES[(LOGARITMOS[a] + LOGARITMOS[b]) % 255] : 0);
+
+      const calcularCorreccion = (datos, grado) => {
+        let generador = [1];
+
+        for (let i = 0; i < grado; i += 1) {
+          generador = [...generador, 0].map((valor, j) => valor ^ multiplicar(generador[j - 1] ?? 0, EXPONENTES[i]));
+        }
+
+        const resto = Array(grado).fill(0);
+
+        datos.forEach((byte) => {
+          const factor = byte ^ resto.shift();
+
+          resto.push(0);
+          resto.forEach((valor, j) => { resto[j] = valor ^ multiplicar(generador[j + 1], factor); });
+        });
+
+        return resto;
+      };
+
+      const calcularResto = (valor, grado, polinomio) => {
+        let resto = valor << grado;
+
+        for (let bit = 31 - Math.clz32(resto); bit >= grado; bit -= 1) {
+          if ((resto >> bit) & 1) resto ^= polinomio << (bit - grado);
+        }
+
+        return (valor << grado) | resto;
+      };
+
+      const prepararBits = (bytes, version) => {
+        const [porBloque, bloques] = CORRECCION[version - 1];
+        const total = TOTAL[version - 1] - porBloque * bloques;
+        const bits = [];
+        const agregar = (valor, cantidad) => {
+          for (let i = cantidad - 1; i >= 0; i -= 1) bits.push((valor >> i) & 1);
+        };
+
+        agregar(4, 4);
+        agregar(bytes.length, version <= 9 ? 8 : 16);
+        bytes.forEach((byte) => agregar(byte, 8));
+        agregar(0, Math.min(4, total * 8 - bits.length));
+        while (bits.length % 8) bits.push(0);
+        for (let i = 0; bits.length < total * 8; i += 1) agregar(i % 2 ? 0x11 : 0xEC, 8);
+
+        const palabras = Array.from({ length: total }, (_, i) => parseInt(bits.slice(i * 8, i * 8 + 8).join(''), 2));
+        const corto = Math.floor(total / bloques);
+        const cortos = bloques - (total % bloques);
+        const partes = Array.from({ length: bloques }, (_, i) => {
+          const inicio = i * corto + Math.max(0, i - cortos);
+
+          return palabras.slice(inicio, inicio + corto + (i >= cortos ? 1 : 0));
+        });
+        const correcciones = partes.map((parte) => calcularCorreccion(parte, porBloque));
+        const salida = [];
+
+        for (let i = 0; i <= corto; i += 1) partes.forEach((parte) => { if (i < parte.length) salida.push(parte[i]); });
+        for (let i = 0; i < porBloque; i += 1) correcciones.forEach((parte) => salida.push(parte[i]));
+
+        return salida.flatMap((byte) => Array.from({ length: 8 }, (_, i) => (byte >> (7 - i)) & 1));
+      };
+
+      const crearBase = (version) => {
+        const lado = 17 + 4 * version;
+        const matriz = Array.from({ length: lado }, () => Array(lado).fill(null));
+        const poner = (f, c, valor) => { if (matriz[f]?.[c] !== undefined) matriz[f][c] = valor; };
+
+        [[3, 3], [3, lado - 4], [lado - 4, 3]].forEach(([f, c]) => {
+          for (let y = -4; y <= 4; y += 1) {
+            for (let x = -4; x <= 4; x += 1) {
+              const distancia = Math.max(Math.abs(x), Math.abs(y));
+
+              poner(f + y, c + x, distancia === 2 || distancia === 4 ? 0 : 1);
+            }
+          }
+        });
+
+        const centros = ALINEACION[version - 1];
+        const ultimo = centros.length - 1;
+
+        centros.forEach((f, i) => centros.forEach((c, j) => {
+          if ((i === 0 && j === 0) || (i === 0 && j === ultimo) || (i === ultimo && j === 0)) return;
+          for (let y = -2; y <= 2; y += 1) {
+            for (let x = -2; x <= 2; x += 1) poner(f + y, c + x, Math.max(Math.abs(x), Math.abs(y)) === 1 ? 0 : 1);
+          }
+        }));
+
+        for (let i = 8; i < lado - 8; i += 1) {
+          poner(6, i, i % 2 ? 0 : 1);
+          poner(i, 6, i % 2 ? 0 : 1);
+        }
+
+        if (version >= 7) {
+          const bits = calcularResto(version, 12, 0x1F25);
+
+          for (let i = 0; i < 18; i += 1) {
+            const largo = Math.floor(i / 3);
+            const corto = lado - 11 + (i % 3);
+
+            poner(largo, corto, (bits >> i) & 1);
+            poner(corto, largo, (bits >> i) & 1);
+          }
+        }
+
+        return matriz;
+      };
+
+      const ponerFormato = (matriz, mascara) => {
+        const lado = matriz.length;
+        const bits = calcularResto((1 << 3) | mascara, 10, 0x537) ^ 0x5412;
+        const copia = matriz.map((fila) => [...fila]);
+
+        for (let i = 0; i < 15; i += 1) {
+          const bit = (bits >> i) & 1;
+
+          if (i < 6) copia[i][8] = bit;
+          else if (i < 8) copia[i + 1][8] = bit;
+          else if (i === 8) copia[8][7] = bit;
+          else copia[8][14 - i] = bit;
+          if (i < 8) copia[8][lado - 1 - i] = bit;
+          else copia[lado - 15 + i][8] = bit;
+        }
+        copia[lado - 8][8] = 1;
+
+        return copia;
+      };
+
+      const llenar = (matriz, bits, mascara) => {
+        const lado = matriz.length;
+        let siguiente = 0;
+        let sube = true;
+
+        for (let derecha = lado - 1; derecha > 0; derecha -= 2) {
+          if (derecha === 6) derecha = 5;
+          for (let i = 0; i < lado; i += 1) {
+            const fila = sube ? lado - 1 - i : i;
+
+            [derecha, derecha - 1].forEach((columna) => {
+              if (matriz[fila][columna] !== null) return;
+              matriz[fila][columna] = (bits[siguiente] ?? 0) ^ (MASCARAS[mascara](fila, columna) ? 1 : 0);
+              siguiente += 1;
+            });
+          }
+          sube = !sube;
+        }
+
+        return matriz;
+      };
+
+      const penalizar = (matriz) => {
+        const lado = matriz.length;
+        const lineas = [...matriz, ...matriz.map((_, c) => matriz.map((fila) => fila[c]))].map((linea) => linea.join(''));
+        const oscuros = lineas.slice(0, lado).join('').replaceAll('0', '').length;
+        let total = Math.floor(Math.abs((oscuros * 100) / (lado * lado) - 50) / 5) * 10;
+
+        lineas.forEach((linea) => {
+          (linea.match(/0{5,}|1{5,}/g) ?? []).forEach((tramo) => { total += tramo.length - 2; });
+          total += [...linea.matchAll(/(?=10111010000|00001011101)/g)].length * 40;
+        });
+        for (let f = 1; f < lado; f += 1) {
+          for (let c = 1; c < lado; c += 1) {
+            if (matriz[f][c] + matriz[f - 1][c] + matriz[f][c - 1] + matriz[f - 1][c - 1] === 4 || !(matriz[f][c] || matriz[f - 1][c] || matriz[f][c - 1] || matriz[f - 1][c - 1])) total += 3;
+          }
+        }
+
+        return total;
+      };
+
+      return (lienzo, texto) => {
+        const bytes = new TextEncoder().encode(texto);
+        const version = 1 + CORRECCION.findIndex(([porBloque, bloques], i) => (
+          (i < 9 ? 12 : 20) + bytes.length * 8 <= (TOTAL[i] - porBloque * bloques) * 8));
+
+        if (!version) return false;
+
+        const bits = prepararBits(bytes, version);
+        const base = crearBase(version);
+        const matriz = MASCARAS
+          .map((_, mascara) => llenar(ponerFormato(base, mascara), bits, mascara))
+          .map((opcion) => [penalizar(opcion), opcion])
+          .reduce((mejor, opcion) => (opcion[0] < mejor[0] ? opcion : mejor))[1];
+        const lado = (matriz.length + MARGEN * 2) * MODULO;
+        const pincel = lienzo.getContext('2d');
+
+        lienzo.width = lado;
+        lienzo.height = lado;
+        pincel.fillStyle = '#ffffff';
+        pincel.fillRect(0, 0, lado, lado);
+        pincel.fillStyle = '#000000';
+        matriz.forEach((fila, f) => fila.forEach((oscuro, c) => {
+          if (oscuro) pincel.fillRect((c + MARGEN) * MODULO, (f + MARGEN) * MODULO, MODULO, MODULO);
+        }));
+
+        return true;
+      };
+    }());
+
+    (function () {
+      'use strict';
+
+      const SERVIDORES = [{ urls: 'stun:stun.cloudflare.com:3478' }];
+      const INVITACION = 0x11;
+      const RESPUESTA = 0x12;
+      const VIGENCIA = 10 * 60 * 1000;
+      const DESFASE_RELOJ = 5 * 60 * 1000;
+      const ESPERA_DIRECCIONES = 5000;
+      const ESPERA_CONEXION = 2 * 60 * 1000;
+      const ESPERA_PESTANA = 1500;
+      const REINTENTO = 3000;
+      const MAX_DIRECCIONES = 8;
+      const MAX_TEXTO = 4000;
+      const MAX_MENSAJES = 300;
+      const UUID_LOCAL = /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.local$/i;
+      const ENLACE = /https?:\/\/[^\s<>"]+/gi;
+
+      const $ = (id) => document.getElementById(id);
+      const pasos = [...document.querySelectorAll('[data-paso]')];
+      const canalPestanas = 'BroadcastChannel' in window ? new BroadcastChannel('conector-remoto') : null;
+      const compatible = Boolean(window.RTCPeerConnection && window.crypto?.subtle);
+
+      let sesion = null;
+      let invitacionRecibida = null;
+
+      const mostrarPaso = (nombre) => {
+        pasos.forEach((paso) => { paso.hidden = paso.id !== `paso-${nombre}`; });
+        $(`paso-${nombre}`).focus({ preventScroll: true });
+        $('estado').scrollIntoView({ block: 'nearest' });
+      };
+
+      const decir = (texto) => { $('estado').textContent = texto; };
+
+      const mostrarError = (texto) => {
+        $('error').textContent = texto;
+        $('error').hidden = !texto;
+        if (texto) $('error').scrollIntoView({ block: 'nearest' });
+      };
+
+      const bytesDeHex = (hex) => Uint8Array.from(hex.match(/../g) ?? [], (par) => parseInt(par, 16));
+      const hexDeBytes = (bytes) => [...bytes].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+      const unir = (...partes) => Uint8Array.from(partes.flatMap((parte) => [...parte]));
+      const iguales = (a, b) => a.length === b.length && a.every((byte, i) => byte === b[i]);
+      const resumen = async (bytes) => new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+      const numeroEn = (valor, cantidad) => Array.from({ length: cantidad }, (_, i) => Math.floor(valor / 256 ** (cantidad - 1 - i)) % 256);
+      const textoEn = (texto) => {
+        const bytes = new TextEncoder().encode(texto);
+
+        if (bytes.length > 255) throw new Error('Credencial demasiado larga');
+
+        return [bytes.length, ...bytes];
+      };
+
+      const aBase64 = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      const deBase64 = (texto) => Uint8Array.from(atob(texto.replace(/-/g, '+').replace(/_/g, '/')), (letra) => letra.charCodeAt(0));
+
+      const bytesDeIpv6 = (direccion) => {
+        const [inicio, fin] = direccion.split('::');
+        const grupos = (parte) => (parte ? parte.split(':') : []);
+        const antes = grupos(inicio);
+        const despues = grupos(fin);
+        const faltan = 8 - antes.length - despues.length;
+        const todos = fin === undefined ? antes : [...antes, ...Array(Math.max(faltan, 0)).fill('0'), ...despues];
+
+        if (todos.length !== 8 || !todos.every((grupo) => /^[0-9a-f]{1,4}$/i.test(grupo))) return null;
+
+        return todos.flatMap((grupo) => numeroEn(parseInt(grupo, 16), 2));
+      };
+
+      const codificarDireccion = (direccion) => {
+        const local = UUID_LOCAL.exec(direccion);
+
+        if (local) return [0, ...bytesDeHex(local[1].replaceAll('-', ''))];
+        if (/^\d+\.\d+\.\d+\.\d+$/.test(direccion)) return [1, ...direccion.split('.').map(Number)];
+
+        const ipv6 = direccion.includes(':') && !/^fe80:/i.test(direccion) ? bytesDeIpv6(direccion) : null;
+
+        return ipv6 && [2, ...ipv6];
+      };
+
+      const decodificarDireccion = (clase, bytes) => {
+        const hex = hexDeBytes(bytes);
+
+        if (clase === 0) return `${hex.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5')}.local`;
+        if (clase === 1) return bytes.join('.');
+
+        return hex.match(/.{4}/g).join(':');
+      };
+
+      const leerDescripcion = (sdp) => {
+        const valor = (patron) => patron.exec(sdp)?.[1] ?? '';
+        const vistas = new Set();
+        const direcciones = [];
+
+        for (const [, direccion, puerto, tipo] of sdp.matchAll(/^a=candidate:\S+ 1 udp \d+ (\S+) (\d+) typ (host|srflx)/gim)) {
+          const bytes = codificarDireccion(direccion);
+          const clave = `${direccion} ${puerto}`;
+
+          if (!bytes || vistas.has(clave)) continue;
+          vistas.add(clave);
+          direcciones.push({ publica: tipo === 'srflx', bytes: [bytes[0] | (tipo === 'srflx' ? 16 : 0), ...bytes.slice(1), ...numeroEn(Number(puerto), 2)] });
+        }
+
+        direcciones.sort((a, b) => Number(b.publica) - Number(a.publica));
+
+        return {
+          usuario: valor(/^a=ice-ufrag:(\S+)/m),
+          clave: valor(/^a=ice-pwd:(\S+)/m),
+          huella: bytesDeHex(valor(/^a=fingerprint:sha-256 (\S+)/im).replaceAll(':', '')),
+          direcciones: direcciones.slice(0, MAX_DIRECCIONES),
+        };
+      };
+
+      const crearCodigo = async (tipo, datos, extra) => {
+        const cuerpo = unir(
+          [tipo], numeroEn(Math.floor(Date.now() / 1000), 4), extra,
+          textoEn(datos.usuario), textoEn(datos.clave), datos.huella,
+          [datos.direcciones.length], ...datos.direcciones.map(({ bytes }) => bytes),
+        );
+
+        return aBase64(unir(cuerpo, (await resumen(cuerpo)).slice(0, 4)));
+      };
+
+      const extraerCodigo = (texto) => {
+        const limpio = texto.trim();
+
+        return /[#&][ir]=([\w-]+)/.exec(limpio)?.[1] ?? limpio.replace(/\s+/g, '');
+      };
+
+      const leerCodigo = async (texto, tipoEsperado) => {
+        const codigo = extraerCodigo(texto);
+        const otro = tipoEsperado === INVITACION ? 'una respuesta, no una invitación' : 'una invitación, no una respuesta';
+        const danado = new Error('El código está incompleto o dañado. Pide que te lo envíen otra vez y cópialo entero.');
+        let bytes;
+
+        if (!codigo) throw new Error('Pega primero el enlace o el código.');
+
+        try {
+          bytes = deBase64(codigo);
+        } catch {
+          throw danado;
+        }
+
+        const cuerpo = bytes.slice(0, -4);
+
+        if (bytes.length < 60 || !iguales((await resumen(cuerpo)).slice(0, 4), bytes.slice(-4))) throw danado;
+        if (cuerpo[0] !== INVITACION && cuerpo[0] !== RESPUESTA) throw new Error('El código es de otra versión de esta página. Recarguen los dos y empiecen de nuevo.');
+        if (cuerpo[0] !== tipoEsperado) throw new Error(`Ese código es ${otro}.`);
+
+        let lugar = 1;
+        const tomar = (cantidad) => {
+          if (lugar + cantidad > cuerpo.length) throw danado;
+          lugar += cantidad;
+
+          return cuerpo.slice(lugar - cantidad, lugar);
+        };
+        const tomarNumero = (cantidad) => tomar(cantidad).reduce((total, byte) => total * 256 + byte, 0);
+        const tomarTexto = () => {
+          const valor = new TextDecoder().decode(tomar(tomarNumero(1)));
+
+          if (!/^[\w+/=-]{4,}$/.test(valor)) throw danado;
+
+          return valor;
+        };
+
+        const creado = tomarNumero(4) * 1000;
+        const compromiso = tipoEsperado === INVITACION ? tomar(32) : null;
+        const invitacion = tipoEsperado === RESPUESTA ? tomar(8) : null;
+        const azar = tipoEsperado === RESPUESTA ? tomar(16) : null;
+        const usuario = tomarTexto();
+        const clave = tomarTexto();
+        const huella = tomar(32);
+        const direcciones = Array.from({ length: Math.min(tomarNumero(1), MAX_DIRECCIONES) }, () => {
+          const marca = tomarNumero(1);
+          const clase = marca & 15;
+
+          if (clase > 2) throw danado;
+
+          return { publica: Boolean(marca & 16), direccion: decodificarDireccion(clase, tomar(clase === 1 ? 4 : 16)), puerto: tomarNumero(2) };
+        });
+
+        if (Date.now() - creado > VIGENCIA + DESFASE_RELOJ) {
+          throw new Error(tipoEsperado === INVITACION
+            ? 'La invitación venció. Pide una nueva.'
+            : 'La respuesta venció. Crea otra invitación.');
+        }
+
+        return { codigo, compromiso, invitacion, azar, usuario, clave, huella, direcciones };
+      };
+
+      const identificar = async (codigo) => (await resumen(new TextEncoder().encode(codigo))).slice(0, 8);
+
+      const cerrarSesion = () => {
+        const anterior = sesion;
+
+        sesion = null;
+        if (!anterior) return;
+        clearInterval(anterior.reintento);
+        clearTimeout(anterior.limite);
+        try {
+          if (anterior.canal.readyState === 'open') anterior.canal.send(JSON.stringify({ t: 'fin' }));
+        } catch {
+          decir('');
+        }
+        anterior.canal.close();
+        setTimeout(() => anterior.conexion.close(), 200);
+      };
+
+      const empezarDeNuevo = (texto = '', aviso = '') => {
+        cerrarSesion();
+        invitacionRecibida = null;
+        ['campo-invitacion', 'campo-respuesta', 'campo-mensaje', 'enlace-invitacion', 'enlace-respuesta', 'enlace-recibido'].forEach((id) => { $(id).value = ''; });
+        $('mensajes').replaceChildren();
+        $('numero').textContent = '';
+        mostrarPaso('inicio');
+        mostrarError(texto);
+        decir(aviso);
+      };
+
+      const enviar = (mensaje) => {
+        if (sesion?.canal.readyState !== 'open') return false;
+
+        try {
+          sesion.canal.send(JSON.stringify(mensaje));
+          return true;
+        } catch {
+          return false;
+        }
+      };
+
+      const reunirDirecciones = (conexion) => new Promise((resolve) => {
+        const temporizador = setTimeout(resolve, ESPERA_DIRECCIONES);
+        const revisar = () => {
+          if (conexion.iceGatheringState !== 'complete') return;
+          clearTimeout(temporizador);
+          resolve();
+        };
+
+        conexion.addEventListener('icegatheringstatechange', revisar);
+        revisar();
+      });
+
+      const abrirSesion = async (invita) => {
+        cerrarSesion();
+
+        const conexion = new RTCPeerConnection({ iceServers: SERVIDORES });
+        const nueva = {
+          invita,
+          conexion,
+          canal: conexion.createDataChannel('conector', { negotiated: true, id: 0 }),
+          azar: crypto.getRandomValues(new Uint8Array(16)),
+          aceptada: false,
+          aceptadaPorOtro: false,
+          comparando: false,
+        };
+
+        sesion = nueva;
+        nueva.canal.addEventListener('open', () => alAbrir(nueva));
+        nueva.canal.addEventListener('message', ({ data }) => { alRecibir(nueva, data); });
+        nueva.canal.addEventListener('close', () => alCortarse(nueva));
+        conexion.addEventListener('connectionstatechange', () => alCambiar(nueva));
+
+        await conexion.setLocalDescription();
+        await reunirDirecciones(conexion);
+        if (sesion !== nueva) return null;
+
+        nueva.datos = leerDescripcion(conexion.localDescription.sdp);
+        if (nueva.datos.huella.length !== 32 || !nueva.datos.usuario || !nueva.datos.direcciones.length) {
+          throw new Error('Este navegador no pudo preparar la conexión. Comprueba que tienes internet.');
+        }
+
+        return nueva;
+      };
+
+      const conectarCon = async (actual, otro) => {
+        const huella = hexDeBytes(otro.huella).toUpperCase().match(/../g).join(':');
+        const lineas = [
+          'v=0', 'o=- 1 1 IN IP4 127.0.0.1', 's=-', 't=0 0', 'a=group:BUNDLE 0',
+          'm=application 9 UDP/DTLS/SCTP webrtc-datachannel', 'c=IN IP4 0.0.0.0',
+          `a=ice-ufrag:${otro.usuario}`, `a=ice-pwd:${otro.clave}`, 'a=ice-options:trickle',
+          `a=fingerprint:sha-256 ${huella}`, `a=setup:${actual.invita ? 'passive' : 'active'}`,
+          'a=mid:0', 'a=sctp-port:5000', 'a=max-message-size:65536', '',
+        ];
+        let ronda = 0;
+
+        const probar = () => {
+          if (sesion !== actual || actual.canal.readyState !== 'connecting') {
+            clearInterval(actual.reintento);
+            return;
+          }
+
+          ronda += 1;
+          otro.direcciones.forEach(({ publica, direccion, puerto }, i) => {
+            const prioridad = (publica ? 100 : 126) * 2 ** 24 + (65535 - i) * 256 - ronda;
+            const origen = publica ? ` raddr ${direccion.includes(':') ? '::' : '0.0.0.0'} rport 9` : '';
+
+            actual.conexion.addIceCandidate({
+              candidate: `candidate:${ronda * 10 + i} 1 udp ${prioridad} ${direccion} ${puerto} typ ${publica ? 'srflx' : 'host'}${origen}`,
+              sdpMid: '0',
+              sdpMLineIndex: 0,
+            }).catch(() => {});
+          });
+        };
+
+        actual.otro = otro;
+        await actual.conexion.setRemoteDescription({ type: 'answer', sdp: lineas.join('\r\n') });
+        if (sesion !== actual) return;
+        actual.probar = probar;
+        actual.reintento = setInterval(probar, REINTENTO);
+        probar();
+      };
+
+      const fijarLimite = (actual, tiempo, texto) => {
+        clearTimeout(actual.limite);
+        actual.limite = setTimeout(() => {
+          if (sesion === actual) empezarDeNuevo(texto);
+        }, tiempo);
+      };
+
+      const mostrarNumero = async (actual, azarInvita, azarResponde) => {
+        const [huellaInvita, huellaResponde] = actual.invita
+          ? [actual.datos.huella, actual.otro.huella]
+          : [actual.otro.huella, actual.datos.huella];
+        const bytes = await resumen(unir(huellaInvita, huellaResponde, azarInvita, azarResponde));
+        const numero = String(bytes.slice(0, 6).reduce((total, byte) => total * 256 + byte, 0) % 1000000).padStart(6, '0');
+
+        if (sesion !== actual) return;
+        actual.comparando = true;
+        $('numero').textContent = `${numero.slice(0, 3)} ${numero.slice(3)}`;
+        mostrarError('');
+        mostrarPaso('comparar');
+        decir('Los equipos se encontraron. Falta comprobar el número.');
+        $('coincide').disabled = false;
+      };
+
+      const alAbrir = (actual) => {
+        if (sesion !== actual) return;
+        clearInterval(actual.reintento);
+        clearTimeout(actual.limite);
+        if (!actual.invita) return;
+        enviar({ t: 'clave', n: hexDeBytes(actual.azar) });
+        mostrarNumero(actual, actual.azar, actual.otro.azar);
+      };
+
+      const abrirCharla = () => {
+        if (!sesion.aceptada || !sesion.aceptadaPorOtro) return;
+        mostrarPaso('charla');
+        decir('Conectados.');
+        $('campo-mensaje').focus();
+      };
+
+      const alRecibir = async (actual, dato) => {
+        let mensaje;
+
+        if (sesion !== actual || typeof dato !== 'string') return;
+
+        try {
+          mensaje = JSON.parse(dato);
+        } catch {
+          return;
+        }
+
+        if (mensaje?.t === 'fin') {
+          empezarDeNuevo('', 'La otra persona terminó la conexión.');
+        } else if (mensaje?.t === 'clave' && !actual.invita && !actual.claveRecibida) {
+          const valida = typeof mensaje.n === 'string' && /^[0-9a-f]{32}$/.test(mensaje.n);
+          const azar = bytesDeHex(valida ? mensaje.n : '');
+
+          actual.claveRecibida = true;
+          if (!valida || !iguales(await resumen(azar), actual.otro.compromiso)) {
+            if (sesion === actual) empezarDeNuevo('La comprobación de seguridad falló y se cortó la conexión. Empiecen de nuevo.');
+            return;
+          }
+          mostrarNumero(actual, azar, actual.azar);
+        } else if (mensaje?.t === 'acepto') {
+          actual.aceptadaPorOtro = true;
+          abrirCharla();
+        } else if (mensaje?.t === 'texto' && actual.aceptada && actual.aceptadaPorOtro && typeof mensaje.x === 'string') {
+          agregarMensaje(mensaje.x.slice(0, MAX_TEXTO), false);
+        }
+      };
+
+      const alCortarse = (actual) => {
+        if (sesion === actual) empezarDeNuevo('', 'La conexión se cortó. Para seguir, creen una invitación nueva.');
+      };
+
+      const alCambiar = (actual) => {
+        if (sesion !== actual || !actual.comparando) return;
+
+        const estado = actual.conexion.connectionState;
+
+        if (estado === 'failed' || estado === 'closed') alCortarse(actual);
+        else if (estado === 'disconnected') decir('La conexión está inestable. Esperando a la otra persona…');
+        else if (estado === 'connected' && actual.aceptada && actual.aceptadaPorOtro) decir('Conectados.');
+      };
+
+      const copiar = async (texto, boton) => {
+        const original = boton.dataset.texto ?? boton.textContent;
+
+        boton.dataset.texto = original;
+        try {
+          await navigator.clipboard.writeText(texto);
+          boton.textContent = 'Copiado';
+        } catch {
+          boton.textContent = 'No se pudo copiar';
+        }
+        clearTimeout(boton.temporizador);
+        boton.temporizador = setTimeout(() => { boton.textContent = original; }, 2000);
+      };
+
+      const agregarMensaje = (texto, mio) => {
+        const elemento = document.createElement('li');
+        const autor = document.createElement('b');
+        const parrafo = document.createElement('p');
+        let fin = 0;
+
+        elemento.className = `conector__mensaje${mio ? ' conector__mensaje--mio' : ''}`;
+        autor.textContent = mio ? 'Tú' : 'La otra persona';
+
+        for (const { 0: direccion, index } of texto.matchAll(ENLACE)) {
+          const enlace = document.createElement('a');
+
+          enlace.href = direccion;
+          enlace.textContent = direccion;
+          enlace.target = '_blank';
+          enlace.rel = 'noopener noreferrer';
+          parrafo.append(texto.slice(fin, index), enlace);
+          fin = index + direccion.length;
+        }
+        parrafo.append(texto.slice(fin));
+        elemento.append(autor, parrafo);
+
+        if (!mio) {
+          const boton = document.createElement('button');
+
+          boton.type = 'button';
+          boton.className = 'conector__boton';
+          boton.textContent = 'Copiar';
+          boton.addEventListener('click', () => copiar(texto, boton));
+          elemento.append(boton);
+        }
+
+        $('mensajes').append(elemento);
+        while ($('mensajes').children.length > MAX_MENSAJES) $('mensajes').firstElementChild.remove();
+        $('mensajes').scrollTop = $('mensajes').scrollHeight;
+      };
+
+      const ponerEnlace = (id, letra, codigo) => {
+        const enlace = `${location.origin}${location.pathname}#${letra}=${codigo}`;
+        const lienzo = $(id.replace('enlace', 'qr'));
+
+        $(id).value = enlace;
+        lienzo.hidden = !dibujarQr(lienzo, enlace);
+      };
+
+      const avisarSinPublica = (actual) => (actual.datos.direcciones.some(({ publica }) => publica)
+        ? ''
+        : ' No se pudo averiguar tu dirección pública: es posible que solo funcione dentro de la misma red.');
+
+      const conControl = (accion) => async (evento) => {
+        evento?.preventDefault();
+        mostrarError('');
+        try {
+          await accion();
+        } catch (error) {
+          mostrarError(error instanceof Error ? error.message : 'Algo falló. Inténtalo de nuevo.');
+          decir('');
+        }
+      };
+
+      const crearInvitacion = conControl(async () => {
+        $('crear').disabled = true;
+        decir('Preparando la invitación…');
+        try {
+          const actual = await abrirSesion(true);
+
+          if (!actual) return;
+          actual.codigo = await crearCodigo(INVITACION, actual.datos, await resumen(actual.azar));
+          ponerEnlace('enlace-invitacion', 'i', actual.codigo);
+          fijarLimite(actual, VIGENCIA, 'La invitación venció. Crea otra.');
+          mostrarPaso('invitar');
+          decir(`Invitación lista.${avisarSinPublica(actual)}`);
+        } catch (error) {
+          cerrarSesion();
+          throw error;
+        } finally {
+          $('crear').disabled = false;
+        }
+      });
+
+      const abrirInvitacion = async (texto) => {
+        invitacionRecibida = await leerCodigo(texto, INVITACION);
+        $('aceptar').disabled = false;
+        mostrarPaso('aceptar');
+        decir('');
+      };
+
+      const aceptarInvitacion = conControl(async () => {
+        const invitacion = invitacionRecibida;
+
+        $('aceptar').disabled = true;
+        decir('Preparando la respuesta…');
+        try {
+          const actual = await abrirSesion(false);
+
+          if (!actual) return;
+          const extra = unir(await identificar(invitacion.codigo), actual.azar);
+
+          ponerEnlace('enlace-respuesta', 'r', await crearCodigo(RESPUESTA, actual.datos, extra));
+          await conectarCon(actual, invitacion);
+          fijarLimite(actual, VIGENCIA, 'Nadie usó la respuesta a tiempo. Pide una invitación nueva.');
+          mostrarPaso('responder');
+          decir(`Respuesta lista. Esperando a la otra persona…${avisarSinPublica(actual)}`);
+        } catch (error) {
+          cerrarSesion();
+          throw error;
+        } finally {
+          $('aceptar').disabled = false;
+        }
+      });
+
+      const usarRespuesta = async (texto) => {
+        const actual = sesion;
+        const respuesta = await leerCodigo(texto, RESPUESTA);
+
+        if (!actual?.codigo || actual !== sesion || actual.otro) throw new Error('Esa invitación ya no está abierta. Crea otra.');
+        if (!iguales(respuesta.invitacion, await identificar(actual.codigo))) {
+          throw new Error('Esa respuesta es de otra invitación. Pide la respuesta a la última que enviaste.');
+        }
+
+        await conectarCon(actual, respuesta);
+        fijarLimite(actual, ESPERA_CONEXION, 'No se pudo conectar. Puede que la otra persona haya cerrado la página o que una de las dos redes no permita la conexión directa. Prueben de nuevo con otra red.');
+        mostrarPaso('conectar');
+        decir('Buscando al otro equipo…');
+      };
+
+      const entregarRespuesta = async (codigo) => {
+        const { invitacion } = await leerCodigo(codigo, RESPUESTA);
+        const entregada = canalPestanas && await new Promise((resolve) => {
+          const escuchar = ({ data }) => {
+            if (data?.t !== 'recibida' || data.codigo !== codigo) return;
+            canalPestanas.removeEventListener('message', escuchar);
+            resolve(true);
+          };
+
+          canalPestanas.addEventListener('message', escuchar);
+          canalPestanas.postMessage({ t: 'respuesta', codigo, invitacion: hexDeBytes(invitacion) });
+          setTimeout(() => {
+            canalPestanas.removeEventListener('message', escuchar);
+            resolve(false);
+          }, ESPERA_PESTANA);
+        });
+
+        $('enlace-recibido').value = codigo;
+        $('entregar-copia').hidden = Boolean(entregada);
+        $('entregar-texto').textContent = entregada
+          ? 'Ya está. Vuelve a la pestaña donde creaste la invitación: puedes cerrar esta.'
+          : 'No encontramos la invitación en este navegador. Copia la respuesta y pégala en la página donde creaste la invitación, que debe seguir abierta.';
+        mostrarPaso('entregar');
+      };
+
+      const leerDireccion = () => {
+        const [, letra, codigo] = /^#([ir])=(.*)$/.exec(location.hash) ?? [];
+
+        if (!letra) return;
+        history.replaceState(null, '', location.pathname + location.search);
+        if (sesion && letra === 'r') {
+          conControl(() => usarRespuesta(codigo))();
+        } else if (sesion) {
+          mostrarError('Ya hay una conexión en marcha. Termínala antes de abrir otra invitación.');
+        } else {
+          conControl(() => (letra === 'i' ? abrirInvitacion(codigo) : entregarRespuesta(codigo)))();
+        }
+      };
+
+      canalPestanas?.addEventListener('message', async ({ data }) => {
+        const actual = sesion;
+
+        if (data?.t !== 'respuesta' || !actual?.codigo || actual.otro) return;
+        if (hexDeBytes(await identificar(actual.codigo)) !== data.invitacion) return;
+        canalPestanas.postMessage({ t: 'recibida', codigo: data.codigo });
+        conControl(() => usarRespuesta(data.codigo))();
+      });
+
+      $('crear').addEventListener('click', crearInvitacion);
+      $('aceptar').addEventListener('click', aceptarInvitacion);
+      $('form-invitacion').addEventListener('submit', conControl(() => abrirInvitacion($('campo-invitacion').value)));
+      $('form-respuesta').addEventListener('submit', conControl(() => usarRespuesta($('campo-respuesta').value)));
+
+      $('coincide').addEventListener('click', () => {
+        if (!sesion?.comparando) return;
+        sesion.aceptada = true;
+        $('coincide').disabled = true;
+        enviar({ t: 'acepto' });
+        decir('Esperando a que la otra persona confirme el número…');
+        abrirCharla();
+      });
+
+      $('no-coincide').addEventListener('click', () => empezarDeNuevo('Conexión cortada. Si el número era distinto, no reutilicen esos códigos: empiecen de nuevo y envíenlos por otro medio.'));
+      $('desconectar').addEventListener('click', () => empezarDeNuevo('', 'Conexión terminada.'));
+      document.querySelectorAll('[data-cancelar]').forEach((boton) => boton.addEventListener('click', () => empezarDeNuevo()));
+
+      $('form-mensaje').addEventListener('submit', (evento) => {
+        const texto = $('campo-mensaje').value.trim();
+
+        evento.preventDefault();
+        if (!texto) return;
+        if (!enviar({ t: 'texto', x: texto })) {
+          mostrarError('No se pudo enviar el mensaje. Inténtalo de nuevo.');
+          return;
+        }
+        mostrarError('');
+        agregarMensaje(texto, true);
+        $('campo-mensaje').value = '';
+        $('campo-mensaje').focus();
+      });
+
+      $('campo-mensaje').addEventListener('keydown', (evento) => {
+        if (evento.key !== 'Enter' || evento.shiftKey || evento.isComposing || matchMedia('(pointer: coarse)').matches) return;
+        evento.preventDefault();
+        $('form-mensaje').requestSubmit();
+      });
+
+      document.querySelectorAll('[data-copiar]').forEach((boton) => {
+        boton.addEventListener('click', () => copiar($(boton.dataset.copiar).value, boton));
+      });
+
+      document.querySelectorAll('[data-compartir]').forEach((boton) => {
+        boton.hidden = !navigator.share;
+        boton.addEventListener('click', () => {
+          navigator.share({ title: 'Conector remoto', url: $(boton.dataset.compartir).value }).catch(() => {});
+        });
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) sesion?.probar?.();
+      });
+      window.addEventListener('hashchange', leerDireccion);
+      window.addEventListener('pagehide', cerrarSesion);
+      window.addEventListener('pageshow', ({ persisted }) => {
+        if (persisted) empezarDeNuevo();
+      });
+
+      if (compatible) {
+        leerDireccion();
+      } else {
+        $('crear').disabled = true;
+        $('form-invitacion').querySelector('button').disabled = true;
+        mostrarError('Este navegador no permite conexiones directas entre equipos. Actualízalo o prueba con Chrome, Firefox, Edge o Safari.');
+      }
+    }());
+  </script>
+</body>
+</html>

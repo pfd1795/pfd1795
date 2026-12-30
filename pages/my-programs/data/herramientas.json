@@ -176,6 +176,24 @@
       "status": "published"
     },
     {
+      "slug": "conector-remoto",
+      "title": {
+        "es": "Conector remoto"
+      },
+      "description": {
+        "es": "Conecta dos dispositivos de redes distintas desde el navegador, sin instalar nada, y pasa mensajes y enlaces cifrados de uno a otro."
+      },
+      "keywords": "conector remoto conectar dispositivos internet red distancia mensajes chat enlaces qr invitacion p2p web",
+      "category": "cat-web",
+      "icon": "arrow_right.svg",
+      "technologies": [
+        "HTML",
+        "JavaScript",
+        "WebRTC"
+      ],
+      "status": "published"
+    },
+    {
       "slug": "script-de-backup-incremental",
       "title": {
         "es": "Script de backup incremental"
