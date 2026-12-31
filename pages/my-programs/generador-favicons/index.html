@@ -42,13 +42,13 @@
 
     .favicon-gen__campo--fila {
       flex-direction: row;
-      align-items: center;
-      gap: var(--space-2);
+      align-self: end;
     }
 
     .favicon-gen__entrada-texto,
     .favicon-gen__selector {
       width: 100%;
+      min-height: max(44px, 2.75em);
       padding: var(--space-2) var(--space-3);
       font: inherit;
       color: var(--color-text);
@@ -59,7 +59,7 @@
 
     .favicon-gen__color {
       width: 100%;
-      height: 2.6rem;
+      height: max(44px, 2.75em);
       padding: var(--space-1);
       cursor: pointer;
       background-color: var(--color-background);
@@ -67,32 +67,19 @@
       border-radius: var(--radius-md);
     }
 
-    .favicon-gen__rango,
-    .favicon-gen__casilla {
-      width: auto;
-      accent-color: var(--theme-color);
-    }
-
-    .favicon-gen__rango {
-      width: 100%;
-      cursor: pointer;
-    }
-
     .favicon-gen__tamanos {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
       gap: var(--space-2);
     }
 
     .favicon-gen__tamanos label {
-      display: flex;
-      align-items: center;
-      gap: var(--space-2);
       font-size: var(--text-sm);
-      color: var(--color-text);
     }
 
     .favicon-gen__boton {
+      width: auto;
+      min-height: max(44px, 2.75em);
       margin-top: var(--space-2);
     }
 
@@ -114,7 +101,7 @@
       padding: var(--space-2) var(--space-3);
       background-color: var(--color-surface);
       border: var(--border-normal) solid var(--color-border);
-      border-inline-start: 4px solid var(--theme-color);
+      border-inline-start: 4px solid var(--prog-error);
       border-radius: var(--radius-md);
     }
 
@@ -252,8 +239,7 @@
                 <input type="color" id="color-texto" class="favicon-gen__color" value="#ffffff">
               </div>
               <div class="favicon-gen__campo favicon-gen__campo--fila">
-                <input type="checkbox" id="fondo-transparente" class="favicon-gen__casilla">
-                <label for="fondo-transparente">Fondo transparente</label>
+                <label class="programa-casilla"><input type="checkbox" id="fondo-transparente"> Fondo transparente</label>
               </div>
             </div>
           </fieldset>
@@ -263,11 +249,11 @@
             <div class="favicon-gen__campos">
               <div class="favicon-gen__campo">
                 <label for="esquinas">Esquinas redondeadas: <output id="esquinas-valor" for="esquinas">20 %</output></label>
-                <input type="range" id="esquinas" class="favicon-gen__rango" min="0" max="50" step="5" value="20">
+                <input type="range" id="esquinas" class="programa-rango" min="0" max="50" step="5" value="20">
               </div>
               <div class="favicon-gen__campo">
                 <label for="relleno">Relleno (margen del texto): <output id="relleno-valor" for="relleno">15 %</output></label>
-                <input type="range" id="relleno" class="favicon-gen__rango" min="0" max="40" step="5" value="15">
+                <input type="range" id="relleno" class="programa-rango" min="0" max="40" step="5" value="15">
               </div>
             </div>
           </fieldset>
@@ -286,8 +272,7 @@
                 </select>
               </div>
               <div class="favicon-gen__campo favicon-gen__campo--fila">
-                <input type="checkbox" id="negrita" class="favicon-gen__casilla" checked>
-                <label for="negrita">Negrita</label>
+                <label class="programa-casilla"><input type="checkbox" id="negrita" checked> Negrita</label>
               </div>
             </div>
           </fieldset>
@@ -295,16 +280,16 @@
           <fieldset class="favicon-gen__fieldset">
             <legend>Tamaños a generar (píxeles)</legend>
             <div class="favicon-gen__tamanos" id="tamanos">
-              <label><input type="checkbox" class="favicon-gen__casilla" value="16" checked> 16 × 16</label>
-              <label><input type="checkbox" class="favicon-gen__casilla" value="32" checked> 32 × 32</label>
-              <label><input type="checkbox" class="favicon-gen__casilla" value="48" checked> 48 × 48</label>
-              <label><input type="checkbox" class="favicon-gen__casilla" value="64"> 64 × 64</label>
-              <label><input type="checkbox" class="favicon-gen__casilla" value="96"> 96 × 96</label>
-              <label><input type="checkbox" class="favicon-gen__casilla" value="128"> 128 × 128</label>
-              <label><input type="checkbox" class="favicon-gen__casilla" value="180" checked> 180 × 180 (Apple)</label>
-              <label><input type="checkbox" class="favicon-gen__casilla" value="192" checked> 192 × 192 (Android)</label>
-              <label><input type="checkbox" class="favicon-gen__casilla" value="256"> 256 × 256</label>
-              <label><input type="checkbox" class="favicon-gen__casilla" value="512" checked> 512 × 512</label>
+              <label class="programa-casilla"><input type="checkbox" value="16" checked> 16 × 16</label>
+              <label class="programa-casilla"><input type="checkbox" value="32" checked> 32 × 32</label>
+              <label class="programa-casilla"><input type="checkbox" value="48" checked> 48 × 48</label>
+              <label class="programa-casilla"><input type="checkbox" value="64"> 64 × 64</label>
+              <label class="programa-casilla"><input type="checkbox" value="96"> 96 × 96</label>
+              <label class="programa-casilla"><input type="checkbox" value="128"> 128 × 128</label>
+              <label class="programa-casilla"><input type="checkbox" value="180" checked> 180 × 180 (Apple)</label>
+              <label class="programa-casilla"><input type="checkbox" value="192" checked> 192 × 192 (Android)</label>
+              <label class="programa-casilla"><input type="checkbox" value="256"> 256 × 256</label>
+              <label class="programa-casilla"><input type="checkbox" value="512" checked> 512 × 512</label>
             </div>
           </fieldset>
 
@@ -520,7 +505,7 @@
 
         const boton = document.createElement('button');
         boton.type = 'button';
-        boton.className = 'btn';
+        boton.className = 'programa-boton';
         boton.dataset.accion = 'descargar-tamano';
         boton.dataset.tamano = String(tamano);
         boton.textContent = 'Descargar PNG';
@@ -560,13 +545,13 @@
 
         const botonTodos = document.createElement('button');
         botonTodos.type = 'button';
-        botonTodos.className = 'btn';
+        botonTodos.className = 'programa-boton';
         botonTodos.dataset.accion = 'descargar-todos';
         botonTodos.textContent = `Descargar todos (${tamanos.length})`;
 
         const botonCopiar = document.createElement('button');
         botonCopiar.type = 'button';
-        botonCopiar.className = 'btn';
+        botonCopiar.className = 'programa-boton';
         botonCopiar.dataset.accion = 'copiar-html';
         botonCopiar.textContent = 'Copiar HTML del favicon';
 
