@@ -8,8 +8,8 @@ Reglas locales para agentes que trabajan en la sección Programas. Complementa e
 - `index.html`: índice de la sección con buscador y la grilla de programas; se renderiza
   desde [`data/herramientas.json`](./data/herramientas.json) con
   `scripts/controllers/programas/` (se monta en `main.js` solo si existe `.programas-grid`).
-- `programas.css`: estilos específicos de la sección (tarjetas `.programa-card*` y override
-  de acento `--prog-accent` para los componentes de la sección).
+- `programas.css`: estilos específicos de la sección (tarjetas `.programa-card*`, botón neutro
+  `.programa-boton` y override de acento `--prog-accent` para los componentes de la sección).
 - `<slug>/`: una carpeta por herramienta publicada
   (`conector-remoto`, `convertidor-de-unidades`, `convertidor-imagenes`, `dj`, `editor-text`,
   `escaner-dispositivos`, `formateador-json`, `generador-codigo-qr`, `generador-favicons`,
@@ -75,10 +75,13 @@ no tiene copias propias.
    navega en la misma pestaña (estilo `.programa-card__abrir`), sin `target="_blank"`. La
    categoría, las palabras clave y las tecnologías no se renderizan: quedan en `data-categoria`
    (id de la categoría) y `data-claves` (`keywords` + `technologies`) para el buscador.
-8. **Herramienta nueva**: crear `<slug>/index.html` (kebab-case, un único archivo con el
+8. **Botones**: cada herramienta lleva un solo botón principal a la vista (`.btn`) y los demás con
+   `.programa-boton`, que ya trae los 44 px, `width: auto`, el estado pulsado (`aria-pressed`) y el
+   desactivado. No escribir otro botón neutro en una herramienta.
+9. **Herramienta nueva**: crear `<slug>/index.html` (kebab-case, un único archivo con el
    chrome compartido de las reglas 2 y 3, sin recursos de otros dominios) y añadir su entrada
    a `data/herramientas.json` con `status: "published"` solo si está probada.
-9. **Sin firmas de IA**: una tarjeta no incluye marcas de agua, comentarios-firma,
+10. **Sin firmas de IA**: una tarjeta no incluye marcas de agua, comentarios-firma,
    nombres de modelos de IA, código ni recursos propios de un agente. La única firma
    admitida está en el footer de la portada (`../../index.html`), según la regla del
    [`AGENTS.md` raíz](../../AGENTS.md#firma-de-agentes-ia-en-el-footer).

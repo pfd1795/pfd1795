@@ -80,6 +80,35 @@ main p {
   margin-top: var(--space-1);
   text-decoration: none;
 }
+.programa-boton {
+  align-items: center;
+  background-color: transparent;
+  border: var(--border-normal) solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  display: inline-flex;
+  font-weight: var(--font-medium);
+  gap: var(--space-2);
+  justify-content: center;
+  min-height: max(44px, 2.75em);
+  padding: var(--space-2) var(--space-4);
+  width: auto;
+}
+.programa-boton:hover:not(:disabled) {
+  border-color: var(--prog-accent);
+  color: var(--prog-accent);
+}
+.programa-boton[aria-pressed="true"] {
+  background-color: var(--color-surface);
+  background-color: color-mix(in srgb, var(--theme-color) 8%, var(--color-surface));
+  border-color: var(--prog-accent);
+  color: var(--prog-accent);
+  font-weight: var(--font-semibold);
+}
+.programa-boton:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
 .volver a:hover {
   color: var(--prog-accent);
   background-color: var(--color-surface);

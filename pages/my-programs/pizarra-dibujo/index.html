@@ -30,7 +30,7 @@
 
     .herramienta__etiqueta {
       font-size: var(--text-sm);
-      font-weight: 600;
+      font-weight: var(--font-semibold);
       color: var(--color-text-secondary);
     }
 
@@ -41,29 +41,14 @@
     }
 
     .herramienta__pincel {
-      display: inline-flex;
-      align-items: center;
       gap: var(--space-1);
-      padding: var(--space-2);
-      font: inherit;
+      padding: var(--space-2) var(--space-3);
       font-size: var(--text-sm);
-      color: var(--color-text);
-      background-color: var(--color-background);
-      border: var(--border-normal) solid var(--color-border);
-      border-radius: var(--radius-md);
-      cursor: pointer;
-      transition: border-color var(--transition-fast) var(--ease-in-out), background-color var(--transition-fast) var(--ease-in-out);
-    }
-
-    .herramienta__pincel[aria-pressed="true"] {
-      border-color: var(--theme-color);
-      background-color: var(--theme-color-soft);
-      font-weight: 600;
     }
 
     .herramienta__icono {
-      width: 18px;
-      height: 18px;
+      width: var(--space-5);
+      height: var(--space-5);
       flex: none;
     }
 
@@ -74,18 +59,18 @@
     }
 
     .herramienta__muestra {
-      width: 30px;
-      height: 30px;
+      width: 44px;
+      height: 44px;
       padding: 0;
       background-color: var(--muestra, transparent);
       border: var(--border-normal) solid var(--color-border);
-      border-radius: var(--radius-sm);
+      border-radius: var(--radius-md);
       cursor: pointer;
     }
 
     .herramienta__muestra[aria-pressed="true"] {
-      outline: 2px solid var(--theme-color);
-      outline-offset: 2px;
+      outline: var(--border-thick) solid var(--accent-text);
+      outline-offset: var(--border-thick);
     }
 
     .herramienta__color-fila {
@@ -99,18 +84,18 @@
 
     .herramienta__color-libre {
       width: 56px;
-      height: 32px;
-      padding: 2px;
+      height: 44px;
+      padding: var(--space-1);
       background-color: var(--color-background);
       border: var(--border-normal) solid var(--color-border);
-      border-radius: var(--radius-sm);
+      border-radius: var(--radius-md);
       cursor: pointer;
     }
 
     .herramienta__chip {
       display: inline-block;
-      width: 18px;
-      height: 18px;
+      width: var(--space-5);
+      height: var(--space-5);
       background-color: #000000;
       border: var(--border-normal) solid var(--color-border);
       border-radius: var(--radius-sm);
@@ -130,6 +115,8 @@
     .herramienta__rango {
       flex: 1 1 150px;
       max-width: 100%;
+      height: 44px;
+      accent-color: var(--accent-text);
       cursor: pointer;
     }
 
@@ -164,9 +151,9 @@
       margin-top: var(--space-3);
     }
 
-    .herramienta__acciones .btn:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
+    .herramienta__acciones .btn {
+      width: auto;
+      min-height: max(44px, 2.75em);
     }
 
     .herramienta__aviso {
@@ -181,36 +168,13 @@
 
     .herramienta__aviso--error {
       color: var(--color-text);
-      font-weight: 600;
+      font-weight: var(--font-semibold);
     }
 
     .herramienta__pista {
       margin-top: var(--space-2);
       font-size: var(--text-sm);
       color: var(--color-text-secondary);
-    }
-
-    .herramienta__pincel:focus-visible,
-    .herramienta__muestra:focus-visible,
-    .herramienta__color-libre:focus-visible,
-    .herramienta__rango:focus-visible {
-      outline: 2px solid var(--theme-color);
-      outline-offset: 2px;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .herramienta__pincel {
-        transition: none;
-      }
-    }
-
-    .herramienta__acciones .btn {
-      width: auto;
-    }
-    .herramienta__pincel,
-    .herramienta__muestra,
-    .herramienta__color-libre {
-      width: auto;
     }
   </style>
   <script src="../../../scripts/theme-init.js"></script>
@@ -249,23 +213,23 @@
           <div class="herramienta__grupo">
             <span class="herramienta__etiqueta" id="etiqueta-pinceles">Pinceles</span>
             <div class="herramienta__pinceles" role="group" aria-labelledby="etiqueta-pinceles">
-              <button type="button" class="herramienta__pincel" data-pincel="lapiz" aria-pressed="false">
+              <button type="button" class="programa-boton herramienta__pincel" data-pincel="lapiz" aria-pressed="false">
                 <svg class="herramienta__icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20l1-4L16 5l3 3L8 19l-4 1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
                 Lápiz
               </button>
-              <button type="button" class="herramienta__pincel" data-pincel="pincel" aria-pressed="true">
+              <button type="button" class="programa-boton herramienta__pincel" data-pincel="pincel" aria-pressed="true">
                 <svg class="herramienta__icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 3l5 5-9 9-5-5 9-9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M7 12l-3 3c-1 1-1 4-2 5 3 0 5-1 6-2l2-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 Pincel
               </button>
-              <button type="button" class="herramienta__pincel" data-pincel="rotulador" aria-pressed="false">
+              <button type="button" class="programa-boton herramienta__pincel" data-pincel="rotulador" aria-pressed="false">
                 <svg class="herramienta__icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 3h6v6l2 6H7l2-6V3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M5 20h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
                 Rotulador
               </button>
-              <button type="button" class="herramienta__pincel" data-pincel="spray" aria-pressed="false">
+              <button type="button" class="programa-boton herramienta__pincel" data-pincel="spray" aria-pressed="false">
                 <svg class="herramienta__icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="8" y="10" width="8" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 7h4v3h-4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="17" cy="4" r="1" fill="currentColor"/><circle cx="20" cy="7" r="1" fill="currentColor"/><circle cx="17" cy="8" r="1" fill="currentColor"/></svg>
                 Spray
               </button>
-              <button type="button" class="herramienta__pincel" data-pincel="borrador" aria-pressed="false">
+              <button type="button" class="programa-boton herramienta__pincel" data-pincel="borrador" aria-pressed="false">
                 <svg class="herramienta__icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 16l-3-3L13 4l5 5-9 9H7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M6 20h13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
                 Borrador
               </button>
@@ -313,9 +277,9 @@
         </div>
 
         <div class="herramienta__acciones">
-          <button type="button" class="btn" id="btn-deshacer" disabled>Deshacer</button>
-          <button type="button" class="btn" id="btn-rehacer" disabled>Rehacer</button>
-          <button type="button" class="btn" id="btn-limpiar">Limpiar</button>
+          <button type="button" class="programa-boton" id="btn-deshacer" disabled>Deshacer</button>
+          <button type="button" class="programa-boton" id="btn-rehacer" disabled>Rehacer</button>
+          <button type="button" class="programa-boton" id="btn-limpiar">Limpiar</button>
           <button type="button" class="btn" id="btn-guardar">Guardar PNG</button>
         </div>
 
