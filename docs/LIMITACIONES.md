@@ -47,7 +47,6 @@
 ## Contenido y assets
 
 - Los iconos cargados con `<img>` no heredan el color del texto: el SVG se renderiza como documento independiente y `currentColor` resuelve a negro. Por eso los iconos del menú lateral fijan el blanco en el propio SVG, con `fill="#FFFFFF"` en los de relleno (evidencia: `assets/icons/gamepad.svg`) o `stroke="#FFFFFF"` en los de trazo (evidencia: `assets/icons/build.svg`), y en modo claro se invierten con `filter: invert(1)` (invariante 10 de `docs/INVARIANTES.md`). No usar `currentColor` en iconos cargados con `<img>`; para un icono que siga el color del tema, usar el patrón `mask` de `.social-icon` (ver `docs/ARQUITECTURA.md`, sección CSS).
-- Los iconos de las tarjetas de programas (`.programa-card__icono`, `<img>` generado por `scripts/controllers/programas/fnProgramas.js`) llevan blanco fijo (`fill="#FFFFFF"`, p. ej. `assets/icons/code.svg`) y no tienen regla de inversión: en modo claro no se ven sobre `--color-surface` (evidencia: ni `pages/my-programs/programas.css` ni `stylesheets/base.css` aplican `filter: invert(1)` a ese selector).
 - El correo que copia `utils/copyEmail.js` está fijado en el código. Si cambia, hay que actualizarlo ahí, en `copyEmailError` de `scripts/lang/translations.json` (ES y EN) y en la información de contacto.
 - `pages/my-programs/dj/index.html` no tiene enlace propio de vuelta al índice de herramientas (evidencia: sin coincidencias de `Volver` en ese archivo), a diferencia del resto de herramientas; el retorno depende del botón «Atrás» del navegador.
 

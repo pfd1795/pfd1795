@@ -57,6 +57,19 @@ main p {
   height: 2rem;
   flex-shrink: 0;
 }
+html:not(.dark) .programa-card__icono {
+  filter: invert(1);
+}
+@media (forced-colors: active) and (prefers-color-scheme: dark) {
+  html:not(.dark) .programa-card__icono {
+    filter: none;
+  }
+}
+@media (forced-colors: active) and (prefers-color-scheme: light) {
+  .programa-card__icono {
+    filter: invert(1);
+  }
+}
 .programa-card__titulo {
   margin: 0;
   font-family: var(--font-serif);
