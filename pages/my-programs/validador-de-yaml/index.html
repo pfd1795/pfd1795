@@ -29,6 +29,11 @@
       flex-wrap: wrap;
       gap: var(--space-2);
       margin-top: var(--space-4);
+
+      .btn {
+        width: auto;
+        min-height: max(44px, 2.75em);
+      }
     }
 
     .yamlval__mensaje {
@@ -39,11 +44,11 @@
     }
 
     .yamlval__mensaje[data-estado="ok"] {
-      color: var(--green-normal);
+      color: var(--prog-exito);
     }
 
     .yamlval__mensaje[data-estado="error"] {
-      color: var(--red-normal);
+      color: var(--prog-error);
     }
 
     .yamlval__errores {
@@ -62,7 +67,7 @@
       padding: var(--space-2) var(--space-3);
       background-color: var(--color-surface);
       border: var(--border-normal) solid var(--color-border);
-      border-inline-start: 4px solid var(--red-normal);
+      border-inline-start: 4px solid var(--prog-error);
       border-radius: var(--radius-md);
       font-size: var(--text-sm);
       overflow-wrap: anywhere;
@@ -113,9 +118,9 @@
 
           <div class="yamlval__acciones">
             <button type="submit" class="btn">Validar</button>
-            <button type="button" class="btn" id="yaml-ejemplo">Cargar ejemplo</button>
-            <button type="button" class="btn" id="yaml-copiar">Copiar informe</button>
-            <button type="button" class="btn" id="yaml-limpiar">Limpiar</button>
+            <button type="button" class="programa-boton" id="yaml-ejemplo">Cargar ejemplo</button>
+            <button type="button" class="programa-boton" id="yaml-copiar">Copiar informe</button>
+            <button type="button" class="programa-boton" id="yaml-limpiar">Limpiar</button>
           </div>
         </form>
       </section>
