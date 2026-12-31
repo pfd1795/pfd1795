@@ -16,6 +16,17 @@
       gap: var(--space-3);
     }
 
+    .herramienta__botones {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+
+      .btn {
+        width: auto;
+        min-height: max(44px, 2.75em);
+      }
+    }
+
     .herramienta__grupo {
       display: flex;
       flex-direction: column;
@@ -25,6 +36,7 @@
 
     .herramienta__campo {
       width: 100%;
+      min-height: max(44px, 2.75em);
       padding: var(--space-2) var(--space-3);
       font: inherit;
       color: var(--color-text);
@@ -35,7 +47,7 @@
 
     .herramienta__color {
       width: 100%;
-      height: 44px;
+      height: max(44px, 2.75em);
       padding: var(--space-1);
       font: inherit;
       color: var(--color-text);
@@ -47,7 +59,7 @@
 
     .herramienta__error {
       margin-top: var(--space-2);
-      color: color-mix(in srgb, #d13438 70%, var(--color-text));
+      color: var(--prog-error);
       font-size: var(--text-sm);
     }
 
@@ -109,11 +121,6 @@
       inset: 0;
       border-radius: inherit;
       box-shadow: inset 0 0 0 3px color-mix(in srgb, currentColor 55%, transparent);
-    }
-
-    .paleta__muestra:focus-visible {
-      outline: 2px solid var(--theme-color);
-      outline-offset: 2px;
     }
 
     .paleta__degradado {
@@ -227,8 +234,10 @@
                 autocomplete="off" spellcheck="false" maxlength="7">
             </div>
 
-            <button type="submit" class="btn">Generar paletas</button>
-            <button type="button" id="boton-azar" class="btn">Color aleatorio</button>
+            <div class="herramienta__botones">
+              <button type="submit" class="btn">Generar paletas</button>
+              <button type="button" id="boton-azar" class="programa-boton">Color aleatorio</button>
+            </div>
           </div>
           <p id="mensaje-error" class="herramienta__error" role="alert" hidden></p>
         </form>
@@ -247,15 +256,15 @@
         <h3>Variables CSS</h3>
         <pre class="herramienta__codigo" tabindex="0" aria-label="Código CSS generado"><code id="codigo-css"></code></pre>
         <div class="herramienta__acciones">
-          <button type="button" id="copiar-css" class="btn">Copiar CSS</button>
-          <button type="button" id="descargar-css" class="btn">Descargar CSS</button>
+          <button type="button" id="copiar-css" class="programa-boton">Copiar CSS</button>
+          <button type="button" id="descargar-css" class="programa-boton">Descargar CSS</button>
         </div>
 
         <h3>JSON</h3>
         <pre class="herramienta__codigo" tabindex="0" aria-label="Código JSON generado"><code id="codigo-json"></code></pre>
         <div class="herramienta__acciones">
-          <button type="button" id="copiar-json" class="btn">Copiar JSON</button>
-          <button type="button" id="descargar-json" class="btn">Descargar JSON</button>
+          <button type="button" id="copiar-json" class="programa-boton">Copiar JSON</button>
+          <button type="button" id="descargar-json" class="programa-boton">Descargar JSON</button>
         </div>
 
         <p id="aviso-estado" class="herramienta__aviso" role="status"></p>
