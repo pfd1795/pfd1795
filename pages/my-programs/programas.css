@@ -17,6 +17,14 @@ main h2 {
   padding-bottom: var(--space-2);
   border-bottom: var(--border-normal) solid var(--color-border);
 }
+main :is(h1, h2, h3):where(:not([contenteditable] *)) {
+  font-family: var(--font-serif);
+  font-weight: var(--font-semibold);
+}
+main h2:where(:not([contenteditable] *)) {
+  padding-bottom: 0;
+  border-bottom: none;
+}
 main p {
   margin-block: var(--space-3);
   color: var(--color-text);

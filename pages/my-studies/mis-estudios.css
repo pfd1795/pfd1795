@@ -129,6 +129,12 @@ main :not(pre) > code {
   background-color: color-mix(in srgb, var(--theme-color) 5%, var(--color-surface));
   border-color: var(--enc-accent);
 }
+.categoria > h2 {
+  padding-bottom: 0;
+  border-bottom: none;
+  font-family: var(--font-serif);
+  font-weight: var(--font-semibold);
+}
 .estudio-card__titulo {
   margin: 0;
   font-family: var(--font-serif);
