@@ -1,9 +1,11 @@
 :root {
   --prog-accent: var(--accent-text);
   --prog-error: var(--red-normal);
+  --prog-exito: var(--green-oscuro);
 }
 html.dark {
   --prog-error: var(--red-claro);
+  --prog-exito: var(--green-normal);
 }
 
 main h1, main h2, main h3 {

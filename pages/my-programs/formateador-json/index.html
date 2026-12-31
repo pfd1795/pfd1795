@@ -40,6 +40,7 @@
     }
 
     .jsonfmt__selector {
+      min-height: max(44px, 2.75em);
       padding: var(--space-2) var(--space-3);
       background-color: var(--color-surface);
       border: var(--border-normal) solid var(--color-border);
@@ -51,6 +52,11 @@
       display: flex;
       flex-wrap: wrap;
       gap: var(--space-2);
+
+      .btn {
+        width: auto;
+        min-height: max(44px, 2.75em);
+      }
     }
 
     .jsonfmt__mensaje {
@@ -61,7 +67,7 @@
     }
 
     .jsonfmt__mensaje[data-estado="ok"] {
-      color: var(--green-normal);
+      color: var(--prog-exito);
     }
 
     .jsonfmt__mensaje[data-estado="aviso"] {
@@ -69,7 +75,7 @@
     }
 
     .jsonfmt__mensaje[data-estado="error"] {
-      color: var(--red-normal);
+      color: var(--prog-error);
     }
 
     .jsonfmt__resultado {
@@ -144,9 +150,9 @@
 
             <div class="jsonfmt__acciones">
               <button type="submit" class="btn">Formatear</button>
-              <button type="button" class="btn" id="json-minificar">Minificar</button>
-              <button type="button" class="btn" id="json-copiar">Copiar</button>
-              <button type="button" class="btn" id="json-limpiar">Limpiar</button>
+              <button type="button" class="programa-boton" id="json-minificar">Minificar</button>
+              <button type="button" class="programa-boton" id="json-copiar">Copiar</button>
+              <button type="button" class="programa-boton" id="json-limpiar">Limpiar</button>
             </div>
           </div>
         </form>
