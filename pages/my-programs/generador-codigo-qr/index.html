@@ -42,14 +42,14 @@
 
     .qrgen__campo--fila {
       flex-direction: row;
-      align-items: center;
-      gap: var(--space-2);
+      align-self: end;
     }
 
     .qrgen__entrada-texto,
     .qrgen__selector,
     .qrgen__entrada-numero {
       width: 100%;
+      min-height: max(44px, 2.75em);
       padding: var(--space-2) var(--space-3);
       font: inherit;
       color: var(--color-text);
@@ -65,7 +65,7 @@
 
     .qrgen__color {
       width: 100%;
-      height: 2.6rem;
+      height: max(44px, 2.75em);
       padding: var(--space-1);
       cursor: pointer;
       background-color: var(--color-background);
@@ -73,18 +73,9 @@
       border-radius: var(--radius-md);
     }
 
-    .qrgen__rango,
-    .qrgen__casilla {
-      width: auto;
-      accent-color: var(--theme-color);
-    }
-
-    .qrgen__rango {
-      width: 100%;
-      cursor: pointer;
-    }
-
     .qrgen__boton {
+      width: auto;
+      min-height: max(44px, 2.75em);
       margin-top: var(--space-2);
     }
 
@@ -106,7 +97,7 @@
       padding: var(--space-2) var(--space-3);
       background-color: var(--color-surface);
       border: var(--border-normal) solid var(--color-border);
-      border-inline-start: 4px solid var(--theme-color);
+      border-inline-start: 4px solid var(--prog-error);
       border-radius: var(--radius-md);
     }
 
@@ -241,11 +232,11 @@
               </div>
               <div class="qrgen__campo">
                 <label for="tamano-modulo">Tamaño por módulo (px): <output id="salida-modulo" for="tamano-modulo">8 px</output></label>
-                <input type="range" id="tamano-modulo" class="qrgen__rango" min="3" max="24" step="1" value="8">
+                <input type="range" id="tamano-modulo" class="programa-rango" min="3" max="24" step="1" value="8">
               </div>
               <div class="qrgen__campo">
                 <label for="margen-modulos">Margen (módulos silenciosos): <output id="salida-margen" for="margen-modulos">4</output></label>
-                <input type="range" id="margen-modulos" class="qrgen__rango" min="1" max="8" step="1" value="4">
+                <input type="range" id="margen-modulos" class="programa-rango" min="1" max="8" step="1" value="4">
               </div>
             </div>
           </fieldset>
@@ -262,8 +253,7 @@
                 <input type="color" id="color-claro" class="qrgen__color" value="#ffffff">
               </div>
               <div class="qrgen__campo qrgen__campo--fila">
-                <input type="checkbox" id="fondo-transparente" class="qrgen__casilla">
-                <label for="fondo-transparente">Fondo transparente</label>
+                <label class="programa-casilla"><input type="checkbox" id="fondo-transparente"> Fondo transparente</label>
               </div>
             </div>
           </fieldset>
@@ -1023,13 +1013,13 @@
 
         const botonDescargar = document.createElement('button');
         botonDescargar.type = 'button';
-        botonDescargar.className = 'btn';
+        botonDescargar.className = 'programa-boton';
         botonDescargar.textContent = 'Descargar PNG';
         botonDescargar.addEventListener('click', descargarPng);
 
         const botonCopiar = document.createElement('button');
         botonCopiar.type = 'button';
-        botonCopiar.className = 'btn';
+        botonCopiar.className = 'programa-boton';
         botonCopiar.textContent = 'Copiar imagen';
         botonCopiar.addEventListener('click', copiarAlPortapapeles);
 
