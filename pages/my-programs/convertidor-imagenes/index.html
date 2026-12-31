@@ -42,30 +42,19 @@
 
     .imgconv__campo--fila {
       flex-direction: row;
-      align-items: center;
-      gap: var(--space-2);
+      align-self: end;
     }
 
     .imgconv__selector,
     .imgconv__entrada {
       width: 100%;
+      min-height: max(44px, 2.75em);
       padding: var(--space-2) var(--space-3);
       font: inherit;
       color: var(--color-text);
       background-color: var(--color-background);
       border: var(--border-normal) solid var(--color-border);
       border-radius: var(--radius-md);
-    }
-
-    .imgconv__rango {
-      width: 100%;
-      accent-color: var(--theme-color);
-      cursor: pointer;
-    }
-
-    .imgconv__casilla {
-      width: auto;
-      accent-color: var(--theme-color);
     }
 
     .imgconv__nota {
@@ -75,6 +64,8 @@
     }
 
     .imgconv__boton {
+      width: auto;
+      min-height: max(44px, 2.75em);
       margin-top: var(--space-2);
     }
 
@@ -91,7 +82,7 @@
     }
 
     .imgconv__zona--sobre {
-      border-color: var(--theme-color);
+      border-color: var(--prog-accent);
     }
 
     .imgconv__zona-texto {
@@ -102,6 +93,26 @@
     .imgconv__archivo {
       font: inherit;
       color: var(--color-text);
+      cursor: pointer;
+
+      &::file-selector-button {
+        min-height: max(44px, 2.75em);
+        margin: 0;
+        margin-inline-end: var(--space-3);
+        padding: var(--space-2) var(--space-4);
+        font: inherit;
+        font-weight: var(--font-medium);
+        color: var(--color-text);
+        background-color: transparent;
+        border: var(--border-normal) solid var(--color-border);
+        border-radius: var(--radius-md);
+        cursor: pointer;
+      }
+
+      &:hover::file-selector-button {
+        color: var(--prog-accent);
+        border-color: var(--prog-accent);
+      }
     }
 
     .imgconv__panel {
@@ -157,7 +168,7 @@
       padding: var(--space-2) var(--space-3);
       background-color: var(--color-surface);
       border: var(--border-normal) solid var(--color-border);
-      border-inline-start: 4px solid var(--theme-color);
+      border-inline-start: 4px solid var(--prog-error);
       border-radius: var(--radius-md);
     }
 
@@ -224,7 +235,7 @@
             <div class="imgconv__panel" id="panel-imagen" hidden>
               <img id="miniatura-original" class="imgconv__miniatura" src="" alt="">
               <ul id="datos-archivo" class="imgconv__datos"></ul>
-              <button type="button" class="btn" id="quitar-imagen">Quitar imagen</button>
+              <button type="button" class="programa-boton" id="quitar-imagen">Quitar imagen</button>
             </div>
           </fieldset>
 
@@ -241,7 +252,7 @@
               </div>
               <div class="imgconv__campo">
                 <label for="calidad">Calidad: <output id="calidad-valor" for="calidad">90 %</output></label>
-                <input type="range" id="calidad" class="imgconv__rango" min="1" max="100" step="1" value="90">
+                <input type="range" id="calidad" class="programa-rango" min="1" max="100" step="1" value="90">
               </div>
             </div>
             <p class="imgconv__nota" id="nota-jpeg" hidden>El formato JPEG no admite transparencia: las zonas transparentes se rellenan de blanco.</p>
@@ -260,11 +271,10 @@
                 <input type="number" id="altura" class="imgconv__entrada" min="1" max="8192" step="1" value="512">
               </div>
               <div class="imgconv__campo imgconv__campo--fila">
-                <input type="checkbox" id="mantener-proporcion" class="imgconv__casilla" checked>
-                <label for="mantener-proporcion">Mantener proporción</label>
+                <label class="programa-casilla"><input type="checkbox" id="mantener-proporcion" checked> Mantener proporción</label>
               </div>
               <div class="imgconv__campo imgconv__campo--fila">
-                <button type="button" class="btn" id="tamano-original">Usar tamaño original</button>
+                <button type="button" class="programa-boton" id="tamano-original">Usar tamaño original</button>
               </div>
             </div>
           </fieldset>
@@ -552,7 +562,7 @@
         const descarga = document.createElement('p');
         descarga.className = 'imgconv__descarga';
         const enlace = document.createElement('a');
-        enlace.className = 'btn';
+        enlace.className = 'programa-boton';
         enlace.href = urlDescarga ?? '#';
         enlace.download = nombreResultado();
         enlace.textContent = `Descargar ${ETIQUETAS_FORMATO[tipoSalida] ?? 'imagen'}`;
