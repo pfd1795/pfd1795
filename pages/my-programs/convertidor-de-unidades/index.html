@@ -10,9 +10,8 @@
   <link rel="stylesheet" href="../programas.css">
   <style>
     .convunid__campos {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: end;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(12em, 100%), 1fr));
       gap: var(--space-4);
     }
 
@@ -26,6 +25,7 @@
     .convunid__entrada,
     .convunid__selector {
       width: 100%;
+      min-height: max(44px, 2.75em);
       padding: var(--space-2) var(--space-3);
       background-color: var(--color-surface);
       border: var(--border-normal) solid var(--color-border);
@@ -37,6 +37,12 @@
       display: flex;
       flex-wrap: wrap;
       gap: var(--space-2);
+      margin-top: var(--space-4);
+
+      .btn {
+        width: auto;
+        min-height: max(44px, 2.75em);
+      }
     }
 
     .convunid__mensaje {
@@ -47,7 +53,7 @@
     }
 
     .convunid__mensaje[data-estado="error"] {
-      color: var(--red-normal);
+      color: var(--prog-error);
     }
 
     .convunid__resultado {
@@ -60,13 +66,6 @@
       font-size: var(--text-xl);
       font-weight: var(--font-semibold);
       overflow-wrap: anywhere;
-    }
-
-    @media (min-width: 768px) {
-      .convunid__entrada,
-      .convunid__selector {
-        min-width: 12em;
-      }
     }
   </style>
   <script src="../../../scripts/theme-init.js"></script>
@@ -126,9 +125,9 @@
 
           <div class="convunid__acciones">
             <button type="submit" class="btn">Convertir</button>
-            <button type="button" class="btn" id="convunid-intercambiar">Intercambiar</button>
-            <button type="button" class="btn" id="convunid-copiar">Copiar</button>
-            <button type="button" class="btn" id="convunid-limpiar">Limpiar</button>
+            <button type="button" class="programa-boton" id="convunid-intercambiar">Intercambiar</button>
+            <button type="button" class="programa-boton" id="convunid-copiar">Copiar</button>
+            <button type="button" class="programa-boton" id="convunid-limpiar">Limpiar</button>
           </div>
         </form>
       </section>

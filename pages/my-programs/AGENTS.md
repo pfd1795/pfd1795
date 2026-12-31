@@ -9,7 +9,7 @@ Reglas locales para agentes que trabajan en la sección Programas. Complementa e
   desde [`data/herramientas.json`](./data/herramientas.json) con
   `scripts/controllers/programas/` (se monta en `main.js` solo si existe `.programas-grid`).
 - `programas.css`: estilos específicos de la sección (tarjetas `.programa-card*`, botón neutro
-  `.programa-boton` y override de acento `--prog-accent` para los componentes de la sección).
+  `.programa-boton`, acento `--prog-accent` y rojo de los errores `--prog-error`).
 - `<slug>/`: una carpeta por herramienta publicada
   (`conector-remoto`, `convertidor-de-unidades`, `convertidor-imagenes`, `dj`, `editor-text`,
   `escaner-dispositivos`, `formateador-json`, `generador-codigo-qr`, `generador-favicons`,
@@ -77,7 +77,8 @@ no tiene copias propias.
    (id de la categoría) y `data-claves` (`keywords` + `technologies`) para el buscador.
 8. **Botones**: cada herramienta lleva un solo botón principal a la vista (`.btn`) y los demás con
    `.programa-boton`, que ya trae los 44 px, `width: auto`, el estado pulsado (`aria-pressed`) y el
-   desactivado. No escribir otro botón neutro en una herramienta.
+   desactivado. No escribir otro botón neutro en una herramienta. Los avisos de error van en
+   `--prog-error`: `--red-normal` como texto queda por debajo de 4,5:1 en modo oscuro.
 9. **Herramienta nueva**: crear `<slug>/index.html` (kebab-case, un único archivo con el
    chrome compartido de las reglas 2 y 3, sin recursos de otros dominios) y añadir su entrada
    a `data/herramientas.json` con `status: "published"` solo si está probada.
