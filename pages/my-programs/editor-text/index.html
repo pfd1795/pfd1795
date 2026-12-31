@@ -56,20 +56,24 @@
       width: auto;
     }
     .editor-doc__boton:hover {
-      background-color: var(--theme-color-soft);
-      border-color: var(--theme-color);
+      background-color: color-mix(in srgb, var(--color-text) 8%, var(--color-surface));
+      border-color: var(--accent-text);
     }
     .editor-doc__boton[aria-pressed="true"] {
-      background-color: var(--theme-color-soft);
-      border-color: var(--theme-color);
-      color: var(--theme-color);
+      background-color: color-mix(in srgb, var(--theme-color) 8%, var(--color-surface));
+      border-color: var(--accent-text);
+      color: var(--accent-text);
     }
     .editor-doc__boton--primario {
       background-color: var(--theme-color);
       border-color: var(--theme-color);
       color: #ffffff;
     }
-    .editor-doc__boton--primario:hover { opacity: 0.92; }
+    .editor-doc__boton--primario:hover {
+      background-color: var(--theme-color);
+      border-color: var(--theme-color);
+      filter: brightness(0.92);
+    }
     .editor-doc__boton svg {
       width: 1.1rem;
       height: 1.1rem;
@@ -186,12 +190,12 @@
       padding: var(--space-2) var(--space-3);
       font-size: var(--text-sm);
       color: var(--color-text);
-      background-color: var(--theme-color-soft);
+      background-color: color-mix(in srgb, var(--theme-color) 8%, var(--color-surface));
       border-radius: var(--radius-sm);
     }
     .editor-doc__avisos p[role="alert"] {
       background-color: var(--color-surface);
-      border: var(--border-normal) solid var(--theme-color);
+      border: var(--border-normal) solid var(--accent-text);
     }
     .editor-doc__confirmar {
       display: flex;
