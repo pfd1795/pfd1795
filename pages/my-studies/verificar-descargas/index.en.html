@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Verifying downloads: checksums and signatures — Computer science studies</title>
+  <meta name="description" content="How to check that a download arrived complete and is the original: SHA-256 checksums, GPG signatures, USB copies and what to do when it does not match.">
+  <meta name="keywords" content="verificar descargas huella checksum sha256 sha256sum certutil get-filehash shasum firma gpg clave publica iso integridad autenticidad usb copia Verificar descargas: comprobar que un archivo llegó completo y es el original.">
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="stylesheet" href="../../../stylesheets/base.css">
+  <link rel="stylesheet" href="../mis-estudios.css">
+  <script src="../../../scripts/theme-init.js"></script>
+  <script src="../../../scripts/main.js" defer type="module"></script>
+  <script src="../js/copiar.js" defer></script>
+  <link rel="manifest" href="../../../manifest.json" />
+  <link rel="apple-touch-icon" href="../../../assets/icons/icon-192.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+</head>
+<body id="HomePage" class="body-container">
+  <a class="saltar" href="#contenido" data-lang="skipToContent">Skip to content</a>
+
+  <nav class="navbar">
+    <a href="../../../index.html" class="logo-link" title="home" data-i18n-title="homeTitle">
+      <span class="navbar-name">Pablo Diaz</span>
+      <h2 data-lang="web-developer">Web Developer</h2>
+    </a>
+
+    <button type="button" class="btn" title="open menu" aria-expanded="false" aria-controls="sidebar" data-i18n-title="openMenu">
+      <span data-lang="menu">Menu</span>
+      <img src="../../../assets/icons/menu.svg" alt="" />
+    </button>
+  </nav>
+
+  <div class="main-content">
+    <main id="contenido" class="contenedor lectura">
+      <p class="volver"><a href="../index.html">← Back to index</a> · <a href="index.html">Versión en español</a></p>
+
+      <article class="estudio">
+        <header class="estudio__cabecera">
+          <p class="estudio__categoria">Security and cybersecurity</p>
+          <h1>Verifying downloads: checksums and signatures</h1>
+          <p class="entrada">
+            Before installing a system or opening a program, two questions need an answer:
+            <strong>did it arrive complete?</strong> and <strong>is it the original?</strong> With a
+            SHA-256 checksum and, when there is one, a GPG signature, two or three commands answer them.
+          </p>
+        </header>
+
+        <aside class="tl-dr" aria-labelledby="tl-dr-titulo">
+          <h2 class="tl-dr__titulo" id="tl-dr-titulo">In 5 points</h2>
+          <ul>
+            <li>The <strong>checksum</strong> proves that your file is identical to the one its publisher describes.</li>
+            <li>The <strong>signature</strong> also proves who published it.</li>
+            <li>A checksum is only as good as the site you copy it from: look for it on the official website.</li>
+            <li>If it does not match, do not use the file: delete it and download it again.</li>
+            <li>A copy is verified too: reading the USB drive back reveals errors that copying does not show.</li>
+          </ul>
+        </aside>
+
+        <nav class="tabla-contenido" aria-labelledby="toc-titulo">
+          <h2 id="toc-titulo">Contents</h2>
+          <ol>
+            <li><a href="#que-puede-fallar">What can go wrong with a download</a></li>
+            <li><a href="#que-demuestra">What each check proves</a></li>
+            <li><a href="#huella">Checking the checksum</a></li>
+            <li><a href="#firma">Checking the signature</a></li>
+            <li><a href="#sin-huella">When there is no official checksum</a></li>
+            <li><a href="#copia">Checking a copy on a USB drive</a></li>
+            <li><a href="#no-coincide">If it does not match</a></li>
+            <li><a href="#errores">Common mistakes</a></li>
+            <li><a href="#ver-tambien">See also</a></li>
+          </ol>
+        </nav>
+
+        <section id="que-puede-fallar" aria-labelledby="que-puede-fallar-titulo">
+          <h2 id="que-puede-fallar-titulo">What can go wrong with a download</h2>
+          <ul>
+            <li><strong>A transfer error</strong>: the connection drops and the file is left incomplete.</li>
+            <li><strong>A faulty disk or USB drive</strong>: the download is fine, but it is saved wrong.</li>
+            <li><strong>A tampered download server</strong>: many projects distribute their files through third-party servers.</li>
+            <li><strong>A fake site</strong>: a page that imitates the official one and offers a modified program.</li>
+          </ul>
+          <p>
+            The checksum detects the first three cases. The fourth, only if the reference comes from the
+            real site: whoever fakes the page can also publish the checksum of their own file. That is
+            why the first step is to reach the official site by typing its address, not through an ad or
+            a link someone sent you.
+          </p>
+        </section>
+
+        <section id="que-demuestra" aria-labelledby="que-demuestra-titulo">
+          <h2 id="que-demuestra-titulo">What each check proves</h2>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Check</th>
+                <th scope="col">Proves</th>
+                <th scope="col">Does not prove</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Same size as on the server</td><td>That it was probably downloaded in full</td><td>That the content is correct</td></tr>
+              <tr><td>Download over HTTPS</td><td>That it came from that domain and nobody changed it on the way</td><td>That the file on the server is the original</td></tr>
+              <tr><td>SHA-256 checksum</td><td>That it is identical, bit for bit, to the one the checksum describes</td><td>Who published the checksum</td></tr>
+              <tr><td>GPG signature</td><td>That it was published by whoever holds the private key, and that it did not change</td><td>That the key belongs to who it claims: you check that</td></tr>
+            </tbody>
+          </table>
+          <p>
+            None of them says the program is good: only that it is the one its author published. How they
+            work inside is in <a href="../criptografia/index.en.html#hash">Cryptography · Hash functions</a>
+            and <a href="../criptografia/index.en.html#firmas">Digital signatures</a>.
+          </p>
+          <figure class="diagrama" aria-labelledby="diagrama-confianza-titulo">
+            <figcaption id="diagrama-confianza-titulo">Chain of trust: each step rests on the previous one.</figcaption>
+            <svg viewBox="0 0 640 110" role="img" aria-labelledby="diagrama-confianza-titulo">
+              <rect class="caja-destacada" x="10" y="32" width="130" height="46" rx="8"></rect>
+              <text class="texto" x="75" y="60" text-anchor="middle">Official site</text>
+              <path class="flecha" d="M140 55 L176 55"></path>
+              <polygon class="flecha" points="178,55 168,50 168,60"></polygon>
+              <rect class="caja" x="180" y="32" width="120" height="46" rx="8"></rect>
+              <text class="texto" x="240" y="60" text-anchor="middle">Public key</text>
+              <path class="flecha" d="M300 55 L336 55"></path>
+              <polygon class="flecha" points="338,55 328,50 328,60"></polygon>
+              <rect class="caja" x="340" y="32" width="130" height="46" rx="8"></rect>
+              <text class="texto" x="405" y="60" text-anchor="middle">Checksum list</text>
+              <path class="flecha" d="M470 55 L506 55"></path>
+              <polygon class="flecha" points="508,55 498,50 498,60"></polygon>
+              <rect class="caja" x="510" y="32" width="120" height="46" rx="8"></rect>
+              <text class="texto" x="570" y="60" text-anchor="middle">Your file</text>
+            </svg>
+          </figure>
+        </section>
+
+        <section id="huella" aria-labelledby="huella-titulo">
+          <h2 id="huella-titulo">Checking the checksum</h2>
+          <p>
+            Projects usually publish a file with the checksums of all their downloads, named
+            <code>SHA256SUMS</code> or similar. Each line has the checksum and the file name. Save it in
+            the same folder as the download and run:
+          </p>
+          <pre><code>cd ~/Downloads
+sha256sum --check --ignore-missing SHA256SUMS</code></pre>
+          <pre><code>system.iso: OK</code></pre>
+          <p>
+            <code>--ignore-missing</code> skips the files on the list that you did not download.
+          </p>
+          <p>
+            If the website only shows the checksum as text, paste it into this command and let the
+            machine compare. There are two spaces between the checksum and the name:
+          </p>
+          <pre><code>echo "PUBLISHED_CHECKSUM  system.iso" | sha256sum --check</code></pre>
+          <p>It makes no difference whether the checksum is in upper or lower case.</p>
+          <h3>On Windows and macOS</h3>
+          <p>These commands show the checksum, and you compare it with the published one:</p>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">System</th>
+                <th scope="col">Command</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Windows, PowerShell</td><td><code>Get-FileHash .\system.iso -Algorithm SHA256</code></td></tr>
+              <tr><td>Windows, Command Prompt</td><td><code>certutil -hashfile system.iso SHA256</code></td></tr>
+              <tr><td>macOS</td><td><code>shasum -a 256 system.iso</code></td></tr>
+            </tbody>
+          </table>
+          <p class="nota">
+            In PowerShell the machine can compare too:
+            <code>(Get-FileHash .\system.iso).Hash -eq "PUBLISHED_CHECKSUM"</code> answers
+            <code>True</code> if it matches.
+          </p>
+        </section>
+
+        <section id="firma" aria-labelledby="firma-titulo">
+          <h2 id="firma-titulo">Checking the signature</h2>
+          <p>
+            Someone who breaks into the server can change the file and the checksum list as well. What
+            they cannot do is sign the list without the project's private key. That is why many publish a
+            second file, ending in <code>.sign</code>, <code>.asc</code> or <code>.gpg</code>.
+          </p>
+          <ol>
+            <li>
+              <p>Download the public key from the official site and look at its fingerprint <strong>before</strong> importing it:</p>
+              <pre><code>gpg --show-keys --with-fingerprint key.asc</code></pre>
+              <pre><code>pub   ed25519 2026-01-15 [SC]
+      1A2B 3C4D 5E6F 7081 92A3  B4C5 D6E7 F809 1A2B 3C4D
+uid                      Example Project &lt;signing@example.org&gt;</code></pre>
+            </li>
+            <li>
+              <p>
+                Compare that fingerprint with the one the project shows in its documentation. This is the
+                step that gives value to all the rest: anyone can create a key with someone else's name.
+              </p>
+            </li>
+            <li>
+              <p>If it is the same, import it and verify the list:</p>
+              <pre><code>gpg --import key.asc
+gpg --verify SHA256SUMS.sign SHA256SUMS</code></pre>
+            </li>
+            <li>
+              <p>With the list already verified, check your file against it:</p>
+              <pre><code>sha256sum --check --ignore-missing SHA256SUMS</code></pre>
+            </li>
+          </ol>
+          <h3>How to read GPG's answer</h3>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Message</th>
+                <th scope="col">What it means</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>Good signature</code></td><td>The list is the one that key signed.</td></tr>
+              <tr><td><code>not certified with a trusted signature</code></td><td>This is normal: you have not marked the key as trusted on your computer. What matters is that its fingerprint is the official one.</td></tr>
+              <tr><td><code>No public key</code></td><td>The key has not been imported. Nothing has been checked yet.</td></tr>
+              <tr><td><code>BAD signature</code></td><td>The file changed after it was signed. Do not use it.</td></tr>
+            </tbody>
+          </table>
+          <h3>Going further</h3>
+          <p>
+            Messages change with the language, so a script should not look for them. With
+            <code>--status-fd 1</code>, GPG writes fixed lines meant for programs. This command only
+            succeeds if the signature is valid <strong>and</strong> from the expected key:
+          </p>
+          <pre><code>KEY=1A2B3C4D5E6F708192A3B4C5D6E7F8091A2B3C4D
+gpg --status-fd 1 --verify SHA256SUMS.sign SHA256SUMS 2&gt;/dev/null |
+  grep -q "^\[GNUPG:\] VALIDSIG .*$KEY" &amp;&amp; echo "Valid signature"</code></pre>
+        </section>
+
+        <section id="sin-huella" aria-labelledby="sin-huella-titulo">
+          <h2 id="sin-huella-titulo">When there is no official checksum</h2>
+          <p>
+            Some programs do not publish one, especially those updated daily. The guarantee is weaker, and
+            it is better to say so than to call it verified. You can:
+          </p>
+          <ul>
+            <li>Download only over HTTPS and from the link on the official website.</li>
+            <li>Compare the size with the one the server announces.</li>
+            <li>Check that the whole file can be read.</li>
+            <li>Keep your own checksum, to know later whether your copy changed.</li>
+          </ul>
+          <pre><code>curl -sIL https://example.org/rescue.iso | grep -i content-length
+stat -c %s rescue.iso
+7z t rescue.iso
+sha256sum rescue.iso &gt;&gt; my-checksums.txt</code></pre>
+          <p class="aviso">
+            A checksum you calculated yourself only proves that the file has not changed <strong>since
+            that moment</strong>. It does not prove that it was the original.
+          </p>
+        </section>
+
+        <section id="copia" aria-labelledby="copia-titulo">
+          <h2 id="copia-titulo">Checking a copy on a USB drive</h2>
+          <p>
+            A copy that finishes without errors is not necessarily saved correctly: the system may still
+            have data to write, and a faulty or fake-capacity USB drive may accept data it will not give
+            back. The test is to read it back.
+          </p>
+          <pre><code>cp system.iso /media/user/USB/
+sync
+dd if=/media/user/USB/system.iso bs=4M iflag=direct status=none | sha256sum</code></pre>
+          <p>
+            The checksum must be the same as the official one. <code>iflag=direct</code> is the important
+            part: without it, Linux may answer with the copy it still keeps in memory and not with what is
+            on the USB drive. If your system does not support it, eject the drive, plug it in again and
+            use <code>sha256sum</code>.
+          </p>
+          <p class="nota">
+            Copy all the files first and verify at the end. On a fake-capacity USB drive, the last data
+            may overwrite the first, and that only shows if you read it afterwards.
+          </p>
+        </section>
+
+        <section id="no-coincide" aria-labelledby="no-coincide-titulo">
+          <h2 id="no-coincide-titulo">If it does not match</h2>
+          <ol>
+            <li><strong>Do not open or install it.</strong></li>
+            <li>Check that the checksum is for that version, language and architecture: this is the most common cause.</li>
+            <li>Compare the size: if it is smaller, the download was left incomplete.</li>
+            <li>Delete the file and download it again, preferably from another official server.</li>
+            <li>If the checksum is different again, try another disk and another network, and tell the project.</li>
+          </ol>
+          <p>
+            A bad signature is more serious than a different checksum: choosing the wrong language does
+            not explain it.
+          </p>
+        </section>
+
+        <section id="errores" aria-labelledby="errores-titulo">
+          <h2 id="errores-titulo">Common mistakes</h2>
+          <ul>
+            <li><strong>Comparing only the beginning and the end</strong> of the checksum. Let the command compare.</li>
+            <li><strong>Copying the checksum from a forum</strong> or from the same doubtful page that offers the download.</li>
+            <li><strong>Calculating the checksum and not comparing it</strong> with anything: on its own it does not say whether the file is good.</li>
+            <li><strong>Trusting MD5 or SHA-1</strong> against tampering. They detect errors, not attacks.</li>
+            <li><strong>Importing a key without looking at its fingerprint</strong>: the signature will say it is good, but you do not know whose key it is.</li>
+          </ul>
+          <p>
+            Checksums, keys and versions change. Always check each project's download page, and for the
+            command options, <code>man sha256sum</code> and <code>man gpg</code>.
+          </p>
+        </section>
+
+        <section id="ver-tambien" aria-labelledby="ver-tambien-titulo">
+          <h2 id="ver-tambien-titulo">See also</h2>
+          <ul class="ver-tambien">
+            <li><a href="../criptografia/index.en.html">Cryptography basics</a>: how hashes and signatures work.</li>
+            <li><a href="../tls/index.en.html">Network security and TLS</a>: what HTTPS protects during the download.</li>
+            <li><a href="../malware-ransomware/index.en.html">Malware and ransomware</a>: what a tampered program may bring and how to make backups.</li>
+            <li><a href="../phishing-ingenieria-social/index.en.html">Phishing and social engineering</a>: how to recognise a site that imitates another.</li>
+            <li><a href="../terminal/index.en.html">Terminal and command line</a>: moving between folders and running these commands.</li>
+          </ul>
+        </section>
+      </article>
+
+      <p class="volver"><a href="../index.html">← Back to index</a> · <a href="index.html">Versión en español</a></p>
+    </main>
+  </div>
+
+  <div class="sidebar-overlay"></div>
+
+  <aside class="sidebar" id="sidebar" aria-label="Navigation menu" data-i18n-aria-label="menuAria">
+    <header class="sidebar-header">
+      <h2 data-lang="menu">Menu</h2>
+
+      <button type="button" class="btn btn-close" title="close menu" data-i18n-title="closeMenu">
+        <span data-lang="close">Close</span>
+        <img src="../../../assets/icons/close.svg" alt="" />
+      </button>
+    </header>
+
+    <nav class="sidebar-menu">
+      <div class="sidebar-item--group">
+        <a class="sidebar-item" href="../../../index.html#inicio">
+          <img src="../../../assets/icons/home.svg" alt="" />
+          <span data-lang="home">Home</span>
+        </a>
+
+        <button class="sidebar-expand" type="button" aria-expanded="false" aria-controls="sidebar-secciones"
+          title="show sections" aria-label="show sections" data-i18n-title="showSections" data-i18n-aria-label="showSections">
+          <img class="sidebar-chevron" src="../../../assets/icons/chevron_down.svg" alt="" />
+        </button>
+      </div>
+
+      <div class="sidebar-submenu" id="sidebar-secciones">
+        <a class="sidebar-item sidebar-subitem" href="../../../index.html#experiencia">
+          <img src="../../../assets/icons/docs.svg" alt="" />
+          <span data-lang="experienceTitle">Work Experience</span>
+        </a>
+
+        <a class="sidebar-item sidebar-subitem" href="../../../index.html#estudios">
+          <img src="../../../assets/icons/school.svg" alt="" />
+          <span data-lang="studiesTitle">Studies | Courses</span>
+        </a>
+      </div>
+
+      <a class="sidebar-item active" href="../index.html" aria-current="page">
+        <img src="../../../assets/icons/menu_book.svg" alt="" />
+        <span data-lang="my-studies">My studies</span>
+      </a>
+
+      <a class="sidebar-item" href="../../my-games/index.html">
+        <img src="../../../assets/icons/gamepad.svg" alt="" />
+        <span data-lang="games">Games</span>
+      </a>
+      <a class="sidebar-item" href="../../my-programs/index.html">
+        <img src="../../../assets/icons/build.svg" alt="" />
+        <span data-lang="programs">Programs</span>
+      </a>
+    </nav>
+
+    <footer class="sidebar-footer">
+      <button type="button" class="btn btn-settings" title="Open settings" data-i18n-title="openSettings">
+        <span data-lang="settings">Settings</span>
+        <img src="../../../assets/icons/setting.svg" alt="" />
+      </button>
+    </footer>
+  </aside>
+
+  <dialog class="modal-dialog" aria-modal="true" aria-labelledby="modal-title">
+    <button type="button" class="btn modal-close" title="Close window (Esc)" aria-label="Close window" data-i18n-title="closeWindowHint" data-i18n-aria-label="closeWindow">&times;</button>
+    <div class="modal-dialog-body"></div>
+  </dialog>
+</body>
+
+</html>

@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Verificar descargas: huellas y firmas — Estudios de informática</title>
+  <meta name="description" content="Cómo comprobar que una descarga llegó completa y es la original: huellas SHA-256, firmas GPG, copias en USB y qué hacer cuando no coincide.">
+  <meta name="keywords" content="verificar descargas huella checksum sha256 sha256sum certutil get-filehash shasum firma gpg clave publica iso integridad autenticidad usb copia Verificar descargas: comprobar que un archivo llegó completo y es el original.">
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="stylesheet" href="../../../stylesheets/base.css">
+  <link rel="stylesheet" href="../mis-estudios.css">
+  <script src="../../../scripts/theme-init.js"></script>
+  <script src="../../../scripts/main.js" defer type="module"></script>
+  <script src="../js/copiar.js" defer></script>
+  <link rel="manifest" href="../../../manifest.json" />
+  <link rel="apple-touch-icon" href="../../../assets/icons/icon-192.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+</head>
+<body id="HomePage" class="body-container">
+  <a class="saltar" href="#contenido" data-lang="skipToContent">Saltar al contenido</a>
+
+  <nav class="navbar">
+    <a href="../../../index.html" class="logo-link" title="inicio" data-i18n-title="homeTitle">
+      <span class="navbar-name">Pablo Diaz</span>
+      <h2 data-lang="web-developer">Desarrollador Web</h2>
+    </a>
+
+    <button type="button" class="btn" title="abrir menú" aria-expanded="false" aria-controls="sidebar" data-i18n-title="openMenu">
+      <span data-lang="menu">Menú</span>
+      <img src="../../../assets/icons/menu.svg" alt="" />
+    </button>
+  </nav>
+
+  <div class="main-content">
+    <main id="contenido" class="contenedor lectura">
+      <p class="volver"><a href="../index.html">← Volver al índice</a> · <a href="index.en.html">English version</a></p>
+
+      <article class="estudio">
+        <header class="estudio__cabecera">
+          <p class="estudio__categoria">Seguridad y ciberseguridad</p>
+          <h1>Verificar descargas: huellas y firmas</h1>
+          <p class="entrada">
+            Antes de instalar un sistema o abrir un programa conviene responder dos preguntas:
+            <strong>¿llegó completo?</strong> y <strong>¿es el original?</strong> Con una huella
+            SHA-256 y, cuando existe, una firma GPG, se responden con dos o tres comandos.
+          </p>
+        </header>
+
+        <aside class="tl-dr" aria-labelledby="tl-dr-titulo">
+          <h2 class="tl-dr__titulo" id="tl-dr-titulo">En 5 puntos</h2>
+          <ul>
+            <li>La <strong>huella</strong> demuestra que tu archivo es idéntico al que describe quien la publicó.</li>
+            <li>La <strong>firma</strong> demuestra, además, quién la publicó.</li>
+            <li>Una huella vale lo que vale el sitio del que la copias: búscala en la web oficial.</li>
+            <li>Si no coincide, el archivo no se usa: se borra y se descarga de nuevo.</li>
+            <li>Una copia también se verifica: leer el USB de vuelta descubre errores que copiar no muestra.</li>
+          </ul>
+        </aside>
+
+        <nav class="tabla-contenido" aria-labelledby="toc-titulo">
+          <h2 id="toc-titulo">Contenido</h2>
+          <ol>
+            <li><a href="#que-puede-fallar">Qué puede fallar en una descarga</a></li>
+            <li><a href="#que-demuestra">Qué demuestra cada comprobación</a></li>
+            <li><a href="#huella">Comprobar la huella</a></li>
+            <li><a href="#firma">Comprobar la firma</a></li>
+            <li><a href="#sin-huella">Cuando no hay huella oficial</a></li>
+            <li><a href="#copia">Comprobar una copia en un USB</a></li>
+            <li><a href="#no-coincide">Si no coincide</a></li>
+            <li><a href="#errores">Errores comunes</a></li>
+            <li><a href="#ver-tambien">Ver también</a></li>
+          </ol>
+        </nav>
+
+        <section id="que-puede-fallar" aria-labelledby="que-puede-fallar-titulo">
+          <h2 id="que-puede-fallar-titulo">Qué puede fallar en una descarga</h2>
+          <ul>
+            <li><strong>Un error de transferencia</strong>: la conexión se corta y el archivo queda incompleto.</li>
+            <li><strong>Un disco o un USB defectuoso</strong>: se descarga bien, pero se guarda mal.</li>
+            <li><strong>Un servidor de descarga alterado</strong>: muchos proyectos reparten sus archivos en servidores de terceros.</li>
+            <li><strong>Un sitio falso</strong>: una página que imita a la oficial y ofrece un programa modificado.</li>
+          </ul>
+          <p>
+            La huella detecta los tres primeros casos. El cuarto, solo si la referencia sale del
+            sitio verdadero: quien falsifica la página también puede publicar la huella de su propio
+            archivo. Por eso lo primero es llegar al sitio oficial escribiendo su dirección, no por
+            un anuncio ni por un enlace recibido.
+          </p>
+        </section>
+
+        <section id="que-demuestra" aria-labelledby="que-demuestra-titulo">
+          <h2 id="que-demuestra-titulo">Qué demuestra cada comprobación</h2>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Comprobación</th>
+                <th scope="col">Demuestra</th>
+                <th scope="col">No demuestra</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Tamaño igual al del servidor</td><td>Que probablemente se descargó completo</td><td>Que el contenido sea correcto</td></tr>
+              <tr><td>Descarga por HTTPS</td><td>Que vino de ese dominio y nadie la cambió en el camino</td><td>Que el archivo del servidor sea el original</td></tr>
+              <tr><td>Huella SHA-256</td><td>Que es idéntico, bit a bit, al que describe la huella</td><td>Quién publicó la huella</td></tr>
+              <tr><td>Firma GPG</td><td>Que lo publicó quien tiene la clave privada y que no cambió</td><td>Que la clave sea de quien dice ser: eso lo compruebas tú</td></tr>
+            </tbody>
+          </table>
+          <p>
+            Ninguna dice que el programa sea bueno: solo que es el que su autor publicó. Cómo
+            funcionan por dentro está en <a href="../criptografia/index.html#hash">Criptografía · Funciones hash</a>
+            y <a href="../criptografia/index.html#firmas">Firmas digitales</a>.
+          </p>
+          <figure class="diagrama" aria-labelledby="diagrama-confianza-titulo">
+            <figcaption id="diagrama-confianza-titulo">Cadena de confianza: cada paso se apoya en el anterior.</figcaption>
+            <svg viewBox="0 0 640 110" role="img" aria-labelledby="diagrama-confianza-titulo">
+              <rect class="caja-destacada" x="10" y="32" width="130" height="46" rx="8"></rect>
+              <text class="texto" x="75" y="60" text-anchor="middle">Sitio oficial</text>
+              <path class="flecha" d="M140 55 L176 55"></path>
+              <polygon class="flecha" points="178,55 168,50 168,60"></polygon>
+              <rect class="caja" x="180" y="32" width="120" height="46" rx="8"></rect>
+              <text class="texto" x="240" y="60" text-anchor="middle">Clave pública</text>
+              <path class="flecha" d="M300 55 L336 55"></path>
+              <polygon class="flecha" points="338,55 328,50 328,60"></polygon>
+              <rect class="caja" x="340" y="32" width="130" height="46" rx="8"></rect>
+              <text class="texto" x="405" y="60" text-anchor="middle">Lista de huellas</text>
+              <path class="flecha" d="M470 55 L506 55"></path>
+              <polygon class="flecha" points="508,55 498,50 498,60"></polygon>
+              <rect class="caja" x="510" y="32" width="120" height="46" rx="8"></rect>
+              <text class="texto" x="570" y="60" text-anchor="middle">Tu archivo</text>
+            </svg>
+          </figure>
+        </section>
+
+        <section id="huella" aria-labelledby="huella-titulo">
+          <h2 id="huella-titulo">Comprobar la huella</h2>
+          <p>
+            Los proyectos suelen publicar un archivo con las huellas de todas sus descargas, llamado
+            <code>SHA256SUMS</code> o parecido. Cada línea tiene la huella y el nombre del archivo.
+            Guárdalo en la misma carpeta que la descarga y ejecuta:
+          </p>
+          <pre><code>cd ~/Descargas
+sha256sum --check --ignore-missing SHA256SUMS</code></pre>
+          <pre><code>sistema.iso: La suma coincide</code></pre>
+          <p>
+            Con el sistema en inglés dice <code>OK</code>. <code>--ignore-missing</code> salta los
+            archivos de la lista que no descargaste.
+          </p>
+          <p>
+            Si la web solo muestra la huella como texto, pégala en este comando y deja que compare
+            la máquina. Entre la huella y el nombre van dos espacios:
+          </p>
+          <pre><code>echo "HUELLA_PUBLICADA  sistema.iso" | sha256sum --check</code></pre>
+          <p>Da igual que la huella esté en mayúsculas o en minúsculas.</p>
+          <h3>En Windows y macOS</h3>
+          <p>Estos comandos muestran la huella, y la comparas con la publicada:</p>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Sistema</th>
+                <th scope="col">Comando</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Windows, PowerShell</td><td><code>Get-FileHash .\sistema.iso -Algorithm SHA256</code></td></tr>
+              <tr><td>Windows, símbolo del sistema</td><td><code>certutil -hashfile sistema.iso SHA256</code></td></tr>
+              <tr><td>macOS</td><td><code>shasum -a 256 sistema.iso</code></td></tr>
+            </tbody>
+          </table>
+          <p class="nota">
+            En PowerShell también puede comparar la máquina:
+            <code>(Get-FileHash .\sistema.iso).Hash -eq "HUELLA_PUBLICADA"</code> responde
+            <code>True</code> si coincide.
+          </p>
+        </section>
+
+        <section id="firma" aria-labelledby="firma-titulo">
+          <h2 id="firma-titulo">Comprobar la firma</h2>
+          <p>
+            Si alguien entra al servidor puede cambiar el archivo y también la lista de huellas. Lo
+            que no puede hacer es firmar la lista sin la clave privada del proyecto. Por eso muchos
+            publican un segundo archivo, terminado en <code>.sign</code>, <code>.asc</code> o
+            <code>.gpg</code>.
+          </p>
+          <ol>
+            <li>
+              <p>Descarga la clave pública del sitio oficial y mira su huella <strong>antes</strong> de importarla:</p>
+              <pre><code>gpg --show-keys --with-fingerprint clave.asc</code></pre>
+              <pre><code>pub   ed25519 2026-01-15 [SC]
+      1A2B 3C4D 5E6F 7081 92A3  B4C5 D6E7 F809 1A2B 3C4D
+uid                      Proyecto Ejemplo &lt;firmas@example.org&gt;</code></pre>
+            </li>
+            <li>
+              <p>
+                Compara esa huella con la que muestra el proyecto en su documentación. Es el paso que
+                da valor a todo lo demás: cualquiera puede crear una clave con el nombre de otro.
+              </p>
+            </li>
+            <li>
+              <p>Si es la misma, impórtala y verifica la lista:</p>
+              <pre><code>gpg --import clave.asc
+gpg --verify SHA256SUMS.sign SHA256SUMS</code></pre>
+            </li>
+            <li>
+              <p>Con la lista ya verificada, comprueba tu archivo contra ella:</p>
+              <pre><code>sha256sum --check --ignore-missing SHA256SUMS</code></pre>
+            </li>
+          </ol>
+          <h3>Cómo leer la respuesta de GPG</h3>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Mensaje</th>
+                <th scope="col">Qué significa</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>«Firma correcta» o <code>Good signature</code></td><td>La lista es la que firmó esa clave.</td></tr>
+              <tr><td>La clave «no está certificada» o <code>not certified with a trusted signature</code></td><td>Es normal: no la marcaste como de confianza en tu equipo. Lo que importa es que su huella sea la oficial.</td></tr>
+              <tr><td>«No hay clave pública» o <code>No public key</code></td><td>Falta importar la clave. Todavía no se comprobó nada.</td></tr>
+              <tr><td>«Firma INCORRECTA» o <code>BAD signature</code></td><td>El archivo cambió después de firmarse. No lo uses.</td></tr>
+            </tbody>
+          </table>
+          <h3>Para ir más lejos</h3>
+          <p>
+            Los mensajes cambian con el idioma, así que un script no debe buscarlos. Con
+            <code>--status-fd 1</code>, GPG escribe líneas fijas pensadas para programas. Esta orden
+            solo tiene éxito si la firma es válida <strong>y</strong> de la clave esperada:
+          </p>
+          <pre><code>CLAVE=1A2B3C4D5E6F708192A3B4C5D6E7F8091A2B3C4D
+gpg --status-fd 1 --verify SHA256SUMS.sign SHA256SUMS 2&gt;/dev/null |
+  grep -q "^\[GNUPG:\] VALIDSIG .*$CLAVE" &amp;&amp; echo "Firma válida"</code></pre>
+        </section>
+
+        <section id="sin-huella" aria-labelledby="sin-huella-titulo">
+          <h2 id="sin-huella-titulo">Cuando no hay huella oficial</h2>
+          <p>
+            Algunos programas no publican ninguna, sobre todo los que se actualizan a diario. La
+            garantía es más débil, y conviene decirlo así en lugar de darlo por verificado. Se puede:
+          </p>
+          <ul>
+            <li>Descargar solo por HTTPS y desde el enlace de la web oficial.</li>
+            <li>Comparar el tamaño con el que anuncia el servidor.</li>
+            <li>Comprobar que el archivo se puede leer entero.</li>
+            <li>Guardar tu propia huella, para saber más adelante si tu copia cambió.</li>
+          </ul>
+          <pre><code>curl -sIL https://example.org/rescate.iso | grep -i content-length
+stat -c %s rescate.iso
+7z t rescate.iso
+sha256sum rescate.iso &gt;&gt; mis-huellas.txt</code></pre>
+          <p class="aviso">
+            Una huella calculada por ti solo prueba que el archivo no cambió <strong>desde ese
+            momento</strong>. No prueba que fuera el original.
+          </p>
+        </section>
+
+        <section id="copia" aria-labelledby="copia-titulo">
+          <h2 id="copia-titulo">Comprobar una copia en un USB</h2>
+          <p>
+            Que la copia termine sin errores no asegura que se guardó bien: el sistema puede tener
+            datos sin escribir, y un USB defectuoso o de capacidad falsa puede aceptar datos que
+            después no devuelve. La prueba es leerlos de vuelta.
+          </p>
+          <pre><code>cp sistema.iso /media/usuario/USB/
+sync
+dd if=/media/usuario/USB/sistema.iso bs=4M iflag=direct status=none | sha256sum</code></pre>
+          <p>
+            La huella debe ser la misma que la oficial. <code>iflag=direct</code> es la parte
+            importante: sin él, Linux puede responder con la copia que aún guarda en la memoria y
+            no con lo que hay en el USB. Si tu sistema no lo admite, expulsa el USB, vuelve a
+            conectarlo y usa <code>sha256sum</code>.
+          </p>
+          <p class="nota">
+            Copia todos los archivos primero y verifica al final. En un USB de capacidad falsa, los
+            últimos datos pueden pisar a los primeros, y solo se nota si se leen después.
+          </p>
+        </section>
+
+        <section id="no-coincide" aria-labelledby="no-coincide-titulo">
+          <h2 id="no-coincide-titulo">Si no coincide</h2>
+          <ol>
+            <li><strong>No lo abras ni lo instales.</strong></li>
+            <li>Comprueba que la huella sea de esa versión, ese idioma y esa arquitectura: es la causa más común.</li>
+            <li>Compara el tamaño: si es menor, la descarga quedó incompleta.</li>
+            <li>Borra el archivo y descárgalo de nuevo, mejor desde otro servidor oficial.</li>
+            <li>Si la huella vuelve a ser distinta, prueba otro disco y otra red, y avisa al proyecto.</li>
+          </ol>
+          <p>
+            Una firma incorrecta es más seria que una huella distinta: no se explica por haber elegido
+            el idioma equivocado.
+          </p>
+        </section>
+
+        <section id="errores" aria-labelledby="errores-titulo">
+          <h2 id="errores-titulo">Errores comunes</h2>
+          <ul>
+            <li><strong>Comparar solo el principio y el final</strong> de la huella. Deja que compare el comando.</li>
+            <li><strong>Copiar la huella de un foro</strong> o de la misma página dudosa que ofrece la descarga.</li>
+            <li><strong>Calcular la huella y no compararla</strong> con nada: sola no dice si el archivo es bueno.</li>
+            <li><strong>Confiar en MD5 o SHA-1</strong> contra manipulaciones. Sirven para detectar errores, no ataques.</li>
+            <li><strong>Importar una clave sin mirar su huella</strong>: la firma dirá que es correcta, pero de quién sea esa clave no lo sabes.</li>
+          </ul>
+          <p>
+            Las huellas, las claves y las versiones cambian. Consulta siempre la página de descargas
+            de cada proyecto, y para las opciones de los comandos, <code>man sha256sum</code> y
+            <code>man gpg</code>.
+          </p>
+        </section>
+
+        <section id="ver-tambien" aria-labelledby="ver-tambien-titulo">
+          <h2 id="ver-tambien-titulo">Ver también</h2>
+          <ul class="ver-tambien">
+            <li><a href="../criptografia/index.html">Criptografía básica</a>: cómo funcionan los hash y las firmas.</li>
+            <li><a href="../tls/index.html">Seguridad en redes y TLS</a>: qué protege HTTPS durante la descarga.</li>
+            <li><a href="../malware-ransomware/index.html">Malware y ransomware</a>: qué puede traer un programa alterado y cómo hacer copias.</li>
+            <li><a href="../phishing-ingenieria-social/index.html">Phishing e ingeniería social</a>: cómo reconocer un sitio que imita a otro.</li>
+            <li><a href="../terminal/index.html">Terminal y línea de comandos</a>: moverse por carpetas y ejecutar estos comandos.</li>
+          </ul>
+        </section>
+      </article>
+
+      <p class="volver"><a href="../index.html">← Volver al índice</a> · <a href="index.en.html">English version</a></p>
+    </main>
+
+      </div>
+
+  <div class="sidebar-overlay"></div>
+
+  <aside class="sidebar" id="sidebar" aria-label="Menú de navegación" data-i18n-aria-label="menuAria">
+    <header class="sidebar-header">
+      <h2 data-lang="menu">Menú</h2>
+
+      <button type="button" class="btn btn-close" title="cerrar menú" data-i18n-title="closeMenu">
+        <span data-lang="close">Cerrar</span>
+        <img src="../../../assets/icons/close.svg" alt="" />
+      </button>
+    </header>
+
+    <nav class="sidebar-menu">
+      <div class="sidebar-item--group">
+        <a class="sidebar-item" href="../../../index.html#inicio">
+          <img src="../../../assets/icons/home.svg" alt="" />
+          <span data-lang="home">Inicio</span>
+        </a>
+
+        <button class="sidebar-expand" type="button" aria-expanded="false" aria-controls="sidebar-secciones"
+          title="mostrar secciones" aria-label="mostrar secciones" data-i18n-title="showSections" data-i18n-aria-label="showSections">
+          <img class="sidebar-chevron" src="../../../assets/icons/chevron_down.svg" alt="" />
+        </button>
+      </div>
+
+      <div class="sidebar-submenu" id="sidebar-secciones">
+        <a class="sidebar-item sidebar-subitem" href="../../../index.html#experiencia">
+          <img src="../../../assets/icons/docs.svg" alt="" />
+          <span data-lang="experienceTitle">Experiencia Laboral</span>
+        </a>
+
+        <a class="sidebar-item sidebar-subitem" href="../../../index.html#estudios">
+          <img src="../../../assets/icons/school.svg" alt="" />
+          <span data-lang="studiesTitle">Estudios | Cursos</span>
+        </a>
+      </div>
+
+      <a class="sidebar-item active" href="../index.html" aria-current="page">
+        <img src="../../../assets/icons/menu_book.svg" alt="" />
+        <span data-lang="my-studies">Mis estudios</span>
+      </a>
+
+      <a class="sidebar-item" href="../../my-games/index.html">
+        <img src="../../../assets/icons/gamepad.svg" alt="" />
+        <span data-lang="games">Juegos</span>
+      </a>
+      <a class="sidebar-item" href="../../my-programs/index.html">
+        <img src="../../../assets/icons/build.svg" alt="" />
+        <span data-lang="programs">Programas</span>
+      </a>
+    </nav>
+
+    <footer class="sidebar-footer">
+      <button type="button" class="btn btn-settings" title="Abrir configuración" data-i18n-title="openSettings">
+        <span data-lang="settings">Configuración</span>
+        <img src="../../../assets/icons/setting.svg" alt="" />
+      </button>
+    </footer>
+  </aside>
+
+  <dialog class="modal-dialog" aria-modal="true" aria-labelledby="modal-title">
+    <button type="button" class="btn modal-close" title="Cerrar ventana (Esc)" aria-label="Cerrar ventana" data-i18n-title="closeWindowHint" data-i18n-aria-label="closeWindow">&times;</button>
+    <div class="modal-dialog-body"></div>
+  </dialog>
+</body>
+
+</html>

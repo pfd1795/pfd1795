@@ -249,6 +249,8 @@ const PRECACHE_URLS = [
   "./pages/my-studies/antivirus-edr/index.en.html",
   "./pages/my-studies/respuesta-incidentes/index.html",
   "./pages/my-studies/respuesta-incidentes/index.en.html",
+  "./pages/my-studies/verificar-descargas/index.html",
+  "./pages/my-studies/verificar-descargas/index.en.html",
   "./pages/my-studies/data/articulos.json",
   "./pages/my-studies/index.html",
   "./pages/my-studies/js/copiar.js",

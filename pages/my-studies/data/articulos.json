@@ -590,6 +590,18 @@
       "keywords": "respuesta a incidentes forense evidencia logs journalctl linea temporal contencion erradicacion recuperacion postmortem playbook nist csf severidad hashes Respuesta a incidentes y forense básico: del aviso a las lecciones aprendidas.",
       "category": "cat-seguridad",
       "status": "published"
+    },
+    {
+      "slug": "verificar-descargas",
+      "title": {
+        "es": "Verificar descargas: huellas y firmas"
+      },
+      "description": {
+        "es": "Huellas SHA-256, firmas GPG y copias en USB: cómo saber si un archivo es el original."
+      },
+      "keywords": "verificar descargas huella checksum sha256 sha256sum certutil get-filehash shasum firma gpg clave publica iso integridad autenticidad usb copia Verificar descargas: comprobar que un archivo llegó completo y es el original.",
+      "category": "cat-seguridad",
+      "status": "published"
     }
   ]
 }
