@@ -129,6 +129,14 @@
       color: var(--color-text-secondary);
     }
     .editor-doc__lienzo a { color: var(--prog-accent); }
+    .editor-doc__lienzo--neutro,
+    .editor-doc__lienzo--neutro *,
+    .editor-doc__lienzo--copiando,
+    .editor-doc__lienzo--copiando * { transition: none; }
+    .editor-doc__lienzo--neutro :not([color]) { color: inherit; }
+    .editor-doc__lienzo--copiando,
+    .editor-doc__lienzo--copiando :not([color]) { color: var(--marca-texto); }
+    .editor-doc__lienzo--copiando { background-color: var(--marca-fondo); }
     .editor-doc__lienzo hr {
       margin: var(--space-4) 0;
       border: none;
@@ -656,6 +664,49 @@
         guardarAutomatico();
       };
 
+      const MARCA_TEXTO = 'rgba(26, 26, 26, 0.996)';
+      const MARCA_FONDO = 'rgba(255, 255, 255, 0.996)';
+      const CLASE_NEUTRO = 'editor-doc__lienzo--neutro';
+      const CLASE_COPIANDO = 'editor-doc__lienzo--copiando';
+
+      editor.style.setProperty('--marca-texto', MARCA_TEXTO);
+      editor.style.setProperty('--marca-fondo', MARCA_FONDO);
+
+      const reponerColores = () => editor.classList.remove(CLASE_NEUTRO, CLASE_COPIANDO);
+
+      const apartarColores = (clase) => {
+        reponerColores();
+        editor.classList.add(clase);
+        window.requestAnimationFrame(reponerColores);
+      };
+
+      const quitarMarcas = () => {
+        editor.querySelectorAll('[style*="0.996"]').forEach((elemento) => {
+          if (elemento.style.color === MARCA_TEXTO) elemento.style.removeProperty('color');
+          if (elemento.style.backgroundColor === MARCA_FONDO) elemento.style.removeProperty('background-color');
+          if (!elemento.getAttribute('style')) elemento.removeAttribute('style');
+        });
+      };
+
+      const marcarArrastre = (datos) => {
+        const html = datos.getData('text/html');
+        if (!html) return;
+        const elegidos = new Set(Array.from(editor.querySelectorAll('[style], [color]'))
+          .flatMap((elemento) => [
+            elemento.hasAttribute('color') ? window.getComputedStyle(elemento).color : elemento.style.color,
+            elemento.style.backgroundColor
+          ]));
+        const plantilla = document.createElement('template');
+        plantilla.innerHTML = html;
+        const fondo = window.getComputedStyle(editor).backgroundColor;
+        const textos = new Set([editor, ...editor.querySelectorAll('*')].map((elemento) => window.getComputedStyle(elemento).color));
+        plantilla.content.querySelectorAll('[style]').forEach(({ style }) => {
+          if (textos.has(style.color) && !elegidos.has(style.color)) style.color = MARCA_TEXTO;
+          if (style.backgroundColor === fondo && !elegidos.has(fondo)) style.backgroundColor = MARCA_FONDO;
+        });
+        datos.setData('text/html', plantilla.innerHTML);
+      };
+
       const prepararLista = () => {
         const seleccion = window.getSelection();
         if (!seleccion || seleccion.rangeCount === 0) return;
@@ -1005,7 +1056,18 @@
       });
       document.getElementById('editor-boton-imprimir')?.addEventListener('click', () => window.print());
 
+      editor.addEventListener('beforeinput', (evento) => {
+        const soloEscribe = /^insert(Composition)?Text$/.test(evento.inputType) && window.getSelection().isCollapsed;
+        if (!soloEscribe) apartarColores(CLASE_NEUTRO);
+      });
+      ['copy', 'cut'].forEach((tipo) => {
+        editor.addEventListener(tipo, () => apartarColores(CLASE_COPIANDO));
+      });
+      editor.addEventListener('dragstart', (evento) => marcarArrastre(evento.dataTransfer));
+
       editor.addEventListener('input', () => {
+        reponerColores();
+        quitarMarcas();
         convertirTamano();
         actualizarConteo();
         actualizarEstado();
@@ -1017,7 +1079,9 @@
         evento.preventDefault();
         let texto = '';
         try { texto = evento.clipboardData.getData('text/plain'); } catch (error) { texto = ''; }
-        if (texto) ejecutar('insertText', texto);
+        if (!texto) return;
+        apartarColores(CLASE_NEUTRO);
+        ejecutar('insertText', texto);
       });
 
       document.addEventListener('keydown', (evento) => {
