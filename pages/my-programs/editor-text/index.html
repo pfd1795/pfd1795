@@ -709,32 +709,71 @@
         datos.setData('text/html', plantilla.innerHTML);
       };
 
+      const CAMBIO_DE_LINEA = 'br, hr, p, div, li, ul, ol, blockquote, h1, h2, h3, h4, h5, h6, pre, table, tr, td, th';
+
       const recordarLugar = () => {
-        const { anchorNode, anchorOffset, focusNode, focusOffset } = window.getSelection();
-        const medir = (nodo, lugar) => {
-          if (nodo?.nodeType !== Node.TEXT_NODE || !editor.contains(nodo)) return null;
+        const { anchorNode, anchorOffset, focusNode, focusOffset, isCollapsed } = window.getSelection();
+        const tramo = (desde, inicio, hasta, fin) => {
           const rango = document.createRange();
-          rango.setStart(editor, 0);
-          rango.setEnd(nodo, lugar);
-          const previo = nodo.data.slice(0, lugar);
-          const alPrincipio = !previo.trim();
-          const espacios = alPrincipio ? nodo.data.slice(lugar).search(/\S/) : previo.length - previo.trimEnd().length;
-          return espacios < 0 ? null : { letras: rango.toString().replace(/\s/g, '').length, alPrincipio, espacios };
+          rango.setStart(desde, inicio);
+          rango.setEnd(hasta, fin);
+          return rango;
         };
-        const buscar = ({ letras, alPrincipio, espacios }) => {
+        const cambiaDeLinea = (rango) => Boolean(rango.cloneContents().querySelector(CAMBIO_DE_LINEA));
+        const hallar = (numero) => {
           const nodos = document.createTreeWalker(editor, NodeFilter.SHOW_TEXT);
-          let resto = alPrincipio ? letras + 1 : letras;
-          while (nodos.nextNode()) {
-            const { data } = nodos.currentNode;
-            const lugares = Array.from(data.matchAll(/\S/g), ({ index }) => index);
-            if (lugares.length >= resto) {
-              const letra = lugares[resto - 1];
-              const limite = alPrincipio ? (lugares[resto - 2] ?? -1) + 1 : lugares[resto] ?? data.length;
-              return [nodos.currentNode, alPrincipio ? Math.max(limite, letra - espacios) : Math.min(limite, letra + 1 + espacios)];
-            }
+          let resto = numero;
+          while (resto > 0 && nodos.nextNode()) {
+            const lugares = Array.from(nodos.currentNode.data.matchAll(/\S/g), ({ index }) => index);
+            if (lugares.length >= resto) return { nodo: nodos.currentNode, lugares, cual: resto - 1 };
             resto -= lugares.length;
           }
           return null;
+        };
+        const avanzar = (inicial, desde, espacios) => {
+          const nodos = document.createTreeWalker(editor, NodeFilter.SHOW_TEXT);
+          nodos.currentNode = inicial;
+          let nodo = inicial;
+          let lugar = desde;
+          let resto = espacios;
+          while (resto > 0) {
+            const paso = Math.min(resto, nodo.data.slice(lugar).match(/^\s*/)[0].length);
+            lugar += paso;
+            resto -= paso;
+            if (!resto || lugar < nodo.data.length) break;
+            const siguiente = nodos.nextNode();
+            if (!siguiente || cambiaDeLinea(tramo(nodo, lugar, siguiente, 0))) break;
+            nodo = siguiente;
+            lugar = 0;
+          }
+          return [nodo, lugar];
+        };
+        const medir = (nodo, lugar) => {
+          if (nodo?.nodeType !== Node.TEXT_NODE || !editor.contains(nodo)) return null;
+          const letras = tramo(editor, 0, nodo, lugar).toString().replace(/\s/g, '').length;
+          if (!nodo.data.trim()) {
+            const anterior = hallar(letras);
+            const previo = anterior && tramo(anterior.nodo, anterior.lugares[anterior.cual] + 1, nodo, lugar);
+            if (previo && !cambiaDeLinea(previo)) return { letras, soloEspacios: true, espacios: previo.toString().length };
+            return isCollapsed ? { soloEspacios: true, espacios: lugar } : null;
+          }
+          const previo = nodo.data.slice(0, lugar);
+          const alPrincipio = !previo.trim();
+          const espacios = alPrincipio ? nodo.data.slice(lugar).search(/\S/) : previo.length - previo.trimEnd().length;
+          return { letras, alPrincipio, espacios };
+        };
+        const buscar = ({ letras, alPrincipio, soloEspacios, espacios }) => {
+          if (soloEspacios && !letras) {
+            const { anchorNode: linea } = window.getSelection();
+            return linea?.nodeType === Node.TEXT_NODE ? avanzar(linea, 0, espacios) : null;
+          }
+          const hallada = hallar(alPrincipio ? letras + 1 : letras);
+          if (!hallada) return null;
+          const { nodo, lugares, cual } = hallada;
+          const letra = lugares[cual];
+          if (soloEspacios) return avanzar(nodo, letra + 1, espacios);
+          const limite = alPrincipio ? (lugares[cual - 1] ?? -1) + 1 : lugares[cual + 1] ?? nodo.data.length;
+          return [nodo, alPrincipio ? Math.max(limite, letra - espacios) : Math.min(limite, letra + 1 + espacios)];
         };
         const marcas = [medir(anchorNode, anchorOffset), medir(focusNode, focusOffset)];
         if (marcas.includes(null)) return null;
