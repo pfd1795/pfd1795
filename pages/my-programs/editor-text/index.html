@@ -136,6 +136,7 @@
     .editor-doc__lienzo--neutro :not([color]) { color: inherit; }
     .editor-doc__lienzo--copiando,
     .editor-doc__lienzo--copiando :not([color]) { color: var(--marca-texto); }
+    .editor-doc__lienzo--copiando :is([style*="color:"], [color]) :not([color], a, blockquote) { color: inherit; }
     .editor-doc__lienzo--copiando { background-color: var(--marca-fondo); }
     .editor-doc__lienzo hr {
       margin: var(--space-4) 0;
@@ -654,6 +655,7 @@
 
       const ejecutar = (comando, valor) => {
         try { document.execCommand('styleWithCSS', false, true); } catch (error) {}
+        apartarColores(CLASE_COPIANDO);
         try {
           document.execCommand(comando, false, valor || null);
         } catch (error) {
@@ -1079,9 +1081,7 @@
         evento.preventDefault();
         let texto = '';
         try { texto = evento.clipboardData.getData('text/plain'); } catch (error) { texto = ''; }
-        if (!texto) return;
-        apartarColores(CLASE_NEUTRO);
-        ejecutar('insertText', texto);
+        if (texto) ejecutar('insertText', texto);
       });
 
       document.addEventListener('keydown', (evento) => {
