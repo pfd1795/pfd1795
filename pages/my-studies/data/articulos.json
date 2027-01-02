@@ -614,6 +614,18 @@
       "keywords": "usb arranque booteable boot pendrive ventoy iso instalar formatear windows debian linux systemrescue memtest rescate antivirus bios uefi legacy secure boot mok exfat lsblk reparar equipo f3 capacidad falsa usb lento copiar mover sync descarga lenta USB de arranque: un solo USB con varios sistemas para instalar, reparar y limpiar equipos.",
       "category": "cat-herramientas",
       "status": "published"
+    },
+    {
+      "slug": "usb-alterado",
+      "title": {
+        "es": "Detectar si un USB de arranque fue alterado"
+      },
+      "description": {
+        "es": "Un script en Python, explicado, para saber si un virus cambió el arranque o las ISO de tu USB, y qué no puede detectar."
+      },
+      "keywords": "usb alterado infectado virus arranque boot bootkit mbr sector ventoy vtoyefi integridad referencia huella sha256 python script verificar pendrive badusb firmware dd particiones Detectar si un USB de arranque fue alterado comparando el arranque con el paquete oficial.",
+      "category": "cat-seguridad",
+      "status": "published"
     }
   ]
 }

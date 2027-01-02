@@ -253,6 +253,8 @@ const PRECACHE_URLS = [
   "./pages/my-studies/verificar-descargas/index.en.html",
   "./pages/my-studies/usb-arranque/index.html",
   "./pages/my-studies/usb-arranque/index.en.html",
+  "./pages/my-studies/usb-alterado/index.html",
+  "./pages/my-studies/usb-alterado/index.en.html",
   "./pages/my-studies/data/articulos.json",
   "./pages/my-studies/index.html",
   "./pages/my-studies/js/copiar.js",

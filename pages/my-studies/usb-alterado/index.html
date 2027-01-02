@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Detectar si un USB de arranque fue alterado — Estudios de informática</title>
+  <meta name="description" content="Script en Python, explicado, que compara un USB con Ventoy con el paquete oficial y con tus huellas para saber si alguien cambió el arranque o las ISO.">
+  <meta name="keywords" content="usb alterado infectado virus arranque boot bootkit mbr sector ventoy vtoyefi integridad referencia huella sha256 python script verificar pendrive badusb firmware dd particiones Detectar si un USB de arranque fue alterado comparando el arranque con el paquete oficial.">
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="stylesheet" href="../../../stylesheets/base.css">
+  <link rel="stylesheet" href="../mis-estudios.css">
+  <script src="../../../scripts/theme-init.js"></script>
+  <script src="../../../scripts/main.js" defer type="module"></script>
+  <script src="../js/copiar.js" defer></script>
+  <link rel="manifest" href="../../../manifest.json" />
+  <link rel="apple-touch-icon" href="../../../assets/icons/icon-192.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+</head>
+<body id="HomePage" class="body-container">
+  <a class="saltar" href="#contenido" data-lang="skipToContent">Saltar al contenido</a>
+
+  <nav class="navbar">
+    <a href="../../../index.html" class="logo-link" title="inicio" data-i18n-title="homeTitle">
+      <span class="navbar-name">Pablo Diaz</span>
+      <h2 data-lang="web-developer">Desarrollador Web</h2>
+    </a>
+
+    <button type="button" class="btn" title="abrir menú" aria-expanded="false" aria-controls="sidebar" data-i18n-title="openMenu">
+      <span data-lang="menu">Menú</span>
+      <img src="../../../assets/icons/menu.svg" alt="" />
+    </button>
+  </nav>
+
+  <div class="main-content">
+    <main id="contenido" class="contenedor lectura">
+      <p class="volver"><a href="../index.html">← Volver al índice</a> · <a href="index.en.html">English version</a></p>
+
+      <article class="estudio">
+        <header class="estudio__cabecera">
+          <p class="estudio__categoria">Seguridad y ciberseguridad</p>
+          <h1>Detectar si un USB de arranque fue alterado</h1>
+          <p class="entrada">
+            Un USB de arranque que pasa por equipos infectados puede llevar el problema de uno a otro.
+            Este script responde una pregunta concreta: <strong>¿el USB sigue igual que el día que lo
+            preparaste?</strong> Solo lee, nunca escribe en él.
+          </p>
+        </header>
+
+        <aside class="tl-dr" aria-labelledby="tl-dr-titulo">
+          <h2 class="tl-dr__titulo" id="tl-dr-titulo">En 5 puntos</h2>
+          <ul>
+            <li>Un antivirus busca lo malo que conoce; esta comprobación busca <strong>cualquier cambio</strong>.</li>
+            <li>El arranque se compara byte a byte con el paquete oficial de Ventoy.</li>
+            <li>Las ISO se comparan con las huellas que guardaste al preparar el USB.</li>
+            <li>El script y la referencia se guardan <strong>fuera del USB</strong> y se usan en un equipo limpio.</li>
+            <li>«Limpio» significa «sin cambios en lo revisado». No revisa el chip del USB ni la BIOS.</li>
+          </ul>
+        </aside>
+
+        <nav class="tabla-contenido" aria-labelledby="toc-titulo">
+          <h2 id="toc-titulo">Contenido</h2>
+          <ol>
+            <li><a href="#idea">La idea: comparar con algo conocido</a></li>
+            <li><a href="#preparar">Preparar la carpeta</a></li>
+            <li><a href="#script">El script completo</a></li>
+            <li><a href="#guardar">Guardar la referencia</a></li>
+            <li><a href="#comprobar">Comprobar el USB</a></li>
+            <li><a href="#como-funciona">Cómo funciona</a></li>
+            <li><a href="#alterado">Si dice «ALTERADO»</a></li>
+            <li><a href="#limites">Lo que no puede detectar</a></li>
+            <li><a href="#errores">Errores comunes</a></li>
+            <li><a href="#ver-tambien">Ver también</a></li>
+          </ol>
+        </nav>
+
+        <section id="idea" aria-labelledby="idea-titulo">
+          <h2 id="idea-titulo">La idea: comparar con algo conocido</h2>
+          <p>
+            Mirar los archivos del USB no basta: la zona de arranque no aparece en el administrador de
+            archivos, y es justo la que se ejecuta primero. Por suerte, Ventoy escribe siempre lo mismo
+            en ella, así que se puede comparar con el paquete oficial.
+          </p>
+          <figure class="diagrama" aria-labelledby="diagrama-zonas-titulo">
+            <figcaption id="diagrama-zonas-titulo">Las tres zonas del USB y con qué se compara cada una.</figcaption>
+            <svg viewBox="0 0 640 170" role="img" aria-labelledby="diagrama-zonas-titulo">
+              <rect class="caja-destacada" x="10" y="12" width="130" height="50" rx="8"></rect>
+              <text class="texto" x="75" y="42" text-anchor="middle">Arranque</text>
+              <rect class="caja" x="150" y="12" width="330" height="50" rx="8"></rect>
+              <text class="texto" x="315" y="42" text-anchor="middle">Tus ISO</text>
+              <rect class="caja-destacada" x="490" y="12" width="140" height="50" rx="8"></rect>
+              <text class="texto" x="560" y="42" text-anchor="middle">VTOYEFI</text>
+              <path class="flecha" d="M75 62 L75 102"></path>
+              <polygon class="flecha" points="75,106 70,96 80,96"></polygon>
+              <path class="flecha" d="M315 62 L315 102"></path>
+              <polygon class="flecha" points="315,106 310,96 320,96"></polygon>
+              <path class="flecha" d="M560 62 L560 102"></path>
+              <polygon class="flecha" points="560,106 555,96 565,96"></polygon>
+              <rect class="caja" x="10" y="108" width="130" height="50" rx="8"></rect>
+              <text class="texto" x="75" y="138" text-anchor="middle">Paquete oficial</text>
+              <rect class="caja" x="150" y="108" width="330" height="50" rx="8"></rect>
+              <text class="texto" x="315" y="138" text-anchor="middle">Huellas guardadas</text>
+              <rect class="caja" x="490" y="108" width="140" height="50" rx="8"></rect>
+              <text class="texto" x="560" y="138" text-anchor="middle">Paquete oficial</text>
+            </svg>
+          </figure>
+        </section>
+
+        <section id="preparar" aria-labelledby="preparar-titulo">
+          <h2 id="preparar-titulo">Preparar la carpeta</h2>
+          <p>Necesitas un equipo <strong>limpio</strong> con Linux, Python 3.8 o posterior y estas dos cosas:</p>
+          <ul>
+            <li>Un USB hecho con la configuración normal de Ventoy, como en <a href="../usb-arranque/index.html">USB de arranque con Ventoy</a>.</li>
+            <li>El paquete de Linux de <strong>la misma versión</strong> que instalaste, ya <a href="../verificar-descargas/index.html">verificado</a>.</li>
+          </ul>
+          <pre><code>mkdir ~/verificador-usb
+cp ~/Descargas/ventoy-VERSION-linux.tar.gz ~/verificador-usb/
+cd ~/verificador-usb</code></pre>
+          <p>
+            Guarda el script en esa carpeta con el nombre <code>verificar.py</code>. Va a pedir permisos
+            de administrador para leer el disco, así que léelo antes de usarlo: es una buena costumbre
+            con cualquier script de internet, también con este.
+          </p>
+        </section>
+
+        <section id="script" aria-labelledby="script-titulo">
+          <h2 id="script-titulo">El script completo</h2>
+          <p>Solo usa la biblioteca estándar de Python y programas que ya trae Linux:</p>
+          <pre><code>import argparse, hashlib, io, json, lzma, os, stat, struct, subprocess, sys, tarfile
+
+MIB = 1 &lt;&lt; 20
+REFERENCIA = "referencia.json"
+problemas = []
+
+
+def informar(bien, texto):
+    print(("  [bien] " if bien else "  [MAL]  ") + texto, flush=True)
+    if not bien:
+        problemas.append(texto)
+
+
+def salir(texto):
+    print("\nRESULTADO: NO SE PUDO COMPROBAR\n" + texto)
+    sys.exit(2)
+
+
+def consultar(*orden):
+    return subprocess.run(orden, capture_output=True, text=True).stdout.strip()
+
+
+def es_disco(ruta):
+    return stat.S_ISBLK(os.stat(ruta).st_mode)
+
+
+def medir(ruta):
+    return int(consultar("lsblk", "-bdno", "SIZE", ruta)) if es_disco(ruta) else os.path.getsize(ruta)
+
+
+def leer(ruta, desde, cantidad):
+    orden = ["dd", "if=" + ruta, "bs=1M", f"skip={desde}", f"count={cantidad // MIB}", "status=none"]
+    if es_disco(ruta):
+        orden = ["sudo", *orden, "iflag=fullblock,skip_bytes,direct"]
+    else:
+        orden.append("iflag=fullblock,skip_bytes")
+    datos = subprocess.run(orden, stdout=subprocess.PIPE).stdout
+    if len(datos) != cantidad:
+        salir("No se pudo leer la zona de arranque: permiso denegado o error de lectura.")
+    return datos
+
+
+def abrir_paquete(ruta):
+    with open(ruta, "rb") as archivo:
+        datos = archivo.read()
+    with tarfile.open(fileobj=io.BytesIO(datos)) as paquete:
+        miembros = {os.path.normpath(m.name).partition("/")[2]: m for m in paquete}
+
+        def extraer(nombre):
+            return paquete.extractfile(miembros[nombre]).read()
+
+        return (hashlib.sha256(datos).hexdigest(), extraer("boot/boot.img"),
+                lzma.decompress(extraer("boot/core.img.xz")),
+                lzma.decompress(extraer("ventoy/ventoy.disk.img.xz")))
+
+
+def revisar_arranque(ruta, boot, core, efi):
+    inicio = leer(ruta, 0, MIB)
+    if inicio[450] == 0xEE:
+        salir("El USB usa GPT. Este script solo entiende Ventoy instalado con MBR.")
+    fijos = [(0, 384), (400, 440), (444, 446)]
+    informar(all(inicio[a:b] == boot[a:b] for a, b in fijos) and inicio[510:512] == b"\x55\xaa",
+             "Sector de arranque igual al oficial")
+    informar(inicio[512:] == core.ljust(MIB - 512, b"\0"), "Cargador igual al oficial y sin datos añadidos")
+    tipo, primero, sectores = struct.unpack("&lt;4xB3xII", inicio[462:478])
+    ubicada = tipo == 0xEF and sectores * 512 == len(efi) and (primero + sectores) * 512 &lt;= medir(ruta)
+    informar(ubicada and leer(ruta, primero * 512, len(efi)) == efi, "Partición VTOYEFI igual a la oficial")
+    return {"tamano": medir(ruta), "particiones": inicio[446:510].hex(),
+            "identificador": (inicio[384:400] + inicio[440:444]).hex()}
+
+
+def calcular_huella(ruta):
+    huella = hashlib.sha256()
+    with open(ruta, "rb", buffering=0) as archivo:
+        os.posix_fadvise(archivo.fileno(), 0, 0, os.POSIX_FADV_DONTNEED)
+        while bloque := archivo.read(4 * MIB):
+            huella.update(bloque)
+    return huella.hexdigest()
+
+
+def listar(carpeta):
+    def fallar(error):
+        raise error
+
+    archivos = {}
+    for raiz, _, nombres in os.walk(carpeta, onerror=fallar):
+        for nombre in nombres:
+            ruta = os.path.join(raiz, nombre)
+            datos = os.lstat(ruta)
+            if not stat.S_ISREG(datos.st_mode):
+                salir(f"No es un archivo normal: {nombre!r}")
+            archivos[os.path.relpath(ruta, carpeta)] = datos.st_size
+    return archivos
+
+
+def buscar_carpeta(disco):
+    particion = os.path.realpath(disco + "-part1")
+    carpeta = consultar("findmnt", "-lnfo", "TARGET", "-S", particion)
+    if not carpeta:
+        salir("La partición Ventoy no está montada. Ábrela en el administrador de archivos.")
+    return carpeta
+
+
+def guardar(o):
+    if os.path.exists(REFERENCIA):
+        salir(f"Ya existe {REFERENCIA}. Muévelo antes de crear otro.")
+    sha, *oficiales = abrir_paquete(o.paquete)
+    datos = revisar_arranque(o.disco, *oficiales)
+    if problemas:
+        print("\nRESULTADO: ALTERADO\nNo guardé nada: el arranque ya es distinto del oficial.")
+        sys.exit(1)
+    carpeta, archivos = o.carpeta or buscar_carpeta(o.disco), {}
+    for nombre, tamano in sorted(listar(carpeta).items()):
+        archivos[nombre] = [tamano, calcular_huella(os.path.join(carpeta, nombre))]
+        print(f"{archivos[nombre][1]}  {nombre!r}", flush=True)
+    with open(REFERENCIA, "x") as salida:
+        json.dump({"disco": o.disco, "paquete": o.paquete, "sha256": sha, **datos, "archivos": archivos},
+                  salida, indent=2)
+    print(f"\nGuardé {REFERENCIA}. Compara estas huellas con las oficiales.")
+
+
+def comprobar(o):
+    with open(REFERENCIA) as entrada:
+        esperado = json.load(entrada)
+    disco = o.disco or esperado["disco"]
+    if not os.path.exists(disco):
+        salir("No encuentro el USB. Conéctalo y vuelve a intentarlo.")
+    sha, *oficiales = abrir_paquete(esperado["paquete"])
+    if sha != esperado["sha256"]:
+        salir("El paquete de Ventoy cambió. Descárgalo otra vez y verifícalo.")
+    datos = revisar_arranque(disco, *oficiales)
+    informar(datos["tamano"] == esperado["tamano"], "Tamaño del USB sin cambios")
+    informar(datos["particiones"] == esperado["particiones"], "Tabla de particiones sin cambios")
+    informar(datos["identificador"] == esperado["identificador"], "Identificador sin cambios")
+    carpeta = o.carpeta or buscar_carpeta(disco)
+    hay = listar(carpeta)
+    nuevos = sorted(hay.keys() - esperado["archivos"].keys())
+    informar(not nuevos, f"Archivos nuevos: {nuevos}" if nuevos else "Sin archivos nuevos")
+    for nombre, (tamano, huella) in esperado["archivos"].items():
+        igual = hay.get(nombre) == tamano
+        if igual and not o.rapido:
+            igual = calcular_huella(os.path.join(carpeta, nombre)) == huella
+        informar(igual, f"{nombre!r} " + ("sin cambios" if igual else "falta o cambió"))
+    if problemas:
+        print("\nRESULTADO: ALTERADO\nNo arranques ningún equipo con este USB.")
+        sys.exit(1)
+    print("\nRESULTADO: LIMPIO" + (" (rápido: no leí el contenido de los archivos)" if o.rapido else ""))
+
+
+def main():
+    os.chdir(os.path.dirname(os.path.abspath(__file__)))
+    opciones = argparse.ArgumentParser(description="Comprueba si un USB con Ventoy fue alterado. Solo lee.")
+    acciones = opciones.add_subparsers(required=True)
+    a = acciones.add_parser("guardar", help="crea la referencia con el USB recién preparado")
+    a.add_argument("disco")
+    a.add_argument("paquete")
+    a.add_argument("--carpeta", help="dónde está montado, si no se detecta")
+    a.set_defaults(accion=guardar)
+    a = acciones.add_parser("comprobar", help="compara el USB con la referencia")
+    a.add_argument("--disco", help="usa otro disco o una imagen")
+    a.add_argument("--carpeta", help="dónde está montado, si no se detecta")
+    a.add_argument("--rapido", action="store_true", help="no lee el contenido de los archivos")
+    a.set_defaults(accion=comprobar)
+    o = opciones.parse_args()
+    try:
+        o.accion(o)
+    except (OSError, ValueError, KeyError, EOFError, lzma.LZMAError, tarfile.TarError) as error:
+        salir(f"{type(error).__name__}: {error}")
+
+
+if __name__ == "__main__":
+    main()</code></pre>
+        </section>
+
+        <section id="guardar" aria-labelledby="guardar-titulo">
+          <h2 id="guardar-titulo">Guardar la referencia</h2>
+          <p>
+            Hazlo una sola vez, con el USB recién preparado y <strong>antes</strong> de conectarlo a
+            otros equipos. Busca su nombre fijo y úsalo en la orden:
+          </p>
+          <pre><code>ls /dev/disk/by-id/ | grep usb
+python3 -I verificar.py guardar /dev/disk/by-id/usb-NOMBRE_DE_TU_USB ventoy-VERSION-linux.tar.gz</code></pre>
+          <p>
+            Elige el nombre que no termina en <code>-part1</code> ni <code>-part2</code>. El script lee
+            todo el USB, así que puede tardar varios minutos:
+          </p>
+          <pre><code>  [bien] Sector de arranque igual al oficial
+  [bien] Cargador igual al oficial y sin datos añadidos
+  [bien] Partición VTOYEFI igual a la oficial
+4f1c…  'rescate.iso'
+9a07…  'sistema.iso'
+
+Guardé referencia.json. Compara estas huellas con las oficiales.</code></pre>
+          <p>
+            Ese último paso importa: la referencia solo sirve si las ISO eran las originales cuando la
+            creaste. El resultado es un archivo como este, con datos inventados:
+          </p>
+          <pre><code>{
+  "disco": "/dev/disk/by-id/usb-NOMBRE_DE_TU_USB",
+  "paquete": "ventoy-VERSION-linux.tar.gz",
+  "sha256": "7c1e…",
+  "tamano": 31457280000,
+  "particiones": "8000…",
+  "identificador": "52d0…",
+  "archivos": {
+    "sistema.iso": [3900000000, "9a07…"]
+  }
+}</code></pre>
+          <p class="aviso">
+            Guarda una copia de la carpeta en <strong>otro</strong> USB. Dentro del mismo no protege
+            nada: quien pueda cambiar las ISO también puede cambiar el script para que siempre diga
+            «LIMPIO».
+          </p>
+        </section>
+
+        <section id="comprobar" aria-labelledby="comprobar-titulo">
+          <h2 id="comprobar-titulo">Comprobar el USB</h2>
+          <p>Conéctalo a un equipo limpio, abre la partición Ventoy en el administrador de archivos y ejecuta:</p>
+          <pre><code>cd ~/verificador-usb
+python3 -I verificar.py comprobar</code></pre>
+          <p>
+            Con <code>--rapido</code> revisa el arranque y el tamaño de los archivos, pero no su
+            contenido. Tarda segundos y sirve después de cada uso; la completa, cuando haya dudas.
+          </p>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Resultado</th>
+                <th scope="col">Qué significa</th>
+                <th scope="col">Código</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>LIMPIO</td><td>Lo revisado es idéntico a la referencia</td><td><code>0</code></td></tr>
+              <tr><td>ALTERADO</td><td>Algo cambió; las líneas con <code>[MAL]</code> dicen qué</td><td><code>1</code></td></tr>
+              <tr><td>NO SE PUDO COMPROBAR</td><td>Falta algo o hubo un error. <strong>No es un «limpio»</strong></td><td><code>2</code></td></tr>
+            </tbody>
+          </table>
+          <p>El código permite usarlo desde otro script: solo <code>0</code> es un buen resultado.</p>
+        </section>
+
+        <section id="como-funciona" aria-labelledby="como-funciona-titulo">
+          <h2 id="como-funciona-titulo">Cómo funciona</h2>
+          <ul>
+            <li><strong><code>leer</code></strong> copia una zona del disco con <code>dd</code>. Es la única parte que usa <code>sudo</code>. La opción <code>direct</code> lee del USB y no de lo que Linux guarda en la memoria.</li>
+            <li><strong><code>abrir_paquete</code></strong> saca del paquete oficial los tres archivos que Ventoy graba al instalarse.</li>
+            <li><strong><code>revisar_arranque</code></strong> compara el primer mebibyte y la partición <code>VTOYEFI</code> con esos archivos.</li>
+            <li><strong><code>listar</code></strong> recorre las carpetas y descubre archivos nuevos o que faltan.</li>
+            <li><strong><code>calcular_huella</code></strong> lee cada archivo por partes, porque una ISO no cabe entera en la memoria de muchos equipos.</li>
+          </ul>
+          <h3>Para ir más lejos</h3>
+          <p>
+            No todo el primer sector es igual en todos los USB. Ventoy escribe al azar 20 bytes, que
+            sirven para identificarlo, y la tabla de particiones depende del tamaño:
+          </p>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Bytes</th>
+                <th scope="col">Contenido</th>
+                <th scope="col">Se compara con</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>0 a 383</td><td>Código de arranque</td><td>Paquete oficial</td></tr>
+              <tr><td>384 a 399</td><td>Identificador al azar</td><td>Referencia</td></tr>
+              <tr><td>400 a 439, 444 y 445</td><td>Código de arranque</td><td>Paquete oficial</td></tr>
+              <tr><td>440 a 443</td><td>Firma del disco, al azar</td><td>Referencia</td></tr>
+              <tr><td>446 a 509</td><td>Tabla de particiones</td><td>Referencia</td></tr>
+              <tr><td>510 y 511</td><td>Marca de sector de arranque</td><td>Siempre <code>55 AA</code></td></tr>
+              <tr><td>512 a 1 048 575</td><td>Cargador de Ventoy</td><td>Paquete oficial</td></tr>
+            </tbody>
+          </table>
+          <p>
+            <code>python3 -I</code> aísla a Python: ignora variables de entorno y no carga módulos desde
+            la carpeta del script. Así, un archivo <code>json.py</code> dejado ahí no reemplaza al
+            verdadero.
+          </p>
+        </section>
+
+        <section id="alterado" aria-labelledby="alterado-titulo">
+          <h2 id="alterado-titulo">Si dice «ALTERADO»</h2>
+          <p>No arranques ningún equipo con él hasta saber la causa. No siempre es un ataque:</p>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Qué cambió</th>
+                <th scope="col">Causa probable</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Archivos nuevos en <code>System Volume Information</code></td><td>Los crea Windows al conectar el USB</td></tr>
+              <tr><td>Archivos nuevos en <code>.Trash-1000</code></td><td>La papelera de Linux: borraste algo sin vaciarla</td></tr>
+              <tr><td>Agregaste o reemplazaste una ISO</td><td>Un cambio tuyo: falta una referencia nueva</td></tr>
+              <tr><td>Arranque y <code>VTOYEFI</code></td><td>Actualizaste Ventoy, o lo instalaste con otra versión u otras opciones</td></tr>
+              <tr><td>Arranque, sin que hayas tocado nada</td><td>Trátalo como un ataque</td></tr>
+              <tr><td>Una ISO con el mismo nombre y otra huella</td><td>USB defectuoso o archivo manipulado</td></tr>
+              <tr><td>Un archivo <code>ventoy/ventoy.json</code> que no creaste</td><td>Cambia el comportamiento de Ventoy: trátalo como un ataque</td></tr>
+            </tbody>
+          </table>
+          <p>
+            Si no encuentras una explicación, no intentes repararlo: reinstala Ventoy con
+            <code>-I</code>, copia las ISO desde sus originales verificados y crea una referencia nueva.
+            Después revisa el último equipo donde lo usaste.
+          </p>
+          <p>
+            Si el cambio fue tuyo, mueve <code>referencia.json</code> a otro lugar y vuelve a usar
+            <code>guardar</code>. El script no la reemplaza solo, para que no cambies una buena por una mala.
+          </p>
+        </section>
+
+        <section id="limites" aria-labelledby="limites-titulo">
+          <h2 id="limites-titulo">Lo que no puede detectar</h2>
+          <ul>
+            <li><strong>BadUSB</strong>: un USB cuyo chip interno fue reprogramado, por ejemplo para hacerse pasar por un teclado. El chip puede, además, mentir sobre lo que guarda.</li>
+            <li><strong>Un equipo infectado que hace la comprobación</strong>: puede mostrar lo que quiera. Por eso se usa uno limpio.</li>
+            <li><strong>Malware en la BIOS</strong> de los equipos donde lo conectaste. Si el USB está intacto, no viaja en él, pero sigue en ese equipo.</li>
+            <li><strong>Una ISO que ya era mala</strong> cuando creaste la referencia.</li>
+            <li><strong>Datos en el espacio libre</strong>: no los revisa. Nada los ejecuta por sí solos.</li>
+          </ul>
+          <p>
+            Comprobar detecta un cambio cuando ya ocurrió; no lo evita. Para evitarlo, sigue las
+            <a href="../usb-arranque/index.html#equipo-sospechoso">reglas para equipos sospechosos</a> o
+            usa un USB con interruptor físico de solo lectura.
+          </p>
+        </section>
+
+        <section id="errores" aria-labelledby="errores-titulo">
+          <h2 id="errores-titulo">Errores comunes</h2>
+          <ul>
+            <li><strong>Crear la referencia después</strong> de usar el USB en un equipo sospechoso: guardaría el problema como si fuera correcto.</li>
+            <li><strong>Usar el paquete de otra versión</strong> de Ventoy: todo el arranque parecerá alterado.</li>
+            <li><strong>Leer «NO SE PUDO COMPROBAR» como «limpio»</strong>.</li>
+            <li><strong>Quedarse siempre con <code>--rapido</code></strong>: no nota un archivo cambiado que conserva su tamaño.</li>
+            <li><strong>Publicar <code>referencia.json</code></strong>: contiene el modelo y la serie de tu USB.</li>
+          </ul>
+          <p>
+            El script entiende Ventoy instalado con MBR y soporte de Secure Boot, que es lo normal. Si el
+            USB usa GPT, lo dice y se detiene. Otra versión de Ventoy podría grabar el arranque de otra
+            manera; ante la duda, consulta su documentación.
+          </p>
+        </section>
+
+        <section id="ver-tambien" aria-labelledby="ver-tambien-titulo">
+          <h2 id="ver-tambien-titulo">Ver también</h2>
+          <ul class="ver-tambien">
+            <li><a href="../usb-arranque/index.html">USB de arranque con Ventoy</a>: la guía principal, para crear el USB desde cero.</li>
+            <li><a href="../verificar-descargas/index.html">Verificar descargas: huellas y firmas</a>: conseguir una referencia en la que confiar.</li>
+            <li><a href="../malware-ransomware/index.html">Malware y ransomware</a>: cómo se propaga y cómo defenderse.</li>
+            <li><a href="../criptografia/index.html">Criptografía básica</a>: por qué una huella detecta cualquier cambio.</li>
+            <li><a href="../python/index.html">Python</a>: entender y adaptar el script.</li>
+          </ul>
+        </section>
+      </article>
+
+      <p class="volver"><a href="../index.html">← Volver al índice</a> · <a href="index.en.html">English version</a></p>
+    </main>
+
+      </div>
+
+  <div class="sidebar-overlay"></div>
+
+  <aside class="sidebar" id="sidebar" aria-label="Menú de navegación" data-i18n-aria-label="menuAria">
+    <header class="sidebar-header">
+      <h2 data-lang="menu">Menú</h2>
+
+      <button type="button" class="btn btn-close" title="cerrar menú" data-i18n-title="closeMenu">
+        <span data-lang="close">Cerrar</span>
+        <img src="../../../assets/icons/close.svg" alt="" />
+      </button>
+    </header>
+
+    <nav class="sidebar-menu">
+      <div class="sidebar-item--group">
+        <a class="sidebar-item" href="../../../index.html#inicio">
+          <img src="../../../assets/icons/home.svg" alt="" />
+          <span data-lang="home">Inicio</span>
+        </a>
+
+        <button class="sidebar-expand" type="button" aria-expanded="false" aria-controls="sidebar-secciones"
+          title="mostrar secciones" aria-label="mostrar secciones" data-i18n-title="showSections" data-i18n-aria-label="showSections">
+          <img class="sidebar-chevron" src="../../../assets/icons/chevron_down.svg" alt="" />
+        </button>
+      </div>
+
+      <div class="sidebar-submenu" id="sidebar-secciones">
+        <a class="sidebar-item sidebar-subitem" href="../../../index.html#experiencia">
+          <img src="../../../assets/icons/docs.svg" alt="" />
+          <span data-lang="experienceTitle">Experiencia Laboral</span>
+        </a>
+
+        <a class="sidebar-item sidebar-subitem" href="../../../index.html#estudios">
+          <img src="../../../assets/icons/school.svg" alt="" />
+          <span data-lang="studiesTitle">Estudios | Cursos</span>
+        </a>
+      </div>
+
+      <a class="sidebar-item active" href="../index.html" aria-current="page">
+        <img src="../../../assets/icons/menu_book.svg" alt="" />
+        <span data-lang="my-studies">Mis estudios</span>
+      </a>
+
+      <a class="sidebar-item" href="../../my-games/index.html">
+        <img src="../../../assets/icons/gamepad.svg" alt="" />
+        <span data-lang="games">Juegos</span>
+      </a>
+      <a class="sidebar-item" href="../../my-programs/index.html">
+        <img src="../../../assets/icons/build.svg" alt="" />
+        <span data-lang="programs">Programas</span>
+      </a>
+    </nav>
+
+    <footer class="sidebar-footer">
+      <button type="button" class="btn btn-settings" title="Abrir configuración" data-i18n-title="openSettings">
+        <span data-lang="settings">Configuración</span>
+        <img src="../../../assets/icons/setting.svg" alt="" />
+      </button>
+    </footer>
+  </aside>
+
+  <dialog class="modal-dialog" aria-modal="true" aria-labelledby="modal-title">
+    <button type="button" class="btn modal-close" title="Cerrar ventana (Esc)" aria-label="Cerrar ventana" data-i18n-title="closeWindowHint" data-i18n-aria-label="closeWindow">&times;</button>
+    <div class="modal-dialog-body"></div>
+  </dialog>
+</body>
+
+</html>

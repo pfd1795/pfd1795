@@ -107,7 +107,7 @@ Específico de esta carpeta, tras cualquier cambio:
    `http://localhost:8000/pages/my-studies/`.
 2. El tema (modo, acento, fondo, escala) se pinta sin parpadeo y coincide con el del portafolio.
 3. El modal de Configuración funciona desde el footer del sidebar y persiste los cambios.
-4. La grilla renderiza desde `data/articulos.json`: 45 artículos publicados, agrupados en las categorías del manifiesto.
+4. La grilla renderiza desde `data/articulos.json`: 46 artículos publicados, agrupados en las categorías del manifiesto.
 5. El buscador filtra por término y muestra/oculta `#sin-resultados`.
 6. En `<slug>/index.html` (e `index.en.html`): enlaces de vuelta correctos (`../../index.html`, `../../../index.html`),
    el submenú del sidebar apunta a las secciones de la portada con la profundidad de rutas

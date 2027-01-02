@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Detecting whether a bootable USB drive was altered — Computer science studies</title>
+  <meta name="description" content="An explained Python script that compares a Ventoy USB drive with the official package and your own checksums to tell whether the boot area or the ISOs changed.">
+  <meta name="keywords" content="usb alterado infectado virus arranque boot bootkit mbr sector ventoy vtoyefi integridad referencia huella sha256 python script verificar pendrive badusb firmware dd particiones Detectar si un USB de arranque fue alterado comparando el arranque con el paquete oficial.">
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="stylesheet" href="../../../stylesheets/base.css">
+  <link rel="stylesheet" href="../mis-estudios.css">
+  <script src="../../../scripts/theme-init.js"></script>
+  <script src="../../../scripts/main.js" defer type="module"></script>
+  <script src="../js/copiar.js" defer></script>
+  <link rel="manifest" href="../../../manifest.json" />
+  <link rel="apple-touch-icon" href="../../../assets/icons/icon-192.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+</head>
+<body id="HomePage" class="body-container">
+  <a class="saltar" href="#contenido" data-lang="skipToContent">Skip to content</a>
+
+  <nav class="navbar">
+    <a href="../../../index.html" class="logo-link" title="home" data-i18n-title="homeTitle">
+      <span class="navbar-name">Pablo Diaz</span>
+      <h2 data-lang="web-developer">Web Developer</h2>
+    </a>
+
+    <button type="button" class="btn" title="open menu" aria-expanded="false" aria-controls="sidebar" data-i18n-title="openMenu">
+      <span data-lang="menu">Menu</span>
+      <img src="../../../assets/icons/menu.svg" alt="" />
+    </button>
+  </nav>
+
+  <div class="main-content">
+    <main id="contenido" class="contenedor lectura">
+      <p class="volver"><a href="../index.html">← Back to index</a> · <a href="index.html">Versión en español</a></p>
+
+      <article class="estudio">
+        <header class="estudio__cabecera">
+          <p class="estudio__categoria">Security and cybersecurity</p>
+          <h1>Detecting whether a bootable USB drive was altered</h1>
+          <p class="entrada">
+            A bootable USB drive that goes through infected computers can carry the problem from one to
+            another. This script answers one specific question: <strong>is the drive still the same as
+            the day you prepared it?</strong> It only reads, and never writes to it.
+          </p>
+        </header>
+
+        <aside class="tl-dr" aria-labelledby="tl-dr-titulo">
+          <h2 class="tl-dr__titulo" id="tl-dr-titulo">In 5 points</h2>
+          <ul>
+            <li>An antivirus looks for the bad things it knows; this check looks for <strong>any change</strong>.</li>
+            <li>The boot area is compared byte by byte with the official Ventoy package.</li>
+            <li>The ISOs are compared with the checksums you saved when preparing the drive.</li>
+            <li>The script and the reference are kept <strong>off the drive</strong> and used on a clean computer.</li>
+            <li>"Clean" means "no changes in what was checked". It does not check the drive's chip or the BIOS.</li>
+          </ul>
+        </aside>
+
+        <nav class="tabla-contenido" aria-labelledby="toc-titulo">
+          <h2 id="toc-titulo">Contents</h2>
+          <ol>
+            <li><a href="#idea">The idea: compare with something known</a></li>
+            <li><a href="#preparar">Preparing the folder</a></li>
+            <li><a href="#script">The complete script</a></li>
+            <li><a href="#guardar">Saving the reference</a></li>
+            <li><a href="#comprobar">Checking the drive</a></li>
+            <li><a href="#como-funciona">How it works</a></li>
+            <li><a href="#alterado">If it says "ALTERED"</a></li>
+            <li><a href="#limites">What it cannot detect</a></li>
+            <li><a href="#errores">Common mistakes</a></li>
+            <li><a href="#ver-tambien">See also</a></li>
+          </ol>
+        </nav>
+
+        <section id="idea" aria-labelledby="idea-titulo">
+          <h2 id="idea-titulo">The idea: compare with something known</h2>
+          <p>
+            Looking at the files on the drive is not enough: the boot area does not show up in the file
+            manager, and it is precisely what runs first. Luckily, Ventoy always writes the same thing
+            there, so it can be compared with the official package.
+          </p>
+          <figure class="diagrama" aria-labelledby="diagrama-zonas-titulo">
+            <figcaption id="diagrama-zonas-titulo">The three areas of the drive and what each one is compared with.</figcaption>
+            <svg viewBox="0 0 640 170" role="img" aria-labelledby="diagrama-zonas-titulo">
+              <rect class="caja-destacada" x="10" y="12" width="130" height="50" rx="8"></rect>
+              <text class="texto" x="75" y="42" text-anchor="middle">Boot area</text>
+              <rect class="caja" x="150" y="12" width="330" height="50" rx="8"></rect>
+              <text class="texto" x="315" y="42" text-anchor="middle">Your ISOs</text>
+              <rect class="caja-destacada" x="490" y="12" width="140" height="50" rx="8"></rect>
+              <text class="texto" x="560" y="42" text-anchor="middle">VTOYEFI</text>
+              <path class="flecha" d="M75 62 L75 102"></path>
+              <polygon class="flecha" points="75,106 70,96 80,96"></polygon>
+              <path class="flecha" d="M315 62 L315 102"></path>
+              <polygon class="flecha" points="315,106 310,96 320,96"></polygon>
+              <path class="flecha" d="M560 62 L560 102"></path>
+              <polygon class="flecha" points="560,106 555,96 565,96"></polygon>
+              <rect class="caja" x="10" y="108" width="130" height="50" rx="8"></rect>
+              <text class="texto" x="75" y="138" text-anchor="middle">Official package</text>
+              <rect class="caja" x="150" y="108" width="330" height="50" rx="8"></rect>
+              <text class="texto" x="315" y="138" text-anchor="middle">Saved checksums</text>
+              <rect class="caja" x="490" y="108" width="140" height="50" rx="8"></rect>
+              <text class="texto" x="560" y="138" text-anchor="middle">Official package</text>
+            </svg>
+          </figure>
+        </section>
+
+        <section id="preparar" aria-labelledby="preparar-titulo">
+          <h2 id="preparar-titulo">Preparing the folder</h2>
+          <p>You need a <strong>clean</strong> computer with Linux, Python 3.8 or later and these two things:</p>
+          <ul>
+            <li>A drive made with Ventoy's normal settings, as in <a href="../usb-arranque/index.en.html">Bootable USB drive with Ventoy</a>.</li>
+            <li>The Linux package of <strong>the same version</strong> you installed, already <a href="../verificar-descargas/index.en.html">verified</a>.</li>
+          </ul>
+          <pre><code>mkdir ~/usb-checker
+cp ~/Downloads/ventoy-VERSION-linux.tar.gz ~/usb-checker/
+cd ~/usb-checker</code></pre>
+          <p>
+            Save the script in that folder as <code>verify.py</code>. It will ask for administrator
+            permission to read the disk, so read it before using it: a good habit with any script from
+            the internet, including this one.
+          </p>
+        </section>
+
+        <section id="script" aria-labelledby="script-titulo">
+          <h2 id="script-titulo">The complete script</h2>
+          <p>It only uses Python's standard library and programs already included in Linux:</p>
+          <pre><code>import argparse, hashlib, io, json, lzma, os, stat, struct, subprocess, sys, tarfile
+
+MIB = 1 &lt;&lt; 20
+REFERENCE = "reference.json"
+problems = []
+
+
+def report(good, text):
+    print(("  [ok]  " if good else "  [BAD] ") + text, flush=True)
+    if not good:
+        problems.append(text)
+
+
+def stop(text):
+    print("\nRESULT: COULD NOT CHECK\n" + text)
+    sys.exit(2)
+
+
+def query(*command):
+    return subprocess.run(command, capture_output=True, text=True).stdout.strip()
+
+
+def is_disk(path):
+    return stat.S_ISBLK(os.stat(path).st_mode)
+
+
+def measure(path):
+    return int(query("lsblk", "-bdno", "SIZE", path)) if is_disk(path) else os.path.getsize(path)
+
+
+def read_raw(path, start, amount):
+    command = ["dd", "if=" + path, "bs=1M", f"skip={start}", f"count={amount // MIB}", "status=none"]
+    if is_disk(path):
+        command = ["sudo", *command, "iflag=fullblock,skip_bytes,direct"]
+    else:
+        command.append("iflag=fullblock,skip_bytes")
+    data = subprocess.run(command, stdout=subprocess.PIPE).stdout
+    if len(data) != amount:
+        stop("Could not read the boot area: permission denied or read error.")
+    return data
+
+
+def open_package(path):
+    with open(path, "rb") as file:
+        data = file.read()
+    with tarfile.open(fileobj=io.BytesIO(data)) as package:
+        members = {os.path.normpath(m.name).partition("/")[2]: m for m in package}
+
+        def extract(name):
+            return package.extractfile(members[name]).read()
+
+        return (hashlib.sha256(data).hexdigest(), extract("boot/boot.img"),
+                lzma.decompress(extract("boot/core.img.xz")),
+                lzma.decompress(extract("ventoy/ventoy.disk.img.xz")))
+
+
+def check_boot(path, boot, core, efi):
+    head = read_raw(path, 0, MIB)
+    if head[450] == 0xEE:
+        stop("The drive uses GPT. This script only understands Ventoy installed with MBR.")
+    fixed = [(0, 384), (400, 440), (444, 446)]
+    report(all(head[a:b] == boot[a:b] for a, b in fixed) and head[510:512] == b"\x55\xaa",
+           "Boot sector matches the official one")
+    report(head[512:] == core.ljust(MIB - 512, b"\0"), "Boot loader matches the official one, with no added data")
+    kind, first, sectors = struct.unpack("&lt;4xB3xII", head[462:478])
+    located = kind == 0xEF and sectors * 512 == len(efi) and (first + sectors) * 512 &lt;= measure(path)
+    report(located and read_raw(path, first * 512, len(efi)) == efi, "VTOYEFI partition matches the official one")
+    return {"size": measure(path), "partitions": head[446:510].hex(),
+            "identifier": (head[384:400] + head[440:444]).hex()}
+
+
+def file_hash(path):
+    digest = hashlib.sha256()
+    with open(path, "rb", buffering=0) as file:
+        os.posix_fadvise(file.fileno(), 0, 0, os.POSIX_FADV_DONTNEED)
+        while block := file.read(4 * MIB):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def list_files(folder):
+    def fail(error):
+        raise error
+
+    files = {}
+    for root, _, names in os.walk(folder, onerror=fail):
+        for name in names:
+            path = os.path.join(root, name)
+            data = os.lstat(path)
+            if not stat.S_ISREG(data.st_mode):
+                stop(f"Not a regular file: {name!r}")
+            files[os.path.relpath(path, folder)] = data.st_size
+    return files
+
+
+def find_folder(disk):
+    partition_path = os.path.realpath(disk + "-part1")
+    folder = query("findmnt", "-lnfo", "TARGET", "-S", partition_path)
+    if not folder:
+        stop("The Ventoy partition is not mounted. Open it in the file manager.")
+    return folder
+
+
+def save(o):
+    if os.path.exists(REFERENCE):
+        stop(f"{REFERENCE} already exists. Move it before creating another one.")
+    sha, *official = open_package(o.package)
+    data = check_boot(o.disk, *official)
+    if problems:
+        print("\nRESULT: ALTERED\nNothing was saved: the boot area already differs from the official one.")
+        sys.exit(1)
+    folder, files = o.folder or find_folder(o.disk), {}
+    for name, size in sorted(list_files(folder).items()):
+        files[name] = [size, file_hash(os.path.join(folder, name))]
+        print(f"{files[name][1]}  {name!r}", flush=True)
+    with open(REFERENCE, "x") as output:
+        json.dump({"disk": o.disk, "package": o.package, "sha256": sha, **data, "files": files},
+                  output, indent=2)
+    print(f"\nSaved {REFERENCE}. Compare these checksums with the official ones.")
+
+
+def check(o):
+    with open(REFERENCE) as source:
+        expected = json.load(source)
+    disk = o.disk or expected["disk"]
+    if not os.path.exists(disk):
+        stop("Cannot find the drive. Plug it in and try again.")
+    sha, *official = open_package(expected["package"])
+    if sha != expected["sha256"]:
+        stop("The Ventoy package changed. Download it again and verify it.")
+    data = check_boot(disk, *official)
+    report(data["size"] == expected["size"], "Drive size unchanged")
+    report(data["partitions"] == expected["partitions"], "Partition table unchanged")
+    report(data["identifier"] == expected["identifier"], "Identifier unchanged")
+    folder = o.folder or find_folder(disk)
+    found = list_files(folder)
+    added = sorted(found.keys() - expected["files"].keys())
+    report(not added, f"New files: {added}" if added else "No new files")
+    for name, (size, digest) in expected["files"].items():
+        same = found.get(name) == size
+        if same and not o.quick:
+            same = file_hash(os.path.join(folder, name)) == digest
+        report(same, f"{name!r} " + ("unchanged" if same else "missing or changed"))
+    if problems:
+        print("\nRESULT: ALTERED\nDo not boot any computer from this drive.")
+        sys.exit(1)
+    print("\nRESULT: CLEAN" + (" (quick: file contents were not read)" if o.quick else ""))
+
+
+def main():
+    os.chdir(os.path.dirname(os.path.abspath(__file__)))
+    options = argparse.ArgumentParser(description="Checks whether a Ventoy USB drive was altered. Read-only.")
+    actions = options.add_subparsers(required=True)
+    a = actions.add_parser("save", help="creates the reference from a freshly prepared drive")
+    a.add_argument("disk")
+    a.add_argument("package")
+    a.add_argument("--folder", help="where it is mounted, if not detected")
+    a.set_defaults(action=save)
+    a = actions.add_parser("check", help="compares the drive with the reference")
+    a.add_argument("--disk", help="uses another disk or an image")
+    a.add_argument("--folder", help="where it is mounted, if not detected")
+    a.add_argument("--quick", action="store_true", help="does not read the file contents")
+    a.set_defaults(action=check)
+    o = options.parse_args()
+    try:
+        o.action(o)
+    except (OSError, ValueError, KeyError, EOFError, lzma.LZMAError, tarfile.TarError) as error:
+        stop(f"{type(error).__name__}: {error}")
+
+
+if __name__ == "__main__":
+    main()</code></pre>
+        </section>
+
+        <section id="guardar" aria-labelledby="guardar-titulo">
+          <h2 id="guardar-titulo">Saving the reference</h2>
+          <p>
+            Do it once, with the drive freshly prepared and <strong>before</strong> plugging it into
+            other computers. Find its fixed name and use it in the command:
+          </p>
+          <pre><code>ls /dev/disk/by-id/ | grep usb
+python3 -I verify.py save /dev/disk/by-id/usb-NAME_OF_YOUR_DRIVE ventoy-VERSION-linux.tar.gz</code></pre>
+          <p>
+            Choose the name that does not end in <code>-part1</code> or <code>-part2</code>. The script
+            reads the whole drive, so it can take several minutes:
+          </p>
+          <pre><code>  [ok]  Boot sector matches the official one
+  [ok]  Boot loader matches the official one, with no added data
+  [ok]  VTOYEFI partition matches the official one
+4f1c…  'rescue.iso'
+9a07…  'system.iso'
+
+Saved reference.json. Compare these checksums with the official ones.</code></pre>
+          <p>
+            That last step matters: the reference is only useful if the ISOs were the original ones when
+            you created it. The result is a file like this one, with made-up data:
+          </p>
+          <pre><code>{
+  "disk": "/dev/disk/by-id/usb-NAME_OF_YOUR_DRIVE",
+  "package": "ventoy-VERSION-linux.tar.gz",
+  "sha256": "7c1e…",
+  "size": 31457280000,
+  "partitions": "8000…",
+  "identifier": "52d0…",
+  "files": {
+    "system.iso": [3900000000, "9a07…"]
+  }
+}</code></pre>
+          <p class="aviso">
+            Keep a copy of the folder on <strong>another</strong> drive. On the same one it protects
+            nothing: anyone who can change the ISOs can also change the script so that it always says
+            "CLEAN".
+          </p>
+        </section>
+
+        <section id="comprobar" aria-labelledby="comprobar-titulo">
+          <h2 id="comprobar-titulo">Checking the drive</h2>
+          <p>Plug it into a clean computer, open the Ventoy partition in the file manager and run:</p>
+          <pre><code>cd ~/usb-checker
+python3 -I verify.py check</code></pre>
+          <p>
+            With <code>--quick</code> it checks the boot area and the size of the files, but not their
+            contents. It takes seconds and is meant for after each use; the full one, for when in doubt.
+          </p>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Result</th>
+                <th scope="col">What it means</th>
+                <th scope="col">Code</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>CLEAN</td><td>What was checked is identical to the reference</td><td><code>0</code></td></tr>
+              <tr><td>ALTERED</td><td>Something changed; the <code>[BAD]</code> lines say what</td><td><code>1</code></td></tr>
+              <tr><td>COULD NOT CHECK</td><td>Something is missing or there was an error. <strong>It is not a "clean"</strong></td><td><code>2</code></td></tr>
+            </tbody>
+          </table>
+          <p>The code lets you use it from another script: only <code>0</code> is a good result.</p>
+        </section>
+
+        <section id="como-funciona" aria-labelledby="como-funciona-titulo">
+          <h2 id="como-funciona-titulo">How it works</h2>
+          <ul>
+            <li><strong><code>read_raw</code></strong> copies an area of the disk with <code>dd</code>. It is the only part that uses <code>sudo</code>. The <code>direct</code> option reads from the drive and not from what Linux keeps in memory.</li>
+            <li><strong><code>open_package</code></strong> takes from the official package the three files Ventoy writes when installing.</li>
+            <li><strong><code>check_boot</code></strong> compares the first mebibyte and the <code>VTOYEFI</code> partition with those files.</li>
+            <li><strong><code>list_files</code></strong> goes through the folders and finds new or missing files.</li>
+            <li><strong><code>file_hash</code></strong> reads each file in parts, because a whole ISO does not fit in the memory of many computers.</li>
+          </ul>
+          <h3>Going further</h3>
+          <p>
+            Not all of the first sector is the same on every drive. Ventoy writes 20 random bytes, which
+            identify it, and the partition table depends on the size:
+          </p>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Bytes</th>
+                <th scope="col">Contents</th>
+                <th scope="col">Compared with</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>0 to 383</td><td>Boot code</td><td>Official package</td></tr>
+              <tr><td>384 to 399</td><td>Random identifier</td><td>Reference</td></tr>
+              <tr><td>400 to 439, 444 and 445</td><td>Boot code</td><td>Official package</td></tr>
+              <tr><td>440 to 443</td><td>Disk signature, random</td><td>Reference</td></tr>
+              <tr><td>446 to 509</td><td>Partition table</td><td>Reference</td></tr>
+              <tr><td>510 and 511</td><td>Boot sector mark</td><td>Always <code>55 AA</code></td></tr>
+              <tr><td>512 to 1,048,575</td><td>Ventoy's boot loader</td><td>Official package</td></tr>
+            </tbody>
+          </table>
+          <p>
+            <code>python3 -I</code> isolates Python: it ignores environment variables and does not load
+            modules from the script's folder. That way, a <code>json.py</code> file left there does not
+            replace the real one.
+          </p>
+        </section>
+
+        <section id="alterado" aria-labelledby="alterado-titulo">
+          <h2 id="alterado-titulo">If it says "ALTERED"</h2>
+          <p>Do not boot any computer from it until you know why. It is not always an attack:</p>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">What changed</th>
+                <th scope="col">Likely cause</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>New files in <code>System Volume Information</code></td><td>Windows creates them when you plug in the drive</td></tr>
+              <tr><td>New files in <code>.Trash-1000</code></td><td>The Linux trash: you deleted something without emptying it</td></tr>
+              <tr><td>You added or replaced an ISO</td><td>Your own change: you need a new reference</td></tr>
+              <tr><td>Boot area and <code>VTOYEFI</code></td><td>You updated Ventoy, or installed it with another version or other options</td></tr>
+              <tr><td>Boot area, and you touched nothing</td><td>Treat it as an attack</td></tr>
+              <tr><td>An ISO with the same name and another checksum</td><td>Faulty drive or tampered file</td></tr>
+              <tr><td>A <code>ventoy/ventoy.json</code> file you did not create</td><td>It changes how Ventoy behaves: treat it as an attack</td></tr>
+            </tbody>
+          </table>
+          <p>
+            If you cannot find an explanation, do not try to repair it: reinstall Ventoy with
+            <code>-I</code>, copy the ISOs from their verified originals and create a new reference. Then
+            inspect the last computer where you used it.
+          </p>
+          <p>
+            If the change was yours, move <code>reference.json</code> somewhere else and use
+            <code>save</code> again. The script does not replace it by itself, so you do not swap a good
+            one for a bad one.
+          </p>
+        </section>
+
+        <section id="limites" aria-labelledby="limites-titulo">
+          <h2 id="limites-titulo">What it cannot detect</h2>
+          <ul>
+            <li><strong>BadUSB</strong>: a drive whose internal chip was reprogrammed, for example to pass itself off as a keyboard. The chip can also lie about what it stores.</li>
+            <li><strong>An infected computer doing the check</strong>: it can show whatever it wants. That is why you use a clean one.</li>
+            <li><strong>Malware in the BIOS</strong> of the computers where you plugged it in. If the drive is intact, it does not travel on it, but it is still on that computer.</li>
+            <li><strong>An ISO that was already bad</strong> when you created the reference.</li>
+            <li><strong>Data in the free space</strong>: it is not checked. Nothing runs it by itself.</li>
+          </ul>
+          <p>
+            Checking detects a change once it has happened; it does not prevent it. To prevent it, follow
+            the <a href="../usb-arranque/index.en.html#equipo-sospechoso">rules for suspicious computers</a>
+            or use a drive with a physical read-only switch.
+          </p>
+        </section>
+
+        <section id="errores" aria-labelledby="errores-titulo">
+          <h2 id="errores-titulo">Common mistakes</h2>
+          <ul>
+            <li><strong>Creating the reference after</strong> using the drive on a suspicious computer: it would save the problem as if it were correct.</li>
+            <li><strong>Using the package of another Ventoy version</strong>: the whole boot area will look altered.</li>
+            <li><strong>Reading "COULD NOT CHECK" as "clean"</strong>.</li>
+            <li><strong>Always settling for <code>--quick</code></strong>: it does not notice a changed file that keeps its size.</li>
+            <li><strong>Publishing <code>reference.json</code></strong>: it contains the model and serial number of your drive.</li>
+          </ul>
+          <p>
+            The script understands Ventoy installed with MBR and Secure Boot support, which is the
+            default. If the drive uses GPT, it says so and stops. Another Ventoy version might write the
+            boot area differently; when in doubt, check its documentation.
+          </p>
+        </section>
+
+        <section id="ver-tambien" aria-labelledby="ver-tambien-titulo">
+          <h2 id="ver-tambien-titulo">See also</h2>
+          <ul class="ver-tambien">
+            <li><a href="../usb-arranque/index.en.html">Bootable USB drive with Ventoy</a>: the main guide, to create the drive from scratch.</li>
+            <li><a href="../verificar-descargas/index.en.html">Verifying downloads: checksums and signatures</a>: getting a reference you can trust.</li>
+            <li><a href="../malware-ransomware/index.en.html">Malware and ransomware</a>: how it spreads and how to defend yourself.</li>
+            <li><a href="../criptografia/index.en.html">Cryptography basics</a>: why a checksum detects any change.</li>
+            <li><a href="../python/index.en.html">Python</a>: understanding and adapting the script.</li>
+          </ul>
+        </section>
+      </article>
+
+      <p class="volver"><a href="../index.html">← Back to index</a> · <a href="index.html">Versión en español</a></p>
+    </main>
+  </div>
+
+  <div class="sidebar-overlay"></div>
+
+  <aside class="sidebar" id="sidebar" aria-label="Navigation menu" data-i18n-aria-label="menuAria">
+    <header class="sidebar-header">
+      <h2 data-lang="menu">Menu</h2>
+
+      <button type="button" class="btn btn-close" title="close menu" data-i18n-title="closeMenu">
+        <span data-lang="close">Close</span>
+        <img src="../../../assets/icons/close.svg" alt="" />
+      </button>
+    </header>
+
+    <nav class="sidebar-menu">
+      <div class="sidebar-item--group">
+        <a class="sidebar-item" href="../../../index.html#inicio">
+          <img src="../../../assets/icons/home.svg" alt="" />
+          <span data-lang="home">Home</span>
+        </a>
+
+        <button class="sidebar-expand" type="button" aria-expanded="false" aria-controls="sidebar-secciones"
+          title="show sections" aria-label="show sections" data-i18n-title="showSections" data-i18n-aria-label="showSections">
+          <img class="sidebar-chevron" src="../../../assets/icons/chevron_down.svg" alt="" />
+        </button>
+      </div>
+
+      <div class="sidebar-submenu" id="sidebar-secciones">
+        <a class="sidebar-item sidebar-subitem" href="../../../index.html#experiencia">
+          <img src="../../../assets/icons/docs.svg" alt="" />
+          <span data-lang="experienceTitle">Work Experience</span>
+        </a>
+
+        <a class="sidebar-item sidebar-subitem" href="../../../index.html#estudios">
+          <img src="../../../assets/icons/school.svg" alt="" />
+          <span data-lang="studiesTitle">Studies | Courses</span>
+        </a>
+      </div>
+
+      <a class="sidebar-item active" href="../index.html" aria-current="page">
+        <img src="../../../assets/icons/menu_book.svg" alt="" />
+        <span data-lang="my-studies">My studies</span>
+      </a>
+
+      <a class="sidebar-item" href="../../my-games/index.html">
+        <img src="../../../assets/icons/gamepad.svg" alt="" />
+        <span data-lang="games">Games</span>
+      </a>
+      <a class="sidebar-item" href="../../my-programs/index.html">
+        <img src="../../../assets/icons/build.svg" alt="" />
+        <span data-lang="programs">Programs</span>
+      </a>
+    </nav>
+
+    <footer class="sidebar-footer">
+      <button type="button" class="btn btn-settings" title="Open settings" data-i18n-title="openSettings">
+        <span data-lang="settings">Settings</span>
+        <img src="../../../assets/icons/setting.svg" alt="" />
+      </button>
+    </footer>
+  </aside>
+
+  <dialog class="modal-dialog" aria-modal="true" aria-labelledby="modal-title">
+    <button type="button" class="btn modal-close" title="Close window (Esc)" aria-label="Close window" data-i18n-title="closeWindowHint" data-i18n-aria-label="closeWindow">&times;</button>
+    <div class="modal-dialog-body"></div>
+  </dialog>
+</body>
+
+</html>
