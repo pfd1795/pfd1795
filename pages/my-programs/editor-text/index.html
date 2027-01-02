@@ -709,6 +709,41 @@
         datos.setData('text/html', plantilla.innerHTML);
       };
 
+      const recordarLugar = () => {
+        const { anchorNode, anchorOffset, focusNode, focusOffset } = window.getSelection();
+        const medir = (nodo, lugar) => {
+          if (nodo?.nodeType !== Node.TEXT_NODE || !editor.contains(nodo)) return null;
+          const rango = document.createRange();
+          rango.setStart(editor, 0);
+          rango.setEnd(nodo, lugar);
+          const previo = nodo.data.slice(0, lugar);
+          const alPrincipio = !previo.trim();
+          const espacios = alPrincipio ? nodo.data.slice(lugar).search(/\S/) : previo.length - previo.trimEnd().length;
+          return espacios < 0 ? null : { letras: rango.toString().replace(/\s/g, '').length, alPrincipio, espacios };
+        };
+        const buscar = ({ letras, alPrincipio, espacios }) => {
+          const nodos = document.createTreeWalker(editor, NodeFilter.SHOW_TEXT);
+          let resto = alPrincipio ? letras + 1 : letras;
+          while (nodos.nextNode()) {
+            const { data } = nodos.currentNode;
+            const lugares = Array.from(data.matchAll(/\S/g), ({ index }) => index);
+            if (lugares.length >= resto) {
+              const letra = lugares[resto - 1];
+              const limite = alPrincipio ? (lugares[resto - 2] ?? -1) + 1 : lugares[resto] ?? data.length;
+              return [nodos.currentNode, alPrincipio ? Math.max(limite, letra - espacios) : Math.min(limite, letra + 1 + espacios)];
+            }
+            resto -= lugares.length;
+          }
+          return null;
+        };
+        const marcas = [medir(anchorNode, anchorOffset), medir(focusNode, focusOffset)];
+        if (marcas.includes(null)) return null;
+        return () => {
+          const [inicio, fin] = marcas.map(buscar);
+          if (inicio && fin) window.getSelection().setBaseAndExtent(...inicio, ...fin);
+        };
+      };
+
       const prepararLista = () => {
         const seleccion = window.getSelection();
         if (!seleccion || seleccion.rangeCount === 0) return;
@@ -952,8 +987,11 @@
           const comando = boton.getAttribute('data-comando');
           const accion = boton.getAttribute('data-accion');
           if (comando) {
-            if (comando === 'insertUnorderedList' || comando === 'insertOrderedList') prepararLista();
+            const esLista = comando === 'insertUnorderedList' || comando === 'insertOrderedList';
+            const reponerLugar = esLista ? recordarLugar() : null;
+            if (esLista) prepararLista();
             ejecutar(comando);
+            reponerLugar?.();
             return;
           }
           if (accion === 'limpiar') {
