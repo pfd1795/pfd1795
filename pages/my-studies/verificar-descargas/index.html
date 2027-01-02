@@ -220,17 +220,26 @@ gpg --verify SHA256SUMS.sign SHA256SUMS</code></pre>
               <tr><td>La clave «no está certificada» o <code>not certified with a trusted signature</code></td><td>Es normal: no la marcaste como de confianza en tu equipo. Lo que importa es que su huella sea la oficial.</td></tr>
               <tr><td>«No hay clave pública» o <code>No public key</code></td><td>Falta importar la clave. Todavía no se comprobó nada.</td></tr>
               <tr><td>«Firma INCORRECTA» o <code>BAD signature</code></td><td>El archivo cambió después de firmarse. No lo uses.</td></tr>
+              <tr><td>La clave «ha sido revocada» o <code>key has been revoked</code></td><td>Su dueño la anuló, quizá porque se la robaron. No confíes en la firma, aunque diga que es correcta: busca la clave nueva en el sitio oficial.</td></tr>
             </tbody>
           </table>
           <h3>Para ir más lejos</h3>
           <p>
             Los mensajes cambian con el idioma, así que un script no debe buscarlos. Con
             <code>--status-fd 1</code>, GPG escribe líneas fijas pensadas para programas. Esta orden
-            solo tiene éxito si la firma es válida <strong>y</strong> de la clave esperada:
+            solo tiene éxito si la firma es válida, es de la clave esperada <strong>y</strong> esa
+            clave no está revocada ni vencida:
           </p>
           <pre><code>CLAVE=1A2B3C4D5E6F708192A3B4C5D6E7F8091A2B3C4D
 gpg --status-fd 1 --verify SHA256SUMS.sign SHA256SUMS 2&gt;/dev/null |
-  grep -q "^\[GNUPG:\] VALIDSIG .*$CLAVE" &amp;&amp; echo "Firma válida"</code></pre>
+  awk -v clave="$CLAVE" '
+  $2 ~ /SIG$/ &amp;&amp; $2 != "VALIDSIG" { buena = ($2 == "GOODSIG") }
+  $2 == "VALIDSIG" &amp;&amp; buena &amp;&amp; $NF == clave { valida = 1 }
+  END { exit !valida }' &amp;&amp; echo "Firma válida"</code></pre>
+          <p>
+            No basta con buscar <code>VALIDSIG</code>: GPG también la escribe si la clave está
+            revocada o vencida. La línea <code>GOODSIG</code> solo aparece cuando no lo está.
+          </p>
         </section>
 
         <section id="sin-huella" aria-labelledby="sin-huella-titulo">

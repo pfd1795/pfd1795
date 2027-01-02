@@ -218,17 +218,26 @@ gpg --verify SHA256SUMS.sign SHA256SUMS</code></pre>
               <tr><td><code>not certified with a trusted signature</code></td><td>This is normal: you have not marked the key as trusted on your computer. What matters is that its fingerprint is the official one.</td></tr>
               <tr><td><code>No public key</code></td><td>The key has not been imported. Nothing has been checked yet.</td></tr>
               <tr><td><code>BAD signature</code></td><td>The file changed after it was signed. Do not use it.</td></tr>
+              <tr><td><code>key has been revoked</code></td><td>Its owner cancelled it, perhaps because it was stolen. Do not trust the signature, even if it says it is good: look for the new key on the official site.</td></tr>
             </tbody>
           </table>
           <h3>Going further</h3>
           <p>
             Messages change with the language, so a script should not look for them. With
             <code>--status-fd 1</code>, GPG writes fixed lines meant for programs. This command only
-            succeeds if the signature is valid <strong>and</strong> from the expected key:
+            succeeds if the signature is valid, comes from the expected key <strong>and</strong> that
+            key is neither revoked nor expired:
           </p>
           <pre><code>KEY=1A2B3C4D5E6F708192A3B4C5D6E7F8091A2B3C4D
 gpg --status-fd 1 --verify SHA256SUMS.sign SHA256SUMS 2&gt;/dev/null |
-  grep -q "^\[GNUPG:\] VALIDSIG .*$KEY" &amp;&amp; echo "Valid signature"</code></pre>
+  awk -v key="$KEY" '
+  $2 ~ /SIG$/ &amp;&amp; $2 != "VALIDSIG" { good = ($2 == "GOODSIG") }
+  $2 == "VALIDSIG" &amp;&amp; good &amp;&amp; $NF == key { valid = 1 }
+  END { exit !valid }' &amp;&amp; echo "Valid signature"</code></pre>
+          <p>
+            Looking for <code>VALIDSIG</code> is not enough: GPG also writes it if the key is revoked or
+            expired. The <code>GOODSIG</code> line only appears when it is not.
+          </p>
         </section>
 
         <section id="sin-huella" aria-labelledby="sin-huella-titulo">
