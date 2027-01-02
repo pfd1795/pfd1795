@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>USB de arranque con Ventoy — Estudios de informática</title>
+  <meta name="description" content="Cómo crear un USB con varios sistemas y herramientas con Ventoy, elegir bien el disco, arrancar en BIOS, UEFI y Secure Boot, y usarlo en un equipo sospechoso.">
+  <meta name="keywords" content="usb arranque booteable boot pendrive ventoy iso instalar formatear windows debian linux systemrescue memtest rescate antivirus bios uefi legacy secure boot mok exfat lsblk reparar equipo f3 capacidad falsa usb lento copiar mover sync descarga lenta USB de arranque: un solo USB con varios sistemas para instalar, reparar y limpiar equipos.">
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="stylesheet" href="../../../stylesheets/base.css">
+  <link rel="stylesheet" href="../mis-estudios.css">
+  <script src="../../../scripts/theme-init.js"></script>
+  <script src="../../../scripts/main.js" defer type="module"></script>
+  <script src="../js/copiar.js" defer></script>
+  <link rel="manifest" href="../../../manifest.json" />
+  <link rel="apple-touch-icon" href="../../../assets/icons/icon-192.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+</head>
+<body id="HomePage" class="body-container">
+  <a class="saltar" href="#contenido" data-lang="skipToContent">Saltar al contenido</a>
+
+  <nav class="navbar">
+    <a href="../../../index.html" class="logo-link" title="inicio" data-i18n-title="homeTitle">
+      <span class="navbar-name">Pablo Diaz</span>
+      <h2 data-lang="web-developer">Desarrollador Web</h2>
+    </a>
+
+    <button type="button" class="btn" title="abrir menú" aria-expanded="false" aria-controls="sidebar" data-i18n-title="openMenu">
+      <span data-lang="menu">Menú</span>
+      <img src="../../../assets/icons/menu.svg" alt="" />
+    </button>
+  </nav>
+
+  <div class="main-content">
+    <main id="contenido" class="contenedor lectura">
+      <p class="volver"><a href="../index.html">← Volver al índice</a> · <a href="index.en.html">English version</a></p>
+
+      <article class="estudio">
+        <header class="estudio__cabecera">
+          <p class="estudio__categoria">Herramientas</p>
+          <h1>USB de arranque con Ventoy</h1>
+          <p class="entrada">
+            Un USB de arranque permite instalar un sistema, reparar un equipo o revisarlo
+            <strong>sin encender el sistema que tiene dentro</strong>. Con Ventoy, un solo USB guarda
+            varios: se copian las imágenes ISO como archivos normales y se elige una al arrancar.
+          </p>
+        </header>
+
+        <aside class="tl-dr" aria-labelledby="tl-dr-titulo">
+          <h2 class="tl-dr__titulo" id="tl-dr-titulo">En 5 puntos</h2>
+          <ul>
+            <li>Instalar Ventoy <strong>borra todo el USB</strong>: lo más importante es no equivocarse de disco.</li>
+            <li>Después, agregar un sistema es copiar su ISO. Actualizar Ventoy no borra las ISO.</li>
+            <li>Verifica cada ISO al descargarla y otra vez cuando ya está en el USB.</li>
+            <li>En un equipo sospechoso, conecta el USB con el equipo <strong>apagado</strong> y arranca desde él.</li>
+            <li>Antes de formatear: copias hechas, disco correcto elegido y clave de BitLocker a mano.</li>
+          </ul>
+        </aside>
+
+        <nav class="tabla-contenido" aria-labelledby="toc-titulo">
+          <h2 id="toc-titulo">Contenido</h2>
+          <ol>
+            <li><a href="#que-es">Qué hace Ventoy</a></li>
+            <li><a href="#recorrido">El recorrido completo</a></li>
+            <li><a href="#revisar-usb">Revisar el USB antes de usarlo</a></li>
+            <li><a href="#elegir-disco">Elegir el disco correcto</a></li>
+            <li><a href="#instalar">Instalar Ventoy</a></li>
+            <li><a href="#descargar">Descargar las ISO</a></li>
+            <li><a href="#copiar-iso">Copiar y comprobar las ISO</a></li>
+            <li><a href="#que-llevar">Qué llevar en el USB</a></li>
+            <li><a href="#arrancar">Arrancar: BIOS y UEFI</a></li>
+            <li><a href="#secure-boot">Secure Boot</a></li>
+            <li><a href="#equipo-sospechoso">Usarlo en un equipo sospechoso</a></li>
+            <li><a href="#errores">Errores comunes</a></li>
+            <li><a href="#ver-tambien">Ver también</a></li>
+          </ol>
+        </nav>
+
+        <section id="que-es" aria-labelledby="que-es-titulo">
+          <h2 id="que-es-titulo">Qué hace Ventoy</h2>
+          <p>
+            Lo habitual es grabar una ISO en el USB, que queda ocupado por ese único sistema. Ventoy
+            graba en su lugar un pequeño programa de arranque que busca las ISO guardadas en el USB y
+            muestra un menú con ellas.
+          </p>
+          <figure class="diagrama" aria-labelledby="diagrama-usb-titulo">
+            <figcaption id="diagrama-usb-titulo">Cómo queda el USB: el arranque, tus archivos y los archivos de Ventoy.</figcaption>
+            <svg viewBox="0 0 640 110" role="img" aria-labelledby="diagrama-usb-titulo">
+              <rect class="caja-destacada" x="10" y="22" width="130" height="66" rx="8"></rect>
+              <text class="texto" x="75" y="50" text-anchor="middle">Arranque</text>
+              <text class="texto" x="75" y="72" text-anchor="middle">1 MiB</text>
+              <rect class="caja" x="150" y="22" width="330" height="66" rx="8"></rect>
+              <text class="texto" x="315" y="50" text-anchor="middle">Ventoy (exFAT)</text>
+              <text class="texto" x="315" y="72" text-anchor="middle">tus ISO</text>
+              <rect class="caja-destacada" x="490" y="22" width="140" height="66" rx="8"></rect>
+              <text class="texto" x="560" y="50" text-anchor="middle">VTOYEFI</text>
+              <text class="texto" x="560" y="72" text-anchor="middle">32 MiB</text>
+            </svg>
+          </figure>
+          <p>
+            La partición grande usa exFAT, que se lee en Linux, Windows y macOS y admite archivos de
+            más de 4 GB, como la ISO de Windows. La pequeña, <code>VTOYEFI</code>, es de Ventoy: no
+            guardes nada en ella.
+          </p>
+        </section>
+
+        <section id="recorrido" aria-labelledby="recorrido-titulo">
+          <h2 id="recorrido-titulo">El recorrido completo</h2>
+          <p>
+            Todo el proceso, en orden. Hazlo desde un equipo en el que confíes: si está infectado, el
+            USB nace comprometido.
+          </p>
+          <ol>
+            <li>Copia lo que quieras conservar del USB: se va a borrar.</li>
+            <li><a href="#revisar-usb">Revisa que el USB funcione</a> y tenga la capacidad que anuncia.</li>
+            <li><a href="#elegir-disco">Identifica el disco correcto</a>.</li>
+            <li><a href="#instalar">Instala Ventoy</a>.</li>
+            <li><a href="#descargar">Descarga las ISO</a> de sus sitios oficiales y <a href="../verificar-descargas/index.html">verifícalas</a>.</li>
+            <li><a href="#copiar-iso">Cópialas al USB</a>, espera a que termine de escribir y comprueba la copia.</li>
+            <li><a href="#arrancar">Arranca cada ISO una vez</a>, sin instalar nada.</li>
+            <li>Guarda fuera del USB las huellas y la versión de cada cosa, para compararlas más adelante.</li>
+            <li>Úsalo con las <a href="#equipo-sospechoso">reglas para equipos sospechosos</a>.</li>
+          </ol>
+        </section>
+
+        <section id="revisar-usb" aria-labelledby="revisar-usb-titulo">
+          <h2 id="revisar-usb-titulo">Revisar el USB antes de usarlo</h2>
+          <p>
+            Un USB gastado o falso puede aceptar los datos sin dar error y devolverlos dañados. Algunos
+            dicen tener más capacidad de la real: al llenarse, pierden lo que guardas. El programa
+            <code>f3</code> lo descubre llenando el espacio libre con archivos de prueba y leyéndolos
+            después. Hazlo con el USB recién formateado:
+          </p>
+          <pre><code>sudo apt install f3
+f3write /media/usuario/USB/</code></pre>
+          <p>Expulsa el USB, vuelve a conectarlo y léelo:</p>
+          <pre><code>f3read /media/usuario/USB/
+rm /media/usuario/USB/*.h2w</code></pre>
+          <p>
+            <code>Data LOST</code> debe decir <code>0.00 Byte</code>. La prueba también muestra la
+            velocidad media de escritura y de lectura. En un USB grande y lento tarda horas.
+          </p>
+          <p>Descártalo si ocurre algo de esto:</p>
+          <ul>
+            <li><code>f3read</code> informa de datos perdidos.</li>
+            <li>La misma copia da una huella distinta cada vez que la lees.</li>
+            <li>Se desconecta solo, o <code>sudo dmesg</code> muestra <code>I/O error</code>. Antes, prueba otro puerto: a veces el problema es ese.</li>
+          </ul>
+        </section>
+
+        <section id="elegir-disco" aria-labelledby="elegir-disco-titulo">
+          <h2 id="elegir-disco-titulo">Elegir el disco correcto</h2>
+          <p>
+            Instalar Ventoy en el disco equivocado borra ese disco. Para no confundirlo, mira la lista
+            <strong>antes y después</strong> de conectar el USB:
+          </p>
+          <pre><code>lsblk -d -o NAME,SIZE,MODEL,TRAN,RM</code></pre>
+          <pre><code>NAME   SIZE MODEL         TRAN RM
+sda  476,9G Disco interno sata  0
+sdb   29,3G Memoria USB   usb   1</code></pre>
+          <p>
+            El USB es el que apareció: <code>usb</code> en <code>TRAN</code>, su tamaño y, casi
+            siempre, un <code>1</code> en <code>RM</code> (extraíble). Aquí es <code>/dev/sdb</code>,
+            el disco entero, no <code>/dev/sdb1</code>, que sería una partición.
+          </p>
+          <h3>Para ir más lejos</h3>
+          <p>
+            La letra puede cambiar cada vez que lo conectas. El nombre de esta otra lista incluye el
+            modelo y la serie, y no cambia; <code>readlink</code> dice qué letra tiene ahora:
+          </p>
+          <pre><code>ls /dev/disk/by-id/ | grep usb
+readlink -f /dev/disk/by-id/usb-NOMBRE_DE_TU_USB</code></pre>
+          <p class="nota">
+            Ese nombre identifica a tu USB: no lo publiques en capturas ni en foros.
+          </p>
+        </section>
+
+        <section id="instalar" aria-labelledby="instalar-titulo">
+          <h2 id="instalar-titulo">Instalar Ventoy</h2>
+          <ol>
+            <li>
+              <p>Descarga el paquete de Linux y la lista de huellas desde la página oficial del proyecto, y compruébalo:</p>
+              <pre><code>cd ~/Descargas
+sha256sum --check --ignore-missing sha256.txt</code></pre>
+            </li>
+            <li>
+              <p>Extráelo y entra en su carpeta. Cambia <code>VERSION</code> por la que descargaste:</p>
+              <pre><code>tar -xzf ventoy-VERSION-linux.tar.gz
+cd ventoy-VERSION</code></pre>
+            </li>
+            <li>
+              <p>Instálalo, con la letra de tu USB en lugar de <code>sdX</code>:</p>
+              <pre><code>sudo sh Ventoy2Disk.sh -i /dev/sdX</code></pre>
+              <p>
+                Muestra el modelo y el tamaño del disco y pregunta dos veces. Léelos antes de
+                responder <code>y</code>: es la última oportunidad de detenerse.
+              </p>
+            </li>
+            <li>
+              <p>Comprueba el resultado:</p>
+              <pre><code>sudo sh Ventoy2Disk.sh -l /dev/sdX</code></pre>
+              <pre><code>Ventoy Version in Disk: VERSION
+Disk Partition Style  : MBR
+Secure Boot Support   : YES</code></pre>
+            </li>
+          </ol>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Opción</th>
+                <th scope="col">Qué hace</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>-i</code></td><td>Instala y borra el disco. Se niega si ya tiene Ventoy.</td></tr>
+              <tr><td><code>-I</code></td><td>Instala y borra el disco aunque ya tenga Ventoy.</td></tr>
+              <tr><td><code>-u</code></td><td>Actualiza Ventoy y conserva las ISO.</td></tr>
+              <tr><td><code>-g</code></td><td>Usa GPT en lugar de MBR. MBR sirve para más equipos antiguos.</td></tr>
+            </tbody>
+          </table>
+          <p>
+            En Windows, el paquete trae <code>Ventoy2Disk.exe</code>: se elige el USB y se pulsa
+            «Install». Por defecto solo muestra unidades USB; deja así esa opción.
+          </p>
+        </section>
+
+        <section id="descargar" aria-labelledby="descargar-titulo">
+          <h2 id="descargar-titulo">Descargar las ISO</h2>
+          <p>
+            Descárgalas solo del sitio oficial de cada sistema. Son archivos de varios gigas; si la
+            descarga se corta, se puede continuar donde quedó:
+          </p>
+          <pre><code>wget -c https://example.org/sistema.iso</code></pre>
+          <h3>Si va muy lenta</h3>
+          <p>
+            Una descarga lenta no indica un virus. Casi siempre el límite está en el servidor, en la
+            wifi o en otro equipo que usa la conexión. Para saberlo, mide durante 15 segundos la misma
+            descarga y otra de un sitio distinto:
+          </p>
+          <pre><code>curl -sL -o /dev/null -m 15 -w '%{speed_download} bytes/s\n' https://example.org/sistema.iso</code></pre>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Resultado</th>
+                <th scope="col">Dónde está el límite</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Una lenta y la otra rápida</td><td>En ese servidor: espera o usa otro servidor oficial</td></tr>
+              <tr><td>Las dos lentas, pero rápidas con cable</td><td>En la wifi: acércate o usa el cable</td></tr>
+              <tr><td>Las dos lentas también con cable</td><td>En tu conexión o en otro equipo que la ocupa</td></tr>
+            </tbody>
+          </table>
+          <p>
+            Descargar de nuevo un archivo que tardó mucho no lo hace más seguro. Si su huella coincide
+            con la oficial, está bien.
+          </p>
+        </section>
+
+        <section id="copiar-iso" aria-labelledby="copiar-iso-titulo">
+          <h2 id="copiar-iso-titulo">Copiar y comprobar las ISO</h2>
+          <p>
+            Primero verifica cada ISO en tu equipo, como explica
+            <a href="../verificar-descargas/index.html">Verificar descargas</a>. Después cópialas a la
+            partición grande, con el administrador de archivos o con la terminal:
+          </p>
+          <pre><code>cp -v sistema.iso /media/usuario/Ventoy/
+sync</code></pre>
+          <p>
+            <code>sync</code> espera a que todo esté escrito de verdad. Cuando termine, comprueba la copia
+            <a href="../verificar-descargas/index.html#copia">leyéndola desde el USB</a> y expúlsalo
+            antes de desconectarlo.
+          </p>
+          <h3>Por qué tarda y cuándo terminó</h3>
+          <p>
+            Muchos USB escriben a unos 5 MB por segundo: 16 GB son casi una hora. Además, Linux guarda
+            primero los datos en la memoria, así que la barra puede llegar al final mucho antes que el
+            USB. Esto muestra cuánto falta por escribir:
+          </p>
+          <pre><code>grep -E "^(Dirty|Writeback):" /proc/meminfo</code></pre>
+          <p>
+            Cuando las dos cifras quedan cerca de cero, ya casi no falta nada; <code>sync</code> lo
+            confirma al terminar. Un puerto USB 3 solo ayuda si el USB también es rápido.
+          </p>
+          <h3>¿Copiar o mover?</h3>
+          <p>
+            Dentro del mismo disco, mover es inmediato porque solo cambia la ubicación anotada. Hacia
+            otro disco, mover es copiar y después borrar el original: tarda lo mismo y te deja sin
+            respaldo si la copia salió mal. Copia, comprueba y borra el original al final.
+          </p>
+          <h3>Para ir más lejos</h3>
+          <p>
+            Ventoy puede comprobar una ISO desde su menú, sin abrir ningún sistema. Guarda la huella
+            junto a la ISO, con el mismo nombre y <code>.sha256</code> al final:
+          </p>
+          <pre><code>cd /media/usuario/Ventoy
+echo "HUELLA_OFICIAL  sistema.iso" &gt; sistema.iso.sha256</code></pre>
+          <p>
+            En el menú, selecciona la ISO, pulsa <kbd>m</kbd> y elige «Calcular y comprobar
+            sha256sum» (<code>Calculate and check sha256sum</code> si el menú está en inglés).
+          </p>
+          <p class="aviso">
+            Esa huella detecta errores, no manipulaciones: quien pueda cambiar la ISO del USB también
+            puede cambiar el archivo <code>.sha256</code>. Guarda otra copia de las huellas fuera del USB.
+          </p>
+        </section>
+
+        <section id="que-llevar" aria-labelledby="que-llevar-titulo">
+          <h2 id="que-llevar-titulo">Qué llevar en el USB</h2>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Para qué</th>
+                <th scope="col">Ejemplo</th>
+                <th scope="col">Ten en cuenta</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Instalar Linux</td><td>Debian</td><td>La imagen de DVD instala sin conexión</td></tr>
+              <tr><td>Instalar Windows</td><td>ISO oficial de Microsoft</td><td>Es la más grande; exige un equipo compatible</td></tr>
+              <tr><td>Rescatar archivos y reparar discos</td><td>SystemRescue</td><td>Arranca sin instalar nada</td></tr>
+              <tr><td>Buscar virus desde fuera</td><td>Disco de rescate de un antivirus</td><td>Actualiza sus firmas antes de analizar</td></tr>
+              <tr><td>Probar la memoria RAM</td><td>Memtest86+</td><td>Ocupa pocos megas; déjalo terminar una pasada</td></tr>
+            </tbody>
+          </table>
+          <p>
+            Pocas imágenes y al día valen más que muchas viejas. No hace falta llenar el espacio libre,
+            y tampoco conviene usar este USB para guardar documentos: cuanto menos se conecte a otros
+            equipos, mejor.
+          </p>
+          <p class="nota">
+            Las versiones recientes de Windows 11 no arrancan en procesadores sin la instrucción
+            <code>popcnt</code>. En Linux, <code>grep -m1 -ow popcnt /proc/cpuinfo</code> la muestra si
+            existe; si no responde nada, ese equipo no la tiene.
+          </p>
+        </section>
+
+        <section id="arrancar" aria-labelledby="arrancar-titulo">
+          <h2 id="arrancar-titulo">Arrancar: BIOS y UEFI</h2>
+          <ol>
+            <li>Apaga el equipo, conecta el USB y enciéndelo.</li>
+            <li>Pulsa varias veces la tecla del menú de arranque. Suele ser <kbd>F12</kbd>, <kbd>F11</kbd>, <kbd>F10</kbd>, <kbd>F8</kbd> o <kbd>Esc</kbd>, según el fabricante.</li>
+            <li>Elige el USB. Si aparece dos veces, la entrada que empieza por «UEFI» usa el modo moderno y la otra, el antiguo (Legacy).</li>
+            <li>En el menú de Ventoy, elige la ISO. Si pregunta el modo, usa el normal.</li>
+          </ol>
+          <p>
+            El modo importa al instalar: un sistema instalado en UEFI no arranca en un equipo
+            configurado en Legacy, ni al revés. En equipos de la última década, usa UEFI. Para saber
+            en qué modo arrancó un Linux:
+          </p>
+          <pre><code>test -d /sys/firmware/efi &amp;&amp; echo "UEFI" || echo "Legacy"</code></pre>
+          <p>
+            En Windows lo dice <code>msinfo32</code>, en «Modo de BIOS».
+          </p>
+          <h3>Teclas del menú de Ventoy</h3>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Tecla</th>
+                <th scope="col">Para qué</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><kbd>L</kbd></td><td>Cambiar el idioma</td></tr>
+              <tr><td><kbd>F1</kbd></td><td>Ver la ayuda con todas las teclas</td></tr>
+              <tr><td><kbd>F4</kbd></td><td>Arrancar el sistema del disco interno</td></tr>
+              <tr><td><kbd>F7</kbd></td><td>Cambiar a modo texto, si la pantalla se ve mal</td></tr>
+              <tr><td><kbd>m</kbd></td><td>Calcular la huella de la ISO seleccionada</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="secure-boot" aria-labelledby="secure-boot-titulo">
+          <h2 id="secure-boot-titulo">Secure Boot</h2>
+          <p>
+            Secure Boot hace que un equipo UEFI solo arranque programas firmados con una clave que
+            conoce. La de Ventoy no viene de fábrica, así que la primera vez en cada equipo aparece un
+            aviso azul con <code>Verification failed</code> y <code>Security Violation</code>. Para
+            registrarla:
+          </p>
+          <ol>
+            <li>Acepta con <kbd>Enter</kbd> y pulsa una tecla cuando lo pida, para entrar en el administrador de claves.</li>
+            <li>Elige <code>Enroll key from disk</code> y después <code>VTOYEFI</code>.</li>
+            <li>Elige <code>ENROLL_THIS_KEY_IN_MOKMANAGER.cer</code>.</li>
+            <li>Elige <code>Continue</code>, confirma con <code>Yes</code> y reinicia con <code>Reboot</code>.</li>
+          </ol>
+          <p class="aviso">
+            La clave queda guardada <strong>en ese equipo</strong>, y Ventoy arranca cualquier ISO sin
+            revisar su firma. Es decir, debilita la protección de Secure Boot aunque siga activado. En
+            un equipo ajeno, pide permiso. La alternativa es desactivar Secure Boot mientras trabajas
+            y activarlo al terminar.
+          </p>
+          <p>
+            Si el disco está cifrado con BitLocker, consigue la clave de recuperación
+            <strong>antes</strong> de cambiar nada en la BIOS: Windows puede pedirla en el siguiente
+            arranque.
+          </p>
+          <h3>Para ir más lejos</h3>
+          <p>Desde un Linux instalado en ese equipo se puede ver el estado y las claves registradas:</p>
+          <pre><code>mokutil --sb-state
+mokutil --list-enrolled | grep "Subject:"</code></pre>
+        </section>
+
+        <section id="equipo-sospechoso" aria-labelledby="equipo-sospechoso-titulo">
+          <h2 id="equipo-sospechoso-titulo">Usarlo en un equipo sospechoso</h2>
+          <p>
+            Un virus es un programa: para copiarse al USB tiene que estar funcionando. Si el sistema
+            infectado no se enciende, no puede hacerlo. De ahí salen las reglas:
+          </p>
+          <ol>
+            <li><strong>Desconecta la red</strong>: quita el cable y, si puedes, apaga la wifi.</li>
+            <li><strong>Apaga el equipo del todo</strong>, sin suspender ni hibernar. En Windows, <code>shutdown /s /t 0</code> lo apaga por completo.</li>
+            <li><strong>Conecta el USB con el equipo apagado</strong> y entra directo al menú de arranque.</li>
+            <li><strong>Si arranca el sistema interno por error</strong>, quita el USB y considéralo sospechoso hasta revisarlo en un equipo limpio.</li>
+            <li><strong>No abras archivos del disco infectado</strong> desde el sistema de rescate. Las copias van a otro USB, nunca al de arranque.</li>
+            <li><strong>Al terminar, apaga</strong> y quita el USB antes de encender el sistema interno.</li>
+          </ol>
+          <h3>Antes de formatear</h3>
+          <ul>
+            <li>Haz las <a href="../malware-ransomware/index.html#copias">copias de seguridad</a> de documentos y fotos, no de programas, y comprueba que se abren.</li>
+            <li>Desconecta los demás discos. En el instalador, reconoce el interno por su tamaño: el USB de arranque también aparece en la lista.</li>
+            <li>Para no dejar restos, borra todas las particiones del disco infectado, no solo la del sistema.</li>
+          </ul>
+          <h3>Lo que esto no cubre</h3>
+          <p>
+            Existe malware que vive en el firmware del equipo (la BIOS) y funciona antes que cualquier
+            USB. Es raro, pero estas reglas no lo detienen. Si de verdad te preocupa, usa un USB con
+            <strong>interruptor físico de solo lectura</strong>: ningún programa puede saltárselo si el
+            bloqueo lo hace el propio USB. Un archivo de configuración o un antivirus dentro del USB no
+            dan esa garantía.
+          </p>
+        </section>
+
+        <section id="errores" aria-labelledby="errores-titulo">
+          <h2 id="errores-titulo">Errores comunes</h2>
+          <ul>
+            <li><strong>Usar la letra de la última vez</strong> sin volver a mirar <code>lsblk</code>.</li>
+            <li><strong>Grabar una ISO con <code>dd</code></strong> sobre un USB con Ventoy: borra Ventoy y todo lo demás.</li>
+            <li><strong>Desconectar sin expulsar</strong>: la ISO queda incompleta aunque su nombre aparezca en el menú.</li>
+            <li><strong>Usar <code>-I</code> para actualizar</strong>: borra las ISO. Para actualizar está <code>-u</code>.</li>
+            <li><strong>Probarlo por primera vez en una urgencia</strong>. Arranca cada ISO una vez, sin instalar nada, el día que lo preparas.</li>
+          </ul>
+          <p>
+            Los menús y las opciones cambian con las versiones. Consulta la documentación de Ventoy, la
+            página de cada sistema y el manual de tu placa o portátil.
+          </p>
+        </section>
+
+        <section id="ver-tambien" aria-labelledby="ver-tambien-titulo">
+          <h2 id="ver-tambien-titulo">Ver también</h2>
+          <ul class="ver-tambien">
+            <li><a href="../verificar-descargas/index.html">Verificar descargas: huellas y firmas</a>: comprobar cada ISO antes de copiarla.</li>
+            <li><a href="../malware-ransomware/index.html">Malware y ransomware</a>: cómo actúa y cómo preparar las copias.</li>
+            <li><a href="../respuesta-incidentes/index.html">Respuesta a incidentes y forense básico</a>: qué hacer antes de borrar un equipo.</li>
+            <li><a href="../sistemas-operativos/index.html">Sistemas operativos</a>: qué ocurre después de arrancar.</li>
+            <li><a href="../terminal/index.html">Terminal y línea de comandos</a>: moverse por carpetas y ejecutar estos comandos.</li>
+          </ul>
+        </section>
+      </article>
+
+      <p class="volver"><a href="../index.html">← Volver al índice</a> · <a href="index.en.html">English version</a></p>
+    </main>
+
+      </div>
+
+  <div class="sidebar-overlay"></div>
+
+  <aside class="sidebar" id="sidebar" aria-label="Menú de navegación" data-i18n-aria-label="menuAria">
+    <header class="sidebar-header">
+      <h2 data-lang="menu">Menú</h2>
+
+      <button type="button" class="btn btn-close" title="cerrar menú" data-i18n-title="closeMenu">
+        <span data-lang="close">Cerrar</span>
+        <img src="../../../assets/icons/close.svg" alt="" />
+      </button>
+    </header>
+
+    <nav class="sidebar-menu">
+      <div class="sidebar-item--group">
+        <a class="sidebar-item" href="../../../index.html#inicio">
+          <img src="../../../assets/icons/home.svg" alt="" />
+          <span data-lang="home">Inicio</span>
+        </a>
+
+        <button class="sidebar-expand" type="button" aria-expanded="false" aria-controls="sidebar-secciones"
+          title="mostrar secciones" aria-label="mostrar secciones" data-i18n-title="showSections" data-i18n-aria-label="showSections">
+          <img class="sidebar-chevron" src="../../../assets/icons/chevron_down.svg" alt="" />
+        </button>
+      </div>
+
+      <div class="sidebar-submenu" id="sidebar-secciones">
+        <a class="sidebar-item sidebar-subitem" href="../../../index.html#experiencia">
+          <img src="../../../assets/icons/docs.svg" alt="" />
+          <span data-lang="experienceTitle">Experiencia Laboral</span>
+        </a>
+
+        <a class="sidebar-item sidebar-subitem" href="../../../index.html#estudios">
+          <img src="../../../assets/icons/school.svg" alt="" />
+          <span data-lang="studiesTitle">Estudios | Cursos</span>
+        </a>
+      </div>
+
+      <a class="sidebar-item active" href="../index.html" aria-current="page">
+        <img src="../../../assets/icons/menu_book.svg" alt="" />
+        <span data-lang="my-studies">Mis estudios</span>
+      </a>
+
+      <a class="sidebar-item" href="../../my-games/index.html">
+        <img src="../../../assets/icons/gamepad.svg" alt="" />
+        <span data-lang="games">Juegos</span>
+      </a>
+      <a class="sidebar-item" href="../../my-programs/index.html">
+        <img src="../../../assets/icons/build.svg" alt="" />
+        <span data-lang="programs">Programas</span>
+      </a>
+    </nav>
+
+    <footer class="sidebar-footer">
+      <button type="button" class="btn btn-settings" title="Abrir configuración" data-i18n-title="openSettings">
+        <span data-lang="settings">Configuración</span>
+        <img src="../../../assets/icons/setting.svg" alt="" />
+      </button>
+    </footer>
+  </aside>
+
+  <dialog class="modal-dialog" aria-modal="true" aria-labelledby="modal-title">
+    <button type="button" class="btn modal-close" title="Cerrar ventana (Esc)" aria-label="Cerrar ventana" data-i18n-title="closeWindowHint" data-i18n-aria-label="closeWindow">&times;</button>
+    <div class="modal-dialog-body"></div>
+  </dialog>
+</body>
+
+</html>

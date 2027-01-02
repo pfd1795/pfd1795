@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bootable USB drive with Ventoy — Computer science studies</title>
+  <meta name="description" content="How to build a USB drive with several systems and tools using Ventoy, pick the right disk, boot with BIOS, UEFI and Secure Boot, and use it on a suspicious computer.">
+  <meta name="keywords" content="usb arranque booteable boot pendrive ventoy iso instalar formatear windows debian linux systemrescue memtest rescate antivirus bios uefi legacy secure boot mok exfat lsblk reparar equipo f3 capacidad falsa usb lento copiar mover sync descarga lenta USB de arranque: un solo USB con varios sistemas para instalar, reparar y limpiar equipos.">
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="stylesheet" href="../../../stylesheets/base.css">
+  <link rel="stylesheet" href="../mis-estudios.css">
+  <script src="../../../scripts/theme-init.js"></script>
+  <script src="../../../scripts/main.js" defer type="module"></script>
+  <script src="../js/copiar.js" defer></script>
+  <link rel="manifest" href="../../../manifest.json" />
+  <link rel="apple-touch-icon" href="../../../assets/icons/icon-192.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+</head>
+<body id="HomePage" class="body-container">
+  <a class="saltar" href="#contenido" data-lang="skipToContent">Skip to content</a>
+
+  <nav class="navbar">
+    <a href="../../../index.html" class="logo-link" title="home" data-i18n-title="homeTitle">
+      <span class="navbar-name">Pablo Diaz</span>
+      <h2 data-lang="web-developer">Web Developer</h2>
+    </a>
+
+    <button type="button" class="btn" title="open menu" aria-expanded="false" aria-controls="sidebar" data-i18n-title="openMenu">
+      <span data-lang="menu">Menu</span>
+      <img src="../../../assets/icons/menu.svg" alt="" />
+    </button>
+  </nav>
+
+  <div class="main-content">
+    <main id="contenido" class="contenedor lectura">
+      <p class="volver"><a href="../index.html">← Back to index</a> · <a href="index.html">Versión en español</a></p>
+
+      <article class="estudio">
+        <header class="estudio__cabecera">
+          <p class="estudio__categoria">Tools</p>
+          <h1>Bootable USB drive with Ventoy</h1>
+          <p class="entrada">
+            A bootable USB drive lets you install a system, repair a computer or inspect it
+            <strong>without starting the system inside it</strong>. With Ventoy, a single drive holds
+            several: you copy the ISO images as ordinary files and pick one at startup.
+          </p>
+        </header>
+
+        <aside class="tl-dr" aria-labelledby="tl-dr-titulo">
+          <h2 class="tl-dr__titulo" id="tl-dr-titulo">In 5 points</h2>
+          <ul>
+            <li>Installing Ventoy <strong>erases the whole drive</strong>: what matters most is picking the right disk.</li>
+            <li>After that, adding a system means copying its ISO. Updating Ventoy does not delete the ISOs.</li>
+            <li>Verify each ISO when you download it and again once it is on the drive.</li>
+            <li>On a suspicious computer, plug in the drive while it is <strong>off</strong> and boot from it.</li>
+            <li>Before formatting: backups done, right disk selected and BitLocker key at hand.</li>
+          </ul>
+        </aside>
+
+        <nav class="tabla-contenido" aria-labelledby="toc-titulo">
+          <h2 id="toc-titulo">Contents</h2>
+          <ol>
+            <li><a href="#que-es">What Ventoy does</a></li>
+            <li><a href="#recorrido">The whole process</a></li>
+            <li><a href="#revisar-usb">Checking the drive before using it</a></li>
+            <li><a href="#elegir-disco">Picking the right disk</a></li>
+            <li><a href="#instalar">Installing Ventoy</a></li>
+            <li><a href="#descargar">Downloading the ISOs</a></li>
+            <li><a href="#copiar-iso">Copying and checking the ISOs</a></li>
+            <li><a href="#que-llevar">What to carry on the drive</a></li>
+            <li><a href="#arrancar">Booting: BIOS and UEFI</a></li>
+            <li><a href="#secure-boot">Secure Boot</a></li>
+            <li><a href="#equipo-sospechoso">Using it on a suspicious computer</a></li>
+            <li><a href="#errores">Common mistakes</a></li>
+            <li><a href="#ver-tambien">See also</a></li>
+          </ol>
+        </nav>
+
+        <section id="que-es" aria-labelledby="que-es-titulo">
+          <h2 id="que-es-titulo">What Ventoy does</h2>
+          <p>
+            The usual method is to write one ISO to the drive, which is then taken up by that single
+            system. Ventoy writes a small boot program instead, which looks for the ISOs stored on the
+            drive and shows a menu with them.
+          </p>
+          <figure class="diagrama" aria-labelledby="diagrama-usb-titulo">
+            <figcaption id="diagrama-usb-titulo">How the drive ends up: the boot code, your files and Ventoy's files.</figcaption>
+            <svg viewBox="0 0 640 110" role="img" aria-labelledby="diagrama-usb-titulo">
+              <rect class="caja-destacada" x="10" y="22" width="130" height="66" rx="8"></rect>
+              <text class="texto" x="75" y="50" text-anchor="middle">Boot code</text>
+              <text class="texto" x="75" y="72" text-anchor="middle">1 MiB</text>
+              <rect class="caja" x="150" y="22" width="330" height="66" rx="8"></rect>
+              <text class="texto" x="315" y="50" text-anchor="middle">Ventoy (exFAT)</text>
+              <text class="texto" x="315" y="72" text-anchor="middle">your ISOs</text>
+              <rect class="caja-destacada" x="490" y="22" width="140" height="66" rx="8"></rect>
+              <text class="texto" x="560" y="50" text-anchor="middle">VTOYEFI</text>
+              <text class="texto" x="560" y="72" text-anchor="middle">32 MiB</text>
+            </svg>
+          </figure>
+          <p>
+            The large partition uses exFAT, which Linux, Windows and macOS can read and which accepts
+            files over 4 GB, such as the Windows ISO. The small one, <code>VTOYEFI</code>, belongs to
+            Ventoy: do not store anything there.
+          </p>
+        </section>
+
+        <section id="recorrido" aria-labelledby="recorrido-titulo">
+          <h2 id="recorrido-titulo">The whole process</h2>
+          <p>
+            Everything, in order. Do it from a computer you trust: if it is infected, the drive is
+            compromised from the start.
+          </p>
+          <ol>
+            <li>Copy anything you want to keep from the drive: it will be erased.</li>
+            <li><a href="#revisar-usb">Check that the drive works</a> and has the capacity it claims.</li>
+            <li><a href="#elegir-disco">Identify the right disk</a>.</li>
+            <li><a href="#instalar">Install Ventoy</a>.</li>
+            <li><a href="#descargar">Download the ISOs</a> from their official sites and <a href="../verificar-descargas/index.en.html">verify them</a>.</li>
+            <li><a href="#copiar-iso">Copy them to the drive</a>, wait until it finishes writing and check the copy.</li>
+            <li><a href="#arrancar">Boot each ISO once</a>, without installing anything.</li>
+            <li>Keep the checksums and the version of everything off the drive, to compare them later.</li>
+            <li>Use it following the <a href="#equipo-sospechoso">rules for suspicious computers</a>.</li>
+          </ol>
+        </section>
+
+        <section id="revisar-usb" aria-labelledby="revisar-usb-titulo">
+          <h2 id="revisar-usb-titulo">Checking the drive before using it</h2>
+          <p>
+            A worn-out or fake drive can accept data without an error and return it damaged. Some claim
+            more capacity than they have: once full, they lose what you store. The <code>f3</code>
+            program finds out by filling the free space with test files and reading them back. Run it
+            on a freshly formatted drive:
+          </p>
+          <pre><code>sudo apt install f3
+f3write /media/user/USB/</code></pre>
+          <p>Eject the drive, plug it in again and read it:</p>
+          <pre><code>f3read /media/user/USB/
+rm /media/user/USB/*.h2w</code></pre>
+          <p>
+            <code>Data LOST</code> must say <code>0.00 Byte</code>. The test also shows the average
+            writing and reading speed. On a large, slow drive it takes hours.
+          </p>
+          <p>Discard it if any of this happens:</p>
+          <ul>
+            <li><code>f3read</code> reports lost data.</li>
+            <li>The same copy gives a different checksum each time you read it.</li>
+            <li>It disconnects by itself, or <code>sudo dmesg</code> shows <code>I/O error</code>. Try another port first: sometimes that is the problem.</li>
+          </ul>
+        </section>
+
+        <section id="elegir-disco" aria-labelledby="elegir-disco-titulo">
+          <h2 id="elegir-disco-titulo">Picking the right disk</h2>
+          <p>
+            Installing Ventoy on the wrong disk erases that disk. To avoid mixing them up, look at the
+            list <strong>before and after</strong> plugging in the drive:
+          </p>
+          <pre><code>lsblk -d -o NAME,SIZE,MODEL,TRAN,RM</code></pre>
+          <pre><code>NAME   SIZE MODEL         TRAN RM
+sda  476.9G Internal disk sata  0
+sdb   29.3G USB memory    usb   1</code></pre>
+          <p>
+            The drive is the one that appeared: <code>usb</code> under <code>TRAN</code>, its size and,
+            almost always, a <code>1</code> under <code>RM</code> (removable). Here it is
+            <code>/dev/sdb</code>, the whole disk, not <code>/dev/sdb1</code>, which would be a partition.
+          </p>
+          <h3>Going further</h3>
+          <p>
+            The letter can change every time you plug it in. The name in this other list includes the
+            model and serial number, and does not change; <code>readlink</code> tells you its current letter:
+          </p>
+          <pre><code>ls /dev/disk/by-id/ | grep usb
+readlink -f /dev/disk/by-id/usb-NAME_OF_YOUR_DRIVE</code></pre>
+          <p class="nota">
+            That name identifies your drive: do not post it in screenshots or forums.
+          </p>
+        </section>
+
+        <section id="instalar" aria-labelledby="instalar-titulo">
+          <h2 id="instalar-titulo">Installing Ventoy</h2>
+          <ol>
+            <li>
+              <p>Download the Linux package and the checksum list from the project's official page, and check it:</p>
+              <pre><code>cd ~/Downloads
+sha256sum --check --ignore-missing sha256.txt</code></pre>
+            </li>
+            <li>
+              <p>Extract it and enter its folder. Replace <code>VERSION</code> with the one you downloaded:</p>
+              <pre><code>tar -xzf ventoy-VERSION-linux.tar.gz
+cd ventoy-VERSION</code></pre>
+            </li>
+            <li>
+              <p>Install it, with your drive's letter instead of <code>sdX</code>:</p>
+              <pre><code>sudo sh Ventoy2Disk.sh -i /dev/sdX</code></pre>
+              <p>
+                It shows the model and size of the disk and asks twice. Read them before answering
+                <code>y</code>: it is your last chance to stop.
+              </p>
+            </li>
+            <li>
+              <p>Check the result:</p>
+              <pre><code>sudo sh Ventoy2Disk.sh -l /dev/sdX</code></pre>
+              <pre><code>Ventoy Version in Disk: VERSION
+Disk Partition Style  : MBR
+Secure Boot Support   : YES</code></pre>
+            </li>
+          </ol>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Option</th>
+                <th scope="col">What it does</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>-i</code></td><td>Installs and erases the disk. Refuses if it already has Ventoy.</td></tr>
+              <tr><td><code>-I</code></td><td>Installs and erases the disk even if it already has Ventoy.</td></tr>
+              <tr><td><code>-u</code></td><td>Updates Ventoy and keeps the ISOs.</td></tr>
+              <tr><td><code>-g</code></td><td>Uses GPT instead of MBR. MBR works on more old computers.</td></tr>
+            </tbody>
+          </table>
+          <p>
+            On Windows, the package includes <code>Ventoy2Disk.exe</code>: pick the drive and press
+            "Install". By default it only shows USB drives; leave that option as it is.
+          </p>
+        </section>
+
+        <section id="descargar" aria-labelledby="descargar-titulo">
+          <h2 id="descargar-titulo">Downloading the ISOs</h2>
+          <p>
+            Download them only from each system's official site. They are files of several gigabytes; if
+            the download is cut off, you can resume it where it stopped:
+          </p>
+          <pre><code>wget -c https://example.org/system.iso</code></pre>
+          <h3>If it is very slow</h3>
+          <p>
+            A slow download is not a sign of a virus. The limit is almost always the server, the Wi-Fi or
+            another computer using the connection. To find out, measure the same download for 15 seconds
+            and then one from a different site:
+          </p>
+          <pre><code>curl -sL -o /dev/null -m 15 -w '%{speed_download} bytes/s\n' https://example.org/system.iso</code></pre>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Result</th>
+                <th scope="col">Where the limit is</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>One slow and the other fast</td><td>That server: wait or use another official server</td></tr>
+              <tr><td>Both slow, but fast over cable</td><td>The Wi-Fi: move closer or use the cable</td></tr>
+              <tr><td>Both slow over cable too</td><td>Your connection or another computer using it</td></tr>
+            </tbody>
+          </table>
+          <p>
+            Downloading a file again because it took a long time does not make it safer. If its checksum
+            matches the official one, it is fine.
+          </p>
+        </section>
+
+        <section id="copiar-iso" aria-labelledby="copiar-iso-titulo">
+          <h2 id="copiar-iso-titulo">Copying and checking the ISOs</h2>
+          <p>
+            First verify each ISO on your computer, as explained in
+            <a href="../verificar-descargas/index.en.html">Verifying downloads</a>. Then copy them to
+            the large partition, with the file manager or the terminal:
+          </p>
+          <pre><code>cp -v system.iso /media/user/Ventoy/
+sync</code></pre>
+          <p>
+            <code>sync</code> waits until everything is really written. When it finishes, check the copy by
+            <a href="../verificar-descargas/index.en.html#copia">reading it back from the drive</a> and
+            eject it before unplugging.
+          </p>
+          <h3>Why it takes long and when it is done</h3>
+          <p>
+            Many drives write at about 5 MB per second: 16 GB is almost an hour. Besides, Linux stores the
+            data in memory first, so the progress bar can reach the end long before the drive does. This
+            shows how much is left to write:
+          </p>
+          <pre><code>grep -E "^(Dirty|Writeback):" /proc/meminfo</code></pre>
+          <p>
+            When both figures are close to zero, almost nothing is left; <code>sync</code> confirms it
+            when it finishes. A USB 3 port only helps if the drive is fast too.
+          </p>
+          <h3>Copy or move?</h3>
+          <p>
+            Within the same disk, moving is instant because only the recorded location changes. To another
+            disk, moving means copying and then deleting the original: it takes just as long and leaves
+            you without a backup if the copy went wrong. Copy, check, and delete the original last.
+          </p>
+          <h3>Going further</h3>
+          <p>
+            Ventoy can check an ISO from its menu, without starting any system. Save the checksum next to
+            the ISO, with the same name and <code>.sha256</code> at the end:
+          </p>
+          <pre><code>cd /media/user/Ventoy
+echo "OFFICIAL_CHECKSUM  system.iso" &gt; system.iso.sha256</code></pre>
+          <p>
+            In the menu, select the ISO, press <kbd>m</kbd> and choose
+            <code>Calculate and check sha256sum</code>.
+          </p>
+          <p class="aviso">
+            That checksum detects errors, not tampering: anyone who can change the ISO on the drive can also
+            change the <code>.sha256</code> file. Keep another copy of the checksums off the drive.
+          </p>
+        </section>
+
+        <section id="que-llevar" aria-labelledby="que-llevar-titulo">
+          <h2 id="que-llevar-titulo">What to carry on the drive</h2>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Purpose</th>
+                <th scope="col">Example</th>
+                <th scope="col">Keep in mind</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Install Linux</td><td>Debian</td><td>The DVD image installs without a connection</td></tr>
+              <tr><td>Install Windows</td><td>Official Microsoft ISO</td><td>The largest one; needs a compatible computer</td></tr>
+              <tr><td>Rescue files and repair disks</td><td>SystemRescue</td><td>Boots without installing anything</td></tr>
+              <tr><td>Look for viruses from outside</td><td>An antivirus rescue disk</td><td>Update its signatures before scanning</td></tr>
+              <tr><td>Test the RAM</td><td>Memtest86+</td><td>Takes a few megabytes; let it finish one pass</td></tr>
+            </tbody>
+          </table>
+          <p>
+            A few up-to-date images are worth more than many old ones. There is no need to fill the free
+            space, and it is best not to store documents on this drive either: the less it is plugged
+            into other computers, the better.
+          </p>
+          <p class="nota">
+            Recent Windows 11 versions do not boot on processors without the <code>popcnt</code>
+            instruction. On Linux, <code>grep -m1 -ow popcnt /proc/cpuinfo</code> shows it if present; if
+            it prints nothing, that computer lacks it.
+          </p>
+        </section>
+
+        <section id="arrancar" aria-labelledby="arrancar-titulo">
+          <h2 id="arrancar-titulo">Booting: BIOS and UEFI</h2>
+          <ol>
+            <li>Turn the computer off, plug in the drive and turn it on.</li>
+            <li>Press the boot menu key several times. It is usually <kbd>F12</kbd>, <kbd>F11</kbd>, <kbd>F10</kbd>, <kbd>F8</kbd> or <kbd>Esc</kbd>, depending on the manufacturer.</li>
+            <li>Choose the drive. If it appears twice, the entry starting with "UEFI" uses the modern mode and the other one, the old mode (Legacy).</li>
+            <li>In Ventoy's menu, choose the ISO. If it asks for a mode, use the normal one.</li>
+          </ol>
+          <p>
+            The mode matters when installing: a system installed in UEFI does not start on a computer
+            set to Legacy, or the other way round. On computers from the last decade, use UEFI. To find
+            out which mode a Linux system started in:
+          </p>
+          <pre><code>test -d /sys/firmware/efi &amp;&amp; echo "UEFI" || echo "Legacy"</code></pre>
+          <p>
+            On Windows, <code>msinfo32</code> shows it under "BIOS Mode".
+          </p>
+          <h3>Keys in Ventoy's menu</h3>
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Key</th>
+                <th scope="col">Purpose</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><kbd>L</kbd></td><td>Change the language</td></tr>
+              <tr><td><kbd>F1</kbd></td><td>See the help with all the keys</td></tr>
+              <tr><td><kbd>F4</kbd></td><td>Start the system on the internal disk</td></tr>
+              <tr><td><kbd>F7</kbd></td><td>Switch to text mode, if the screen looks wrong</td></tr>
+              <tr><td><kbd>m</kbd></td><td>Calculate the checksum of the selected ISO</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="secure-boot" aria-labelledby="secure-boot-titulo">
+          <h2 id="secure-boot-titulo">Secure Boot</h2>
+          <p>
+            Secure Boot makes a UEFI computer start only programs signed with a key it knows. Ventoy's
+            key is not there from the factory, so the first time on each computer a blue warning appears
+            with <code>Verification failed</code> and <code>Security Violation</code>. To enroll it:
+          </p>
+          <ol>
+            <li>Accept with <kbd>Enter</kbd> and press a key when asked, to enter the key manager.</li>
+            <li>Choose <code>Enroll key from disk</code> and then <code>VTOYEFI</code>.</li>
+            <li>Choose <code>ENROLL_THIS_KEY_IN_MOKMANAGER.cer</code>.</li>
+            <li>Choose <code>Continue</code>, confirm with <code>Yes</code> and restart with <code>Reboot</code>.</li>
+          </ol>
+          <p class="aviso">
+            The key is stored <strong>on that computer</strong>, and Ventoy boots any ISO without checking
+            its signature. In other words, it weakens the protection of Secure Boot even though it stays
+            on. On someone else's computer, ask for permission. The alternative is to turn Secure Boot off
+            while you work and back on when you finish.
+          </p>
+          <p>
+            If the disk is encrypted with BitLocker, get the recovery key <strong>before</strong> changing
+            anything in the BIOS: Windows may ask for it on the next start.
+          </p>
+          <h3>Going further</h3>
+          <p>From a Linux system installed on that computer you can see the state and the enrolled keys:</p>
+          <pre><code>mokutil --sb-state
+mokutil --list-enrolled | grep "Subject:"</code></pre>
+        </section>
+
+        <section id="equipo-sospechoso" aria-labelledby="equipo-sospechoso-titulo">
+          <h2 id="equipo-sospechoso-titulo">Using it on a suspicious computer</h2>
+          <p>
+            A virus is a program: to copy itself to the drive it has to be running. If the infected
+            system never starts, it cannot do so. The rules follow from that:
+          </p>
+          <ol>
+            <li><strong>Disconnect the network</strong>: unplug the cable and, if you can, turn Wi-Fi off.</li>
+            <li><strong>Shut the computer down completely</strong>, without sleep or hibernation. On Windows, <code>shutdown /s /t 0</code> shuts it down fully.</li>
+            <li><strong>Plug in the drive while the computer is off</strong> and go straight to the boot menu.</li>
+            <li><strong>If the internal system starts by mistake</strong>, remove the drive and treat it as suspicious until you check it on a clean computer.</li>
+            <li><strong>Do not open files from the infected disk</strong> in the rescue system. Backups go to another drive, never to the bootable one.</li>
+            <li><strong>When you finish, shut down</strong> and remove the drive before starting the internal system.</li>
+          </ol>
+          <h3>Before formatting</h3>
+          <ul>
+            <li>Make <a href="../malware-ransomware/index.en.html#copias">backups</a> of documents and photos, not of programs, and check that they open.</li>
+            <li>Disconnect the other disks. In the installer, recognise the internal one by its size: the bootable drive is also on the list.</li>
+            <li>To leave nothing behind, delete every partition on the infected disk, not just the system one.</li>
+          </ul>
+          <h3>What this does not cover</h3>
+          <p>
+            Some malware lives in the computer's firmware (the BIOS) and runs before any USB drive. It is
+            rare, but these rules do not stop it. If it really worries you, use a drive with a
+            <strong>physical read-only switch</strong>: no program can get around it if the drive itself
+            does the blocking. A configuration file or an antivirus stored on the drive does not give
+            that guarantee.
+          </p>
+        </section>
+
+        <section id="errores" aria-labelledby="errores-titulo">
+          <h2 id="errores-titulo">Common mistakes</h2>
+          <ul>
+            <li><strong>Using last time's letter</strong> without checking <code>lsblk</code> again.</li>
+            <li><strong>Writing an ISO with <code>dd</code></strong> over a Ventoy drive: it erases Ventoy and everything else.</li>
+            <li><strong>Unplugging without ejecting</strong>: the ISO is incomplete even if its name shows up in the menu.</li>
+            <li><strong>Using <code>-I</code> to update</strong>: it erases the ISOs. To update, use <code>-u</code>.</li>
+            <li><strong>Trying it for the first time in an emergency</strong>. Boot each ISO once, without installing anything, the day you prepare it.</li>
+          </ul>
+          <p>
+            Menus and options change between versions. See Ventoy's documentation, each system's page and
+            the manual of your motherboard or laptop.
+          </p>
+        </section>
+
+        <section id="ver-tambien" aria-labelledby="ver-tambien-titulo">
+          <h2 id="ver-tambien-titulo">See also</h2>
+          <ul class="ver-tambien">
+            <li><a href="../verificar-descargas/index.en.html">Verifying downloads: checksums and signatures</a>: checking each ISO before copying it.</li>
+            <li><a href="../malware-ransomware/index.en.html">Malware and ransomware</a>: how it works and how to prepare backups.</li>
+            <li><a href="../respuesta-incidentes/index.en.html">Incident response and basic forensics</a>: what to do before wiping a computer.</li>
+            <li><a href="../sistemas-operativos/index.en.html">Operating systems</a>: what happens after booting.</li>
+            <li><a href="../terminal/index.en.html">Terminal and command line</a>: moving around folders and running these commands.</li>
+          </ul>
+        </section>
+      </article>
+
+      <p class="volver"><a href="../index.html">← Back to index</a> · <a href="index.html">Versión en español</a></p>
+    </main>
+  </div>
+
+  <div class="sidebar-overlay"></div>
+
+  <aside class="sidebar" id="sidebar" aria-label="Navigation menu" data-i18n-aria-label="menuAria">
+    <header class="sidebar-header">
+      <h2 data-lang="menu">Menu</h2>
+
+      <button type="button" class="btn btn-close" title="close menu" data-i18n-title="closeMenu">
+        <span data-lang="close">Close</span>
+        <img src="../../../assets/icons/close.svg" alt="" />
+      </button>
+    </header>
+
+    <nav class="sidebar-menu">
+      <div class="sidebar-item--group">
+        <a class="sidebar-item" href="../../../index.html#inicio">
+          <img src="../../../assets/icons/home.svg" alt="" />
+          <span data-lang="home">Home</span>
+        </a>
+
+        <button class="sidebar-expand" type="button" aria-expanded="false" aria-controls="sidebar-secciones"
+          title="show sections" aria-label="show sections" data-i18n-title="showSections" data-i18n-aria-label="showSections">
+          <img class="sidebar-chevron" src="../../../assets/icons/chevron_down.svg" alt="" />
+        </button>
+      </div>
+
+      <div class="sidebar-submenu" id="sidebar-secciones">
+        <a class="sidebar-item sidebar-subitem" href="../../../index.html#experiencia">
+          <img src="../../../assets/icons/docs.svg" alt="" />
+          <span data-lang="experienceTitle">Work Experience</span>
+        </a>
+
+        <a class="sidebar-item sidebar-subitem" href="../../../index.html#estudios">
+          <img src="../../../assets/icons/school.svg" alt="" />
+          <span data-lang="studiesTitle">Studies | Courses</span>
+        </a>
+      </div>
+
+      <a class="sidebar-item active" href="../index.html" aria-current="page">
+        <img src="../../../assets/icons/menu_book.svg" alt="" />
+        <span data-lang="my-studies">My studies</span>
+      </a>
+
+      <a class="sidebar-item" href="../../my-games/index.html">
+        <img src="../../../assets/icons/gamepad.svg" alt="" />
+        <span data-lang="games">Games</span>
+      </a>
+      <a class="sidebar-item" href="../../my-programs/index.html">
+        <img src="../../../assets/icons/build.svg" alt="" />
+        <span data-lang="programs">Programs</span>
+      </a>
+    </nav>
+
+    <footer class="sidebar-footer">
+      <button type="button" class="btn btn-settings" title="Open settings" data-i18n-title="openSettings">
+        <span data-lang="settings">Settings</span>
+        <img src="../../../assets/icons/setting.svg" alt="" />
+      </button>
+    </footer>
+  </aside>
+
+  <dialog class="modal-dialog" aria-modal="true" aria-labelledby="modal-title">
+    <button type="button" class="btn modal-close" title="Close window (Esc)" aria-label="Close window" data-i18n-title="closeWindowHint" data-i18n-aria-label="closeWindow">&times;</button>
+    <div class="modal-dialog-body"></div>
+  </dialog>
+</body>
+
+</html>

@@ -602,6 +602,18 @@
       "keywords": "verificar descargas huella checksum sha256 sha256sum certutil get-filehash shasum firma gpg clave publica iso integridad autenticidad usb copia Verificar descargas: comprobar que un archivo llegó completo y es el original.",
       "category": "cat-seguridad",
       "status": "published"
+    },
+    {
+      "slug": "usb-arranque",
+      "title": {
+        "es": "USB de arranque con Ventoy"
+      },
+      "description": {
+        "es": "Un solo USB con varios sistemas: crearlo sin borrar el disco equivocado, arrancarlo y usarlo en un equipo sospechoso."
+      },
+      "keywords": "usb arranque booteable boot pendrive ventoy iso instalar formatear windows debian linux systemrescue memtest rescate antivirus bios uefi legacy secure boot mok exfat lsblk reparar equipo f3 capacidad falsa usb lento copiar mover sync descarga lenta USB de arranque: un solo USB con varios sistemas para instalar, reparar y limpiar equipos.",
+      "category": "cat-herramientas",
+      "status": "published"
     }
   ]
 }
