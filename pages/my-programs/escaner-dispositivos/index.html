@@ -43,50 +43,9 @@
       gap: var(--space-2);
     }
 
-    .escaner__acciones .btn,
-    .escaner__acciones .escaner__boton {
+    .escaner__acciones .btn {
       width: auto;
-    }
-
-    .escaner__boton {
-      align-items: center;
-      background-color: transparent;
-      border: var(--border-normal) solid var(--color-border);
-      border-radius: var(--radius-md);
-      color: var(--color-text);
-      cursor: pointer;
-      display: inline-flex;
-      font: inherit;
-      font-weight: var(--font-medium);
-      gap: var(--space-2);
-      justify-content: center;
-      min-height: 2.75em;
-      padding: var(--space-2) var(--space-4);
-      transition: border-color var(--transition-fast) var(--ease-in-out),
-        color var(--transition-fast) var(--ease-in-out),
-        background-color var(--transition-fast) var(--ease-in-out);
-
-      &:hover:not(:disabled) {
-        color: var(--prog-accent);
-        border-color: var(--prog-accent);
-      }
-
-      &:focus-visible {
-        outline: var(--border-thick) solid var(--prog-accent);
-        outline-offset: var(--border-thick);
-      }
-
-      &:disabled {
-        color: var(--color-text-disabled);
-        cursor: not-allowed;
-        opacity: 0.6;
-      }
-    }
-
-    .escaner__boton--favorito {
-      color: var(--prog-accent);
-      border-color: var(--prog-accent);
-      background-color: color-mix(in srgb, var(--prog-accent) 10%, transparent);
+      min-height: max(44px, 2.75em);
     }
 
     .escaner__estado {
@@ -133,7 +92,7 @@
 
       > span {
         font-size: var(--text-sm);
-        color: var(--color-text-disabled);
+        color: var(--color-text-secondary);
       }
     }
 
@@ -250,7 +209,6 @@
     .escaner__modulo-titulo {
       margin: 0;
       font-size: var(--text-h4);
-      font-weight: var(--font-bold);
       color: var(--color-text);
     }
 
@@ -262,18 +220,18 @@
       white-space: nowrap;
       border: var(--border-thin) solid var(--color-border);
       border-radius: var(--radius-pill);
-      color: var(--color-text-disabled);
+      color: var(--color-text-secondary);
       background-color: var(--color-background);
     }
 
     .escaner__badge--ok {
-      color: var(--green-oscuro);
+      color: color-mix(in srgb, var(--green-oscuro) 85%, var(--color-text));
       border-color: var(--green-normal);
       background-color: color-mix(in srgb, var(--green-normal) 14%, var(--color-background));
     }
 
     .escaner__badge--lim {
-      color: var(--amber-oscuro);
+      color: color-mix(in srgb, var(--amber-oscuro) 65%, var(--color-text));
       border-color: var(--amber-normal);
       background-color: color-mix(in srgb, var(--amber-normal) 14%, var(--color-background));
     }
@@ -335,6 +293,7 @@
       > summary {
         color: var(--color-text-secondary);
         cursor: pointer;
+        line-height: max(44px, 2.75em);
       }
 
       > summary:hover {
@@ -372,7 +331,7 @@
       padding: var(--space-3);
       font-size: var(--text-sm);
       text-align: center;
-      color: var(--color-text-disabled);
+      color: var(--color-text-secondary);
       background-color: var(--color-background);
       border: var(--border-normal) dashed var(--color-border);
       border-radius: var(--radius-md);
@@ -557,6 +516,7 @@
       .escaner__contador,
       .escaner__score-nivel,
       .escaner__score-numero > b,
+      .escaner__score-numero > span,
       .escaner__chip > b,
       .escaner__chip > span,
       .escaner__dato > b,
@@ -651,9 +611,9 @@
         <h2 id="t-control">Panel de control</h2>
         <div class="escaner__acciones">
           <button type="button" class="btn" id="btn-rapido">Diagnóstico rápido</button>
-          <button type="button" class="escaner__boton" id="btn-completo">Diagnóstico completo</button>
-          <button type="button" class="escaner__boton" id="btn-tecnico" aria-pressed="false">Ver detalles técnicos</button>
-          <button type="button" class="escaner__boton" id="btn-reiniciar">Reiniciar</button>
+          <button type="button" class="programa-boton" id="btn-completo">Diagnóstico completo</button>
+          <button type="button" class="programa-boton" id="btn-tecnico" aria-pressed="false">Ver detalles técnicos</button>
+          <button type="button" class="programa-boton" id="btn-reiniciar">Reiniciar</button>
         </div>
         <p class="escaner__estado" id="estado-general" role="status">Sin análisis en curso. Pulsa «Diagnóstico rápido» para empezar.</p>
         <div class="escaner__progreso" id="progreso" hidden><span></span></div>
@@ -687,11 +647,11 @@
           datos técnicos detectados. Puedes verlo en pantalla, descargarlo o imprimirlo.
         </p>
         <div class="escaner__acciones escaner__no-imprimir">
-          <button type="button" class="btn" id="btn-certificado">Generar informe</button>
-          <button type="button" class="escaner__boton" id="btn-json">Exportar JSON</button>
-          <button type="button" class="escaner__boton" id="btn-html">Exportar HTML</button>
-          <button type="button" class="escaner__boton" id="btn-csv">Exportar CSV</button>
-          <button type="button" class="escaner__boton" id="btn-imprimir">Imprimir / PDF</button>
+          <button type="button" class="programa-boton" id="btn-certificado">Generar informe</button>
+          <button type="button" class="programa-boton" id="btn-json">Exportar JSON</button>
+          <button type="button" class="programa-boton" id="btn-html">Exportar HTML</button>
+          <button type="button" class="programa-boton" id="btn-csv">Exportar CSV</button>
+          <button type="button" class="programa-boton" id="btn-imprimir">Imprimir / PDF</button>
         </div>
         <p class="escaner__estado" id="estado-export" role="status"></p>
         <p id="anuncio-modulo" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></p>
@@ -1039,7 +999,7 @@
 
             var acciones = crear('div', 'escaner__acciones');
             colores.forEach(function (par) {
-              var boton = crear('button', 'escaner__boton', esc(par[0]));
+              var boton = crear('button', 'programa-boton', esc(par[0]));
               boton.type = 'button';
               boton.addEventListener('click', seguro(function () {
                 overlay.style.backgroundColor = par[1];
@@ -1050,7 +1010,7 @@
               acciones.appendChild(boton);
             });
 
-            var botonCompleto = crear('button', 'escaner__boton', 'Pantalla completa');
+            var botonCompleto = crear('button', 'programa-boton', 'Pantalla completa');
             botonCompleto.type = 'button';
             botonCompleto.addEventListener('click', seguro(function () {
               try {
@@ -1297,7 +1257,7 @@
 
             var acciones = crear('div', 'escaner__acciones');
 
-            var botonActivar = crear('button', 'escaner__boton', 'Activar cámara');
+            var botonActivar = crear('button', 'programa-boton', 'Activar cámara');
             botonActivar.type = 'button';
             botonActivar.addEventListener('click', seguro(async function () {
               botonActivar.disabled = true;
@@ -1331,7 +1291,7 @@
               }
             }));
 
-            var botonCaptura = crear('button', 'escaner__boton', 'Capturar foto');
+            var botonCaptura = crear('button', 'programa-boton', 'Capturar foto');
             botonCaptura.type = 'button';
             botonCaptura.addEventListener('click', seguro(function () {
               if (!video.videoWidth) {
@@ -1359,7 +1319,7 @@
               api.estado('ok', 'Foto capturada (' + lienzo.width + '×' + lienzo.height + ' px).');
             }));
 
-            var botonDetener = crear('button', 'escaner__boton', 'Detener');
+            var botonDetener = crear('button', 'programa-boton', 'Detener');
             botonDetener.type = 'button';
             botonDetener.addEventListener('click', seguro(function () {
               detenerCamara();
@@ -1426,10 +1386,10 @@
             var marcador = crear('p', 'escaner__contador', 'Nivel 0 % · Pico 0 %');
             var acciones = crear('div', 'escaner__acciones');
 
-            var botonActivar = crear('button', 'escaner__boton', 'Activar VU');
+            var botonActivar = crear('button', 'programa-boton', 'Activar VU');
             botonActivar.type = 'button';
 
-            var botonDetener = crear('button', 'escaner__boton', 'Detener');
+            var botonDetener = crear('button', 'programa-boton', 'Detener');
             botonDetener.type = 'button';
             botonDetener.addEventListener('click', seguro(function () {
               detenerMicro();
@@ -1544,7 +1504,7 @@
           ui: function (cuerpo, api) {
             var acciones = crear('div', 'escaner__acciones');
 
-            var botonTono = crear('button', 'escaner__boton', 'Reproducir tono');
+            var botonTono = crear('button', 'programa-boton', 'Reproducir tono');
             botonTono.type = 'button';
             botonTono.addEventListener('click', seguro(function () {
               var Ctx = window.AudioContext || window.webkitAudioContext;
@@ -1579,14 +1539,14 @@
             var pregunta = crear('div', 'escaner__acciones');
             pregunta.style.display = 'none';
 
-            var botonSi = crear('button', 'escaner__boton escaner__boton--favorito', 'Sí, lo he oído');
+            var botonSi = crear('button', 'programa-boton', 'Sí, lo he oído');
             botonSi.type = 'button';
             botonSi.addEventListener('click', seguro(function () {
               pregunta.style.display = 'none';
               api.estado('ok', 'Altavoces confirmados por el usuario: la salida de audio funciona.');
             }));
 
-            var botonNo = crear('button', 'escaner__boton', 'No, hay silencio');
+            var botonNo = crear('button', 'programa-boton', 'No, hay silencio');
             botonNo.type = 'button';
             botonNo.addEventListener('click', seguro(function () {
               pregunta.style.display = 'none';
@@ -1658,7 +1618,7 @@
               });
             };
 
-            var botonActivar = crear('button', 'escaner__boton', 'Activar GPS');
+            var botonActivar = crear('button', 'programa-boton', 'Activar GPS');
             botonActivar.type = 'button';
             botonActivar.addEventListener('click', seguro(function () {
               try {
@@ -1686,7 +1646,7 @@
               }
             }));
 
-            var botonDetener = crear('button', 'escaner__boton', 'Detener');
+            var botonDetener = crear('button', 'programa-boton', 'Detener');
             botonDetener.type = 'button';
             botonDetener.addEventListener('click', seguro(function () {
               detenerGeo();
@@ -1717,7 +1677,7 @@
           tecnico: [['navigator.vibrate', 'disponible']],
           ui: function (cuerpo, api) {
             var acciones = crear('div', 'escaner__acciones');
-            var boton = crear('button', 'escaner__boton', 'Probar vibración');
+            var boton = crear('button', 'programa-boton', 'Probar vibración');
             boton.type = 'button';
             boton.addEventListener('click', seguro(function () {
               var ok = false;
@@ -1760,7 +1720,7 @@
           ],
           ui: function (cuerpo, api) {
             var acciones = crear('div', 'escaner__acciones');
-            var boton = crear('button', 'escaner__boton', 'Activar linterna');
+            var boton = crear('button', 'programa-boton', 'Activar linterna');
             boton.type = 'button';
             boton.addEventListener('click', seguro(async function () {
               if (ESTADO.handles.linterna) {
@@ -1841,7 +1801,7 @@
 
             var grados = function (v) { return v == null ? '—' : v.toFixed(1) + '°'; };
 
-            var boton = crear('button', 'escaner__boton', 'Activar sensor');
+            var boton = crear('button', 'programa-boton', 'Activar sensor');
             boton.type = 'button';
             boton.addEventListener('click', seguro(async function () {
               detenerGiro();
@@ -1879,7 +1839,7 @@
               }
             }));
 
-            var botonDetener = crear('button', 'escaner__boton', 'Detener');
+            var botonDetener = crear('button', 'programa-boton', 'Detener');
             botonDetener.type = 'button';
             botonDetener.addEventListener('click', seguro(function () {
               detenerGiro();
@@ -1926,7 +1886,7 @@
               datos.appendChild(caja);
             });
 
-            var boton = crear('button', 'escaner__boton', 'Activar sensor');
+            var boton = crear('button', 'programa-boton', 'Activar sensor');
             boton.type = 'button';
             boton.addEventListener('click', seguro(async function () {
               detenerAcel();
@@ -1965,7 +1925,7 @@
               }
             }));
 
-            var botonDetener = crear('button', 'escaner__boton', 'Detener');
+            var botonDetener = crear('button', 'programa-boton', 'Detener');
             botonDetener.type = 'button';
             botonDetener.addEventListener('click', seguro(function () {
               detenerAcel();
@@ -2281,7 +2241,7 @@
           ],
           ui: function (cuerpo, api) {
             var acciones = crear('div', 'escaner__acciones');
-            var boton = crear('button', 'escaner__boton', 'Instalar aplicación');
+            var boton = crear('button', 'programa-boton', 'Instalar aplicación');
             boton.type = 'button';
             boton.id = 'btn-instalar';
             boton.disabled = !instalacionPendiente;
@@ -2343,7 +2303,7 @@
               datos.appendChild(caja);
             });
 
-            var boton = crear('button', 'escaner__boton', 'Activar sensores');
+            var boton = crear('button', 'programa-boton', 'Activar sensores');
             boton.type = 'button';
             boton.addEventListener('click', seguro(async function () {
               pararSensores();
@@ -2411,7 +2371,7 @@
               }, 4000);
             }));
 
-            var botonDetener = crear('button', 'escaner__boton', 'Detener');
+            var botonDetener = crear('button', 'programa-boton', 'Detener');
             botonDetener.type = 'button';
             botonDetener.addEventListener('click', seguro(function () {
               pararSensores();
@@ -2444,7 +2404,7 @@
             var salida = crear('p', 'escaner__contador', 'Sin ejecutar.');
             var acciones = crear('div', 'escaner__acciones');
 
-            var boton = crear('button', 'escaner__boton', 'Ejecutar benchmarks');
+            var boton = crear('button', 'programa-boton', 'Ejecutar benchmarks');
             boton.type = 'button';
             boton.addEventListener('click', seguro(async function () {
               boton.disabled = true;
@@ -2560,7 +2520,7 @@
           ],
           ui: function (cuerpo, api) {
             var acciones = crear('div', 'escaner__acciones');
-            var boton = crear('button', 'escaner__boton', 'Buscar dispositivos');
+            var boton = crear('button', 'programa-boton', 'Buscar dispositivos');
             boton.type = 'button';
             boton.addEventListener('click', seguro(async function () {
               try {
@@ -2590,7 +2550,7 @@
           ],
           ui: function (cuerpo, api) {
             var acciones = crear('div', 'escaner__acciones');
-            var boton = crear('button', 'escaner__boton', 'Conectar dispositivo');
+            var boton = crear('button', 'programa-boton', 'Conectar dispositivo');
             boton.type = 'button';
             boton.addEventListener('click', seguro(async function () {
               try {
@@ -2620,7 +2580,7 @@
           ],
           ui: function (cuerpo, api) {
             var acciones = crear('div', 'escaner__acciones');
-            var boton = crear('button', 'escaner__boton', 'Conectar puerto');
+            var boton = crear('button', 'programa-boton', 'Conectar puerto');
             boton.type = 'button';
             boton.addEventListener('click', seguro(async function () {
               try {
@@ -2659,7 +2619,7 @@
           ],
           ui: function (cuerpo, api) {
             var acciones = crear('div', 'escaner__acciones');
-            var boton = crear('button', 'escaner__boton', 'Escanear NFC');
+            var boton = crear('button', 'programa-boton', 'Escanear NFC');
             boton.type = 'button';
             boton.addEventListener('click', seguro(async function () {
               detenerNfc();
@@ -2681,7 +2641,7 @@
                 api.estado('limitado', 'No se pudo iniciar el escáner NFC (sin permiso o sin hardware).');
               }
             }));
-            var botonDetener = crear('button', 'escaner__boton', 'Detener');
+            var botonDetener = crear('button', 'programa-boton', 'Detener');
             botonDetener.type = 'button';
             botonDetener.addEventListener('click', seguro(function () {
               detenerNfc();
