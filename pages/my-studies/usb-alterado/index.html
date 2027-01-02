@@ -44,7 +44,7 @@
           <p class="entrada">
             Un USB de arranque que pasa por equipos infectados puede llevar el problema de uno a otro.
             Este script responde una pregunta concreta: <strong>¿el USB sigue igual que el día que lo
-            preparaste?</strong> Solo lee, nunca escribe en él.
+            preparaste?</strong> Solo lee: no cambia las ISO ni el arranque.
           </p>
         </header>
 
@@ -198,9 +198,16 @@ def revisar_arranque(ruta, boot, core, efi):
             "identificador": (inicio[384:400] + inicio[440:444]).hex()}
 
 
+def abrir_sin_marcar(ruta, modo):
+    try:
+        return os.open(ruta, modo | os.O_NOATIME)
+    except PermissionError:
+        return os.open(ruta, modo)
+
+
 def calcular_huella(ruta):
     huella = hashlib.sha256()
-    with open(ruta, "rb", buffering=0) as archivo:
+    with open(ruta, "rb", buffering=0, opener=abrir_sin_marcar) as archivo:
         os.posix_fadvise(archivo.fileno(), 0, 0, os.POSIX_FADV_DONTNEED)
         while bloque := archivo.read(4 * MIB):
             huella.update(bloque)
@@ -311,7 +318,8 @@ if __name__ == "__main__":
 python3 -I verificar.py guardar /dev/disk/by-id/usb-NOMBRE_DE_TU_USB ventoy-VERSION-linux.tar.gz</code></pre>
           <p>
             Elige el nombre que no termina en <code>-part1</code> ni <code>-part2</code>. El script lee
-            todo el USB, así que puede tardar varios minutos:
+            todos los archivos del USB, así que tarda: en uno que lee a 15 MB por segundo, 15 GB son unos
+            17 minutos:
           </p>
           <pre><code>  [bien] Sector de arranque igual al oficial
   [bien] Cargador igual al oficial y sin datos añadidos
@@ -375,6 +383,7 @@ python3 -I verificar.py comprobar</code></pre>
             <li><strong><code>abrir_paquete</code></strong> saca del paquete oficial los tres archivos que Ventoy graba al instalarse.</li>
             <li><strong><code>revisar_arranque</code></strong> compara el primer mebibyte y la partición <code>VTOYEFI</code> con esos archivos.</li>
             <li><strong><code>listar</code></strong> recorre las carpetas y descubre archivos nuevos o que faltan.</li>
+            <li><strong><code>abrir_sin_marcar</code></strong> abre cada archivo sin que Linux anote en el USB la fecha de lectura. Si el USB se montó con otro usuario, no tiene permiso para evitarlo y lo abre igual.</li>
             <li><strong><code>calcular_huella</code></strong> lee cada archivo por partes, porque una ISO no cabe entera en la memoria de muchos equipos.</li>
           </ul>
           <h3>Para ir más lejos</h3>

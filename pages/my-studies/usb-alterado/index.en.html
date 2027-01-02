@@ -44,7 +44,7 @@
           <p class="entrada">
             A bootable USB drive that goes through infected computers can carry the problem from one to
             another. This script answers one specific question: <strong>is the drive still the same as
-            the day you prepared it?</strong> It only reads, and never writes to it.
+            the day you prepared it?</strong> It only reads: it does not change the ISOs or the boot area.
           </p>
         </header>
 
@@ -198,9 +198,16 @@ def check_boot(path, boot, core, efi):
             "identifier": (head[384:400] + head[440:444]).hex()}
 
 
+def open_unmarked(path, mode):
+    try:
+        return os.open(path, mode | os.O_NOATIME)
+    except PermissionError:
+        return os.open(path, mode)
+
+
 def file_hash(path):
     digest = hashlib.sha256()
-    with open(path, "rb", buffering=0) as file:
+    with open(path, "rb", buffering=0, opener=open_unmarked) as file:
         os.posix_fadvise(file.fileno(), 0, 0, os.POSIX_FADV_DONTNEED)
         while block := file.read(4 * MIB):
             digest.update(block)
@@ -311,7 +318,8 @@ if __name__ == "__main__":
 python3 -I verify.py save /dev/disk/by-id/usb-NAME_OF_YOUR_DRIVE ventoy-VERSION-linux.tar.gz</code></pre>
           <p>
             Choose the name that does not end in <code>-part1</code> or <code>-part2</code>. The script
-            reads the whole drive, so it can take several minutes:
+            reads every file on the drive, so it takes a while: on one that reads 15 MB per second, 15 GB
+            are about 17 minutes:
           </p>
           <pre><code>  [ok]  Boot sector matches the official one
   [ok]  Boot loader matches the official one, with no added data
@@ -375,6 +383,7 @@ python3 -I verify.py check</code></pre>
             <li><strong><code>open_package</code></strong> takes from the official package the three files Ventoy writes when installing.</li>
             <li><strong><code>check_boot</code></strong> compares the first mebibyte and the <code>VTOYEFI</code> partition with those files.</li>
             <li><strong><code>list_files</code></strong> goes through the folders and finds new or missing files.</li>
+            <li><strong><code>open_unmarked</code></strong> opens each file without Linux noting the reading date on the drive. If the drive was mounted by another user, it has no permission to avoid that and opens the file anyway.</li>
             <li><strong><code>file_hash</code></strong> reads each file in parts, because a whole ISO does not fit in the memory of many computers.</li>
           </ul>
           <h3>Going further</h3>
