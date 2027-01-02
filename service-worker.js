@@ -260,6 +260,7 @@ const PRECACHE_URLS = [
   "./pages/my-studies/js/copiar.js",
   "./pages/my-studies/mis-estudios.css",
   "./pages/my-programs/data/herramientas.json",
+  "./pages/my-programs/comprobador-huellas/index.html",
   "./pages/my-programs/conector-remoto/index.html",
   "./pages/my-programs/convertidor-de-unidades/index.html",
   "./pages/my-programs/convertidor-imagenes/index.html",

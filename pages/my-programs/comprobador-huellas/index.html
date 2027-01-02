@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Comprobador de huellas — Programas pfd1795</title>
+  <meta name="description" content="Calcula la huella SHA-256 de un archivo en tu navegador y compárala con la oficial, sin enviar el archivo a ningún servidor.">
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="stylesheet" href="../../../stylesheets/base.css">
+  <link rel="stylesheet" href="../programas.css">
+  <style>
+    .huella__form {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+
+    .huella__campo {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      min-width: 0;
+    }
+
+    .huella__zona {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      padding: var(--space-3);
+      background-color: var(--color-surface);
+      border: var(--border-normal) dashed var(--color-border);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+    }
+
+    .huella__zona--sobre {
+      border-color: var(--prog-accent);
+    }
+
+    .huella__archivo {
+      width: 100%;
+      font: inherit;
+      color: var(--color-text);
+      cursor: pointer;
+
+      &::file-selector-button {
+        min-height: max(44px, 2.75em);
+        margin: 0;
+        margin-inline-end: var(--space-3);
+        padding: var(--space-2) var(--space-4);
+        font: inherit;
+        font-weight: var(--font-medium);
+        color: var(--color-text);
+        background-color: transparent;
+        border: var(--border-normal) solid var(--color-border);
+        border-radius: var(--radius-md);
+        cursor: pointer;
+      }
+
+      &:hover::file-selector-button {
+        color: var(--prog-accent);
+        border-color: var(--prog-accent);
+      }
+    }
+
+    .huella__nota {
+      margin: 0;
+      font-size: var(--text-sm);
+      color: var(--color-text-secondary);
+      overflow-wrap: anywhere;
+    }
+
+    .huella__oficial {
+      width: 100%;
+      min-height: 5.5em;
+      padding: var(--space-3);
+      background-color: var(--color-surface);
+      border: var(--border-normal) solid var(--color-border);
+      border-radius: var(--radius-md);
+      color: var(--color-text);
+      font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+      font-size: var(--text-sm);
+      line-height: var(--leading-normal);
+      resize: vertical;
+    }
+
+    .huella__oficial[aria-invalid="true"] {
+      border-color: var(--prog-error);
+    }
+
+    .huella__acciones {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+
+      .btn {
+        width: auto;
+        min-height: max(44px, 2.75em);
+      }
+
+      .btn:disabled {
+        cursor: not-allowed;
+        opacity: 0.5;
+      }
+    }
+
+    .huella__avance[hidden],
+    .huella__datos[hidden] {
+      display: none;
+    }
+
+    .huella__avance progress {
+      width: 100%;
+      height: 0.75rem;
+      accent-color: var(--prog-accent);
+    }
+
+    .huella__mensaje {
+      margin-bottom: var(--space-3);
+      padding: var(--space-3) var(--space-4);
+      background-color: var(--color-surface);
+      border: var(--border-normal) solid var(--color-border);
+      border-inline-start-width: 4px;
+      border-radius: var(--radius-md);
+      overflow-wrap: anywhere;
+
+      p {
+        margin: 0;
+      }
+
+      p + p {
+        margin-top: var(--space-2);
+      }
+    }
+
+    .huella__titular {
+      font-weight: var(--font-semibold);
+    }
+
+    .huella__mensaje[data-estado="ok"] {
+      border-inline-start-color: var(--prog-exito);
+
+      .huella__titular {
+        color: var(--prog-exito);
+        font-size: var(--text-h4);
+      }
+    }
+
+    .huella__mensaje[data-estado="distinta"] {
+      border-inline-start-color: var(--prog-error);
+
+      .huella__titular {
+        color: var(--prog-error);
+        font-size: var(--text-h4);
+      }
+    }
+
+    .huella__mensaje[data-estado="error"] {
+      border-inline-start-color: var(--prog-error);
+
+      .huella__titular {
+        color: var(--prog-error);
+      }
+    }
+
+    .huella__datos dl {
+      margin: 0 0 var(--space-3);
+    }
+
+    .huella__datos dt {
+      font-size: var(--text-sm);
+      color: var(--color-text-secondary);
+    }
+
+    .huella__datos dd {
+      margin: 0 0 var(--space-3);
+      overflow-wrap: anywhere;
+    }
+
+    .huella__datos code {
+      font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+      font-size: var(--text-sm);
+    }
+  </style>
+  <script src="../../../scripts/theme-init.js"></script>
+  <script src="../../../scripts/main.js" defer type="module"></script>
+  <link rel="manifest" href="../../../manifest.json" />
+  <link rel="apple-touch-icon" href="../../../assets/icons/icon-192.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+</head>
+<body id="HomePage" class="body-container">
+  <a class="saltar" href="#contenido" data-lang="skipToContent">Saltar al contenido</a>
+
+  <nav class="navbar">
+    <a href="../../../index.html" class="logo-link" title="inicio" data-i18n-title="homeTitle">
+      <span class="navbar-name">Pablo Diaz</span>
+      <h2 data-lang="web-developer">Desarrollador Web</h2>
+    </a>
+
+    <button type="button" class="btn" title="abrir menú" aria-expanded="false" aria-controls="sidebar" data-i18n-title="openMenu">
+      <span data-lang="menu">Menú</span>
+      <img src="../../../assets/icons/menu.svg" alt="" />
+    </button>
+  </nav>
+
+  <div class="main-content">
+    <main id="contenido" class="contenedor">
+      <p class="volver"><a href="../index.html">← Volver al índice</a></p>
+
+      <h1>Comprobador de huellas</h1>
+      <p>Comprueba que una descarga llegó completa y es igual a la original: calcula la huella SHA-256 del
+        archivo y la compara con la que publica su web oficial. El archivo no sale de tu equipo.</p>
+
+      <section aria-labelledby="entrada-titulo">
+        <h2 id="entrada-titulo">Archivo y huella</h2>
+        <form id="form-huella" class="huella__form" autocomplete="off" novalidate>
+          <div class="huella__campo">
+            <label for="archivo">Archivo</label>
+            <label class="huella__zona" for="archivo" id="zona-archivo">
+              <input type="file" id="archivo" class="huella__archivo">
+              <span class="huella__nota" id="archivo-datos">Elige un archivo o arrástralo aquí. Sirve cualquier tipo, también una ISO de varios gigas.</span>
+            </label>
+          </div>
+
+          <div class="huella__campo">
+            <label for="oficial">Huella oficial (SHA-256)</label>
+            <textarea id="oficial" class="huella__oficial" rows="3" spellcheck="false" autocapitalize="none" aria-describedby="oficial-nota"></textarea>
+            <p class="huella__nota" id="oficial-nota">Cópiala de la web oficial. También puedes pegar la lista completa (<code>SHA256SUMS</code>): se busca la línea de tu archivo. Si lo dejas vacío, solo se calcula la huella.</p>
+          </div>
+
+          <div class="huella__acciones">
+            <button type="submit" class="btn" id="comprobar">Comprobar</button>
+            <button type="button" class="programa-boton" id="cancelar" hidden>Cancelar</button>
+          </div>
+        </form>
+      </section>
+
+      <section aria-labelledby="resultado-titulo">
+        <h2 id="resultado-titulo">Resultado</h2>
+        <div id="mensaje" class="huella__mensaje" role="status"><p>Elige un archivo y pulsa «Comprobar».</p></div>
+
+        <div id="avance" class="huella__avance" hidden>
+          <progress id="barra" max="100" value="0" aria-label="Avance del cálculo"></progress>
+          <p class="huella__nota" id="avance-texto"></p>
+        </div>
+
+        <div id="datos" class="huella__datos" hidden>
+          <dl>
+            <dt>Huella de tu archivo</dt>
+            <dd><code id="calculada"></code></dd>
+          </dl>
+          <button type="button" class="programa-boton" id="copiar">Copiar huella</button>
+          <p class="huella__nota" id="copiar-aviso" role="status"></p>
+        </div>
+      </section>
+
+      <section aria-labelledby="limites-titulo">
+        <h2 id="limites-titulo">Qué prueba y qué no</h2>
+        <p>Si coincide, tu archivo es igual al que describe esa huella. Solo vale tanto como el sitio de donde
+          la copiaste: si alguien cambió la web, pudo cambiar también la huella. Para descartarlo está la
+          firma, que se explica en
+          <a href="../../my-studies/verificar-descargas/index.html">Verificar descargas: huellas y firmas</a>.</p>
+      </section>
+
+      <p class="volver"><a href="../index.html">← Volver al índice</a></p>
+    </main>
+  </div>
+
+  <div class="sidebar-overlay"></div>
+
+  <aside class="sidebar" id="sidebar" aria-label="Menú de navegación" data-i18n-aria-label="menuAria">
+    <header class="sidebar-header">
+      <h2 data-lang="menu">Menú</h2>
+
+      <button type="button" class="btn btn-close" title="cerrar menú" data-i18n-title="closeMenu">
+        <span data-lang="close">Cerrar</span>
+        <img src="../../../assets/icons/close.svg" alt="" />
+      </button>
+    </header>
+
+    <nav class="sidebar-menu">
+      <div class="sidebar-item--group">
+        <a class="sidebar-item" href="../../../index.html#inicio">
+          <img src="../../../assets/icons/home.svg" alt="" />
+          <span data-lang="home">Inicio</span>
+        </a>
+
+        <button class="sidebar-expand" type="button" aria-expanded="false" aria-controls="sidebar-secciones"
+          title="mostrar secciones" aria-label="mostrar secciones" data-i18n-title="showSections" data-i18n-aria-label="showSections">
+          <img class="sidebar-chevron" src="../../../assets/icons/chevron_down.svg" alt="" />
+        </button>
+      </div>
+
+      <div class="sidebar-submenu" id="sidebar-secciones">
+        <a class="sidebar-item sidebar-subitem" href="../../../index.html#experiencia">
+          <img src="../../../assets/icons/docs.svg" alt="" />
+          <span data-lang="experienceTitle">Experiencia Laboral</span>
+        </a>
+
+        <a class="sidebar-item sidebar-subitem" href="../../../index.html#estudios">
+          <img src="../../../assets/icons/school.svg" alt="" />
+          <span data-lang="studiesTitle">Estudios | Cursos</span>
+        </a>
+      </div>
+
+      <a class="sidebar-item" href="../../my-studies/index.html">
+        <img src="../../../assets/icons/menu_book.svg" alt="" />
+        <span data-lang="my-studies">Mis estudios</span>
+      </a>
+
+      <a class="sidebar-item" href="../../my-games/index.html">
+        <img src="../../../assets/icons/gamepad.svg" alt="" />
+        <span data-lang="games">Juegos</span>
+      </a>
+
+      <a class="sidebar-item active" href="../index.html" aria-current="page">
+        <img src="../../../assets/icons/build.svg" alt="" />
+        <span data-lang="programs">Programas</span>
+      </a>
+    </nav>
+
+    <footer class="sidebar-footer">
+      <button type="button" class="btn btn-settings" title="Abrir configuración" data-i18n-title="openSettings">
+        <span data-lang="settings">Configuración</span>
+        <img src="../../../assets/icons/setting.svg" alt="" />
+      </button>
+    </footer>
+  </aside>
+
+  <dialog class="modal-dialog" aria-modal="true" aria-labelledby="modal-title">
+    <button type="button" class="btn modal-close" title="Cerrar ventana (Esc)" aria-label="Cerrar ventana" data-i18n-title="closeWindowHint" data-i18n-aria-label="closeWindow">&times;</button>
+    <div class="modal-dialog-body"></div>
+  </dialog>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const formulario = document.querySelector('#form-huella');
+      const zona = document.querySelector('#zona-archivo');
+      const campo = document.querySelector('#archivo');
+      const archivoDatos = document.querySelector('#archivo-datos');
+      const oficial = document.querySelector('#oficial');
+      const comprobar = document.querySelector('#comprobar');
+      const cancelar = document.querySelector('#cancelar');
+      const mensaje = document.querySelector('#mensaje');
+      const avance = document.querySelector('#avance');
+      const barra = document.querySelector('#barra');
+      const avanceTexto = document.querySelector('#avance-texto');
+      const datos = document.querySelector('#datos');
+      const calculada = document.querySelector('#calculada');
+      const copiarAviso = document.querySelector('#copiar-aviso');
+
+      const SIN_ARCHIVO = archivoDatos.textContent;
+      const OTROS_TIPOS = { 32: 'MD5', 40: 'SHA-1', 56: 'SHA-224', 96: 'SHA-384', 128: 'SHA-512' };
+      const UNIDADES = ['bytes', 'KB', 'MB', 'GB', 'TB'];
+
+      let archivo = null;
+      let huella = '';
+      let trabajador = null;
+
+      const calcular = () => {
+        const TROZO = 4 * 1024 * 1024;
+        const K = new Int32Array([
+          0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+          0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+          0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+          0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+          0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+          0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+          0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+          0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
+        ]);
+        const W = new Int32Array(64);
+        const H = new Int32Array([0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19]);
+
+        const mezclar = (bytes, fin) => {
+          for (let inicio = 0; inicio < fin; inicio += 64) {
+            for (let i = 0, j = inicio; i < 16; i++, j += 4) {
+              W[i] = bytes[j] << 24 | bytes[j + 1] << 16 | bytes[j + 2] << 8 | bytes[j + 3];
+            }
+            for (let i = 16; i < 64; i++) {
+              const x = W[i - 15];
+              const y = W[i - 2];
+              const s0 = (x >>> 7 | x << 25) ^ (x >>> 18 | x << 14) ^ x >>> 3;
+              const s1 = (y >>> 17 | y << 15) ^ (y >>> 19 | y << 13) ^ y >>> 10;
+              W[i] = (s0 + W[i - 7] + s1 + W[i - 16]) | 0;
+            }
+
+            let a = H[0];
+            let b = H[1];
+            let c = H[2];
+            let d = H[3];
+            let e = H[4];
+            let f = H[5];
+            let g = H[6];
+            let h = H[7];
+
+            for (let i = 0; i < 64; i++) {
+              const t1 = (h + ((e >>> 6 | e << 26) ^ (e >>> 11 | e << 21) ^ (e >>> 25 | e << 7)) + (g ^ e & (f ^ g)) + K[i] + W[i]) | 0;
+              const t2 = (((a >>> 2 | a << 30) ^ (a >>> 13 | a << 19) ^ (a >>> 22 | a << 10)) + (a & b | c & (a | b))) | 0;
+              h = g;
+              g = f;
+              f = e;
+              e = (d + t1) | 0;
+              d = c;
+              c = b;
+              b = a;
+              a = (t1 + t2) | 0;
+            }
+
+            H[0] += a;
+            H[1] += b;
+            H[2] += c;
+            H[3] += d;
+            H[4] += e;
+            H[5] += f;
+            H[6] += g;
+            H[7] += h;
+          }
+        };
+
+        self.onmessage = async ({ data: origen }) => {
+          try {
+            const total = origen.size;
+            const leer = (desde) => origen.slice(desde, desde + TROZO).arrayBuffer();
+            let resto = new Uint8Array(0);
+            let leidos = 0;
+            let siguiente = leer(0);
+
+            while (leidos < total) {
+              const bytes = new Uint8Array(await siguiente);
+              if (bytes.length !== Math.min(TROZO, total - leidos)) throw new Error('lectura incompleta');
+              leidos += bytes.length;
+              if (leidos < total) siguiente = leer(leidos);
+              const enteros = bytes.length - bytes.length % 64;
+              mezclar(bytes, enteros);
+              resto = bytes.slice(enteros);
+              self.postMessage({ leidos });
+            }
+
+            const cierre = new Uint8Array(resto.length < 56 ? 64 : 128);
+            cierre.set(resto);
+            cierre[resto.length] = 0x80;
+            new DataView(cierre.buffer).setBigUint64(cierre.length - 8, BigInt(total) * 8n);
+            mezclar(cierre, cierre.length);
+            self.postMessage({ huella: Array.from(H, (parte) => (parte >>> 0).toString(16).padStart(8, '0')).join('') });
+          } catch (error) {
+            self.postMessage({ error: true });
+          }
+        };
+      };
+
+      const urlCalculo = URL.createObjectURL(new Blob(['(' + calcular + ')()'], { type: 'text/javascript' }));
+
+      const medir = (bytes) => {
+        let valor = bytes;
+        let unidad = 0;
+        while (valor >= 1000 && unidad < UNIDADES.length - 1) {
+          valor /= 1000;
+          unidad += 1;
+        }
+        return valor.toLocaleString('es', { maximumFractionDigits: unidad ? 1 : 0 }) + ' ' + UNIDADES[unidad];
+      };
+
+      const avisar = (estado, titular, detalle) => {
+        const parrafos = [titular, detalle].filter(Boolean).map((texto) => {
+          const parrafo = document.createElement('p');
+          parrafo.textContent = texto;
+          return parrafo;
+        });
+        if (estado) parrafos[0].className = 'huella__titular';
+        mensaje.dataset.estado = estado;
+        mensaje.replaceChildren(...parrafos);
+      };
+
+      const interpretar = (texto) => {
+        const limpio = texto.trim();
+        if (!limpio) return {};
+
+        const buscar = (linea) => linea.match(/(?<![0-9a-z])[0-9a-f]{64}(?![0-9a-z])/gi)?.map((valor) => valor.toLowerCase()) ?? [];
+        const distintas = new Set(buscar(limpio));
+        if (distintas.size === 1) return { valor: [...distintas][0] };
+
+        if (distintas.size > 1) {
+          const nombre = archivo.name;
+          const propias = new Set(limpio.split(/\r?\n/).flatMap((linea) => {
+            const [, final, entreParentesis] = linea.match(/^\s*[0-9a-f]{64}\s+\*?(?:.*[\\/])?([^\\/]+?)\s*$|^\s*SHA256\s*\((?:.*[\\/])?([^\\/]+)\)/i) ?? [];
+            return (final ?? entreParentesis) === nombre ? buscar(linea) : [];
+          }));
+          if (propias.size === 1) return { valor: [...propias][0] };
+          return { error: propias.size
+            ? 'La lista tiene más de una huella para «' + nombre + '». Pega solo la que corresponde.'
+            : 'La lista no nombra a «' + nombre + '». Si cambiaste el nombre del archivo, pega solo su huella.' };
+        }
+
+        const sueltas = limpio.match(/(?<![0-9a-z])[0-9a-f]{16,}(?![0-9a-z])/gi) ?? [];
+        const junto = sueltas.length === 1 ? sueltas[0] : limpio.replace(/^sha-?256\s*[:=]?/i, '').replace(/[\s:]/g, '');
+        if (!/^[0-9a-f]+$/i.test(junto)) {
+          return { error: 'Eso no parece una huella SHA-256: son 64 caracteres, solo cifras y letras de la «a» a la «f».' };
+        }
+        if (junto.length === 64) return { valor: junto.toLowerCase() };
+        if (OTROS_TIPOS[junto.length]) {
+          return { error: 'Tiene ' + junto.length + ' caracteres, como una huella ' + OTROS_TIPOS[junto.length] + '. Busca la SHA-256, que tiene 64.' };
+        }
+        return { error: 'La huella tiene ' + junto.length + ' caracteres y deben ser 64. Cópiala de nuevo, entera.' };
+      };
+
+      const marcarOficial = (mal) => oficial.setAttribute('aria-invalid', String(mal));
+
+      const comparar = () => {
+        const { valor, error } = interpretar(oficial.value);
+        marcarOficial(Boolean(error));
+        if (error) {
+          avisar('error', 'No se pudo comparar.', error);
+        } else if (!valor) {
+          avisar('', 'Huella calculada. Pega la oficial para saber si coincide.');
+        } else if (valor === huella) {
+          avisar('ok', '✓ Coincide', '«' + archivo.name + '» es igual al archivo que describe la huella que pegaste.');
+        } else {
+          avisar('distinta', '✗ No coincide', 'No uses «' + archivo.name + '». Revisa que la huella sea la de este archivo y esta versión; si lo es, bórralo y descárgalo otra vez de la web oficial.');
+        }
+      };
+
+      const parar = () => {
+        const enfocado = document.activeElement === cancelar;
+        trabajador?.terminate();
+        trabajador = null;
+        avance.hidden = true;
+        comprobar.disabled = false;
+        if (enfocado) comprobar.focus();
+        cancelar.hidden = true;
+      };
+
+      const olvidar = () => {
+        parar();
+        huella = '';
+        datos.hidden = true;
+        copiarAviso.textContent = '';
+      };
+
+      const elegir = (nuevo) => {
+        olvidar();
+        marcarOficial(false);
+        archivo = nuevo;
+        archivoDatos.textContent = nuevo ? nuevo.name + ' · ' + (nuevo.size ? medir(nuevo.size) : 'vacío, 0 bytes') : SIN_ARCHIVO;
+        avisar('', nuevo ? 'Archivo listo. Pulsa «Comprobar».' : 'Elige un archivo y pulsa «Comprobar».');
+      };
+
+      const fallar = () => {
+        const nombre = archivo.name;
+        campo.value = '';
+        elegir(null);
+        avisar('error', 'No se pudo leer «' + nombre + '».', 'Puede que haya cambiado, que se haya movido o que se desconectara la unidad. Elígelo de nuevo.');
+      };
+
+      const pintarAvance = (leidos) => {
+        const porcentaje = Math.floor(leidos / (archivo.size || 1) * 100);
+        barra.value = porcentaje;
+        avanceTexto.textContent = porcentaje + ' % · ' + medir(leidos) + ' de ' + medir(archivo.size);
+      };
+
+      const empezar = () => {
+        olvidar();
+        avisar('', 'Calculando la huella de «' + archivo.name + '»…');
+        pintarAvance(0);
+        avance.hidden = false;
+        cancelar.hidden = false;
+        if (document.activeElement === comprobar) cancelar.focus();
+        comprobar.disabled = true;
+
+        const propio = new Worker(urlCalculo);
+        trabajador = propio;
+        propio.onmessage = ({ data }) => {
+          if (trabajador !== propio) return;
+          if (data.error) {
+            fallar();
+          } else if (data.huella) {
+            parar();
+            huella = data.huella;
+            calculada.textContent = huella;
+            datos.hidden = false;
+            comparar();
+          } else {
+            pintarAvance(data.leidos);
+          }
+        };
+        propio.onerror = () => {
+          if (trabajador !== propio) return;
+          parar();
+          avisar('error', 'Tu navegador no pudo hacer el cálculo.', 'Actualízalo o prueba con otro.');
+        };
+        propio.postMessage(archivo);
+      };
+
+      formulario.addEventListener('submit', (event) => {
+        event.preventDefault();
+        if (trabajador) return;
+        if (!archivo) {
+          avisar('error', 'Falta elegir el archivo.');
+          campo.focus();
+          return;
+        }
+        const { error } = interpretar(oficial.value);
+        marcarOficial(Boolean(error));
+        if (error) {
+          avisar('error', 'Revisa la huella oficial.', error);
+          oficial.focus();
+          return;
+        }
+        empezar();
+      });
+
+      cancelar.addEventListener('click', () => {
+        olvidar();
+        avisar('', 'Cálculo cancelado.');
+      });
+
+      oficial.addEventListener('input', () => {
+        if (huella) {
+          comparar();
+        } else {
+          marcarOficial(false);
+        }
+      });
+
+      campo.addEventListener('click', () => {
+        campo.value = '';
+      });
+
+      campo.addEventListener('cancel', () => {
+        if (!archivo) return;
+        const previo = new DataTransfer();
+        previo.items.add(archivo);
+        campo.files = previo.files;
+      });
+
+      campo.addEventListener('change', () => elegir(campo.files[0] ?? null));
+
+      const traeArchivos = (event) => event.dataTransfer?.types.includes('Files');
+
+      window.addEventListener('dragover', (event) => {
+        if (!traeArchivos(event)) return;
+        event.preventDefault();
+        zona.classList.add('huella__zona--sobre');
+      });
+
+      window.addEventListener('dragleave', (event) => {
+        if (!event.relatedTarget) zona.classList.remove('huella__zona--sobre');
+      });
+
+      window.addEventListener('drop', (event) => {
+        if (!traeArchivos(event)) return;
+        event.preventDefault();
+        zona.classList.remove('huella__zona--sobre');
+        const { files, items } = event.dataTransfer;
+        if (files.length !== 1 || items[0]?.webkitGetAsEntry?.()?.isDirectory) {
+          campo.value = '';
+          elegir(null);
+          avisar('error', 'Suelta un solo archivo, no varios ni una carpeta.');
+          return;
+        }
+        campo.files = files;
+        elegir(files[0]);
+      });
+
+      document.querySelector('#copiar').addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(huella);
+          copiarAviso.textContent = 'Huella copiada.';
+        } catch (error) {
+          copiarAviso.textContent = 'No se pudo copiar. Selecciónala y cópiala a mano.';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

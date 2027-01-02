@@ -13,8 +13,8 @@ Reglas locales para agentes que trabajan en la sección Programas. Complementa e
   `--prog-accent`, rojo de los errores `--prog-error` y verde de los avisos de éxito
   `--prog-exito`).
 - `<slug>/`: una carpeta por herramienta publicada
-  (`conector-remoto`, `convertidor-de-unidades`, `convertidor-imagenes`, `dj`, `editor-text`,
-  `escaner-dispositivos`, `formateador-json`, `generador-codigo-qr`, `generador-favicons`,
+  (`comprobador-huellas`, `conector-remoto`, `convertidor-de-unidades`, `convertidor-imagenes`,
+  `dj`, `editor-text`, `escaner-dispositivos`, `formateador-json`, `generador-codigo-qr`, `generador-favicons`,
   `generador-paletas`, `pizarra-dibujo`, `revisor-pantalla`, `validador-de-yaml`), con un único
   `index.html` que carga el chrome compartido, sin recursos de otros dominios. **Excepción
   aprobada por el usuario:** `conector-remoto` consulta el servidor STUN de Cloudflare. No
@@ -94,6 +94,8 @@ no tiene copias propias.
 
 ## Decisiones no deducibles del código
 
+- `comprobador-huellas/index.html`: el SHA-256 está escrito en la página porque `crypto.subtle.digest()` pide el archivo entero en memoria y no sirve para una ISO. `calcular()` se ejecuta en un Worker creado con su propio texto (`Blob`), para que cada herramienta siga siendo un único archivo: no puede usar nada de fuera de la función. Lee trozos de 4 MiB y pide el siguiente mientras procesa el actual. Desenrollar las 64 rondas a mano se midió y es más lento.
+- `comprobador-huellas/index.html`: solo dice «Coincide» con la huella calculada del archivo que está elegido. Cambiar de archivo, cancelar o un fallo de lectura la borran (`olvidar()`), y se descartan los mensajes de un Worker que ya no es el actual. Una huella mal pegada, de otro tipo o una lista que no nombra el archivo son un aviso, nunca «No coincide».
 - `conector-remoto/index.html`: une dos navegadores por WebRTC sin servidor de encuentro: las personas se pasan una invitación y una respuesta. Los dos lados hacen de oferente (`createDataChannel` con `negotiated: true`) y cada uno arma la descripción del otro como respuesta (`conectarCon()`). No volver al intercambio normal de oferta y respuesta: quien responde empieza a buscar enseguida y Firefox da la conexión por fallida a los 7 s, antes de que una persona alcance a pegar el código. Por lo mismo, `probar()` repite las direcciones cada 3 s con otra prioridad: sin eso, Firefox también falla. Quien invita es siempre el cliente DTLS (`setup:passive` para el otro), porque es el último en empezar.
 - `conector-remoto/index.html`: el número de seis cifras detecta a quien cambie los códigos por el camino. La invitación lleva solo el resumen de un valor al azar y el valor se revela con el canal abierto (mensaje `clave`); sin ese paso, un intermediario podría probar claves hasta que los números coincidan. No mostrar ni aceptar mensajes de texto antes de que los dos confirmen.
 - `conector-remoto/index.html`: no se consulta ningún servidor hasta pulsar «Crear invitación» o «Aceptar», y el aviso sobre la dirección IP va antes de esos botones. Los códigos contienen direcciones IP: `leerDireccion()` los quita de la barra y no se guardan en `localStorage`. Todo código recibido pasa por `leerCodigo()`, que valida cada campo antes de escribirlo en la descripción de la conexión.
@@ -121,11 +123,11 @@ Específico de esta carpeta, tras cualquier cambio:
    `http://localhost:8000/pages/my-programs/`.
 2. El tema (modo, acento, fondo, escala) se pinta sin parpadeo y coincide con el del portafolio.
 3. El modal de Configuración funciona desde el footer del sidebar y persiste los cambios.
-4. La grilla renderiza desde `data/herramientas.json`: 13 herramientas publicadas + 5
+4. La grilla renderiza desde `data/herramientas.json`: 14 herramientas publicadas + 5
    "Próximamente", agrupadas en las categorías del manifiesto.
 5. El buscador filtra por término, tecnología y categoría (aunque esas etiquetas no se muestren
    en la tarjeta), oculta las categorías vacías y muestra/oculta `#sin-resultados`.
-6. Las 13 herramientas publicadas abren en la misma pestaña, cargan sin errores de consola y
+6. Las 14 herramientas publicadas abren en la misma pestaña, cargan sin errores de consola y
    «Atrás» devuelve a la grilla.
 7. Enlace "Programas" en el sidebar funciona desde portada, juegos, mis-estudios y artículos.
 8. Al cambiar ES/EN desde el modal, las cadenas de UI generadas en JS se re-renderizan
