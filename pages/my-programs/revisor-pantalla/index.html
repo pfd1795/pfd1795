@@ -57,8 +57,8 @@
     }
 
     .revisor__aviso {
-      border-color: color-mix(in srgb, #d13438 70%, var(--color-text));
-      border-width: 2px;
+      border-color: var(--prog-error);
+      border-width: var(--border-thick);
     }
 
     .revisor__resultado h3,
@@ -94,11 +94,6 @@
       border-radius: var(--radius-md);
     }
 
-    .revisor__acciones .btn:disabled {
-      cursor: not-allowed;
-      opacity: 0.55;
-    }
-
     .capa {
       position: fixed;
       inset: 0;
@@ -124,15 +119,15 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: center;
-      gap: 0.75rem;
+      gap: var(--space-3);
       width: fit-content;
-      max-width: calc(100% - 2rem);
-      margin: 1rem auto;
-      padding: 0.75rem 1rem;
+      max-width: calc(100% - var(--space-8));
+      margin: var(--space-4) auto;
+      padding: var(--space-3) var(--space-4);
       color: #fff;
       background-color: #1c1c1c;
-      border: 1px solid #6b6b6b;
-      border-radius: 0.75rem;
+      border: var(--border-normal) solid #6b6b6b;
+      border-radius: var(--radius-lg);
     }
 
     .capa__barra--arriba {
@@ -283,7 +278,7 @@
             <option value="20">20 minutos</option>
             <option value="30">30 minutos</option>
           </select>
-          <button type="button" id="abrir-tratamiento" class="btn" disabled>Colocar el recuadro</button>
+          <button type="button" id="abrir-tratamiento" class="programa-boton" disabled>Colocar el recuadro</button>
         </div>
         <p>
           El recuadro aparece quieto. Llévalo hasta el punto con el ratón, el dedo o las flechas (con
