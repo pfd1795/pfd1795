@@ -10,8 +10,9 @@ Reglas locales para agentes que trabajan en la sección Programas. Complementa e
   `scripts/controllers/programas/` (se monta en `main.js` solo si existe `.programas-grid`).
 - `programas.css`: estilos específicos de la sección (tarjetas `.programa-card*`, botón neutro
   `.programa-boton`, barra `.programa-rango`, casilla `.programa-casilla`, acento
-  `--prog-accent`, rojo de los errores `--prog-error` y verde de los avisos de éxito
-  `--prog-exito`).
+  `--prog-accent`, rojo de los errores `--prog-error`, verde de los avisos de éxito
+  `--prog-exito` y enlaces de los párrafos que están directamente en una sección, con el acento y
+  subrayados; no alcanza al documento del editor ni a los mensajes del conector).
 - `<slug>/`: una carpeta por herramienta publicada
   (`comprobador-huellas`, `conector-remoto`, `convertidor-de-unidades`, `convertidor-imagenes`,
   `dj`, `editor-text`, `escaner-dispositivos`, `formateador-json`, `generador-codigo-qr`, `generador-favicons`,

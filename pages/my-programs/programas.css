@@ -35,6 +35,14 @@ main p {
   margin-block: var(--space-3);
   color: var(--color-text);
 }
+main section > p a {
+  color: var(--prog-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.15rem;
+}
+main section > p a:hover {
+  text-decoration-thickness: 2px;
+}
 
 .programa-card {
   display: flex;
